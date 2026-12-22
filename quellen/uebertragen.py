@@ -1,9 +1,9 @@
 """Überträgt Clips einer fremden Animationsbibliothek auf das eigene Skelett.
 Aufruf: blender -b --python-exit-code 1 -P uebertragen.py -- QUELLE.glb FIGUR.glb ZIEL.glb Clip=name Clip=name ...
-Mit "Clip=name+spiegel" sind links und rechts vertauscht. Endet der Name auf _loop, schaltet Godot beim Import die Schleife ein.
+Mit "Clip=name+spiegel" sind links und rechts vertauscht, "+boden" senkt schwebende Clips auf den Boden ab. Endet der Name auf _loop, schaltet Godot beim Import die Schleife ein.
 Kennt die Knochennamen der Universal Animation Library 1 und 2 und von KayKit. Die Zieldatei enthält nur Skelett und Clips."""
 import sys, bpy
-from mathutils import Matrix, Quaternion
+from mathutils import Matrix, Quaternion, Vector
 quelle, figur, ziel, *clips = sys.argv[sys.argv.index('--') + 1:]
 
 
@@ -89,6 +89,12 @@ for c in clips:
             if n == 'Hips':
                 pb.location = M.inverted() @ (weg * faktor)
                 pb.keyframe_insert('location', frame=f - von)
+        if zusatz == 'boden':  # tiefster Knochen höchstens 6 cm über dem Boden
+            bpy.context.view_layer.update()
+            tief = min(min(b.head.z, b.tail.z) for b in tgt.pose.bones)
+            pb = tgt.pose.bones['Hips']
+            pb.location += pb.bone.matrix_local.to_quaternion().inverted() @ Vector((0, 0, min(0, .06 - tief)))
+            pb.keyframe_insert('location', frame=f - von)
     print('CLIP', name or c, bis - von)
 for a in [*srcakt.values(), *eigene]:
     bpy.data.actions.remove(a)

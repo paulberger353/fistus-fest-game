@@ -1,0 +1,7 @@
+modelle/chef.glb figuren.py
+modelle/fistus.glb figuren.py
+modelle/gast.glb figuren.py
+modelle/menge1.glb figuren.py
+modelle/menge2.glb figuren.py
+modelle/requisiten.glb requisiten.py
+ton/schlag.wav ton.py
