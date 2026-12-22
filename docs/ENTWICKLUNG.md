@@ -27,6 +27,8 @@ mitbild --resolution 1920x1080 -- --foto="$PWD/build/bild.png"
 mitbild --write-movie build/film.avi --fixed-fps 24 && ffmpeg -v error -y -i build/film.avi -pix_fmt yuv420p build/film.mp4
 mitbild --export-release Windows build/FistusFest.exe
 ```
+Musik, Töne und Bildvergleich brauchen Python mit NumPy und Pillow (`python3 -c "import numpy, PIL" || python3 -m pip install --break-system-packages numpy pillow`). Vergleich mit einer Vorlage: `python3 quellen/vergleich.py build/bild.png docs/referenz/bild1_rot.png build/vergleich.png titel`
+
 Windows-Build prüfen und packen. Modelle neu erzeugen: `~/werkzeug/blender/blender -b --python-exit-code 1 -P quellen/figuren.py -- modelle`, Gegenstände mit `quellen/requisiten.py -- modelle/requisiten.glb`
 ```bash
 (Xvfb :7 -screen 0 1280x720x24 & echo $! > build/xvfb.pid) >/dev/null 2>&1

@@ -97,7 +97,7 @@ skripte/      Spiellogik (.gd), je Thema ein Unterordner
   kern/       Ablauf, Werte, Texte, Speichern, Einstellungen, Ereignisse
   fistus/     Bewegung, Körperwerte, Hand, Angriffe, Substanzen, Lallen
   figuren/    figur.gd lädt Figur, Skelett und Animationen; Gäste, Security, besondere Figuren
-  bosse/      Türsteher, Huckepack, Brösel, Ingo
+  bosse/      Kante und Strich, Huckepack, Brösel, Ingo
   welt/       Gegenstände, Tische, Zerstörbares, Feuer, Pfützen, Spiegel, Menge
   zonen/      gemeinsame Zonenlogik und je Zone ein Skript
   ablauf/     Zwischenszenen
@@ -150,8 +150,10 @@ Ohne Grafikkarte gelten Ersatzwerte. Es sind Richtwerte **[Unbelegt]**, die mit 
 | Primitive inklusive Schatten | 236.872 | 1.000.000 |
 | Dreiecke je Figur | 1.448–3.660 | 6.000 |
 | Figuren in der Menge (MultiMesh) | 110 | 300 |
-| Figuren mit eigenem Skelett | 6 | 25 |
+| Figuren mit bewegtem Skelett | 6 | 25 |
 | Lichter mit Schatten im Bild | 4 | 6 |
+
+Figuren außerhalb des Bilds halten ihre Animation an (`AnimationPlayer.active`), sie laufen und denken aber weiter. So bleibt es auch dort bei höchstens 25, wo mehr Figuren stehen.
 
 ### Messweg
 
@@ -211,7 +213,7 @@ Das Repository ist öffentlich. Erlaubt ist deshalb nur, was **kommerzielle Nutz
 | [Poly Haven](https://polyhaven.com/license), [ambientCG](https://docs.ambientcg.com/license/) | CC0 | ja | Texturen, falls nötig |
 | Loyalty Freak Music: [Roller Disco](https://archive.org/details/LoyaltyFreakMusic-ROLLERDISCODANCEDANCE), [Robot Dance](https://archive.org/details/ROBOTDANCE) | CC0 | ja | Clubmusik im Hintergrund |
 | [BigSoundBank](https://bigsoundbank.com/licenses.html), [OpenGameArt](https://opengameart.org/content/faq) (nur CC0) | CC0 | nur von Hand im Browser | Glasbruch, Rülpser, Applaus |
-| Google Fonts: [Bungee](https://raw.githubusercontent.com/google/fonts/main/ofl/bungee/Bungee-Regular.ttf), Black Ops One, Bangers | OFL | ja | eckige Schrift, alle Umlaute und ß vorhanden |
+| Google Fonts: [Lilita One](https://raw.githubusercontent.com/google/fonts/main/ofl/lilitaone/LilitaOne-Regular.ttf), [Bungee](https://raw.githubusercontent.com/google/fonts/main/ofl/bungee/Bungee-Regular.ttf), [Courier Prime Bold](https://raw.githubusercontent.com/google/fonts/main/ofl/courierprime/CourierPrime-Bold.ttf), [Pacifico](https://raw.githubusercontent.com/google/fonts/main/ofl/pacifico/Pacifico-Regular.ttf) | OFL | ja | Verwendung siehe Kapitel 21, der Lizenztext `OFL.txt` liegt jeweils im selben Ordner |
 
 ### Ausgeschlossen, weil Weitergabe oder Verkauf verboten ist
 
@@ -328,7 +330,7 @@ Treten: {taste:treten}. Das Ziel ist vorher nicht zu befragen.
 - Jede Zeile unter einer Überschrift ist eine Variante. ` / ` trennt die Teile eines Dialogs, ein Name mit Doppelpunkt davor nennt den Sprecher.
 - `{taste:…}` zeigt immer die eingestellte Taste.
 - `Texte.zufall(…)` wiederholt die zuletzt benutzte Hälfte der Varianten nicht, bei zwei Varianten wechselt es ab.
-- Alle Texte aus Anhang A des Lastenhefts stehen wörtlich darin. Ein Test liest den Anhang und meldet jede fehlende Zeile. Zusätzliche Sprüche stehen in Kapitel 22.
+- Alle Texte aus Anhang A des Lastenhefts und aus Kapitel 22 stehen wörtlich darin. Ein Test liest beide Quellen und meldet, was fehlt: jeden Text in Anführungszeichen, dazu die Einblendungen aus A.16 und die Ränge aus A.17. Für `{taste:…}` setzt er die Standardtasten ein.
 
 ## 7. Steuerung, Kamera und Bewegung
 
@@ -343,7 +345,7 @@ Alle Tasten lassen sich ändern (Kapitel 19), nur Esc ist fest.
 | Ausweichen | Leertaste | torkelt in Laufrichtung zur Seite. Auf der Schlussparty tanzt Fistus damit (Tanz-Taste aus L-ENDE-01) |
 | Schlagen | linke Maustaste | kurz: leichter Schlag. Ab 0,35 s halten: ausholen, Loslassen schlägt schwer zu |
 | Konsumieren | rechte Maustaste | trinkt, raucht, schluckt oder isst, was in der Hand ist |
-| Benutzen | E | kurz: nehmen, klauen, durchsuchen, zapfen, sich anstellen. 0,8 s halten bei Liegenden: ausziehen. Steht er mit einer Sache in der Hand vor einem Gast der Warteschlange, drückt er sie ihm in die Hand |
+| Benutzen | E | kurz: nehmen, klauen, durchsuchen, zapfen, sich anstellen. 0,8 s halten bei Liegenden: ausziehen. Hält er etwas und steht vor einem Gast der Warteschlange mit leeren Händen, drückt er es ihm in die Hand |
 | Treten | F | |
 | Zustechen | Q | erst nach der Messer-Szene |
 | Packen | R | erst nach NÄCHSTENHIEBE. Noch einmal R lässt los |
@@ -356,6 +358,8 @@ Alle Tasten lassen sich ändern (Kapitel 19), nur Esc ist fest.
 | Wegschnippen | H | Zigarette oder Joint aus dem Mund |
 | Finger in den Hals | K | |
 | Pause | Esc | fest |
+
+**Namen in Texten und im Code:** `vor`, `links`, `zurueck`, `rechts`, `rennen`, `ausweichen`, `schlagen`, `konsumieren`, `benutzen`, `treten`, `zustechen`, `packen`, `werfen`, `raserei`, `pinkeln`, `beleidigen`, `schnorren`, `lied`, `schnippen`, `hals`, `pause`.
 
 Bei der Türprüfung wählen 1, 2 und 3 die Antwort, die Maus hält das Gleichgewicht. Zum Losreißen hämmert man auf die Ausweichen-Taste.
 
@@ -650,7 +654,7 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 
 ### K. o. und Tod (L-KAMPF-08, L-GAST-08, L-BOSS-01)
 
-- Bei 0 Leben entscheidet der letzte Treffer: Messer oder zersplitterte Flasche heißt tot, alles andere K. o. Bosse, Holger, Feueropfer und alle auf der Schlussparty gehen immer nur K. o.
+- Bei 0 Leben entscheidet der letzte Treffer: Messer oder zersplitterte Flasche heißt tot, alles andere K. o. Bosse, Holger, Vivi, Feueropfer und alle auf der Schlussparty gehen immer nur K. o.
 - **K. o.:** Die Figur fliegt 1–3 m und bleibt 30–50 s liegen. Dann steht sie in 2 s auf, torkelt zum Ausgang und verschwindet. Gegner aus Bosskämpfen und aus der großen Prügelei bleiben bis zum Zonenende liegen und stöhnen.
 - **Tot:** bleibt bis zum Zonenende regungslos liegen, darunter wächst ein Blutfleck auf 1 m.
 - Liegende haben keine Kollision. Sie lassen sich anpinkeln, ausziehen und einmal durchsuchen, aber nicht verletzen.
@@ -668,7 +672,7 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 | K. o. oder Tod | 0,14 s | 0,5 | 20 bis 60 | Zeitlupe ×0,5 für 0,3 s |
 
 - Blut sind eckige Dreiecke in #a3191e und #7c0203. Flecken am Boden verschwinden nach 45 s, höchstens 120 gleichzeitig.
-- **Flecken auf Fistus:** drei Zähler von 0 bis 1 für Blut, Bier und Kotze, sie sinken nie. Jeder Treffer mit Blut +0,01, jeder Schluck +0,005, jedes Kotzen +0,15. Der Figuren-Shader blendet damit feste Fleckenmuster auf Hemd, Krawatte und Fäusten ein, auch in der Ich-Sicht.
+- **Flecken auf Fistus:** drei Zähler von 0 bis 1 für Blut, Bier und Kotze. Sie stehen im Spielstand und sinken von allein nie. Jeder Treffer mit Blut +0,01, jeder Schluck +0,005, jedes Kotzen +0,15. Der Figuren-Shader blendet damit feste Fleckenmuster auf Hemd, Krawatte und Fäusten ein, auch in der Ich-Sicht.
 - Keine abgetrennten Körperteile.
 - **Treffer gegen Fistus:** roter Bogen am Bildrand in Richtung des Angreifers, Bild wackelt, das Porträt verzieht das Gesicht.
 
@@ -697,7 +701,7 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 | Schnapsflasche | Schnaps | |
 | Gin | wie Schnaps | nur von Konstantin-Maximilian |
 | Einmachglas Bio-Hanfschnaps | Kapitel 9 | nur von Runa |
-| Reste, oft mit Kippe drin | Reste | |
+| Reste | Reste | in jedem zweiten Rest schwimmt eine Kippe, man sieht sie |
 | Joint, Tütchen Kokain, Pilz, bunte Pille | Kapitel 9 | |
 | Angebissene Pizza, Döner, kalte Pommes, Bratwurst mit Schuhabdruck | räudiges Essen | liegt am Boden, im Müll oder auf dem Stehtisch am Imbiss |
 | Shake | Kapitel 9 | nur bei Brösel |
@@ -715,7 +719,7 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 | Theke | 4 Schnaps, Zapfhahn ohne Ende | 60 s |
 | Bierfass | Becher Bier ohne Ende | – |
 | Tisch in der Chill-Ecke | 2 Kokain, 2 Pillen, 1 Joint, Bong, mit 30 % Chance 1 Pilz | 60 s |
-| Tische im Raucherhof | 2 Bier, 2 Joints, 2 Zigaretten | 60 s |
+| Tische im Raucherhof | 2 Bier, 2 Joints, Aschenbecher mit 2 Zigaretten | 60 s |
 | **Backstage:** Eingang | 4 Bier | 45 s |
 | Björns Tisch | 4 Kokain, 4 Pillen, 3 Pilze, 2 Joints, 2 Schnaps | 30 s |
 | Ingos Garderobe | 2 Kokain, 1 Schnaps | 60 s |
@@ -740,7 +744,7 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 | Schlagen | ein Treffer, die Sache fliegt 0,9 s im Bogen. E fängt sie, sonst fällt sie hin | immer, zählt nicht als Klauen |
 | Von Liegenden | E, 1,2 s, je Person einmal | nur wenn jemand hinsieht |
 
-- **Fund bei Liegenden:** was sie in der Hand hatten, sonst zu 40 % Bier, 20 % Zigarette, 15 % leere Flasche, 10 % eine Droge der Zone (draußen ein Joint), 15 % nichts („Nur Quittungen.").
+- **Fund bei Liegenden:** was sie in der Hand hatten, sonst zu 45 % Bier, 20 % leere Flasche, 15 % eine Droge der Zone (draußen ein Joint), 20 % nichts („Nur Quittungen.").
 - **Mülleimer (L-CLUB-09):** E durchsucht ihn in 1,2 s und bringt eine Sache: 35 % Reste, 35 % räudiges Essen, 20 % leere Flasche, 10 % volle Dose. Nach 3 Funden ist er 120 s leer. Ein Tritt kippt ihn um, drei Sachen kullern heraus. Der Mülleimer an der Tanzfläche kippt immer auf die Tanzfläche.
 
 ### Anquatschen (L-ASO-02, L-ASO-11, L-STORY-04, L-STORY-05)
@@ -870,7 +874,7 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 
 - **Roadies:** Leben 80, greifen an, sobald sie Fistus sehen. Kabeltrommel ab 4 m Abstand: 14 Schaden, Ansage 0,9 s, rollt danach weiter und wirft jeden um. Mikrofonständer: 10 Schaden, Reichweite 2 m, Ansage 0,6 s.
 - **Raucherpause:** nach je drei Angriffen 5 s. Der Roadie steckt sich eine an, sagt seinen Satz und ist offen. In der Pause gehen Schnorren (40 % Erfolg, immer eine Zigarette) und die Frage nach dem Lied.
-- Wer als Erster nach dem Bändchen gefragt wird, erfährt von der Krawatte, dass es ohne Prügel keines gibt.
+- Beim ersten Roadie erklärt die Krawatte, dass es ein Bändchen nur mit Prügel gibt.
 - **Holger:** Leben 120, kämpft nie. Unter 5 m Abstand rennt er mit 4,8 m/s zum am weitesten entfernten Punkt des Lagers, in der Ecke duckt er sich hinter das Klemmbrett (Schaden ×0,5). Nach einem schweren Treffer liegt er 1,5 s und ist offen.
 - Alle 12 s ruft er zwei neue Roadies durch die Hintertür, höchstens fünf sind gleichzeitig da. Liegt er, kommen keine mehr, die übrigen geben auf und rauchen.
 
@@ -878,7 +882,7 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 
 ### Die Krawatte (L-KRAW-01 bis 04)
 
-- **Modell:** eigene Kette aus 12 Gliedern, die in der Ich-Sicht an der Kamera hängt. Spricht sie, richtet sie sich in 0,4 s unten in der Bildmitte auf wie eine Kobra und pendelt. Die breite Spitze ist der Kopf, eine Querfalte klappt als Mund bei jeder Silbe auf. Knoten, Naht und Streifen bleiben immer sichtbar, damit sie eine Krawatte bleibt.
+- **Modell:** eigene Kette aus 12 Gliedern, die in der Ich-Sicht an der Kamera hängt. Spricht sie, richtet sie sich in 0,4 s unten in der Bildmitte auf wie eine Kobra und pendelt. Die breite Spitze ist der Kopf, eine Querfalte klappt als Mund bei jeder Silbe auf. Knoten und Naht bleiben immer sichtbar, damit sie eine Krawatte bleibt.
 
 | Stufe | Größe | Augen | Ton der Texte |
 |---|---|---|---|
@@ -963,7 +967,7 @@ Koordinaten in Metern: x nach Osten, z nach Süden, Ursprung in der Mitte. In de
 | Zone | Szene | Titel | Spielzeit | Figuren |
 |---|---|---|---|---|
 | 1 Vorplatz | `szenen/zone1_draussen.tscn` | DRAUSSEN | 8–12 min | 26 |
-| 2 Club | `szenen/zone2_club.tscn` | DRINNEN | 15–25 min | 28 und 140 in der dichten Menge |
+| 2 Club | `szenen/zone2_club.tscn` | DRINNEN | 15–25 min | 28, Ingo auf der Bühne und 140 in der dichten Menge |
 | 3 Backstage | `szenen/zone3_backstage.tscn` | HINTEN | 6–10 min | 6 Roadies, Holger, Björn, Pärchen |
 | 4 Bühne | `szenen/zone4_buehne.tscn`, nutzt den Club-Raum | OBEN | 5–8 min | Ingo, Trommler, 200 in der dichten Menge |
 
@@ -1255,7 +1259,7 @@ Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen E
 
 ### Regeln für alle Szenen (L-ZONE-12, L-DARST-01)
 
-- Kamera, Figuren und Texte laufen über einen `AnimationPlayer`, damit sich Zeiten leicht ändern lassen. Oben und unten liegen schwarze Balken (12 % der Höhe). Während einer Szene steht das Spiel, Fistus ist unverwundbar.
+- Kamera, Figuren und Texte laufen über einen `AnimationPlayer`, damit sich Zeiten leicht ändern lassen. Oben und unten liegen schwarze Balken (12 % der Höhe). Während einer Szene steht das Spiel, nur beim Kotzen läuft es weiter. Fistus ist immer unverwundbar.
 - Fistus zeigt immer seine aktuelle Stufe, Flecken und Kleidung und hat einen Joint im Mund.
 - **Überspringen:** Eine eigene Datei merkt sich je Szene „gesehen", unabhängig vom Spielstand. Ab dem zweiten Sehen steht unten rechts „{taste:ausweichen} halten: überspringen", 0,6 s Halten genügt. Das Ergebnis der Szene tritt trotzdem ein, etwa das Messer in der Hand.
 
@@ -1336,7 +1340,7 @@ Auslöser siehe Kapitel 14. Zeiten ab dem fünften Griff sind fest an die Musik 
 
 - Die Blase schwebt über dem Kopf des Sprechers. Ist er nicht im Bild, klebt sie am Bildrand auf seiner Seite. Fistus' eigene Sätze stehen links über dem Porträt.
 - Dauer 1,6 s plus 0,045 s je Zeichen. Höchstens drei fremde Blasen gleichzeitig, dazu Fistus und Krawatte. Vorrang: Boss, Reaktion auf Fistus, Hintergrundgerede. Hintergrundgerede nur bis 8 m.
-- Schrift eckig und fett, weiße Blase mit dunklem Rand. Krawatte rot, Blondie rosa, Riesenkopf gelb, Megafon gezackt, Flüstern gestrichelt.
+- Fette Schrift (Kapitel 21), helle Blase mit dunklem Rand. Krawatte rot, Blondie rosa, Riesenkopf gelb, Megafon gezackt, Flüstern gestrichelt.
 - Zu jeder Blase läuft Gebrabbel in der Stimme des Sprechers (Kapitel 20). Zeichen wie \*rülps\* lösen das passende Geräusch aus.
 
 ### Lallen (L-DARST-02)
@@ -1425,7 +1429,8 @@ Punkte und Texte stehen in A.16. Hier steht, wann eine Tat zählt und zu welchem
 | Einrichtung zerstören, Buffet, Dixi-Klo, Handy, Warteschlange | je Sache einmal | Randale |
 | Feuer legen | Sache brennt | Brandschutzverstöße |
 | Besondere Mischung | jede Auslösung | Hobbychemie |
-| Auslacher umhauen, Blackout, Wunsch, Boss | Zuschlag, kein eigener Schwerpunkt | – |
+| Auslacher umhauen, Blackout, Wunsch | Zuschlag, kein eigener Schwerpunkt | – |
+| Boss besiegt | je einmal: Kante und Strich (draußen oder huckepack), Brösel, Ingo | – |
 
 - Jede Zeile in A.16 ist eine eigene Art. Keine Schandtaten im Sinn von „verschiedene Schandtaten" sind Auslacher-Zuschlag, Blackout, Wunsch, Boss und das Klo.
 - **Einblendung:** oben rechts unter den Punkten, Schreibmaschinenschrift, 2,5 s, höchstens vier Zeilen.
@@ -1585,7 +1590,7 @@ Nach dem Fall des Lautsprecherturms läuft die Musik durch Verzerrung und einen 
 
 ### Der Can-Can
 
-Hauptthema und Zwischenteil aus dem „Galop infernal", Jacques Offenbach (1819–1880), gemeinfrei. Noten mit [flutetunes.com](https://www.flutetunes.com/tunes.php?id=69) abgeglichen. Schreibweise international (B = deutsches H), 2/4-Takt, Achtel ohne Zeichen, Viertel mit `-`, Halbe mit `--`.
+Hauptthema und Zwischenteil aus dem „Galop infernal", Jacques Offenbach (1819–1880), gemeinfrei. Noten mit [flutetunes.com](https://www.flutetunes.com/tunes.php?id=69) abgeglichen, nur der letzte Takt des Zwischenteils ist vereinfacht. Schreibweise international (B = deutsches H), 2/4-Takt, Achtel ohne Zeichen, Viertel mit `-`, Halbe mit `--`.
 
 ```
 Hauptthema in G, 16 Takte
@@ -1611,7 +1616,7 @@ Fistus' Gegröle vorher hat nur den Rhythmus des Hauptthemas (lang, vier kurze, 
 
 - Eigene Melodie, bewusst in Dur und ohne Bezug zum Lied des Vorbilds: andere Tonart, andere Akkorde, anderer Rhythmus. Kein Gesang.
 - Klang: breite Fläche, glockiges E-Piano, Schlagzeug mit abgeschnittenem Hall auf 2 und 4, Lead mit viel Vibrato, tiefe Trommeln beim Einsatz.
-- Entwurf in Es-Dur, 4/4: Akkorde Es | B/D | Cm | As–B. Lead: G4 (1½), B♭4 (½), E♭5 (2) | D5 (1½), C5 (½), B♭4 (2) | C5 (1), E♭5 (1), G5 (2) | F5 (1½), E♭5 (½), D5 (2, wird vom Kratzen abgeschnitten).
+- Entwurf in Es-Dur (E♭), 4/4: Akkorde E♭ | B♭/D | Cm | A♭–B♭. Lead: G4 (1½), B♭4 (½), E♭5 (2) | D5 (1½), C5 (½), B♭4 (2) | C5 (1), E♭5 (1), G5 (2) | F5 (1½), E♭5 (½), D5 (2, wird vom Kratzen abgeschnitten).
 - Ob der Entwurf zufällig einem bekannten Lied ähnelt, ist nicht geprüft **[Unbelegt]**. Vor der Veröffentlichung einmal mit einer Melodie-Erkennung gegenhören.
 
 ### Stimmen (L-DARST-03)
@@ -1642,3 +1647,392 @@ Fistus' Gegröle vorher hat nur den Rhythmus des Hauptthemas (lang, vier kurze, 
 | Menü | Auswahl, Bestätigen, Zurück, Bierglas füllt sich |
 
 Zahlen in Klammern sind die Mindestzahl der Fassungen, ohne Zahl eine. Woher die Dateien kommen, steht in Kapitel 23.
+
+## 21. Grafik
+
+Maßstab sind die beiden Referenzbilder. Flächen und Klarheit kommen aus Bild 2, Zustand und Stimmung aus Bild 1.
+
+### Regeln für alle Modelle (L-GRAFIK-01, L-GRAFIK-02)
+
+- **Große, glatte, eckige Flächen.** Jede Fläche hat genau eine Farbe, die als Vertexfarbe im Modell steckt. Keine Texturen, keine Verläufe, keine schwarzen Umrisslinien. Kanten sind hart (flache Schattierung).
+- **Drei Töne je Material:** Nach oben und vorn zeigende Flächen ×1,12, seitliche ×1,0, nach unten zeigende ×0,72 mit einem Stich ins Lila. Nachbarflächen unterscheiden sich zusätzlich um ±4 %, dadurch wirken auch ebene Stellen facettiert.
+- **Eingebackene Schatten** in Achseln, unter Kinn und Kragen, zwischen den Fingern: ×0,75.
+- **Klare Umrisse** entstehen durch Randlicht: pink von links hinten, warm oder türkis von rechts hinten.
+- **Kleinteile** wie Stoppeln, Äderchen und Schweißperlen gibt es nur an Fistus' Kopf. Alle anderen Gesichter bestehen aus Augen, Brauen, Nase, Mund und Ohren.
+- **Blut** sind Dreiecke, nie realistische Wunden (L-KAMPF-03).
+
+### Dreiecke je Figur
+
+| Art | Höchstens |
+|---|---|
+| Fistus (Kopf 2.500, Körper 3.500) | 6.000 |
+| Kante, Strich, Brösel, Ingo | 5.000 |
+| Figuren mit Namen | 4.000 |
+| Gäste, Security, Roadies | 3.500 |
+| Dichte Menge | 1.500, wirft keinen Schatten |
+| Einrichtung groß / klein | 1.500 / 300 |
+
+Figuren außerhalb des Bilds halten ihre Animation an. Ab 15 m Abstand wird nur jedes dritte Bild animiert.
+
+### Fistus (L-GRAFIK-03, L-DARST-01)
+
+Höhe 1,88 m. Ein Körper mit vier austauschbaren Köpfen am selben Skelett, dazu Hemd und Flecken nach Stufe. Die Köpfe liegen auf Ebene 2, die Ich-Kamera blendet sie aus. Maße am Kopf in Anteilen der Gesichtsbreite (25 cm), gemessen an den Bildern:
+
+| Teil | Maß | Form |
+|---|---|---|
+| Gesicht, Kinn bis Haaransatz | 1,45 hoch | langer Kasten, Kiefer kaum schmaler als die Stirn, Kinn breit und unten gerade abgeschnitten (0,65) |
+| Augapfel | 0,34 Durchmesser, Abstand der Mitten 0,52 | halb aus dem Gesicht stehende Kugel, darunter ein Keil als Augenring, der das untere Drittel verdeckt |
+| Braue | 0,38 breit, 0,11 dick | Balken mit schrägen Enden, innen höher als außen |
+| Nase | 0,65 lang, unten 0,32 breit | gerader Rücken, unten Nasenflügel aus je zwei Flächen |
+| Mund | 0,64 breit, 0,26 hoch | dunkle Höhle mit einzelnen Zähnen, Zunge, Mundwinkel hochgezogen |
+| Ohren | 0,39 hoch, stehen 0,18 ab | zwei Flächen, innen dunkler |
+| Haare | Zacken 0,3–0,6 lang, unten 0,2–0,3 breit | Büschel aus dicken Keilen, keine dünnen Strähnen |
+
+| Merkmal | Stufe 1 | Stufe 2 | Stufe 3 | Stufe 4 |
+|---|---|---|---|---|
+| Augapfel | #f2e9e4, 3 Äderchen | #f0c9c4, 5 | #e99a98, 9 | #e7797e, 14 |
+| Oberlid verdeckt | 35 % | 20 % | 5 % | nichts, weit aufgerissen |
+| Pupille | klein, Iris oliv #5c3d24 | mittel | groß | fast nur Pupille, links größer als rechts |
+| Augenringe | #a44d57, schmal | #8d3947 | #7c3b58, breiter | #7c3b58 und #5c283f, doppelt |
+| Nase | #d98a70 | #d96553 | #d96553, Pulver darunter | #d77060, Pulver darunter |
+| Zähne | alle, weiß | 1 Lücke, gelblich | 3 Lücken | 5 Lücken, gelb, schief |
+| Stoppeln | keine | 60 | 120 | 160 |
+| Haare | 16 Zacken, halbwegs geordnet | 20 | 26, zerzaust | 30, in alle Richtungen |
+| Schweißperlen | – | – | 4 | 9 |
+| Mund | müdes Grinsen | Grinsen | breites Grinsen | irres Grinsen fast bis zu den Ohren |
+| Hemd | zerknittert, 3 blasse Flecken | 12 Flecken | 28 Flecken, hängt halb heraus | 45 Flecken, hängt ganz heraus |
+| Krawatte | locker | lockerer | schief | weit offen, schief |
+
+- **Kleidung immer:** weißes Hemd mit hochgekrempelten Ärmeln und offenem Kragen, rote Krawatte ohne Streifen, dunkle Hose. Warum, wird nirgends erklärt (L-GRAFIK-09).
+- **Hemd** mit sichtbaren Falten: Keile von der Achsel zum Bauch, die Knopfleiste als eigener Streifen, zwei Zipfel unten.
+- **Faust, 1,25-fach vergrößert:** vier Finger als Quader nebeneinander, Knöchel als flache Pyramiden, Unterseite als eigene dunkle Fläche, zwischen den Fingern dunkle Fugen, Daumen quer davor.
+- **Zigarette oder Joint** stecken nur im Mund, wenn er gerade einen hat, in Szenen und Menü immer der Joint. Rauch ist ein eckiges, halb durchsichtiges Band.
+- **Gesichter:** Blinzeln, Mund auf, Schmerz, langes Gesicht und Verliebt als Verformungen (`blend shapes`) desselben Kopfs. Die Pupillen sind eigene Netze, damit er schielen und schauen kann.
+
+### Andere Figuren (L-GRAFIK-06, L-GRAFIK-07, L-GRAFIK-10)
+
+| Figur | Körper |
+|---|---|
+| Gäste | 5,5–6 Köpfe hoch, 1,65–1,90 m, dünn, normal oder dick, Frauen und Männer |
+| Brösel | 2,30 m, 4,5 Köpfe hoch, Schultern 0,74 der Körperhöhe, Kopf versinkt zwischen den Schultern, Fäuste so groß wie der Kopf |
+| Kante, Strich | 2,05 m und 1,60 m. Strichs Jackenärmel hängen 10 cm über die Hände |
+| Ingo | 1,78 m, Bauch 1,4-fach, dünne Beine |
+
+- **Gäste** kommen aus einem Baukasten im Blender-Skript: 24 Modelle (12 Meckerer, 6 Schläger, 6 Ängstliche), gemischt aus Körper, Frisur, Kleidung und Gesicht. Die Art sieht man an Haltung und Gesicht. Hose oder Rock, Unterhose und auffällige Teile sind eigene Netze zum Ein- und Ausblenden.
+- **Dichte Menge:** 6 vereinfachte Modelle, jubelnd und tanzend, dazu eine Fassung mit Prügelbewegungen.
+- **Menge bleibt dunkel:** Hemdfarben gedämpft (Helligkeit höchstens 45 %), je weiter weg, desto mehr Lila. Nur Randlicht hebt sie ab. So lösen sich Fistus und seine Gegner vom Hintergrund.
+
+### Farben
+
+Gemessen im fertigen Bild, also mit Licht (hell / mittel / dunkel). Die Grundfarben im Modell sind heller und so einzustellen, dass im Screenshot diese Werte herauskommen.
+
+| Teil | Hell | Mittel | Dunkel |
+|---|---|---|---|
+| Haut Fistus, Bild 1 | #cc8d73 | #be8065 | #7b4b3b |
+| Haut Fistus, Bild 2 | #dc855f | #c47a5b | #85544a |
+| Faust | #f8b597 | #cd8a6a | #6a3924 |
+| Haare | #6b3628 | #542f21 | #200d05 |
+| Hemd | #edd1d0 | #ab877e | #735147 |
+| Hemdflecken | #aa7961 | #a98174 | #7a5343 |
+| Krawatte | #8e120c | #810e08 | #590300 |
+| Hawaiihemd: Blau, Gelb, Orange | #315a6f | #d89c25 | #d34d32 |
+| Khakihose | #83613d | #6d4e2c | #493219 |
+| Brösel: Haut, Top | #b87f7f | #703f54 | #462e44 |
+| Roter Becher | #a3191e | – | #7c0203 |
+| Dose blau | #33385b | – | #141a34 |
+| Flaschen: Whisky, braun, grün | #a76130 | #3a1806 | #1f2c03 |
+| Bong, Gras | #59660e | #604c2f | #384105 |
+| Pillen | #fdd668 | #438ea6 | #f9bdb9 |
+| Tisch, Holz | #9c5b39 | – | #421f0d |
+| Boden im Club | #6f3b24 | – | #4d2b0c |
+| Clubwand lila, blau | #b831cc | #5247c0 | #602183 |
+| Clubwand magenta, türkis | #8a3665 | #296f78 | #26424d |
+| Laser | #84defd | #ad41f0 | – |
+| Lichtkegel, Lampe | #feefd0 | #fdce64 | #f38042 |
+| Logo, Rand | #fadeb8 | #f0ceaa | #24082e |
+
+### Licht (L-GRAFIK-04)
+
+**Nahlicht überall:** Ein schwaches warmes Punktlicht (#ffd9b8, Reichweite 2,5 m) hängt rechts über der Ich-Kamera. Fäuste und Gesichter vor Fistus sind dadurch warm, der Hintergrund bleibt kühl, wie auf den Bildern.
+
+| Zone | Grundlicht | Lichtquellen |
+|---|---|---|
+| Vorplatz | Nacht, #2a2f5a, Himmel #0d0a1e bis #2a1f4a, schwaches Mondlicht #8fa4d8 | Neonschild pink #ff3fae und türkis #2fe6d8, flackernde Laterne #ffb46a, Scheinwerfer des Kombis #fff0c8, grünes Notausgangslicht #3fe08a im Hinterhof, zuckende Röhre am Imbisswagen |
+| Club | dunkles Lila #7a4bb0, wenig | Punktlichter lila, pink und türkis, die alle 8 Takte tauschen. Warme Inseln: Stehlampe, Schnapsregal, Lichtkegel an der Backstage-Tür, Lichterketten. Punkte der Discokugel, Laser |
+| Klos / Raucherhof | #cfe8d0, kalt | grünliche Röhren / Nachthimmel, warme Lichterkette, oranger Heizpilz |
+| Backstage | #6b7078, kühl | Leuchtstoffröhren, eine flackert. VIP-Raum rot-pink, Garderobe mit warmen Spiegelbirnen, Lager gelblich |
+| Bühne | wie Club | Gegenlicht lila von hinten, weißer Verfolger auf Ingo, Laser, Stroboskop höchstens 3 Blitze je Sekunde |
+| Trip | wechselnd | Farbton wandert in 12 s einmal rundherum |
+
+- Höchstens 6 Lichter mit Schatten im Bild, übrige ohne. Laser sind Geometrie.
+- **Himmel und Nebel:** draußen leichter Dunst über dem Asphalt, im Club volumetrischer Nebel wie in der Probeszene.
+- **Nasser Asphalt:** Pfützen sind Flächen mit Rauheit 0,05 über Asphalt mit 0,35. Spiegelungen kommen aus einer einmal berechneten `ReflectionProbe` je Bereich, in Stufe Hoch zusätzlich aus `ssr_enabled`.
+
+### Materialien
+
+| Name | Eigenschaften |
+|---|---|
+| Farbe | Vertexfarbe, Rauheit 0,72, Glanz 0,35, Randlicht 0,35 |
+| Flecken | wie Farbe, dazu Stufe und drei Zähler für Blut, Bier und Kotze (Kapitel 10). Nur an Hemd, Krawatte und Fäusten von Fistus |
+| Metall | Rauheit 0,35, metallisch 0,6: Bierfass, Dosen, Geländer |
+| Glas | halb durchsichtig, Rauheit 0,08, helles Randlicht. Flüssigkeit als eigenes Netz darin |
+| Leuchten | unbeleuchtet, Stärke 1,25: Neon, Birnen, Glut, Laser |
+| Spiegel | Discokugel. Echte Spiegel siehe Kapitel 13 |
+| Nass | Asphalt, Pfützen |
+| Menge | wie Farbe, Hemdfarbe und Bewegung je Figur |
+| Ruß | jede Sache kann auf Schwarz überblenden (Feuer) |
+
+### Räume füllen (L-GRAFIK-04, L-GRAFIK-05)
+
+- Jede Ansicht hat drei Ebenen: vorn etwas Angeschnittenes (Tisch, Kiste, Pfosten), in der Mitte Figuren, hinten Lichter oder Umrisse.
+- Je 9 m² Boden liegen mindestens zwei Kleinteile (Becher, Flasche, Konfetti, Kippe, Pfütze). Keine Wand ist länger als 4 m leer.
+- **Club zusätzlich:** Empore mit Geländer und Umrissen tanzender Leute, Dachbalken, Stoffbahnen, Lautsprechertürme mit lila Ringen, Konfetti in der Luft.
+- **Tische:** rote Becher, Flaschen, Dosen, Aschenbecher überall. Bong, Tütchen, Pillen, Pulver und Pilze nur dort, wo es sie nach Kapitel 11 gibt.
+
+### Logo und Schriften (L-GRAFIK-08, L-ZONE-13)
+
+- **Logo:** Buchstaben als eigene Vielecke in einem Python-Skript: eckig, leicht unterschiedlich groß, abgeschrägte Ecken, zwei bis vier kurze Risse je Buchstabe. Fläche #fadeb8, unten ein schmaler Schatten #b98f6b, dahinter ein dicker Rand #24082e, der alle Buchstaben verbindet. Die Zeilen steigen nach rechts um 5° an. Gebraucht werden A B D E F H I N O R S T U, damit gehen auch die Zonentitel.
+- **Ausgabe:** transparentes PNG in 2.048 Pixel Breite für Menü, Titelbild und Steam.
+
+| Schrift | Wofür |
+|---|---|
+| Lilita One | Sprechblasen, Menüs, Hinweise. Hat Groß- und Kleinbuchstaben, GROSS Geschriebenes fällt auf |
+| Bungee | Einblendungen („FISTUS HATTE EINE IDEE", Mischungen, Bossnamen) |
+| Courier Prime Bold | Amtsdeutsch: Punkte, Tafeln, Urkunde |
+| Pacifico | nur die Kitsch-Zeile der Messer-Szene |
+
+Alle vier stehen unter der SIL Open Font License und enthalten Umlaute, ß, „ ", × und € (geprüft).
+
+**Farben der Oberfläche:** Text #fadeb8 mit Rand #24082e, Auswahl #ff3fae. Sprechblasen #fff8ec, Krawatte #c2141c mit hellem Text, Blondie #f7a6c8, Riesenkopf #fdce64.
+
+### Vergleich mit den Vorlagen
+
+`python3 quellen/vergleich.py <screenshot> <vorlage> <ziel.png>` legt beide Bilder nebeneinander und gibt Messwerte aus (Helligkeit und Buntheit in CIELAB, Farben als Anteil der Pixel). Verglichen wird die nachgestellte Titelszene: gleiche Kamera, gleiche Pose wie Bild 1.
+
+| Wert | Bild 1 | Bild 2 | Probeszene | Ziel Titelszene | Ziel Ich-Sicht im Club |
+|---|---|---|---|---|---|
+| Dunkelste 10 % | 12 | 13 | 15 | 8–17 | 6–17 |
+| Mittlere Helligkeit | 31 | 34 | 25 | 27–38 | 20–36 |
+| Hellste 10 % | 68 | 71 | 52 | 60–76 | 50–76 |
+| Buntheit | 29 | 30 | 40 | 24–36 | 22–38 |
+| Lila | 17 % | 20 % | 66 % | höchstens 35 % | höchstens 50 % |
+| Warm (Rot, Orange, Gelb) | 55 % | 48 % | 18 % | mindestens 38 % | mindestens 20 % |
+
+Dazu kommt die Sichtprüfung: Figur, Licht, Menge und Tiefe wirken wie aus derselben Welt wie die Vorlagen. Die Freigabe erteilt der Auftraggeber nach Meilenstein 2.
+
+**Was der Probeszene noch fehlt:** alles ist zu lila und zu gleichmäßig hell. Fistus' Kopf ist zu klein und zu schmal, Augen und Haarzacken zu klein, die Brauen verschwinden. Der Faust fehlen Knöchel und Fugen, dem Hemd Falten und Fleckenformen. Die Menge ist zu bunt und zu deutlich, der Chef zu schmal, der Raum zu leer.
+
+## 22. Inhaltslisten
+
+### Übersicht
+
+| Liste | Einträge | Regeln in Kapitel |
+|---|---|---|
+| Gegner | Kante, Strich, beide huckepack, Malte-Torben, Runa, Ralle, Security mit und ohne Schlagstock, Brösel, Roadies, Holger, Ingo, dazu Gäste nach ihrer Art und eingebildete Gegner | 12, 13, 15 |
+| Weitere Figuren | Gast im Hawaiihemd, Mann im Dixi, Schläfer im Bananenkostüm, schlafender Bärtiger, Kopfstand-Gast, vier Bierpong-Spieler, Konstantin-Maximilian, Vivi Vibes, Pärchen, Björn, Trommler | 12 |
+| Substanzen | Bier, Schnaps, Cannabis, Kokain, Pilze, bunte Pillen, dazu Gin, Bio-Hanfschnaps und Reste | 9 |
+| Waffen | Fäuste, Tritt, Flasche, zersplitterte Flasche, Dose, Becher, Geworfenes, Kopfnuss, Messer, gepackter Gegner, Raserei | 10 |
+| Gegenstände | Kapitel 11, Tabelle „Die Hand" | 11 |
+| Kleidung | L-ASO-12 | 11 |
+| Orte | vier Zonen mit ihren Bereichen, acht Aufwach-Orte | 14, 9 |
+| Musik, Geräusche, Stimmen | neun Stücke und Listen | 20 |
+| Sprüche | Anhang A des Lastenhefts und die Listen unten | 13, 17 |
+
+Alle Sprüche und Aufschriften dieses Kapitels stehen wie Anhang A wörtlich in `texte/deutsch.txt`. Der Test aus Kapitel 6 prüft beide Quellen: hier jeden Text in Anführungszeichen ab der nächsten Überschrift.
+
+### Hinweise der Krawatte (L-KRAW-01, L-START-03)
+
+Jeder kommt höchstens einmal im Spiel. Wer die Aktion schon von selbst gemacht hat, bekommt den Hinweis nicht mehr.
+
+| Anlass | Satz |
+|---|---|
+| Kofferraum im Blick, unter 8 m | „Da steht Bier. Es gehört jemandem. Also dir. {taste:benutzen}." |
+| Gast mit Getränk unter 3 m | „Der hält dein Bier. Nimm es ihm weg. {taste:benutzen}." |
+| Dritter Gast unter 3 m | „Frag ihn nach 'ner Kippe. {taste:schnorren}. Er sagt nein. Das ist der Spaß daran." |
+| 60 s nach dem Pflicht-Bier | „Sag ihm, was du denkst. {taste:beleidigen}. Denk vorher bloß nicht nach." |
+| Warteschlange unter 6 m | „Vielleicht kennt einer unser Lied. {taste:lied}. Vielleicht lachen sie auch. Dann merk dir die Gesichter." |
+| Harndrang ab 50 % | „Du musst mal. {taste:pinkeln} halten. Wohin, ist Geschmackssache." |
+| Leeres Gefäß in der Hand | „Leer? Dann ist sie jetzt ein Argument. {taste:werfen}." |
+| Mülleimer unter 3 m | „Da drin liegt Abendessen. {taste:benutzen}." |
+| Tür ohne Hawaiihemd unter 6 m | „Die kennen dein Hemd. Also brauchst du ein anderes. Ganz hinten in der Schlange steht eins." |
+| Gast im Hawaiihemd unter 5 m | „Blumen. Grässlich. Perfekt. Hau ihn um und nimm es ihm weg." |
+| Hawaiihemd angezogen | „Und jetzt stell dich hinten an. Ja, wirklich. Nur dieses eine Mal. {taste:benutzen}." |
+| Beginn der Türprüfung | „Grade stehen. Wasser sagen. Nicht rülpsen. Du schaffst nichts davon." |
+| Erste Provokation in der Schlange | „Noch zwei Gemeinheiten, und die prügeln sich von allein. Dann ist die Tür frei." |
+| Erste Figur am Boden | „Der braucht seine Hose gerade nicht. {taste:benutzen} halten." |
+| Schlafender unter 3 m | „Der schläft. Seine Taschen auch. {taste:benutzen}." |
+| Erste Zigarette oder erster Joint im Mund | „Glut im Mund, Müll überall. {taste:schnippen}. Nur so ein Gedanke." |
+| Erster Entzug | „Fistus? Ich seh alles so scharf. MACH DAS WEG! Trink was. Irgendwas." |
+| Erstes Überschäumen | „Zu viel! Finger in den Hals, {taste:hals}! Oder gute Nacht." |
+| Kampf mit Kante und Strich | „Weich aus, wenn seine Faust leuchtet. {taste:ausweichen}. Der Kleine fängt das schon auf." |
+| Kampf mit dem Huckepack-Duo | „Lass sie rennen. Geh erst weg, wenn du ihren Atem riechst." |
+| Zapfhahn oder Theke unter 3 m | „Der Hahn läuft auch ohne Wirt. {taste:benutzen}. Warte, bis er wegguckt. Oder nicht." |
+| Bierpong unter 4 m | „Zehn volle Becher, und keiner trinkt. Eine Schande. {taste:benutzen}." |
+| Vivi unter 8 m | „Die filmt dich. Winken wäre nett. Weghauen ist netter." |
+| Shake unter 5 m | „Ohne den Shake ist er nur ein dicker Mann ohne Shake. {taste:benutzen}." |
+| Erster Roadie fragt nach dem Bändchen | „Ein Bändchen? Gibt's hier nur mit Prügel. Fang an." |
+| Packen gelernt | „Pack ihn, {taste:packen}. Wirf ihn, {taste:werfen}. Oder benutz ihn. Er hat ja sonst nichts vor." |
+| Erste Raucherpause eines Roadies | „Er macht Pause. Du nicht." |
+| Ingos Pult unter 4 m | „Seine ganze Apotheke. Nimm sie ihm weg, bevor er sie nimmt. {taste:benutzen}." |
+| Lautsprecherturm unter 3 m | „Der Turm wackelt schon beim Hinsehen. Tritt ihn. Mehrmals. {taste:treten}." |
+| Wut zum ersten Mal voll | „Es ist so weit. {taste:raserei}. Lass alles raus. ALLES." |
+| Umschalt fünfmal in 4 s | „Fünfmal Umschalt? Jetzt will Windows was von dir. Stell das Rennen in den Einstellungen um." |
+
+### Krawatte zu besonderen Anlässen
+
+- **Tür frei beim Aufhetzen:** „LAUF!"
+- **Zone betreten:** Club „Riechst du das? Schweiß, Nebel und Kündigungen. Wir sind zuhause." / Backstage „Hinter der Bühne. Hier ist alles umsonst. Vor allem die Zähne der anderen." / Bühne „Da steht er. Der Mann ohne Musikgeschmack. Nimm ihm das Pult weg."
+- **Nach einer Niederlage:** „Das war Absicht, oder? Sag, dass das Absicht war." / „Du hast ihn mit dem Gesicht geschlagen. Mehrfach." / „Nochmal. Diesmal mit weniger Hinfallen." / „Ich hab schon bessere Krawattenständer gesehen."
+- **Zu brav vor Brösel:** „Er hat dich GETÄTSCHELT. Geh und tu was Unverzeihliches." / „Süß. Er fand dich SÜSS. Ich kotz gleich Seide." / „Du bist ihm nicht irre genug. Das kann man trinken."
+- **Kasten „Aus Mitleid":** „Oh. Sogar der Getränkelieferant hat dich aufgegeben." / „Aus Mitleid. Trink es trotzdem. Trink es GERADE deshalb."
+- **Beginn der großen Prügelei:** „Hörst du das? Alle hauen alle. Fistus, das ist unser Lied. Fast."
+
+**Lob und Hetze, zusätzlich zu A.6**
+
+| Stufe | Sätze |
+|---|---|
+| 1 | „Fein gemacht. Keiner hat's gesehen. Schade eigentlich." / „Du wirkst so ruhig. Bist du krank?" / „Weißt du, was hier fehlt? Ärger." |
+| 2 | „Da drüben lacht einer. Über dich. Vielleicht. Bestimmt." / „Eigentum ist, was man anderen noch nicht weggenommen hat." / „Schon wieder nüchtern geguckt. Lass das." |
+| 3 | „Mehr. MEHR. Das war ja fast Benehmen!" / „Reiß was ab. Egal was. Egal wem." / „Sechzig Sekunden Anstand! Willst du mich umbringen?" |
+| 4 | „WIR SIND NICHT IRRE. DIE ANDEREN SIND NUR ZU WENIGE." / „HAU DAS LICHT. ES GUCKT." / „ICH WILL EIN HEMD AUS HEMDEN." |
+
+**Eifersucht, zusätzlich:** „Wer hat dir den Kotzfleck verdeckt? ICH. Nicht SIE." / „Sie ist kalt, Fistus. Fass sie an. Eiskalt." / „Kein Knoten, keine Tiefe. Nur Schneide."
+
+**Tuscheln ab Stufe 2:** „Fistuuus ..." / „Er hat's gehört ..." / „Hinter dir ... nein, andere Seite ..." / „Dein Hosenstall ..."
+
+### Krawatte und Blondie im Trip (L-MESSER-09)
+
+Feste Reihenfolge, alle 6–9 s ein Paar, danach schweigen beide. Blondie klein und ruhig in Rosa, die Krawatte riesig in Rot.
+
+1. Blondie: „Fistus. Ich bin ein Messer. Trink mal ein Wasser." Krawatte: „SIE SPRICHT?! SEIT WANN SPRICHT SIE?!"
+2. Blondie: „Das ist eine Nebelmaschine. Mach mal ein Fenster auf." Krawatte: „FENSTER SIND FÜR LEUTE MIT ZUKUNFT!"
+3. Blondie: „Hast du heute schon was Richtiges gegessen?" Krawatte: „ER HATTE EINE FRIKADELLE! EINE HALBE!"
+4. Blondie: „Da schreit dich eine Krawatte an. Das ist nicht normal." Krawatte: „ICH SCHREIE NICHT! ICH BETONE!"
+5. Blondie: „Du könntest auch nach Hause gehen. Ausschlafen. Jemanden anrufen." Krawatte: „HÖR NICHT HIN! SIE WILL DICH GESUND MACHEN!"
+6. Blondie: „Und leg mich bitte weg, bevor sich jemand wehtut." Krawatte: „JA! LEG SIE WEG! ... MOMENT. WIR SIND UNS EINIG?!"
+
+**Riesenkopf, zusätzlich zu A.13:** „INGO HAT DICH NICHT AUF DER LISTE. INGO IST DIE LISTE." / „DEIN LIED HAT DREI TÖNE. INGO BRAUCHT NUR EINEN." / „INGO RIECHT DICH BIS HIER OBEN." / „TANZ, DU MÜLLTONNE! TANZ FÜR INGO!"
+
+### Türsteher
+
+- **Ohne Hemd weggeschubst:** Kante: „Nein." / Strich: „Hausverbot, du Containerkind!" / Kante: „Du warst heute schon mal drin." Strich: „Und dann schon mal draußen!"
+- **Schandtat auf dem Vorplatz:** „Nicht unser Bereich. Wir sind Tür." / Kante: „Da pinkelt einer." Strich: „An die Tür?" Kante: „Nein." Strich: „Na also."
+- **Jemand petzt:** „Aha."
+- **Beleidigt:** Strich: „Sag das nochmal!" Kante: „Bitte nicht." / Strich: „SELBER!" Kante: „Gut gekontert."
+- **Warnung nach dem ersten Fehler:** Kante: „Moment mal." Strich: „GANZ großer Moment mal!" / Strich: „Noch so 'n Ding, und du fliegst!" Kante: „Weit."
+- **Prüfung bestanden:** Kante: „Schönen Abend, Thomas." Strich: „Heut heißen aber auch alle Thomas!"
+- **Strich lästert im Kampf:** „Schienbein! SCHIENBEIN!" / „Halt still, der Große ist langsam!" / „Dein Hemd hat mehr Flecken als mein Führungszeugnis!" / „Ich bin klein, aber ich bin FIES!"
+- **Kante im Kampf:** „Steh still, bitte." / „Jetzt aber." / „Das war nicht ich. Das war meine Hand."
+- **Streit, zusätzlich:** Strich: „Das war MEIN KOPF!" Kante: „Du standst im Weg." Strich: „Ich HING an seinem BEIN!"
+- **Einmarsch huckepack:** Strich: „DA IST ER! HÜH!" Kante: „Ich bin kein Pferd." Strich: „HÜH, HAB ICH GESAGT!"
+
+### Security und Brösel
+
+- **Meckern:** „Freundchen. Ich hab dich gesehen." / „Das war die letzte Warnung. Für heute." / „Ich zähl bis drei. Weiter kann ich nicht."
+- **Rauswurf:** „So. Einmal Kopf waschen." / „Schön stillhalten, gleich wird's nass."
+- **Mit Schlagstock:** „Jetzt wird geklopft!" / „Feierabend, du Flitzpiepe!"
+- **Beim Löschen:** „Wer hat HIER GEKOKELT?!"
+- **Abgehängt:** „Wo ist der Sack hin?"
+- **Einmarsch zur großen Prügelei:** „ALLE MANN! AUCH DIE MIT RÜCKEN!"
+- **Brösel, Shake vor dem Kampf geklaut:** „Süß. Du hast meinen Shake. ... DU HAST MEINEN SHAKE."
+- **Brösel im Schlussgag:** „So. Raus. Wie letztes Mal. Und das Mal davor."
+
+### Gäste und besondere Figuren
+
+| Wer | Zusätzliche Sätze |
+|---|---|
+| Warteschlange | „Hinten drängelt einer!" / „Wer war das?!" / „Hat der grad ...?" / Beginn der Schlägerei: „DU WARST DAS!" „NEIN, DU!" |
+| Mann im Dixi | „BESETZT, DU ARSCHGEIGE!" / „Hier ist kein Papier! HAT JEMAND PAPIER?" / liegend: „Oh nein. Nein, nein, nein. ES IST ÜBERALL." / „WER WAR DAS?! ICH HAB 'NE BESCHREIBUNG! ES WAR DUNKEL!" |
+| Wartende am Dixi | „Der sitzt da seit Dienstag drin." |
+| Bierpong-Spieler | „Ey, Bock auf Bierpong? Regeln sind easy." / „Kannst du werfen?" / danach: „Man wirft da eigentlich den Ball rein." / „Hat der grad den Ball mitgetrunken?" |
+| Kopfstand-Gast | „*gluck* Nich schubsen! *gluck*" / im Fallen: „Ich war bei ACHTUNDVIERZIG!" |
+| Kabine im Klo | „BESETZT!" / „IMMER NOCH BESETZT!" |
+| Pärchen | „*schmatz*" / „Nicht aufhören. Da kotzt nur einer." |
+| Trommler | „Ich werd nach Stunden bezahlt." |
+| Schlussparty | „ZUGABE!" / beim fünften Mal: „Kennt der nur EIN Lied?!" / „Och nö." |
+
+| Wer | Zusätzliche Sätze |
+|---|---|
+| Malte-Torben, Vorträge | „Hafermilch ist gar keine Milch. Das macht sie so ehrlich." / „Mein Lastenrad heißt Gudrun. Gudrun hat mehr CO₂ gespart als du Gehirnzellen." / „Unterschreib hier! Gegen Becher! Und gegen dich!" / „Die Buttons sind aus Kork. Der Kork hat zugestimmt." |
+| – Kampfbeginn | „Das war jetzt NICHT achtsam!" |
+| – Vortrag über Gewalt | „Oh Gott. Ich hab zugeschlagen. Mit einem LEBENSMITTEL." / „Gewalt ist auch nur ein Plastikbecher der Seele!" / „Wir atmen jetzt beide. Ein. Und ... hörst du mir überhaupt zu?" |
+| – am Boden | „Der Lauch ... war ... bio ..." |
+| – am Lastenrad nach dem Filmriss | „... und DANN, Fistus, hab ich die Hafermilch selbst gepresst. Mit den Füßen." |
+| Runa, Parolen | „WIR SIND VIELE! HEUTE BIN ICH ALLEIN, ABER SONST SIND WIR VIELE!" / „DER KLEBER WAR SOGAR VEGAN!" / „KEIN BIER FÜR NIEMAND! AUSSER FÜR MICH, ICH HAB DURST!" |
+| – im Kampf | „KOMM HER! ICH KANN HIER NICHT WEG!" / „FINGER WEG! ICH BIN TEIL DER EINRICHTUNG!" |
+| – Megafon getroffen, am Boden | „AUTSCH! DAS IST EIN LEIHGERÄT!" / „Ich ... klebe ... weiter ..." |
+| Ralle, erwischt Fistus | „EY! LEUTE, DER ZAPFT SCHWARZ!" / „Haut ihn um, die nächste Runde geht auf mich!" |
+| – mit Lappen, am Boden | „Der Lappen ist von gestern! VON GESTERN!" / „Letzte ... Runde ..." |
+| Konstantin-Maximilian | „Papa hat dreihundert Quadratmeter. Nur Garage." / „Das Hemd ist aus Mailand! Ich bin aus Bielefeld, aber das HEMD!" |
+| Vivi Vibes | „Schreibt mal: Hose oder keine Hose?" / „Leute, der riecht auch so!" / Handy weg: „Mein Handy! ... Oh, die Zahlen! LASS ES LIEGEN!" / am Boden: „Nicht vergessen ... Glocke ... aktivieren ..." |
+| Björn | „Emotional sind wir längst Marktführer." / „Socken sind das neue Öl." / getroffen: „Ah! Direktes Feedback. Mag ich." / „Das nehm ich mit ins Meeting." / am Boden: „Von hier unten sieht man ganz andere Zielgruppen." |
+| Holger | „WO STEHST DU AUF MEINER LISTE?!" / „Nicht ins Klemmbrett! Da ist der Schichtplan drin!" / am Boden: „Ohne ... Bändchen ... ist das ... illegal ..." |
+
+### Ingo
+
+- **Durchsagen, zusätzlich:** „Ingo spielt jetzt denselben Ton. Aber anders." / „Wer jetzt aufs Klo geht, hasst Kunst." / „Ingo hört kein Klatschen. Ingo hört nur Neid." / „Ingo grüßt Ingo."
+- **Ansage auf der Bühne:** „Da ist der mit dem Lied. BUHT, LEUTE! INGO SAGT, IHR SOLLT BUHEN!"
+- **Pose:** „Ingo posiert. Bitte warten." / „Nicht ins Gesicht! Das Gesicht ist das LOGO!"
+- **Platte zurückbekommen:** „Ingo wurde von sich selbst getroffen!"
+- **Kokain, Schnaps, Pilze:** „Ingo ist jetzt SCHNELLER als sein eigener Beat!" / „Ingo schwankt nicht. Das ist der Rhythmus." / „Mama? Was machst du denn im Lautsprecher?"
+- **Pult leer:** „Wo ist Ingos Frühstück?!"
+- **Turm fällt:** „DIE WAREN GEMIETET!"
+- **Übergang in den Trip:** „Dann eben ALLES. Ingo teilt nicht. Ingo VERNEBELT."
+
+### Fistus, zusätzlich
+
+| Anlass | Sätze |
+|---|---|
+| Aus dem Container klettern | „Fünf Sterne. Gerne wieder." / „Wer hat mich denn hier weggeschmissen?" |
+| Anstellen, Prüfung bestanden | „Ich stell mich an. ICH. Stell mich AN." / „Wasser. Haha. WASSER." |
+| Klauen | „Gefunden. In deiner Hand." / „Das trinkst du nich mehr. Ich seh das." |
+| Nichts gefunden | „Nur Quittungen." |
+| Ausziehen | „Die nehm ich mit. Für später." / „Luftig, ne?" |
+| Räudiges Essen | „Da war schon einer dran. Vorkoster. Nobel." / „Schmeckt nach Schuh. Guter Schuh." |
+| Shake getrunken | „Schoko-Banane. Ich werd grad gesund. EKELHAFT." |
+| Bierpong leer | „Gewonnen." |
+| Nach dem Filmriss | „Wo bin ich, und wem gehört das?" |
+| Umarmung auf der Schlussparty | „Komm her, du Arsch!" / „Ich hab dich lieb, du Pfeife!" |
+
+### Ladebildschirm (L-MENU-08)
+
+- „Wird nachgeschenkt ..."
+- „Bitte achten Sie auf Ihre Getränke. Fistus tut es auch."
+- „Der Boden klebt aus Sicherheitsgründen."
+- „Hygienehinweis: Nein."
+- „Ihr Abend ist uns wichtig. Bitte halten Sie Ihr Glas gerade."
+- „Das Personal wird gerade beleidigt."
+- „Der Veranstalter haftet für nichts. Schon gar nicht für Fistus."
+- „Im Notfall: hinlegen, liegen bleiben, vorher Taschen leeren."
+- „Der Mann im Dixi-Klo ist Stammgast."
+- „Wasser ist aus."
+
+### Schilder und Deko
+
+Erfundene Marken: Bier „Hopfenunglück" und „Alte Plörre", Dose „Blechbüffel", Schnaps „Klarer Fall", Gin „Erbe No. 5". Echte Marken, Logos und Personen kommen nirgends vor.
+
+| Bereich | Aufschriften | Deko |
+|---|---|---|
+| Hinterhof | Container: „NUR RESTMÜLL", darunter gesprüht „UND FISTUS". Notausgang: „NUR RAUS. NIE REIN." | dampfender Gully, Ratte, die beim Hinsehen verschwindet, kaputter Einkaufswagen |
+| Eingang | „ZAPPELBUNKER", das zweite P flackert. Aushang: „HAUSREGELN: 1. Keine Flaschen. 2. Keine Waffen. 3. Kein Fistus.", daneben ein Porträt von ihm in Kinderzeichnung | roter Teppich mit Brandloch, zwei halbtote Palmen im Topf |
+| Warteschlange | „AB HIER NOCH 2 STUNDEN", am Band: „BITTE DRÄNGELN" | leere Dosen, ein einzelner Stöckelschuh |
+| Parkplatz | Aufkleber am Kombi: „MEIN ANDERES AUTO IST AUCH SCHROTT". Schild: „PARKEN NUR FÜR GÄSTE. KOTZEN NUR FÜR MITGLIEDER." | Campingstühle, Grill ohne Kohle, Anlage im Kofferraum |
+| Dixi-Klos | „KLO-MOBIL. WIR MACHEN IHR GESCHÄFT." | Papierrolle, die weit über den Platz läuft |
+| Bushaltestelle | Fahrplan: „Mo". Plakat: „DJ IBIZA INGO. EINE NACHT. SEIN LEBEN. EUER GELD." Kritzelei: „Hier wartete Ronny." | zerbrochene Scheibe, Taubenschwarm auf dem Dach |
+| Lastenrad | „DEIN BECHER HASST DICH". Unterschriftenliste mit drei Namen: Malte-Torben, noch mal Malte-Torben, Gudrun | Kiste Lauch, Wimpelkette |
+| Imbisswagen | „ZUR FETTEN GABEL". Karte: „Currywurst 4,50. Currywurst vom Boden 2,00. Pommes 3,00. Pommes, kalt 3,50. Gabel 1,00 Pfand." | Plastikwurst auf dem Dach, zuckende Röhre |
+| Garderobe | „Bin gleich wieder da (seit Donnerstag)". „FÜR GARDEROBE KEINE HAFTUNG. FÜR ALLES ANDERE AUCH NICHT." | eine Jacke mit Bierflasche in jeder Tasche |
+| Tanzfläche | – | Konfettikanone, Empore mit Umrissen, ein verlorenes Gebiss |
+| Bühne | „INGOS FEST". Klebeband an den Boxen: „INGO LINKS", „INGO RECHTS" | goldener Vorhang, Ventilator für Ingos Haare |
+| Backstage-Tür | „NUR MIT BÄNDCHEN" | Hocker, Shake |
+| Bar | Kreidetafel: „Bier 4,–. Gutes Bier: aus. Gin 12,–. Gin mit Haltung 16,–. Wasser nur unter Protest." | Trinkgeldglas mit einem Knopf darin |
+| Bierpong, Buffet | „HEUTE TURNIER. GESTERN AUCH." / „NICHT ANFASSEN. ES FASST ZURÜCK." | Fliegen über dem Buffet, ein Schinken mit Sonnenbrille |
+| Chill-Ecke | Zettel am Bärtigen: „Bitte nicht wecken. Geht auch gar nicht." | Kissen, Wasserpfeifenschlauch, Aquarium mit Bierdosen |
+| Klos | „HÄNDE WASCHEN WÄRE MAL WAS NEUES". Kritzeleien: „Wer das liest, pinkelt daneben.", „Ronny schuldet mir auch was." | nasser Boden, ein Turnschuh im Becken |
+| Raucherhof | „RAUCHEN ERLAUBT. ATMEN AUF EIGENE GEFAHR." | Heizpilz, Bierbänke, Gartenzwerg mit Joint |
+| Podest | „CONTENT" in Kreide auf dem Boden | Ringlicht, Kabelsalat |
+| Flur | Kisten: „INGO. NICHT STAPELN.", gestapelt. „EGAL (KABEL)". Pfeile: „BÜHNE", in beide Richtungen | Gaffa-Rollen, Feuerlöscher |
+| VIP-Raum | „WER FRAGT, IST KEINER". Flipchart: „SOCKEN × APP = MILLIARDEN" | weißes Sofa mit Flecken, Schale mit einzelnen Socken |
+| Ingos Garderobe | Tür: „INGO (EINZELKABINE)". Kartons: „INGO-SHIRTS, 2.000 STÜCK, UNVERKAUFT". Zettel am Spiegel: „Du bist Ingo." | Porträt 2 × 3 m, Haarspray, Selbstbräuner |
+| Lager | „SCHICHTPLAN: ALLE. IMMER." | Kistenreihen, Sackkarren, kaputte Discokugel |
+| Bühne in Zone 4 | Setliste am Boden: „1. Ingo 2. Ingo (Remix) 3. Ingo (lang)". Nebelmaschine: „NUR WASSER EINFÜLLEN!!!" Pyrotechnik: „NICHT TRETEN" | Schlagzeug, Monitorboxen, Handtuch mit Ingos Gesicht |
