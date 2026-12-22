@@ -1,3 +1,10 @@
+bilder/heulen.png logo.py
+bilder/lachen.png logo.py
+bilder/logo.png logo.py
+bilder/titel_draussen.png logo.py
+bilder/titel_drinnen.png logo.py
+bilder/titel_hinten.png logo.py
+bilder/titel_oben.png logo.py
 modelle/chef.glb figuren.py
 modelle/fistus.glb figuren.py
 modelle/gast.glb figuren.py

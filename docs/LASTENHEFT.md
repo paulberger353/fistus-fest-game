@@ -161,7 +161,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-GAST-06 | Knutschendes Pärchen im Backstage: Es klebt in jedem Raum im Weg und lässt sich durch nichts stören, weder durch Prügeleien noch durch Kotze. Es ist immer dasselbe Pärchen und unverwundbar | Muss | Ergänzung |
 | L-GAST-07 | Die Party läuft ungerührt weiter: Für umgehauene und tote Gäste kommen ständig neue durch den Eingang und steigen über die Liegenden. Besondere Figuren kommen nicht wieder | Muss | Ergänzung |
 | L-GAST-09 | Zwei Gäste schlafen: der Bärtige auf dem Sofa im Club und ein Mann im Bananenkostüm an der Bushaltestelle. Sie wachen nie auf, auch nicht auf dem brennenden Sofa, danach ist der Bärtige nur verrußt. Beide lassen sich unbemerkt beklauen | Muss | Ergänzung |
-| L-GAST-08 | Wer einen Mord direkt sieht, rennt schreiend weg. Das gilt nur für Gäste, nie für Gegner. Im Club kommt dann sofort die Security mit vier Leuten | Muss | Ergänzung |
+| L-GAST-08 | Wer einen Mord direkt sieht, rennt schreiend weg. Das gilt nur für Gäste, nie für Gegner, und nicht mitten in der großen Prügelei oder einem Bosskampf. Im Club kommt dann sofort die Security mit vier Leuten | Muss | Ergänzung |
 
 ### Gegner
 
