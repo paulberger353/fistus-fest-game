@@ -1,0 +1,86 @@
+name: Testversion
+
+# Baut die Windows-Version und legt sie als Release ab, sobald in project.godot eine neue Versionsnummer steht.
+on:
+  push:
+    branches: [main]
+    paths: [project.godot, .github/workflows/testversion.yml]
+
+permissions:
+  contents: write
+
+env:
+  GODOT: '4.8'
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      nummer: ${{ steps.lesen.outputs.nummer }}
+      neu: ${{ steps.lesen.outputs.neu }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: lesen
+        run: |
+          V="$(sed -n 's|^config/version="\(.*\)"$|\1|p' project.godot)"
+          test -n "$V"
+          echo "nummer=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "neu=nein" >> "$GITHUB_OUTPUT"; else echo "neu=ja" >> "$GITHUB_OUTPUT"; fi
+
+  windows:
+    needs: version
+    if: needs.version.outputs.neu == 'ja'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      V: ${{ needs.version.outputs.nummer }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Versionsnummer im Export prüfen
+        run: |
+          grep -qx "application/file_version=\"$V.0\"" export_presets.cfg
+          grep -qx "application/product_version=\"$V.0\"" export_presets.cfg
+
+      - name: Zwischenspeicher
+        id: speicher
+        uses: actions/cache@v6
+        with:
+          path: ~/werkzeug
+          key: godot-${{ env.GODOT }}
+
+      - name: Godot laden
+        if: steps.speicher.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/werkzeug && cd ~/werkzeug
+          G="https://github.com/godotengine/godot-builds/releases/download/$GODOT-stable"
+          curl -sSfLO "$G/Godot_v$GODOT-stable_linux.x86_64.zip" -LO "$G/Godot_v$GODOT-stable_export_templates.tpz" -LO "$G/SHA512-SUMS.txt"
+          sha512sum --ignore-missing -c SHA512-SUMS.txt
+          unzip -oq Godot_*.zip
+          unzip -ojq Godot_*.tpz templates/version.txt 'templates/windows_*_x86_64.exe' -d vorlagen
+          rm Godot_*.zip Godot_*.tpz
+
+      - name: Werkzeuge einrichten
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -yqq --no-install-recommends mesa-vulkan-drivers libvulkan1 xvfb xauth zip
+          mkdir -p ~/.local/share/godot/export_templates
+          ln -s ~/werkzeug/vorlagen ~/.local/share/godot/export_templates/$GODOT.stable
+          sudo ln -s ~/werkzeug/Godot_v$GODOT-stable_linux.x86_64 /usr/local/bin/godot
+
+      - name: Import und Tests
+        run: |
+          godot --headless --path . --import
+          godot --headless --path . -s tests/start.gd
+
+      - name: Windows-Version bauen
+        run: |
+          mkdir -p build && touch build/.gdignore
+          xvfb-run -a -s '-screen 0 1280x720x24' godot --path . --windowed --audio-driver Dummy --export-release Windows build/FistusFest.exe
+          test "$(stat -c %s build/FistusFest.exe)" -gt 50000000
+          godot --headless --path . -s quellen/lizenz.gd -- build/LIZENZEN.txt
+          zip -9j build/FistusFest.zip build/FistusFest.exe build/LIZENZEN.txt quellen/Start_ohne_Grafikkarte.bat
+
+      - name: Release anlegen
+        run: gh release create "v$V" build/FistusFest.zip --target "$GITHUB_SHA" --title "Testversion $V" --notes-file .github/testversion.md

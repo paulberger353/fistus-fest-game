@@ -35,4 +35,8 @@ inwine timeout 180 wine build/FistusFest.exe --windowed --audio-driver Dummy --r
 inwine wineserver -k; kill "$(cat build/xvfb.pid)"; ls -l build/wine.png
 godot --headless --path . -s quellen/lizenz.gd -- build/LIZENZEN.txt && zip -9j build/FistusFest.zip build/FistusFest.exe build/LIZENZEN.txt quellen/Start_ohne_Grafikkarte.bat
 ```
-**Übergabe:** ZIP, Bild und Film direkt weitergeben oder von Hand als GitHub-Release hochladen. Die EXE ist nicht signiert, Windows warnt beim ersten Start: „Weitere Informationen" → „Trotzdem ausführen".
+**Testversion veröffentlichen:** In `project.godot` (`config/version`) und `export_presets.cfg` (`file_version`, `product_version`) dieselbe neue Versionsnummer eintragen und auf `main` pushen. GitHub baut daraus die Windows-Version und legt sie mit Altershinweis als Release ab ([Ablauf](../.github/workflows/testversion.yml), [Begleittext](../.github/testversion.md)). Meilenstein 1 ist Version 0.1.0, Korrekturen dazu 0.1.1, 0.1.2 und so weiter. Tags von Hand zu pushen ist nicht nötig, sie entstehen mit dem Release.
+```bash
+gh api 'repos/paulberger353/fistus-fest-game/actions/runs?per_page=1' --jq '.workflow_runs[0] | .status, .conclusion'
+```
+Der Link bleibt immer gleich: [FistusFest.zip](https://github.com/paulberger353/fistus-fest-game/releases/latest/download/FistusFest.zip). Die EXE ist nicht signiert, Windows warnt beim ersten Start: „Weitere Informationen" → „Trotzdem ausführen".

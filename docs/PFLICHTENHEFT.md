@@ -68,7 +68,7 @@ Export-Vorlage „Windows" in `export_presets.cfg`: `x86_64`, `embed_pck=true` (
 | Wine 9 aus Ubuntu stürzt beim Start der EXE ab | Wine 11 von WineHQ, darin liefen Start, Bedienung und Beenden |
 | Wine bricht mit „free(): invalid pointer" ab | Mit leerer Umgebung starten: `env -i HOME=… PATH=… DISPLAY=…` |
 | Wine-Aufrufe hängen, obwohl das Programm fertig ist | Ausgabe in eine Datei statt in eine Pipe leiten, danach `wineserver -k` |
-| Releases lassen sich aus der Linux-Umgebung nicht anlegen (403) | ZIP direkt übergeben oder von Hand auf der GitHub-Seite als Release hochladen |
+| Releases lassen sich aus der Linux-Umgebung nicht direkt anlegen (403) | Neue Versionsnummer auf `main` pushen, GitHub baut die Windows-Version und legt das Release selbst an, siehe [ENTWICKLUNG.md](ENTWICKLUNG.md) |
 | Bilder aus `build/` und `docs/` werden importiert und landen in der EXE | Leere Datei `.gdignore` im jeweiligen Ordner |
 | Farben brennen mit ACES-Tonemapping zu Weiß aus | Filmic verwenden, Lichtstärken niedrig halten |
 | Godot entfernt die Endung `_loop` aus Animationsnamen und schaltet dafür die Schleife ein | Clips ohne diese Endung ansprechen (`dance` statt `dance_loop`) |
