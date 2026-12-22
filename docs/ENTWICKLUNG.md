@@ -23,11 +23,11 @@ Im Projektordner: Import (nach jedem Klonen), Tests, Bild, Film (etwa 2 Minuten)
 ```bash
 godot --headless --path . --import && godot --headless --path . -s tests/start.gd
 mkdir -p build && touch build/.gdignore; mitbild() { xvfb-run -a -s '-screen 0 1920x1080x24' godot --path . --windowed --audio-driver Dummy "$@"; }
-mitbild --resolution 1920x1080 -- --foto="$PWD/build/bild.png"
+mitbild --resolution 1536x864 -- --foto="$PWD/build/bild.png" --ansicht=titel
 mitbild --write-movie build/film.avi --fixed-fps 24 && ffmpeg -v error -y -i build/film.avi -pix_fmt yuv420p build/film.mp4
 mitbild --export-release Windows build/FistusFest.exe
 ```
-Musik, Töne und Bildvergleich brauchen Python mit NumPy und Pillow (`python3 -c "import numpy, PIL" || python3 -m pip install --break-system-packages numpy pillow`). Vergleich mit einer Vorlage: `python3 quellen/vergleich.py build/bild.png docs/referenz/bild1_rot.png build/vergleich.png titel`
+Musik, Töne und Bildvergleich brauchen Python mit NumPy und Pillow (`python3 -c "import numpy, PIL" || python3 -m pip install --break-system-packages numpy pillow`). Vergleich mit einer Vorlage: `python3 quellen/vergleich.py build/bild.png docs/referenz/bild1_rot.png build/vergleich.png titel`. Es endet mit Code 1, solange ein Messwert das Ziel verfehlt. Weitere Angaben hinter `--` stehen im Pflichtenheft, Kapitel 2.
 
 Windows-Build prüfen und packen. Modelle neu erzeugen: `~/werkzeug/blender/blender -b --python-exit-code 1 -P quellen/figuren.py -- modelle`, Gegenstände mit `quellen/requisiten.py -- modelle/requisiten.glb`
 ```bash
@@ -37,7 +37,7 @@ inwine timeout 180 wine build/FistusFest.exe --windowed --audio-driver Dummy --r
 inwine wineserver -k; kill "$(cat build/xvfb.pid)"; ls -l build/wine.png
 godot --headless --path . -s quellen/lizenz.gd -- build/LIZENZEN.txt && zip -9j build/FistusFest.zip build/FistusFest.exe build/LIZENZEN.txt quellen/Start_ohne_Grafikkarte.bat
 ```
-**Testversion veröffentlichen:** In `project.godot` (`config/version`) und `export_presets.cfg` (`file_version`, `product_version`) dieselbe neue Versionsnummer eintragen und auf `main` pushen. GitHub baut daraus die Windows-Version und legt sie mit Altershinweis als Release ab ([Ablauf](../.github/workflows/testversion.yml), [Begleittext](../.github/testversion.md)). Meilenstein 1 ist Version 0.1.0, Korrekturen dazu 0.1.1, 0.1.2 und so weiter. Tags von Hand zu pushen ist nicht nötig, sie entstehen mit dem Release.
+**Testversion veröffentlichen:** In `project.godot` (`config/version`) und `export_presets.cfg` (`file_version`, `product_version`) dieselbe neue Versionsnummer eintragen, dort mit angehängtem `.0`, und auf `main` pushen. GitHub baut daraus die Windows-Version und legt sie mit Altershinweis als Release ab ([Ablauf](../.github/workflows/testversion.yml), [Begleittext](../.github/testversion.md)). Meilenstein 1 ist Version 0.1.0, Korrekturen dazu 0.1.1, 0.1.2 und so weiter. Tags von Hand zu pushen ist nicht nötig, sie entstehen mit dem Release.
 ```bash
 gh api 'repos/paulberger353/fistus-fest-game/actions/runs?per_page=1' --jq '.workflow_runs[0] | .status, .conclusion'
 ```
