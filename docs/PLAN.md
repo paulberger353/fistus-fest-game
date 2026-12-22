@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | Grundgerüst, Motivation, Draußen, Klauen, Substanzen, Freischaltungen | festgelegt |
 | 2 | Restliche Spieldetails (offene Punkte unten) | offen |
-| 3 | Engine-Wahl mit Mini-Projekt, Einrichtung, Weg zum Windows-Build | offen |
+| 3 | Engine-Wahl mit Mini-Projekt, Einrichtung, Weg zum Windows-Build | festgelegt: Godot 4.8 |
 | 4 | Pflichtenheft, Meilensteine, Prüfung, Freigabe | offen |
 
 Punkt 2 und 3 sind unabhängig voneinander.
@@ -22,4 +22,4 @@ Punkt 2 und 3 sind unabhängig voneinander.
 
 ## Nächster Schritt
 
-Offene Punkte klären und ins Lastenheft übernehmen, parallel die Engine festlegen.
+Offene Punkte klären und ins Lastenheft übernehmen. Die Technik steht im [Pflichtenheft](PFLICHTENHEFT.md), die Einrichtung in [ENTWICKLUNG.md](ENTWICKLUNG.md).
