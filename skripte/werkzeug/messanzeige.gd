@@ -46,7 +46,7 @@ func _process(_delta: float) -> void:
 		RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_driver_name(),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), hinweis,
 		"\nKeine Grafikkarte gefunden: vereinfachte Testdarstellung" if stufe == "test" else ""]
-	if Aufruf.hat("messen") and jetzt - _start > 15_000_000:
+	if Aufruf.hat("messen") and jetzt - _start > 20_000_000:
 		print("MESSUNG %s: erstes Bild nach %.1f s, Schnitt %.1f, schwächste 1 %% %.1f Bilder/s" % [stufe, _start / 1e6, w.schnitt, w.schwach])
 		get_tree().quit()
 

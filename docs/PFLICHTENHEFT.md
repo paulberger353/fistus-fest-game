@@ -1,6 +1,6 @@
 # Pflichtenheft „Fistus Fest"
 
-Hier steht, wie das Spiel umgesetzt wird. Was es können soll, steht im [Lastenheft](LASTENHEFT.md), die Einrichtung in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Reihenfolge in [PLAN.md](PLAN.md). Stand der Angaben: 22.12.2026. **[Unbelegt]** markiert Aussagen ohne belastbare Quelle.
+Hier steht, wie das Spiel umgesetzt wird. Was es können soll, steht im [Lastenheft](LASTENHEFT.md), die Einrichtung in [ENTWICKLUNG.md](ENTWICKLUNG.md), die Reihenfolge in [PLAN.md](PLAN.md). Stand der Angaben: 22.12.2026. Wo „nicht belegt" steht, fehlt eine belastbare Quelle.
 
 | Kapitel | Inhalt |
 |---|---|
@@ -39,6 +39,12 @@ Verweise wie L-ZONE-06 meinen das Lastenheft. Widersprechen sich beide Dokumente
 Ein von Hand angelegtes Projekt bekommt sonst die alte Physik, deshalb stehen diese Werte ausdrücklich in `project.godot`:
 
 ```
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [physics]
 3d/physics_engine="Jolt Physics"
 
@@ -46,6 +52,8 @@ Ein von Hand angelegtes Projekt bekommt sonst die alte Physik, deshalb stehen di
 renderer/rendering_method="forward_plus"
 rendering_device/driver.windows="vulkan"
 ```
+
+**Anzeige:** Alles ist für 1920 × 1080 gezeichnet und wächst mit dem Fenster. Auf breiteren oder höheren Monitoren kommt Bild dazu, schwarze Balken gibt es nicht (geprüft mit 2:1 und 4:3).
 
 Vulkan statt Direct3D 12, weil sich unter Linux nur Vulkan testen und vorbereiten lässt. Schlägt Vulkan fehl, wechselt Godot von selbst auf Direct3D 12. Das hat auf einer Windows-VM funktioniert. Ein Vergleich beider Treiber auf dem Test-PC steht noch aus (Start mit `--rendering-driver d3d12`).
 
@@ -57,17 +65,20 @@ Export-Vorlage „Windows" in `export_presets.cfg`: `x86_64`, `embed_pck=true` (
 - **Knochennamen** folgen Godots Humanoid-Profil (`Hips`, `Spine`, `LeftUpperArm` …). Damit lassen sich Clips aus drei freien Paketen auf eigene Figuren übertragen. 29 Clips auf drei verschieden gebauten Figuren sehen richtig aus (Kapitel 23).
 - **Menschenmenge** als MultiMesh, das Hüpfen und die Hemdfarbe macht ein Shader. Echte Skelette bekommen nur Figuren, mit denen Fistus zu tun hat.
 - **First Person** nutzt die normale Fistus-Figur. In der Probeszene werden Kopf und Hals auf nahezu null skaliert. Im Spiel ist der Kopf ein eigenes Netz auf Ebene 2, die Ich-Kamera blendet nur diese Ebene aus (`cull_mask`). So sehen Spiegel, Szenen und Fotos immer den ganzen Fistus.
-- **Massenschlägerei** (L-CLUB-06): Nur etwa 25 Figuren nahe an Fistus prügeln mit echtem Skelett, der Rest läuft als MultiMesh mit vorberechneten Prügel-Bewegungen. Noch nicht erprobt.
+- **Massenschlägerei** (L-CLUB-06): Nur Figuren nahe an Fistus prügeln mit echtem Skelett. Der Rest ist ein MultiMesh, dessen Netz alle 0,15–0,25 s zwischen vier Haltungen wechselt (`MultiMesh.mesh`). Orte und Farben bleiben dabei erhalten (geprüft), die ganze Schlägerei ist noch nicht erprobt.
 - **Spiegel** (L-DARST-01, L-CLUB-11): Godot hat keinen fertigen Spiegel. Eine zweite Kamera rendert nur den kleinen Raum davor in eine Textur, und nur solange der Spiegel sichtbar ist. Noch nicht erprobt.
 - **Laser** sind leuchtende Geometrie, keine Lichter. Bewegte Lichter ziehen im volumetrischen Nebel Schlieren.
 - **Sichteffekte** zuerst als Bildschirm-Shader, `CompositorEffect` ist noch als experimentell markiert.
 - **Zeitlupe:** `Engine.time_scale` ändert den Ton nicht, dafür `AudioServer.playback_speed_scale` mitführen.
 - **Geräusche** wie Schläge lassen sich mit wenigen Zeilen Python als WAV erzeugen.
+- **Hemdfarben:** Flächen mit Alpha 0 in der Vertexfarbe gelten im Shader als Hemd und bekommen die Farbe der Figur, malgenommen mit der eigenen Helligkeit. Blender gibt den Alpha-Wert mit aus. Einzelfiguren bekommen die Farbe als `instance uniform`, die Menge über `INSTANCE_CUSTOM`. Beides läuft in Forward+ und OpenGL (geprüft).
+- **Schrift in der Welt:** Kurze Aufschriften sind `TextMesh`, also Geometrie, flach etwa 250 Dreiecke je Wort. Lange Texte auf Papier und Tafeln sind `Label3D` mit `shaded = true`.
+- **Programmsymbol:** Eine ICO-Datei unter `application/icon` in `export_presets.cfg` landet auch beim Export unter Linux in der EXE (geprüft).
 
 ### Noch nicht geprüft
 
 - Bildrate, Treibervergleich und Ton auf einem PC mit Grafikkarte: ab Meilenstein 1 bei jeder Testversion
-- GodotSteam mit Godot 4.8, Spiegel, Massenschlägerei
+- Spiegel, Massenschlägerei
 
 ### Was nicht klappte, und die Lösung
 
@@ -110,10 +121,10 @@ skripte/      Spiellogik (.gd), je Thema ein Unterordner
 shader/       Figuren, Menge, Leuchten, Sichteffekte
 modelle/      erzeugte GLB-Dateien
 ton/  musik/  Geräusche und Lieder, Stimmen in ton/stimme/
-bilder/       Logo, Zonentitel, Schilder, Plakate
+bilder/       Logo, Zonentitel, Titelbild, Programmsymbol
 schrift/      Schriften mit OFL.txt
 quellen/      Skripte für Modelle, Bewegungen, Ton, Stimmen, Musik, Logo, Bildvergleich, Abnahmeliste und Lizenztext (Kapitel 23), Startdatei für PCs ohne Grafikkarte
-tests/        start.gd und test_*.gd
+tests/        start.gd, test_*.gd und fotos.cfg (Standpunkte für Bilder)
 docs/         Dokumente, ASSETS.md listet fremde Dateien
 build/        Exporte, nicht in Git
 ```
@@ -136,14 +147,28 @@ build/        Exporte, nicht in Git
 - In Git gehören auch `*.import`- und `*.uid`-Dateien. Ausgeschlossen sind `.godot/` und `build/`.
 - GLB- und WAV-Dateien liegen fertig im Repository. Blender braucht nur, wer Modelle ändert.
 - **Tests:** `tests/start.gd` führt in jeder `tests/test_*.gd` alle Methoden aus, die mit `test_` beginnen. Es beendet sich mit Code 1, sobald eine Prüfung fehlschlägt, ein Skript nicht lädt oder ein Test nichts prüft. Jede neue Spielregel bekommt einen Test.
-- **Sichtprüfung:** Szenen nehmen `-- --foto=<pfad>` an, speichern ein Bild und beenden sich. Über den Obergrenzen aus Kapitel 3 endet der Aufruf mit Code 1. Mit `--write-movie` entsteht ein Film mit Ton, der unabhängig von der Rechenzeit flüssig läuft.
+- **Sichtprüfung:** `-- --foto=<pfad>` speichert ein Bild und beendet das Spiel. Über den Obergrenzen aus Kapitel 3 endet der Aufruf mit Code 1. Mit `--write-movie` entsteht ein Film mit Ton, der unabhängig von der Rechenzeit flüssig läuft. Weitere Angaben stehen in der Tabelle unten.
 - Protokolle unter Windows: `%APPDATA%\Godot\app_userdata\<Projektname>\logs\godot.log`
+
+**Angaben beim Start,** hinter einem einzelnen `--`. Zuständig ist `Aufruf`. Was es noch nicht gibt, baut der Meilenstein, der es zuerst braucht.
+
+| Angabe | Wirkung |
+|---|---|
+| `--szene=<name>` | lädt direkt `titel`, `menue`, `zone1` bis `zone4` oder eine Szene mit ihrem Namen aus Kapitel 16 |
+| `--ort=<name>` | fester Standpunkt aus `tests/fotos.cfg`: Szene, Kameraort, Blickziel. Jede Zone hat eine Übersicht von oben, die vollste Stelle und je Bereich aus Kapitel 14 eine Ansicht in Augenhöhe |
+| `--zeit=<sekunden>` | spult die Szene bis dorthin vor |
+| `--pegel=<prozent>`, `--wahn=<1 bis 4>` | Zustand von Fistus |
+| `--bogen=<name>` | Kontaktbogen, alles nebeneinander in gleichem Licht und beschriftet: `fistus` (vier Stufen), `krawatte`, `gaeste`, `figuren`, `kleidung`, `schilder` |
+| `--ansicht=ego`, `--ansicht=titel` | nur Probeszene, gibt es schon |
+| `--stufe=<name>` | Grafikstufe, gibt es schon |
+| `--messen` | misst 20 s lang die Bildrate, gibt es schon |
+| `--selbstlauf`, `--weg=<name>` | Testspieler, siehe oben und Kapitel 25 |
 
 ## 3. Leistungsziele
 
 **Ziel:** 60 Bilder pro Sekunde in 1920 × 1080 bei mittleren Einstellungen auf einer GTX 1060 (L-TECH-03). Spielspaß und einfache Entwicklung gehen vor Feinschliff.
 
-Ohne Grafikkarte gelten Ersatzwerte. Es sind Richtwerte **[Unbelegt]**, die mit Messungen auf dem Test-PC angepasst werden.
+Ohne Grafikkarte gelten Ersatzwerte. Es sind geschätzte Richtwerte, die mit Messungen auf dem Test-PC angepasst werden.
 
 | Wert je Bild, Stufe Mittel | Probeszene | Obergrenze |
 |---|---|---|
@@ -154,7 +179,7 @@ Ohne Grafikkarte gelten Ersatzwerte. Es sind Richtwerte **[Unbelegt]**, die mit 
 | Figuren mit bewegtem Skelett | 6 | 25 |
 | Lichter mit Schatten im Bild | 4 | 6 |
 
-Figuren außerhalb des Bilds halten ihre Animation an (`AnimationPlayer.active`), sie laufen und denken aber weiter. So bleibt es auch dort bei höchstens 25, wo mehr Figuren stehen.
+**Skelette verteilen:** Je Bild werden höchstens 25 Skelette neu berechnet, auch wo mehr Figuren stehen. Dafür laufen alle Animationen von Hand (`callback_mode_process = ANIMATION_CALLBACK_MODE_PROCESS_MANUAL`), ein Verteiler ruft `advance()` auf. Jedes Bild dran sind Gegner im Kampf und Figuren mit Sprechblase oder in einer Szene, dann die nächsten. Die übrigen im Bild wechseln sich ab und holen dabei die verstrichene Zeit nach, sie frieren also nicht ein. Außerhalb des Bilds rechnet kein Skelett, die Figuren laufen und denken aber weiter.
 
 ### Messweg
 
@@ -164,18 +189,20 @@ Figuren außerhalb des Bilds halten ihre Animation an (`AnimationPlayer.active`)
 
 ### Mindestanforderung
 
-**Eine kleine Grafikkarte ist Voraussetzung**, Richtwert GTX 1050 oder RX 460. Das ist die Klasse, die Godot für Forward+ empfiehlt ([Quelle](https://docs.godotengine.org/en/4.8/about/system_requirements.html)). Eingebaute Grafik wie Intel UHD wird nicht zugesagt. Ob die Stufe Niedrig auf einer GTX 1050 flüssig läuft, ist noch nicht gemessen **[Unbelegt]**.
+**Eine kleine Grafikkarte ist Voraussetzung**, Richtwert GTX 1050 oder RX 460. Das ist die Klasse, die Godot für Forward+ empfiehlt ([Quelle](https://docs.godotengine.org/en/4.8/about/system_requirements.html)). Eingebaute Grafik wie Intel UHD wird nicht zugesagt. Ob die Stufe Niedrig auf einer GTX 1050 flüssig läuft, ist noch nicht gemessen.
 
 ### Grafikstufen
 
 Die Werte stehen in `skripte/grafik/grafikstufe.gd`.
 
-| Stufe | Nebel, SSAO | Glow | Schatten | Menge | Renderauflösung | MSAA |
-|---|---|---|---|---|---|---|
-| Niedrig (L-TECH-04) | aus | an | nur Hauptlicht | halb | 75 %, mit FSR scharf gerechnet | 2× |
-| Mittel | an | an | alle | voll | 100 % | 2× |
-| Hoch | an, feinerer Nebel | an | alle | voll | 100 % | 4× |
-| Test, nur ohne Grafikkarte | aus | aus | keine | ein Drittel | 40 % | aus |
+| Stufe | Nebel, SSAO | Glow | Schatten | Menge | Renderauflösung | MSAA | SSR | Wandspiegel |
+|---|---|---|---|---|---|---|---|---|
+| Niedrig (L-TECH-04) | aus | an | nur Hauptlicht | halb | 75 %, mit FSR scharf gerechnet | 2× | aus | ¼ |
+| Mittel | an | an | alle | voll | 100 % | 2× | aus | ½ |
+| Hoch | an, feinerer Nebel | an | alle | voll | 100 % | 4× | an | ½ |
+| Test, nur ohne Grafikkarte | aus | aus | keine | ein Drittel | 40 % | aus | aus | ¼ |
+
+SSR sind Spiegelungen auf nassem Boden (`ssr_enabled`). Beim Wandspiegel steht seine Auflösung im Verhältnis zum Bild (Kapitel 13). Beide Spalten kommen mit den Dingen, die sie brauchen.
 
 ### Wo was geprüft wird
 
@@ -241,7 +268,7 @@ Alle Hauptfiguren und Gegenstände im Stil der Referenzbilder, First-Person-Arme
 
 - Upload per `steamcmd`, auch unter Linux ([Quelle](https://partner.steamgames.com/doc/sdk/uploading)). Zugangsdaten und `config.vdf` bleiben außerhalb des Repositorys.
 - Das Steamworks SDK gehört nicht ins öffentliche Repository, nur Dateien aus `redistributable_bin` dürfen mit dem Spiel verteilt werden ([Vertrag](https://partner.steamgames.com/documentation/sdk_access_agreement)). `steam_appid.txt` nicht mitliefern ([Quelle](https://partner.steamgames.com/doc/sdk/api)).
-- Anbindung über [GodotSteam](https://godotengine.org/asset-library/asset/2445) (MIT). Der Anbieter Codeberg lässt den Abruf per Kommandozeile nicht zu, daher im Browser laden. Betrieb mit Godot 4.8: [Unbelegt]. Alle Steam-Aufrufe laufen über ein eigenes Skript, damit das Spiel ohne Steam startet.
+- **Version 1 kommt ohne Steam-Schnittstelle aus.** Pflicht ist sie nicht ([Quelle](https://partner.steamgames.com/doc/sdk/api)), das Overlay hängt sich von selbst in jedes über Steam gestartete Spiel ([Quelle](https://partner.steamgames.com/doc/features/overlay)), und Errungenschaften oder Bestenlisten sind nicht geplant. So läuft dieselbe EXE mit und ohne Steam. Kommen später Errungenschaften dazu, ist [GodotSteam](https://godotengine.org/asset-library/asset/2445) (MIT) der erste Kandidat, sein Betrieb mit Godot 4.8 ist nicht belegt.
 - Die Prüfung verlangt: kein Absturz beim Start, Beenden über ein Menü, alle beworbenen Funktionen und Sprachen vorhanden, vorher 5 Minuten über Steam gespielt, mindestens ein Trailer mit Spielszenen ([Quelle](https://partner.steamgames.com/doc/store/review_process)).
 - Spielstände über Auto-Cloud ohne Programmierung ([Quelle](https://partner.steamgames.com/doc/features/cloud)). Grafikeinstellungen deshalb in einer eigenen Datei speichern.
 
@@ -261,7 +288,7 @@ Alle Hauptfiguren und Gegenstände im Stil der Referenzbilder, First-Person-Arme
 
 Quellen: [Shop](https://partner.steamgames.com/doc/store/assets/standard), [Bibliothek](https://partner.steamgames.com/doc/store/assets/libraryassets). Dazu kommen Icons mit 184 × 184 (JPG) und 256 × 256 (ICO oder PNG).
 
-Capsules müssen für PG-13 geeignet sein, etwa ab 13 Jahren, und zeigen außer dem Spielnamen keinen Text ([Regeln](https://partner.steamgames.com/doc/store/assets/rules)). Bild 1 mit Bong, Pulver und Pillen eignet sich so voraussichtlich nicht. Dafür ist eine zweite Fassung ohne Drogen und Blut nötig. Auch Namen und Icons der Errungenschaften müssen für alle Altersgruppen taugen ([Quelle](https://partner.steamgames.com/doc/features/achievements)).
+Capsules müssen für PG-13 geeignet sein, etwa ab 13 Jahren, und zeigen außer dem Spielnamen keinen Text ([Regeln](https://partner.steamgames.com/doc/store/assets/rules)). Bild 1 mit Bong, Pulver und Pillen eignet sich so voraussichtlich nicht. Dafür ist eine zweite Fassung ohne Drogen und Blut nötig (L-TECH-07). Sie entsteht aus der Titelszene (Kapitel 21): Drogen und Blut ausblenden, für jede Bildgröße mit passendem Ausschnitt neu rendern, Logo getrennt darüberlegen. Bild 1 selbst hat nur 1536 × 864 Pixel und reicht für die großen Formate nicht. Auch Namen und Icons der Errungenschaften müssen für alle Altersgruppen taugen ([Quelle](https://partner.steamgames.com/doc/features/achievements)).
 
 ### Altersangaben und Inhalte
 
@@ -269,7 +296,7 @@ Capsules müssen für PG-13 geeignet sein, etwa ab 13 Jahren, und zeigen außer 
 - **Deutschland:** Ohne Einstufung zeigt Steam das Spiel hier nicht an. Steams eigene Einstufung über den Fragebogen genügt, eine USK-Prüfung ist nicht nötig. Der Verkauf ist trotzdem nicht garantiert ([Quelle](https://partner.steamgames.com/doc/gettingstarted/contentsurvey/germany)).
 - **Größtes Risiko ist L-SUBST-02:** Drogen machen stärker. Die [USK-Leitkriterien](https://usk.de/wp-content/uploads/2019/06/USK-Leitkriterien-2024-EN.pdf) bewerten Drogen als Leistungssteigerung kritisch. Indiziert werden kann, wer positive Wirkungen herausstellt und Folgen ausblendet ([BzKJ](https://www.bzkj.de/bzkj/indizierung/was-wird-indiziert/weitere-anerkannte-gruende)). Die Nachteile aus dem Lastenheft müssen deshalb deutlich spürbar sein.
 - **Australien** verweigert die Freigabe bei illegalen Drogen, die mit Belohnungen verbunden sind ([Richtlinie](https://legislation.gov.au/F2023L01424/asmade/2023-10-27/text/original/pdf)). Vor der Veröffentlichung klären, ob dort verkauft wird.
-- **Öffentliche Testversionen:** Wer Spiele online anbietet, muss auf eine Alterseinstufung und die Gründe hinweisen ([§ 5c JMStV](https://www.gesetze-bayern.de/Content/Document/JMStV-5c)). Sobald Testversionen Drogen oder Blut zeigen, gehört der Hinweis in den Begleittext. Ob die Pflicht für ein Hobbyprojekt voll greift: [Unbelegt].
+- **Öffentliche Testversionen:** Wer Spiele online anbietet, muss auf eine Alterseinstufung und die Gründe hinweisen ([§ 5c JMStV](https://www.gesetze-bayern.de/Content/Document/JMStV-5c)). Sobald Testversionen Drogen oder Blut zeigen, gehört der Hinweis in den Begleittext. Ob die Pflicht für ein Hobbyprojekt voll greift, ist nicht belegt.
 
 ## 6. Werte und Texte
 
@@ -627,6 +654,22 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 | Gepackten werfen | 30 für ihn und jeden Getroffenen | 7 m | 0,6 s | | nein |
 | Raserei | 14, Bosse halb | 2,2 m ringsum | 3 Treffer je Sekunde | siehe unten | nein |
 
+**Bewegung und Treffermoment:** Jeder Angriff spielt seinen Clip aus Kapitel 23, gestaucht auf die Dauer in der Tabelle. Getroffen wird in dem Moment, in dem Faust, Fuß oder Klinge am weitesten vorn ist. Er ist an den Clips gemessen und steht als Anteil der Länge in `kampf.cfg`.
+
+| Angriff | Clip | Trifft bei |
+|---|---|---|
+| Leichter Schlag, links und rechts | `schlag_links`, `schlag_rechts` | 23 %, 29 % |
+| Schwerer Schlag | `haken` | 63 % |
+| Kopfnuss, Raserei | `kopfnuss`, `raserei` (selbst gebaut) | nach dem Clip |
+| Tritt | `tritt` | 40 % |
+| Flasche, Dose, Becher als Schlag | `hieb_links` | 61 % |
+| Messer | `stich` | 47 % |
+| Wurf mit links | `werfen_links` | 28 % |
+| Gepackten schwingen oder werfen | `schwinger` | 42 % |
+| Gegner mit Ständer oder Schlagstock / mit Kabeltrommel oder Platte | `staender` / `werfen` | 56 %, 28 % |
+
+- **Ausholen** zum schweren Schlag spielt den Clip in 0,35 s bis 15 Prozentpunkte vor den Treffer und hält dort an. Loslassen spielt den Rest.
+- **Gegner:** Der Teil bis zum Treffer wird auf die Länge der Ansage gestreckt, der Rest läuft in normalem Tempo.
 - **Schwerer Schlag mit Flasche:** Schaden ×1,4, sonst wie der leichte. Vor FLASCHENPOST schlägt Fistus mit einer Sache in der Hand immer nur mit der rechten Faust zu, das gilt auch für Dosen und Becher.
 - **Flasche (L-KAMPF-09):** Nur Treffer zählen. Nach dem ersten fehlt der Boden, nach dem zweiten bleibt ein kurzer Zackenrand am Hals, nach dem dritten zerfällt sie. Aus einer vollen Flasche spritzt beim ersten Schlag der Inhalt, er ist dann verloren.
 - **Messer:** Q zieht es und sticht sofort zu, 3 s nach dem letzten Stich steckt es wieder im Hosenbund. Die rechte Faust schlägt solange normal weiter und tötet nicht.
@@ -2106,23 +2149,38 @@ sha256sum *.zip | cut -c1-16; git -C kaykit rev-parse --short HEAD; git -C kenne
 
 ### Bewegungen
 
-`quellen/uebertragen.py` überträgt Clips aus allen drei Paketen auf das eigene Skelett. Ausprobiert mit 29 Clips auf drei verschieden gebauten Figuren.
+`quellen/uebertragen.py` überträgt Clips aus allen drei Paketen auf das eigene Skelett. Ausprobiert mit allen 53 Clips unten und auf drei verschieden gebauten Figuren.
 
 - **Eine gemeinsame Bibliothek für alle Figuren:** Beim Laden werden die Spurpfade auf `Skeleton3D:<Knochen>` gekürzt. Jede Figur bekommt dafür einen zweiten `AnimationPlayer`, dessen `root_node` der Knoten über dem Skelett ist. `Skeleton3D.motion_scale` gleicht die Beinlänge aus (eigene Hüfthöhe geteilt durch die von Fistus).
-- Übergänge blenden in 0,12 s über. Die Namen gelten auch im Code:
+- Übergänge blenden in 0,12 s über.
+- `ausweichen_links` und `ausweichen_rechts` bringen 1,2 m eigenen Weg mit. Er wird beim Laden aus der Hüfte entfernt, den Weg macht der Code.
 
-| Paket | Bewegung = Clip |
-|---|---|
-| 1 | stehen = Idle_Loop, gehen = Walk_Loop, stolzieren = Walk_Formal_Loop, laufen = Jog_Fwd_Loop, rennen = Sprint_Loop, plaudern = Idle_Talking_Loop, tanzen_1 = Dance_Loop, sitzen = Sitting_Idle_Loop, sitzen_reden = Sitting_Talking_Loop, schlag_links = Punch_Jab, schlag_rechts = Punch_Cross, staender = Sword_Attack, treffer_brust = Hit_Chest, treffer_kopf = Hit_Head, umfallen_1 = Death01, aufheben = PickUp_Table, benutzen = Interact, schieben = Push_Loop, ducken = Crouch_Idle_Loop, knien = Fixing_Kneeling |
-| 2 | trinken = Consume, arme_verschraenkt = Idle_FoldArms_Loop, telefon = Idle_TalkingPhone_Loop, kopfschuetteln = Idle_No_Loop, nicken = Yes, anlehnen = Idle_Rail_Loop, rufen = Idle_Rail_Call, haken = Melee_Hook, rueckstoss = Hit_Knockback, werfen = OverhandThrow, torkeln = Zombie_Walk_Fwd_Loop, benommen = Zombie_Idle_Loop, tragen = Walk_Carry_Loop, aufstehen_1 = LayToIdle |
-| 3 | tritt = Unarmed_Melee_Attack_Kick, stich = 1H_Melee_Attack_Stab, hieb = 1H_Melee_Attack_Chop, schwinger = 2H_Melee_Attack_Slice, rundumschlag = 2H_Melee_Attack_Spin, jubeln = Cheer, umfallen_2 = Death_A, umfallen_3 = Death_B, liegen = Lie_Idle, aufstehen_2 = Lie_StandUp, aufheben_boden = PickUp |
+Alle Clips auf einmal übertragen, im Projektordner, etwa 15 s. Links steht der Name im Paket, rechts der Name im Spiel. Die Endung `_loop` schaltet beim Import die Schleife ein und fällt dabei weg, im Code heißt der Clip also `stehen`. `+spiegel` vertauscht links und rechts, damit Flasche und Würfe aus der linken Hand kommen.
 
-**Selbst gebaut** in `quellen/figuren.py`, je 3 bis 6 Posen:
+```bash
+x() { ~/werkzeug/blender/blender -b --python-exit-code 1 -P quellen/uebertragen.py -- "$1" modelle/fistus.glb "modelle/bewegung_$2.glb" "${@:3}"; }
+x "build/extern/ual1/Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb" 1 \
+  Idle_Loop=stehen_loop Walk_Loop=gehen_loop Walk_Formal_Loop=stolzieren_loop Jog_Fwd_Loop=laufen_loop Sprint_Loop=rennen_loop \
+  Idle_Talking_Loop=plaudern_loop Dance_Loop=tanzen_1_loop Sitting_Idle_Loop=sitzen_loop Sitting_Talking_Loop=sitzen_reden_loop \
+  Punch_Jab=schlag_links Punch_Cross=schlag_rechts Sword_Attack=staender Hit_Chest=treffer_brust Hit_Head=treffer_kopf Death01=umfallen_1 \
+  PickUp_Table=aufheben Interact=benutzen Push_Loop=schieben_loop Crouch_Idle_Loop=ducken_loop Fixing_Kneeling=knien Roll=purzeln
+x build/extern/ual2/UAL2_Standard.glb 2 \
+  Consume=trinken Idle_FoldArms_Loop=arme_verschraenkt_loop Idle_TalkingPhone_Loop=telefon_loop Idle_No_Loop=kopfschuetteln_loop Yes=nicken \
+  Idle_Rail_Loop=anlehnen_loop Idle_Rail_Call=rufen Melee_Hook=haken Hit_Knockback=rueckstoss OverhandThrow=werfen OverhandThrow=werfen_links+spiegel \
+  Zombie_Walk_Fwd_Loop=torkeln_loop Zombie_Idle_Loop=benommen_loop Walk_Carry_Loop=tragen_loop LayToIdle=aufstehen_1 ClimbUp_1m=klettern
+x build/extern/kaykit/addons/kaykit_character_pack_adventures/Characters/gltf/Barbarian.glb 3 \
+  Unarmed_Melee_Attack_Kick=tritt 1H_Melee_Attack_Stab=stich 1H_Melee_Attack_Chop=hieb 1H_Melee_Attack_Chop=hieb_links+spiegel \
+  2H_Melee_Attack_Slice=schwinger 2H_Melee_Attack_Spin=rundumschlag Cheer=jubeln_loop Death_A=umfallen_2 Death_B=umfallen_3 \
+  Lie_Idle=liegen_loop Lie_StandUp=aufstehen_2 PickUp=aufheben_boden Dodge_Left=ausweichen_links Dodge_Right=ausweichen_rechts \
+  Sit_Floor_Idle=boden_sitzen_loop Lie_Down=hinlegen
+```
+
+**Selbst gebaut** in `quellen/figuren.py`, je 3 bis 6 Posen, gesammelt in `modelle/bewegung_4.glb`. Ruhe, Schlag, Umfallen und Drohen aus der Probeszene entfallen mit ihr.
 
 | Wer | Bewegungen |
 |---|---|
-| Fistus | kopfnuss, rauchen, pinkeln, kotzen, zittern, krampf, trippeln, ausweichen, taschengriff (5), raserei, groelen, schnorren, beleidigen, zapfen, liegen_sofa, cancan, umarmen, geworfen, am_bein_gezogen |
-| Gäste und alle anderen | panik, petzen, angeekelt, tanzen_2, tanzen_3, schlafen, kopfstand, regenschirm, rasensprenger, luftballon, polonaise, geschunkelt (für Tote), knutschen, filmen, ohrfeige, erschrecken, vortrag, klemmbrett |
+| Fistus | faeuste_hoch (nur Arme, Kapitel 7), titelpose, kopfnuss, raserei, rauchen, pinkeln, kotzen, zittern, krampf, trippeln, taschengriff (5), groelen, schnorren, beleidigen, zapfen, liegen_sofa, cancan, umarmen, am_bein_gezogen, dazu acht Aufwach-Posen (Kapitel 9) und vier Niederlagen (Kapitel 16) |
+| Gäste und alle anderen | panik, petzen, angeekelt, auslachen, huepfen, tanzen_2, tanzen_3, schlafen, kopfstand, regenschirm, rasensprenger, luftballon, getragen_werden, polonaise, geschunkelt (für Tote), knutschen, filmen, ohrfeige, erschrecken, vortrag, klemmbrett, trommeln |
 | Bosse | bein_klammern, huckepack_oben, huckepack_unten, blind_rennen, streiten, griff_und_wurf, glatze_blenden, shirt_reissen, schluchzen, unterm_arm_tragen, auflegen, pose, platte_werfen, pult_nehmen |
 
 ### Modelle

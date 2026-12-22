@@ -2,7 +2,7 @@ class_name Aufruf
 ## Startwerte für Tests und Aufnahmen. Sie stehen beim Start hinter einem einzelnen "--".
 ##   --foto=PFAD      Bild speichern und beenden, Code 1 über der Obergrenze
 ##   --stufe=NAME     Grafikstufe vorgeben: test, niedrig, mittel, hoch
-##   --messen         15 Sekunden messen, Ergebnis ausgeben, beenden
+##   --messen         20 Sekunden messen, Ergebnis ausgeben, beenden
 
 ## Obergrenzen je Bild, siehe Pflichtenheft, Kapitel 3
 const MAX_ZEICHENAUFRUFE := 1000
