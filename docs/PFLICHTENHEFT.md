@@ -66,7 +66,8 @@ Export-Vorlage „Windows" in `export_presets.cfg`: `x86_64`, `embed_pck=true` (
 - **Menschenmenge** als MultiMesh, das Hüpfen und die Hemdfarbe macht ein Shader. Echte Skelette bekommen nur Figuren, mit denen Fistus zu tun hat.
 - **First Person** nutzt die normale Fistus-Figur. In der Probeszene werden Kopf und Hals auf nahezu null skaliert. Im Spiel ist der Kopf ein eigenes Netz auf Ebene 2, die Ich-Kamera blendet nur diese Ebene aus (`cull_mask`). So sehen Spiegel, Szenen und Fotos immer den ganzen Fistus.
 - **Massenschlägerei** (L-CLUB-06): Nur Figuren nahe an Fistus prügeln mit echtem Skelett. Der Rest ist ein MultiMesh, dessen Netz alle 0,15–0,25 s zwischen vier Haltungen wechselt (`MultiMesh.mesh`). Orte und Farben bleiben dabei erhalten (geprüft), die ganze Schlägerei ist noch nicht erprobt.
-- **Spiegel** (L-DARST-01, L-CLUB-11): Godot hat keinen fertigen Spiegel. Eine zweite Kamera rendert nur den kleinen Raum davor in eine Textur, und nur solange der Spiegel sichtbar ist. Noch nicht erprobt.
+- **Spiegel** (L-DARST-01, L-CLUB-11): Godot hat keinen fertigen Spiegel. Eine zweite Kamera rendert den Raum davor in ein `SubViewport`. Sie steht an der Stelle der Ich-Kamera, gespiegelt an der Glasfläche, und schaut senkrecht aus dem Spiegel heraus: `set_frustum(Höhe des Spiegels, Versatz der Spiegelmitte zur Kamera, Abstand zum Glas, 12)`. Sie hat eine eigene Umgebung mit linearem Tonemapping, ohne Glow, Nebel und SSAO, sonst verblassen die Farben. Das Bild liegt unbeleuchtet und waagerecht umgedreht (`uv1_scale.x = -1`) auf einem `QuadMesh`. Geprüft: Farben im Spiegel weichen höchstens 3 von 255 Stufen ab, Schrift erscheint seitenverkehrt, der Kopf ist nur im Spiegel zu sehen.
+- **Fotos** (L-PUNKT-04): `SubViewport` mit `UPDATE_ONCE`, danach `RenderingServer.frame_post_draw` abwarten und mit `save_jpg` speichern. Es bekommt dieselbe Kantenglättung wie das Hauptbild, sonst übersetzt Godot beim ersten Foto alle Shader neu (ohne Grafikkarte gemessen: 2,3 statt 0,4 s).
 - **Laser** sind leuchtende Geometrie, keine Lichter. Bewegte Lichter ziehen im volumetrischen Nebel Schlieren.
 - **Sichteffekte** zuerst als Bildschirm-Shader, `CompositorEffect` ist noch als experimentell markiert.
 - **Zeitlupe:** `Engine.time_scale` ändert den Ton nicht, dafür `AudioServer.playback_speed_scale` mitführen.
@@ -78,7 +79,7 @@ Export-Vorlage „Windows" in `export_presets.cfg`: `x86_64`, `embed_pck=true` (
 ### Noch nicht geprüft
 
 - Bildrate, Treibervergleich und Ton auf einem PC mit Grafikkarte: ab Meilenstein 1 bei jeder Testversion
-- Spiegel, Massenschlägerei
+- Massenschlägerei
 
 ### Was nicht klappte, und die Lösung
 
@@ -122,7 +123,7 @@ shader/       Figuren, Menge, Leuchten, Sichteffekte
 modelle/      erzeugte GLB-Dateien
 ton/  musik/  Geräusche und Lieder, Stimmen in ton/stimme/
 bilder/       Logo, Zonentitel, Titelbild, Programmsymbol
-schrift/      Schriften mit OFL.txt
+schrift/      Schriften mit je einer Lizenzdatei
 quellen/      Skripte für Modelle, Bewegungen, Ton, Stimmen, Musik, Logo, Bildvergleich, Abnahmeliste und Lizenztext (Kapitel 23), Startdatei für PCs ohne Grafikkarte
 tests/        start.gd, test_*.gd und fotos.cfg (Standpunkte für Bilder)
 docs/         Dokumente, ASSETS.md listet fremde Dateien
@@ -179,12 +180,14 @@ Ohne Grafikkarte gelten Ersatzwerte. Es sind geschätzte Richtwerte, die mit Mes
 | Figuren mit bewegtem Skelett | 6 | 25 |
 | Lichter mit Schatten im Bild | 4 | 6 |
 
+**Schatten verteilen:** Nur im Hauptlicht einer Zone werfen alle Figuren Schatten. In den übrigen Lichtern tun es Fistus, Bosse und Einrichtung: `Light3D.shadow_caster_mask` lässt dort die Ebene der Gäste aus. Mit 46 zusätzlichen Figuren gemessen: 362 statt 522 Zeichenaufrufe und 385.000 statt 841.000 Primitive.
+
 **Skelette verteilen:** Je Bild werden höchstens 25 Skelette neu berechnet, auch wo mehr Figuren stehen. Dafür laufen alle Animationen von Hand (`callback_mode_process = ANIMATION_CALLBACK_MODE_PROCESS_MANUAL`), ein Verteiler ruft `advance()` auf. Jedes Bild dran sind Gegner im Kampf und Figuren mit Sprechblase oder in einer Szene, dann die nächsten. Die übrigen im Bild wechseln sich ab und holen dabei die verstrichene Zeit nach, sie frieren also nicht ein. Außerhalb des Bilds rechnet kein Skelett, die Figuren laufen und denken aber weiter.
 
 ### Messweg
 
 1. **Unter Linux:** `RenderingServer.get_rendering_info()` nach dem Rendern auslesen, mit `xvfb-run` statt `--headless` (dort sind alle Werte 0). Jede Zone bekommt ein Foto, das prüft auch die Obergrenze.
-2. **Auf dem Test-PC:** Testversionen zeigen Bildrate, Durchschnitt, schwächste 1 %, Auflösung und Grafikkarte. VSync ist dort aus. Zuständig ist `Messanzeige`. Bis Meilenstein 12 stehen dort auch die Wahnsinnsstufe und die Zahl der verschiedenen Schandtaten im Club, weil man beides sonst noch nicht sieht. Gemessen wird an der vollsten Stelle jeder Zone, mindestens 20 Sekunden. Ist die Karte stärker als eine GTX 1060, steigt das Ziel im selben Verhältnis (Faktor aus einer öffentlichen Vergleichsliste, höchstens 240 Bilder).
+2. **Auf dem Test-PC:** Testversionen zeigen Bildrate, Durchschnitt, schwächste 1 %, Auflösung und Grafikkarte. VSync ist dort aus. Zuständig ist `Messanzeige`. Bis Meilenstein 12 stehen dort auch die Wahnsinnsstufe und die Zahl der verschiedenen Schandtaten im Club, weil man beides sonst noch nicht sieht. Gemessen wird an der vollsten Stelle jeder Zone, mindestens 20 Sekunden. Ist die Karte stärker als eine GTX 1060, steigt das Ziel im selben Verhältnis: G3D Mark der Karte ÷ G3D Mark der GTX 1060 in der [Liste von PassMark](https://www.videocardbenchmark.net/gpu_list.php), höchstens 240 Bilder. Die Zahlen schaut man von Hand nach, die Seite sperrt Skripte. Angezeigt wird auch die reine Rechenzeit der Grafikkarte (`RenderingServer.viewport_get_measured_render_time_gpu`), dann stört kein langsamer Prozessor die Rechnung.
 3. Bildraten ohne Grafikkarte sagen nichts über echte Hardware aus. Das gilt für Linux und für virtuelle Maschinen. In der Anzeige steht dort „llvmpipe" oder „Microsoft Basic Render Driver".
 
 ### Mindestanforderung
@@ -392,7 +395,7 @@ Alle Tasten lassen sich ändern (Kapitel 19), nur Esc ist fest.
 
 **Deutsche Tastatur:** Gespeichert wird die Lage einer Taste. Das deutsche Z ist deshalb `KEY_Y`. Godot nennt Tasten englisch (Shift, Space), eine Liste unter `[tasten]` in der Textdatei übersetzt sie: Umschalttaste, Leertaste, Strg, Alt, Eingabe, Rücktaste, Entf, Einfg, Pos1, Ende, Bild auf, Bild ab, Feststelltaste, Pfeil hoch, runter, links und rechts, linke, rechte und mittlere Maustaste, Mausrad hoch und runter.
 
-Bei der Türprüfung hält die Maus das Gleichgewicht. Beim Rauswurf hämmert man zum Losreißen auf die Ausweichen-Taste.
+Bei der Türprüfung hält die Maus das Gleichgewicht (Kapitel 14). Beim Rauswurf hämmert man zum Losreißen auf die Ausweichen-Taste.
 
 ### Zielen und Benutzen
 
@@ -435,7 +438,7 @@ Es gilt immer der oberste zutreffende Zustand.
 | Kotzen | Kapitel 9 | nichts, unverwundbar | nach 3,5 s |
 | Krampf | Entzug Stufe 2 | umsehen | nach 0,8 s |
 | Taumeln | Treffer | gehen ×0,5 | nach 0,3 s |
-| Überschäumen | Pegel über 100 % | gehen, Finger in den Hals | nach 5 s oder Rettung |
+| Überschäumen | Pegel über 100 % | gehen, ausweichen, Finger in den Hals | nach 5 s oder Rettung |
 | Trippeln | Harndrang 100 % | alles außer rennen, Tempo ×0,7 | pinkeln oder Hose nass |
 | Handlung | schlagen, trinken, pinkeln, schnorren | gehen (Schlag ×0,6, Trinken ×0,5, Pinkeln ×0,4) | Ende der Handlung. Ausweichen bricht jede Handlung ab, eine angefangene Flasche bleibt dabei voll |
 | Frei | sonst | alles | |
@@ -454,7 +457,8 @@ Treffer und Krämpfe brechen keine Handlung ab, trinken geht also mitten im Kamp
 
 ### Leben (L-WERT-04, L-WERT-05)
 
-- Bier heilt 5, kalte Pommes 8, Bratwurst 10, Pizza 12, Döner 18, der Shake 20. Alles andere heilt nicht.
+- Bier heilt 8, kalte Pommes 10, Bratwurst 12, Pizza 14, Döner 18, der Shake 20. Alles andere heilt nicht.
+- **Schwierigkeit:** Schaden, den Figuren Fistus zufügen, zählt ×0,5 (`erlitten` in `fistus.cfg`). Das ist der eine Regler, um das ganze Spiel leichter oder schwerer zu machen. Die Tabellen nennen den Wert davor. Feuer, Pyrotechnik, der Lautsprecherturm, Entzug und Rauswurf zählen voll.
 - Bei 0 folgt die Niederlage (Kapitel 16). Nach jedem Treffer ist Fistus 0,4 s geschützt.
 
 ### Pegel und Stärke (L-WERT-01, L-WERT-06)
@@ -517,7 +521,7 @@ Ein K. o. oder Mord bringt beides, die Schandtat und die eigene Zeile. Zu Beginn
 
 ### Wut (L-KAMPF-13)
 
-Die Anzeige erscheint erst, wenn die Raserei gelernt ist. Jeder ausgeteilte oder eingesteckte Treffer +6, Konsum +10, kein Abbau. In Phase 3 gegen Ingo gelten eigene Werte (Kapitel 15).
+Die Anzeige erscheint erst, wenn die Raserei gelernt ist. Jeder ausgeteilte oder eingesteckte Treffer +3, Konsum +5, kein Abbau. Sie ist damit im Kampf etwa alle 40 s voll. In Phase 3 gegen Ingo gelten eigene Werte (Kapitel 15).
 
 ### Start und Neustart
 
@@ -536,12 +540,12 @@ Die Sache in der Hand, die Wut und was im Mund steckt, bleiben beim Zonenwechsel
 
 | Sache | Dauer | Pegel | Harndrang | Heilt | Danach |
 |---|---|---|---|---|---|
-| Bier aus Flasche, Dose oder Becher | 1,6 s | +12 | +20 | 5 | leeres Gefäß bleibt in der Hand |
-| Direkt vom Zapfhahn, mit E | 1,6 s je Zug | +12 | +20 | 5 | Hand bleibt, wie sie ist |
+| Bier aus Flasche, Dose oder Becher | 1,6 s | +12, Radler und Hugo +6, alkoholfreies 0 | +20 | 8 | leeres Gefäß bleibt in der Hand |
+| Direkt vom Zapfhahn, mit E | 1,6 s je Zug | +12 | +20 | 8 | Hand bleibt, wie sie ist |
 | Schnaps, Gin | 0,9 s | +25 | +6 | – | Flasche hat 2 Portionen, dann bleibt sie leer in der Hand |
 | Bio-Hanfschnaps | 1,2 s | +30 | +6 | – | eine Portion, Einmachglas zählt wie eine leere Flasche |
 | Reste, auch mit Kippe drin | 0,8 s | +8 | +12 | – | leeres Gefäß |
-| Bierpong, mit E | 5 s | +40 | +60 | 5 | nach 4 Minuten stehen neue Becher da |
+| Bierpong, mit E | 5 s | +40 | +60 | 8 | nach 4 Minuten stehen neue Becher da |
 | Joint | 1,5 s | +8 | – | – | Joint bleibt im Mund |
 | Bong, mit E am Tisch | 2,5 s | +8 | – | – | nach 60 s wieder gestopft |
 | Kokain | 1,2 s | +8 | – | – | weg |
@@ -550,7 +554,7 @@ Die Sache in der Hand, die Wut und was im Mund steckt, bleiben beim Zonenwechsel
 | Räudiges Essen | 2,0 s | – | – | Kapitel 8 | weg |
 | Shake von Brösel | 2,5 s | – | – | 20 | weg |
 
-Pflicht-Bier, Zapfhahn, Reste und Bierpong wirken wie Bier. Beim Schnorren gibt ein „Schluck" 6 % Pegel ohne weitere Wirkung, ein „Zug" 4 % und 20 Sekunden Cannabis.
+Pflicht-Bier, Zapfhahn, Reste und Bierpong wirken wie Bier. Alkoholfreies Bier heilt nicht, wirkt nicht und beendet keinen Entzug, Fistus flucht nur darüber („Bierwahl" in A.1). Beim Schnorren gibt ein „Schluck" 6 % Pegel ohne weitere Wirkung, ein „Zug" 4 % und 20 Sekunden Cannabis.
 
 ### Wirkung (L-SUBST-02)
 
@@ -559,7 +563,7 @@ Pflicht-Bier, Zapfhahn, Reste und Bierpong wirken wie Bier. Beim Schnorren gibt 
 | Bier | 60 s | heilt | alle 8–14 s ein Rülpser, alle Gäste im Umkreis von 6 m schauen 2 s lang her |
 | Schnaps | 35 s | Stärke ×1,3 | Torkeln doppelt, Schläge weichen zufällig bis 12° ab |
 | Cannabis | 40 s | erlittener Schaden ×0,6, Gegner bewegen sich ×0,7 | eigenes Lauf- und Schlagtempo ×0,75 |
-| Kokain | 15 s | Lauf- und Schlagtempo ×1,6 | danach 12 s Absturz: Stärke ×0,7, Tempo ×0,9, Paranoia doppelt so oft |
+| Kokain | 15 s | Lauf- und Schlagtempo ×1,6 | danach 12 s Absturz: Stärke ×0,7, Tempo ×0,9. Erscheinungen kommen 60 s lang doppelt so oft |
 | Pilze | 60 s | Beute im Umkreis von 15 m und offene Gegner leuchten golden | alle 10 s bis zu drei Schein-Gegner (Kapitel 13) |
 | Bunte Pillen | 20 s | Zufall | Zufall |
 
@@ -591,7 +595,7 @@ Ein Vollbild-Shader mit einem Regler je Substanz, Überblendung 1 s. Der Ton lä
 
 ### Besondere Mischungen (L-SUBST-06)
 
-Sie lösen aus, sobald beide Substanzen gleichzeitig wirken. Ihr Name steht dann 2,5 s groß im Bild. Danach hat diese Mischung 60 s Pause. Hanfschnaps zählt als Schnaps und als Cannabis.
+Sie lösen aus, sobald beide Substanzen gleichzeitig wirken. Ihr Name steht dann 2,5 s groß im Bild. Danach hat diese Mischung 60 s Pause und löst erst durch neuen Konsum wieder aus. Entstehen zwei zugleich, kommen sie nacheinander. Hanfschnaps zählt als Schnaps und als Cannabis.
 
 | Name | Zutaten | Dauer | Effekt |
 |---|---|---|---|
@@ -621,7 +625,7 @@ Sie lösen aus, sobald beide Substanzen gleichzeitig wirken. Ihr Name steht dann
 | ab 8 s | Ich-Sicht, „{taste:benutzen} aufstehen". Er befreit sich in 1,5 s |
 
 - **Danach:** Pegel 45 %, Leben unverändert, alle Substanzen beendet, Security-Ärger 0, Hand leer, 5 s Schutz vor Angriffen.
-- **Aufwach-Ort:** zufällig einer von zwei je Zone, nicht zweimal hintereinander derselbe.
+- **Aufwach-Ort:** zufällig einer von zwei je Zone, nicht zweimal hintereinander derselbe. Brennt der gewählte gerade, gilt der andere.
 
 | Zone | Ort 1 | Ort 2 |
 |---|---|---|
@@ -646,12 +650,12 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 | Kopfnuss, ersetzt den schweren Schlag mit leerer Hand | 28 | 1,3 m | 0,35 s ausholen, 0,5 s | betäubt 1,5 s | nein |
 | Tritt | 12 | 1,7 m | 0,7 s | Rückstoß 3 m, wirft Einrichtung um | nein |
 | Ganze Flasche | 25 | 1,7 m | 0,55 s | betäubt 1 s, Flasche splittert | nein |
-| Zersplitterte Flasche | 35 | 1,6 m | 0,5 s | viel Blut | ja |
+| Zersplitterte Flasche | 35, Bosse halb | 1,6 m | 0,5 s | viel Blut | ja |
 | Dose | 10 | 1,6 m | 0,42 s | Dose ist danach zerknüllt und weg | nein |
-| Becher | 5 | 1,6 m | 0,42 s | Inhalt ins Gesicht, Gegner sieht 1,5 s nichts | nein |
-| Messer | 30, Bosse halb | 1,5 m | 0,7 s | viel Blut | ja |
+| Becher | 5 | 1,6 m | 0,42 s | voll: Inhalt ins Gesicht, Gegner sieht 1,5 s nichts und ist offen. Danach ist er weg | nein |
+| Messer | 30, Bosse ×0,8 | 1,5 m | 0,7 s | viel Blut | ja |
 | Wurf: Flasche, Dose, Becher, anderes | 20, 8, 4, 2 | 12 m | 0,5 s | Flaschen zerspringen | nein |
-| Gepackten schwingen | 22 | 2,2 m ringsum vorn | 0,8 s | trifft alle, der Gepackte ist nach drei Schwüngen K. o. | nein |
+| Gepackten schwingen | 22 | 2,2 m, 180° nach vorn | 0,8 s | trifft alle, der Gepackte ist nach drei Schwüngen K. o. | nein |
 | Gepackten werfen | 30 für ihn und jeden Getroffenen | 7 m | 0,6 s | | nein |
 | Raserei | 14, Bosse halb | 2,2 m ringsum | 3 Treffer je Sekunde | siehe unten | nein |
 
@@ -671,11 +675,11 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 
 - **Ausholen** zum schweren Schlag spielt den Clip in 0,35 s bis 15 Prozentpunkte vor den Treffer und hält dort an. Loslassen spielt den Rest.
 - **Gegner:** Der Teil bis zum Treffer wird auf die Länge der Ansage gestreckt, der Rest läuft in normalem Tempo.
-- **Schwerer Schlag mit Flasche:** Schaden ×1,4, sonst wie der leichte. Vor FLASCHENPOST schlägt Fistus mit einer Sache in der Hand immer nur mit der rechten Faust zu, das gilt auch für Dosen und Becher.
-- **Flasche (L-KAMPF-09):** Nur Treffer zählen. Nach dem ersten fehlt der Boden, nach dem zweiten bleibt ein kurzer Zackenrand am Hals, nach dem dritten zerfällt sie. Aus einer vollen Flasche spritzt beim ersten Schlag der Inhalt, er ist dann verloren.
+- **Schwerer Schlag mit Flasche, Dose oder Becher:** Schaden ×1,4, sonst wie der leichte. Vor FLASCHENPOST schlägt Fistus mit einer Sache in der Hand immer nur mit der rechten Faust zu, das gilt auch für Dosen und Becher.
+- **Flasche (L-KAMPF-09):** Nur Treffer zählen. Nach dem ersten fehlt der Boden, nach dem zweiten bleibt ein kurzer Zackenrand am Hals, nach dem dritten zerfällt sie. Aus einer vollen Flasche spritzt beim ersten Treffer der Inhalt, er ist dann verloren. Ein Fehlschlag verschüttet nichts.
 - **Messer:** ein spiegelblankes Küchenmesser, 30 cm lang, mit hellem Holzgriff, daher der Name Blondie. Q zieht es und sticht sofort zu, 3 s nach dem letzten Stich steckt es wieder im Hosenbund. Die rechte Faust schlägt solange normal weiter und tötet nicht.
 - **Treffererkennung:** Kugelabtastung mit 0,35 m Radius entlang der Blickrichtung, trifft den Nächsten. Der schwere Schlag trifft bis zu zwei Figuren, Schwung und Raserei alle. Fistus dreht sich beim Schlag bis zu 15° zum nächsten Ziel.
-- **Packen:** Reichweite 1,8 m, geht bei allen Figuren außer den Bossen, dem Pärchen, Runa, Vivi und den Schlafenden. Die Sache in der Hand fällt vorher herunter. Tempo ×0,7, nach 6 s reißt sich der Gepackte los.
+- **Packen:** Reichweite 1,8 m, geht bei allen Figuren außer den Bossen, dem Pärchen, Runa, Vivi, dem Trommler und den Schlafenden. Die Sache in der Hand fällt vorher herunter. Tempo ×0,7, nach 6 s reißt sich der Gepackte los.
 
 ### Freischaltungen (L-KAMPF-02, L-KAMPF-04, L-KAMPF-12)
 
@@ -696,10 +700,14 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 
 | Regel | Startwert |
 |---|---|
-| Angreifer gleichzeitig | höchstens 5, davon schlagen höchstens 2 im selben Moment zu. Weitere stehen in 4–6 m Abstand und feuern an |
+| Angreifer gleichzeitig | höchstens 5, davon sind höchstens 2 zugleich zwischen Beginn der Ansage und Treffer. Weitere stehen in 4–6 m Abstand und feuern an |
 | Ansage vor dem Schlag | mindestens 0,45 s, bei schweren Schlägen 0,9 s: deutliches Ausholen und ein kurzer Laut |
 | Angriff von hinten | immer mit Ruf, die Sprechblase klebt am Bildrand auf der richtigen Seite |
 | Pause zwischen zwei Schlägen desselben Gegners | 1,2–2,2 s |
+| Takt der Gruppe | zwischen dem Beginn zweier Ansagen liegen mindestens 1,2 s, egal von wem. Bosse zählen nicht mit |
+| Reichweite, von Mitte zu Mitte | 1,6 m, Schlagstock 2,0 m, Huckepack und Brösel 2,2 m, soweit Kapitel 12 und 15 nichts anderes nennen |
+| Trefferwinkel | 90° nach vorn. Getroffen wird, wer im Treffermoment noch in Reichweite und Winkel steht |
+| Schutz vor Dauertaumeln | nach jedem Taumeln 1,2 s, bei Bossen 4 s. In dieser Zeit machen Treffer Schaden, unterbrechen aber nichts |
 | Treffer von Gegnern untereinander | möglich, halber Schaden |
 | Aufgeben | alle außer Bossen und den Gegnern der großen Prügelei lassen ab, wenn Fistus 6 s lang mehr als 15 m weg ist oder einen Filmriss hat, und gehen zurück an ihren Platz |
 
@@ -726,6 +734,8 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 | Messer, zersplitterte Flasche | 0,09 s | 0,25 | 45 | Fleck an Wand oder Boden |
 | K. o. oder Tod | 0,14 s | 0,5 | 20 bis 60 | Zeitlupe ×0,5 für 0,3 s |
 
+Wackeln: Die Kamera schlägt zufällig bis Wert × 4° und Wert × 8 cm aus und beruhigt sich in 0,3 s.
+
 - Blut sind eckige Dreiecke in #a3191e und #7c0203. Flecken am Boden verschwinden nach 45 s, höchstens 120 gleichzeitig.
 - **Flecken auf Fistus:** drei Zähler von 0 bis 1 für Blut, Bier und Kotze. Sie stehen im Spielstand und sinken von allein nie. Jeder Treffer mit Blut +0,01, jeder Schluck +0,005, jedes Kotzen +0,15. Der Figuren-Shader blendet damit feste Fleckenmuster auf Hemd, Krawatte und Fäusten ein, auch in der Ich-Sicht.
 - Keine abgetrennten Körperteile.
@@ -733,7 +743,7 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 
 ### Übertriebene Treffer (L-KAMPF-11)
 
-- Auslöser ist ein tödlicher letzter Treffer. Chance je 12 % für Rasensprenger und Luftballon, dazwischen mindestens 60 s Abstand. Spätestens der sechste Tote ohne Einlage bekommt sicher eine.
+- Auslöser ist ein tödlicher letzter Treffer. Chance je 12 % für Rasensprenger und Luftballon, dazwischen mindestens 60 s Abstand. Spätestens der sechste Tote ohne Einlage bekommt sicher eine, fällt er in den Abstand, der nächste danach.
 - **Rasensprenger, 5 s:** Der Getroffene bleibt stehen, dreht sich einmal je Sekunde um sich selbst und spritzt Blut in einem 5 m weiten Bogen, stoßweise und mit dem Geräusch eines Rasensprengers. Bis zu acht Umstehende spannen bunte Regenschirme auf. Danach fällt er um.
 - **Luftballon, 4 s:** Der Getroffene zischt mit Pfeifgeräusch auf einer wirren Schleifenbahn durch den Raum, wird dabei etwas schlaffer und klatscht irgendwo hin.
 - Erst danach zählt die Tat für Zeugen.
@@ -810,7 +820,7 @@ Ziel ist die nächste Figur in Blickrichtung, beim Beleidigen bis 6 m, sonst bis
 
 | Taste | Dauer | Ergebnis |
 |---|---|---|
-| Schnorren T | 1,5 s | 20 % Erfolg, davon 50 % Zigarette, 30 % Schluck, 20 % Zug am Joint (nur bei Gästen mit Joint, sonst Schluck). Sonst Absage und Fistus' Spruch dazu. Wer nach zwei Euro fragt, bekommt immer eine Absage. Mit nasser Hose klappt es nie |
+| Schnorren T | 1,5 s | 20 % Erfolg, davon 50 % Zigarette, 30 % Schluck, 20 % Zug am Joint (nur bei Gästen mit Joint, sonst Schluck). Sonst Absage und Fistus' Spruch dazu. Wer nach zwei Euro fragt, bekommt immer eine Absage. Mit nasser Hose klappt es nie. Sätze für Absage und Zusage stehen in Kapitel 22 |
 | Anmache | statt Schnorren | bei jedem vierten Schnorren, klappt nie. Die Antwort kommt aus A.2 |
 | Nach dem Lied fragen Z | 2,5 s | 95 % lachen und tragen danach dauerhaft ein kleines Lach-Zeichen über dem Kopf. 5 % kennen das Lied und hüpfen 6 s mit ihm, höchstens einmal je Zone |
 | Beleidigen C | 1,2 s, Pause 2 s | Gäste reagieren nach ihrer Art, Türsteher schimpfen zurück, bei der Türprüfung ist es ein Fehler, Malte-Torben und Runa beginnen zu kämpfen |
@@ -824,7 +834,8 @@ Ziel ist die nächste Figur in Blickrichtung, beim Beleidigen bis 6 m, sonst bis
 
 | Sache | Tritte oder schwere Schläge | Danach |
 |---|---|---|
-| Mülleimer, Stehtisch, Jackenständer, Pappaufsteller, Absperrpfosten | 1 | umgekippt |
+| Mülleimer, Mülltonne, Stehtisch, Hocker, Jackenständer, Pappaufsteller, Absperrpfosten, Campingstuhl | 1 | umgekippt |
+| Bierpong-Tisch, niedriger Tisch (Chill-Ecke, Björn), Klapptisch, Bierbank | 2 | umgekippt, der Vorrat darauf ist weg |
 | Holztor im Hinterhof | 2 | fällt nach außen, der Weg ist frei |
 | Lastenrad | 2 | umgekippt, Malte-Torben greift an |
 | Buffet | 2 | umgeworfen. Anpinkeln (0,5 s) ruiniert es ebenso |
@@ -832,7 +843,10 @@ Ziel ist die nächste Figur in Blickrichtung, beim Beleidigen bis 6 m, sonst bis
 | Lautsprecherbox auf der Tanzfläche | 3 | eingetreten, die Musik verliert dort die Höhen |
 | Dixi-Klo | 3 | kippt um. Der Mann darin flucht liegend weiter |
 | Nebelmaschine, Pyrotechnik | 1 | Kapitel 15 |
+| Theke, Sofa, Pult, Autos, Imbisswagen, Podest, Schlagzeug | – | unzerstörbar, Sofa, Theke und Pult brennen aber |
 | Lautsprecherturm auf der Bühne | 5 | Kapitel 15 |
+
+Ein Sturmlauf oder Rammen zerstört auf seinem Weg sofort, was in dieser Tabelle eine Zahl hat, außer Dixi-Klos und Lautsprecherturm.
 
 Umgekipptes ist kein Hindernis mehr: Fistus und alle Figuren laufen darüber, das Wegenetz bleibt gültig. Zerstörtes bleibt zerstört und steht im Spielstand, damit der Club am Ende so aussieht, wie Fistus ihn hinterlassen hat.
 
@@ -873,7 +887,7 @@ Umgekipptes ist kein Hindernis mehr: Fistus und alle Figuren laufen darüber, da
 - **Alltag:** plaudern, trinken, tanzen, rauchen, aufs Handy schauen, anstehen, alle 20–40 s den Platz wechseln. 70 % halten ein Getränk, draußen meist Dose oder Flasche, im Club Becher. 10 % der Getränke sind Radler, alkoholfreies Bier, Hugo oder Bier mit Strohhalm. 8 % der Gäste rauchen einen Joint.
 - **Tempo:** gehen 1,4 m/s, fliehen 4,5 m/s, Gegner 4,2 m/s. Rennend hängt Fistus sie ab.
 - **Nachschub (L-GAST-07):** Fehlen Gäste zur Sollzahl der Zone (Kapitel 14), kommt alle 10 s einer durch den Eingang, draußen durch das Törchen im Bauzaun. Liegende zählen nicht zur Sollzahl, die Neuen steigen über sie. Sie nehmen die freien Plätze ein, draußen zuerst in der Schlange. Wer nach einem K. o. geht oder vor Angst wegrennt, verschwindet auf demselben Weg. Figuren mit Namen kommen nicht wieder.
-- **Dichte Menge:** Der größte Teil der Tanzfläche besteht aus MultiMesh-Figuren, die im Shader wippen. Kommt Fistus einer näher als 3 m, wird sie gegen den passenden Gast mit Skelett in derselben Hemdfarbe getauscht (Kapitel 21), ab 5 m Abstand zurück. Höchstens acht sind gleichzeitig getauscht, die nächsten zuerst. In der Menge läuft Fistus ×0,7, sie weicht ihm 0,6 m aus.
+- **Dichte Menge:** Der größte Teil der Tanzfläche besteht aus MultiMesh-Figuren, die im Shader wippen. Kommt Fistus einer näher als 3 m, wird sie gegen den passenden Gast mit Skelett in derselben Hemdfarbe getauscht (Kapitel 21), ab 5 m Abstand zurück. Höchstens acht sind gleichzeitig getauscht, die nächsten zuerst. Zurück geht nur, wer unberührt ist. Wer liegt, beklaut, ausgezogen, getroffen oder ausgelacht hat, bleibt ein normaler Gast mit eigenem Platz, die Lücke in der Menge füllt sich außerhalb des Bilds. In der Menge läuft Fistus ×0,7, sie weicht ihm 0,6 m aus.
 
 ### Security im Club (L-GEGN-01, L-GEGN-05)
 
@@ -885,10 +899,10 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 | 60 | zwei wollen ihn hinauswerfen, Griff mit 0,6 s Ansage und 1,5 m Reichweite |
 | 100 | vier greifen mit Schlagstöcken an |
 
-- Jede Schandtat, die ein Gast oder die Security sieht, bringt 15 Ärger. Petzen 30, Feuer 30, Schlag gegen Security sofort 60, Tötung mit Zeugen sofort 100. Höchstens 100.
+- Jede Schandtat, die ein Gast oder die Security sieht, bringt 15 Ärger. Harmlose bringen nur 3: Schnorren, Anmachen, Lied, Reste und Bierpong. Petzen 30, Feuer 30, Schlag gegen Security sofort 60, Tötung mit Zeugen sofort 100. Höchstens 100.
 - Nach 10 s ohne neue gesehene Tat sinkt der Ärger um 1 je Sekunde. Ist die ganze Gruppe K. o. oder abgehängt (Kapitel 10), sinkt er sofort um 3 je Sekunde. Eine neue Gruppe kommt erst nach der nächsten gesehenen Tat, ihre Größe richtet sich nach dem Stand dann.
 - In der großen Prügelei und im Kampf gegen Brösel steht das System still. Die normale Security bleibt weg, danach beginnt es bei 0.
-- **Rauswurf:** Beide halten Fistus und tragen ihn in etwa 12 s zu den Klos. Losreißen: Jeder Druck auf die Ausweichen-Taste füllt einen Balken um 8 %, er sinkt um 12 % je Sekunde. Bei 100 % ist Fistus frei, beide taumeln 1 s. Gelingt es nicht, taucht sein Kopf 3 s in die Schüssel: Leben −10, aber nie unter 5, Pegel −10, Sache aus der Hand weg, Ärger 0.
+- **Rauswurf:** Beide halten Fistus und tragen ihn in etwa 12 s zu den Klos. Losreißen: Jeder Druck auf die Ausweichen-Taste füllt einen Balken um 8 %, er sinkt um 12 % je Sekunde. Bei 100 % ist Fistus frei, beide taumeln 1 s. Einer allein trägt nicht, er schlägt nur zu. Ist beim Tragen einer K. o., ist Fistus frei. Steigt der Ärger währenddessen auf 100, kommen zwei weitere mit Schlagstock dazu, statt neu anzufangen. Tragen und Kopf im Klo laufen im Spiel weiter, es sind keine Szenen. Gelingt das Losreißen nicht, taucht sein Kopf 3 s in die Schüssel: Leben −10, aber nie unter 5, Pegel −10, Sache aus der Hand weg, Ärger 0.
 
 ### Besondere Gäste
 
@@ -900,9 +914,11 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 | Schlafender Bärtiger (L-GAST-09) | Sofa | – | wie oben, hat einen Joint. Nach einem Brand schwarz im Gesicht |
 | Kopfstand-Gast (L-CLUB-15) | Bierfass | 30 | trinkt im Kopfstand. Jeder Treffer oder Rempler beim Rennen lässt ihn umfallen, nach 20 s steht er wieder kopf |
 | Konstantin-Maximilian (L-GAST-03) | Stehtisch neben der Chill-Ecke | 25 | prahlt, sobald Fistus unter 5 m ist. E nimmt ihm den Gin. Beim ersten Treffer lässt er Gin und Tütchen fallen, droht mit dem Anwalt und rennt heulend in den Raucherhof. Danach droht er bei jedem Treffer wieder |
-| Vivi Vibes (L-GAST-04) | Podest | 25 | filmt Fistus, sobald er unter 10 m ist, kommentiert jede Schandtat. Unter 6 m blendet das Ringlicht, wenn sie ihn anleuchtet. Geht nur K. o. und kommentiert auch im Liegen fröhlich weiter |
-| Pärchen (L-GAST-06) | Backstage | – | unverwundbar, steht in dem Raum im Weg, den Fistus als Nächstes betritt. Umgestellt wird nur, wenn er nicht hinsieht, und 1 m Durchgang bleibt immer frei |
+| Vivi Vibes (L-GAST-04) | Podest | 25 | filmt Fistus, sobald er unter 10 m ist, kommentiert jede Schandtat. Unter 6 m blendet das Ringlicht: Schaut Fistus hin, wird das Bild alle 6 s für 0,8 s zu 60 % weiß. Geht nur K. o. und kommentiert auch im Liegen fröhlich weiter |
+| Pärchen (L-GAST-06) | Backstage | – | unverwundbar, steht in dem Raum im Weg, den Fistus als Nächstes betritt: Alle Raumtüren sind anfangs zu, beim Öffnen mit E steht es schon dahinter. Umgestellt wird nur, wenn er nicht hinsieht, und 1 m Durchgang bleibt immer frei |
 | Björn (L-GAST-05) | Sofa im VIP-Raum | 60 | redet ohne Pause, bemerkt keinen Diebstahl und wehrt sich nie. Auch K. o. redet er weiter, nur tot ist er still |
+
+**Figuren mit Namen** heißt überall: Kante, Strich, Brösel, Ingo, Malte-Torben, Runa, Konstantin-Maximilian, Vivi, Ralle, Holger, Björn, dazu Gast im Hawaiihemd, Mann im Dixi, beide Schläfer, Kopfstand-Gast, die vier Bierpong-Spieler, das Pärchen und der Trommler. Wo nichts anderes steht, reagieren sie auf Klauen, Beleidigen und Anpinkeln wie Meckerer. Vivi, Björn und Holger reden dabei einfach weiter.
 
 **Vivis Handy:** Jeder Treffer, Wurf oder E schlägt es ihr weg. Es liegt dann am Boden und streamt weiter. Die Zuschauerzahl hängt als kleines Schild daran, Start 312. Jede Schandtat im Bild erhöht sie um 15 %, das Weghauen verdoppelt sie sofort, danach steigt sie um 3 % je Sekunde bis 99.999.
 
@@ -930,17 +946,17 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 
 ### Backstage: Roadies und Holger (L-GEGN-02, L-GEGN-03, L-BACK-02)
 
-- **Roadies:** Leben 80, greifen an, sobald sie Fistus sehen. Kabeltrommel ab 4 m Abstand: 14 Schaden, Ansage 0,9 s, rollt danach weiter und wirft jeden um. Mikrofonständer: 10 Schaden, Reichweite 2 m, Ansage 0,6 s.
+- **Roadies:** Leben 80, greifen an, sobald sie Fistus sehen. Kabeltrommel ab 4 m Abstand: 14 Schaden, Ansage 0,9 s, fliegt mit 9 m/s, rollt danach weiter und wirft jeden um. Mikrofonständer: 10 Schaden, Reichweite 2 m, Ansage 0,6 s.
 - **Raucherpause:** nach je drei Angriffen 5 s. Der Roadie steckt sich eine an, sagt seinen Satz und ist offen. In der Pause gehen Schnorren (40 % Erfolg, immer eine Zigarette) und die Frage nach dem Lied.
 - Beim ersten Roadie erklärt die Krawatte, dass es ein Bändchen nur mit Prügel gibt.
-- **Holger:** Leben 120, kämpft nie. Unter 5 m Abstand rennt er mit 4,8 m/s zum am weitesten entfernten Punkt des Lagers, in der Ecke duckt er sich 3 s hinter das Klemmbrett (Schaden ×0,5) und rennt dann weiter. Nach einem schweren Treffer liegt er 1,5 s und ist offen.
-- Alle 12 s ruft er zwei neue Roadies durch die Hintertür, höchstens fünf sind gleichzeitig da. Ist er K. o., kommen keine mehr, die übrigen geben auf und rauchen.
+- **Holger:** Leben 120, kämpft nie. Zweimal entkommt er, erst im Lager bleibt er (Kapitel 14). Unter 5 m Abstand rennt er mit 4,8 m/s zum am weitesten entfernten Punkt des Lagers, in der Ecke duckt er sich 3 s hinter das Klemmbrett (Schaden ×0,5) und rennt dann weiter. Nach einem schweren Treffer liegt er 1,5 s und ist offen.
+- Im Lager ruft er alle 12 s zwei neue Roadies durch die Hintertür, höchstens fünf sind gleichzeitig da. Ist er K. o., kommen keine mehr, die übrigen geben auf und rauchen.
 
 ## 13. Krawatte und Wahnsinn
 
 ### Die Krawatte (L-KRAW-01 bis 04)
 
-- **Modell:** eigene Kette aus 12 Gliedern, die in der Ich-Sicht an der Kamera hängt. Spricht sie, richtet sie sich in 0,4 s unten in der Bildmitte auf wie eine Kobra und pendelt. Die breite Spitze ist der Kopf, eine Querfalte klappt als Mund bei jeder Silbe auf. Knoten und Naht bleiben immer sichtbar, damit sie eine Krawatte bleibt.
+- **Modell:** eigene Kette aus 12 Gliedern, die in der Ich-Sicht an der Kamera hängt. Sie liegt auf Ebene 3, die nur die Ich-Kamera sieht. Spiegel, Fotos und Szenen zeigen stattdessen die Krawatte am Körper (Ebene 2). Beide Ebenen gelten nur für die Spielfigur, der zweite Fistus aus dem Trugbild liegt ganz auf Ebene 1. Spricht sie, richtet sie sich in 0,4 s unten in der Bildmitte auf wie eine Kobra und pendelt. Die breite Spitze ist der Kopf, eine Querfalte klappt als Mund bei jeder Silbe auf. Knoten und Naht bleiben immer sichtbar, damit sie eine Krawatte bleibt.
 
 | Stufe | Größe | Augen | Ton der Texte |
 |---|---|---|---|
@@ -956,8 +972,8 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 |---|---|
 | Nach dem Pflicht-Bier | „Hallo Fistus. Endlich hörst du zu." |
 | Eine Möglichkeit taucht zum ersten Mal auf | Hinweis mit Taste, je einmal im Spiel (Liste in Kapitel 22) |
-| Schandtat | zu 20 % Lob |
-| 60 s lang nichts angestellt | Hetze |
+| Schandtat | zu 20 % Lob (Sätze je Stufe in Kapitel 22) |
+| 60 s lang nichts angestellt | Hetze (Sätze je Stufe in Kapitel 22) |
 | Nach der Messer-Szene | jeder vierte Satz ist Eifersucht, dazu immer einer beim ersten Stich |
 | Stufe 4 erreicht | „ICH TRAGE JETZT DICH, FISTUS." |
 | Nach Niederlage, zu brav vor Brösel, Kasten „Aus Mitleid" | eigener Satz |
@@ -986,7 +1002,7 @@ Sie beginnt 10 s nach Betreten des Clubs und läuft bis zum Backstage. Es ist im
 
 ### Erscheinungen (L-WAHN-01 bis 07)
 
-Ein eigenes Skript wählt in Abständen eine passende Erscheinung aus. Nie in Szenen, bei der Türprüfung oder während ein Boss schwer ausholt, nie zweimal hintereinander dieselbe. Nach einem Kokain-Absturz kommen sie doppelt so oft.
+Ein eigenes Skript wählt in Abständen eine passende Erscheinung aus. Nie in Szenen, bei der Türprüfung, im Trip, auf der Schlussparty oder während ein Boss schwer ausholt, nie zweimal hintereinander dieselbe. Nach Kokain kommen sie 60 s lang doppelt so oft (Kapitel 9).
 
 | Stufe | Abstand | Gleichzeitig |
 |---|---|---|
@@ -1015,7 +1031,7 @@ Ein eigenes Skript wählt in Abständen eine passende Erscheinung aus. Nie in Sz
 
 ### Spiegel (L-CLUB-11, L-BACK-01)
 
-- Gespiegelte zweite Kamera in ein eigenes Bild (`SubViewport`) mit halber Auflösung, in Stufe Niedrig ein Viertel. Sie läuft nur, wenn der Spiegel im Bild und höchstens 6 m entfernt ist.
+- Gespiegelte zweite Kamera in ein eigenes Bild (`SubViewport`, Rezept in Kapitel 1) mit halber Auflösung, in Stufe Niedrig ein Viertel. Sie läuft nur, wenn der Spiegel im Bild und höchstens 6 m entfernt ist.
 - Fistus ist darin vollständig zu sehen, mit aktueller Stufe, Flecken und Kleidung. Unter 2,5 m spricht das Spiegelbild den Satz seiner Stufe aus A.8 und zwinkert dabei, obwohl Fistus es nicht tut. Danach 20 s Pause.
 
 ## 14. Zonen
@@ -1028,8 +1044,8 @@ Koordinaten in Metern: x nach Osten, z nach Süden, Ursprung in der Mitte. In de
 |---|---|---|---|---|
 | 1 Vorplatz | `szenen/zone1_draussen.tscn` | DRAUSSEN | 8–12 min | 26 |
 | 2 Club | `szenen/zone2_club.tscn` | DRINNEN | 15–25 min | 28, Ingo auf der Bühne und 140 in der dichten Menge |
-| 3 Backstage | `szenen/zone3_backstage.tscn` | HINTEN | 6–10 min | 6 Roadies, Holger, Björn, Pärchen |
-| 4 Bühne | `szenen/zone4_buehne.tscn`, nutzt den Club-Raum | OBEN | 5–8 min | Ingo, Trommler, 200 in der dichten Menge |
+| 3 Backstage | `szenen/zone3_backstage.tscn` | HINTEN | 6–10 min | 9 Roadies und Verstärkung, Holger, Björn, Pärchen |
+| 4 Bühne | `szenen/zone4_buehne.tscn`, nutzt den Club-Raum | OBEN | 5–8 min bis zum Ende der Schlussparty | Ingo, Trommler, 200 in der dichten Menge |
 
 **Betreten einer Zone (L-ALLG-04, L-ZONE-09, L-ZONE-13):** Abblende 0,5 s, Ladebildschirm mindestens 1,5 s, speichern, Aufblende, Titel für 2,5 s. Der Weg zurück ist zu.
 
@@ -1089,8 +1105,8 @@ Nach einer Niederlage steigt Fistus aus dem Container, das Tor ist offen, Bier u
 1. Dem Gast das Hawaiihemd abnehmen. Fistus zieht es sofort über.
 2. E am Ende der Schlange: Anstellen, kurze Abblende, Fistus steht vor den Türstehern. Ohne Hemd schubsen sie ihn 3 m zurück, das zählt nicht als Erwischtwerden und macht keinen Schaden. Mit Hemd an der Schlange vorbei gilt dasselbe. Anstellen geht nicht, solange ihn jemand verfolgt oder die Schlange sich prügelt.
 3. **Prüfung:** drei Fragen aus A.11, zufällig, keine doppelt. Hat jemand gepetzt, vier. Je Frage 8 s, Antwort mit 1, 2 oder 3 in zufälliger Reihenfolge. Auch nach einer schnellen Antwort mustern sie ihn, bis 5 s um sind. Die Antworten sind nach Kapitel 17 verlallt.
-4. **Gleichgewicht:** In der Bildmitte unten liegt eine kleine Wasserwaage. Das Bild kippt, die Maus zieht es gerade. Der Schwung wechselt zufällig alle 0,8–2 s und beträgt 4° je Sekunde bei 0 % Pegel, 12° bei 50 %, 24° bei 100 %. Dazu verstärkt sich jede Neigung von selbst um 20 % je Sekunde. Über 30° kippt Fistus um und wird wieder hingestellt.
-5. **Fehler:** falsche Antwort, keine Antwort, Umkippen, Rülpser, Hose nass, Beleidigen. Rülpser kommen nur, solange Bier wirkt (Kapitel 9), also wartet man vorher besser eine Minute. Es zählt nur, was während der Prüfung passiert. Nach dem ersten Fehler gibt es eine Warnung, nach dem zweiten ist er erwischt. Petzt in dieser Zeit jemand, gilt das für den nächsten Versuch.
+4. **Gleichgewicht:** In der Bildmitte unten liegt eine kleine Wasserwaage. Der Blick ist fest auf die Türsteher gerichtet, das Bild kippt zur Seite, und nur die waagerechte Mausbewegung zieht es gerade: 0,05° je Pixel mal Mausempfindlichkeit. Die Neigung läuft über alle Fragen weiter. Ein simulierter Spieler (0,25 s Reaktion, höchstens 30° je Sekunde) fällt damit bei 0 bis 50 % Pegel fast nie um, bei 100 % meistens zweimal. Der Schwung wechselt zufällig alle 0,8–2 s und beträgt 4° je Sekunde bei 0 % Pegel, 12° bei 50 %, 24° bei 100 %. Dazu verstärkt sich jede Neigung von selbst um 20 % je Sekunde. Über 30° kippt Fistus um und wird wieder hingestellt.
+5. **Fehler:** falsche Antwort, keine Antwort, Umkippen, Rülpser, Hose nass, Beleidigen. Rülpser kommen nur, solange Bier wirkt (Kapitel 9), also wartet man vorher besser eine Minute. Es zählt nur, was während der Prüfung passiert. Nach dem ersten Fehler gibt es eine Warnung, nach dem zweiten ist er erwischt. Petzt in dieser Zeit jemand, gilt das für den nächsten Versuch. Den Hinweis zur Prüfung sagt die Krawatte beim Anstellen, die erste Frage und ihre Uhr starten, wenn die Blase weg ist.
 6. Während der Prüfung stehen Pegel und Harndrang still, außer beim Trippeln, das läuft weiter.
 7. Geschafft: Die Tür geht auf, dahinter fliegt das Hemd weg.
 
@@ -1098,12 +1114,12 @@ Nach einer Niederlage steigt Fistus aus dem Container, das Tor ist offen, Bier u
 
 - Als Provokation zählt jede dieser Taten an einem Gast der Schlange, im Abstand von mindestens 2 s: mit etwas bewerfen, anpinkeln, beklauen, beleidigen, schlagen, ein Getränk zustecken. Fistus pfeift danach von selbst unschuldig, wenn ihn niemand gesehen hat.
 - Je Provokation wird das Raunen lauter. Vergehen 60 s ohne neue, sinkt der Zähler um eins.
-- Nach der dritten prügeln sich nach 2 s alle zwölf, Kante und Strich gehen dazwischen. Die Tür ist 15 s frei: Das Neonschild blinkt grün, die Krawatte ruft „LAUF!".
-- Wer in dieser Zeit durch die Tür geht, ist drin. Wer beim Ablauf näher als 4 m an der Tür steht, ist erwischt. Danach endet die Schlägerei nach 10 s, die Schlange füllt sich alle 5 s um einen Gast wieder auf, der Zähler steht auf 0.
+- Das geht ab vier Gästen in der Schlange. Nach der dritten prügeln sich nach 2 s alle, Kante und Strich gehen dazwischen. Die Tür ist 15 s frei: Das Neonschild blinkt grün, die Krawatte ruft „LAUF!".
+- Wer in dieser Zeit durch die Tür geht, ist drin. Wer beim Ablauf näher als 4 m an der Tür steht, ist erwischt. Danach endet die Schlägerei nach 10 s: Der Gast im Hawaiihemd stellt sich ans Ende, die anderen humpeln davon. Die Schlange füllt sich alle 5 s um einen Gast wieder auf, der Zähler steht auf 0.
 
 **Erwischt (L-DRAUSSEN-04):** Beim ersten Mal werfen ihn beide in den Container, in Ich-Sicht, mit „Recycling." und „Restmüll, du Idiot!". Er verliert kein Leben und behält das Hemd. Beim zweiten Mal beginnt sofort der Kampf (Kapitel 15). Beide Wege zählen zusammen.
 
-**Weg 3, Kampf (L-DRAUSSEN-14):** Der erste Treffer gegen einen der beiden startet ihn, jederzeit.
+**Weg 3, Kampf (L-DRAUSSEN-14):** Der erste Schlag, Tritt, Stich oder Wurf, der einen der beiden trifft, startet ihn, jederzeit. Rülpsbombe, Umgeworfenes und Anpinkeln nicht, das kommentieren sie nur.
 
 **Türsteher sonst (L-DRAUSSEN-15):** Schandtaten auf dem Vorplatz kommentieren sie nur. Auf Petzen sagen sie „Aha." und schauen Fistus streng an.
 
@@ -1134,7 +1150,7 @@ Nach einer Niederlage steigt Fistus aus dem Container, das Tor ist offen, Bier u
 
 | Nr. | Ort | x, z |
 |---|---|---|
-| DJ, L | Bühne 16 × 8 m, 1 m hoch, Pult, zwei Lautsprechertürme, Neonschild „INGOS FEST". Zum Club hin offen, davor Absperrgitter (=). Die unsichtbare Sperre darüber hält nur Fistus auf | 0, −18 |
+| DJ, L | Bühne 16 × 8 m, 1 m hoch, Pult, zwei Lautsprechertürme, Neonschild „INGOS FEST". Zum Club hin offen, davor Absperrgitter (=). Die unsichtbare Sperre darüber hält nur Fistus auf | −8 bis 8, −20 bis −12 |
 | . | Tanzfläche 12 × 10 m mit Leuchtplatten, darüber die Discokugel | 0, −3 |
 | 1 | Backstage-Tür (+) mit Brösel, daneben Hocker mit Shake. Kampffläche 8 × 10 m davor | 11, −10 |
 | 2 | Bierfass mit Kopfstand-Gast | −10, −10 |
@@ -1161,7 +1177,7 @@ Nach einer Niederlage steigt Fistus aus dem Container, das Tor ist offen, Bier u
 |---|---|---|
 | Ankunft | Tür | freies Spiel, nach 10 s der erste Wunsch der Krawatte |
 | Kopfnuss | Stufe 2 | DENKANSTOSS |
-| Zu brav | Brösel ansprechen oder schlagen, bevor die große Prügelei gewonnen ist | er lacht, gibt Fistus einen Klaps und wirft ihn 10 m auf die Tanzfläche. Kein Schaden, 6 s später darf er wieder. Die Krawatte hetzt. Würfe aus der Ferne bringen nur sein Lachen. Ansprechen heißt E, C, T oder Z |
+| Zu brav | Brösel ansprechen oder schlagen, bevor die große Prügelei gewonnen ist | er lacht, gibt Fistus einen Klaps und wirft ihn 10 m auf die Tanzfläche. Kein Schaden, 6 s später darf er wieder. Die Krawatte hetzt. Das gilt bis 2,5 m Abstand, von weiter weg lacht er nur. Ansprechen heißt E, C, T oder Z. Klaps und Wurf laufen im Spiel, sie sind keine Szene |
 | Große Prügelei | Stufe 3, fünf verschiedene Schandtaten im Club, und Fistus steht frei auf der Tanzfläche, also nicht gehalten, am Boden oder in einer Szene | siehe unten |
 | Brösel | nach dem Sieg ansprechen, schlagen oder den Shake klauen | Kapitel 15, danach steht die Tür offen |
 
@@ -1185,17 +1201,21 @@ Flur in Ost-West-Richtung, x = 0 ist der Eingang aus dem Club. Alle Räume sind 
 
 | Raum | x | z | Inhalt |
 |---|---|---|---|
-| Flur | 0 bis 24 | −1,5 bis 1,5 | Kisten- und Kabelstapel bei x = 4, 12 und 18 abwechselnd an beiden Wänden, so entsteht ein Slalom. Am Eingang ein Kasten Bier. Zwei Roadies |
+| Flur | 0 bis 24 | −1,5 bis 1,5 | Kisten- und Kabelstapel bei x = 4, 12 und 18 abwechselnd an beiden Wänden, so entsteht ein Slalom. Am Eingang ein Kasten Bier. Holger bei x = 11, vor ihm zwei Roadies |
 | VIP-Raum, Tür bei x = 8 | 4 bis 12 | −8,5 bis −1,5 | Sofa mit Björn, niedriger Tisch mit dem meisten Stoff im Spiel, Lichterkette |
-| Ingos Garderobe, Tür bei x = 14 | 11 bis 17 | 1,5 bis 7,5 | Porträt 2 × 3 m, Schminkspiegel, Plattenkoffer, Kartons mit T-Shirts, ein Roadie |
-| Lager | 24 bis 34 | −4 bis 4 | Kistenreihen, Bierkästen, Hintertür im Norden, Holger und drei Roadies. Im Osten die Treppe zur Bühne |
+| Ingos Garderobe, Tür bei x = 14 | 11 bis 17 | 1,5 bis 7,5 | Porträt 2 × 3 m, Schminkspiegel, Plattenkoffer, Kartons mit T-Shirts, zwei Roadies |
+| Lager | 24 bis 34 | −4 bis 4 | Kistenreihen, Bierkästen, Hintertür im Norden, drei Roadies. Im Osten die Treppe zur Bühne |
 
 | Schritt | Auslöser | Was passiert |
 |---|---|---|
 | Ankunft | Tür | Packen und Werfen werden freigeschaltet |
-| Flur und Räume | – | Räume sind freiwillig. Roadies greifen einzeln oder zu zweit an |
-| Holger | Betreten des Lagers | „WO IST DEIN BÄNDCHEN?", die Tür zum Flur bleibt offen, Verstärkung nach Kapitel 12 |
+| Flur | Fistus sieht Holger | „WO IST DEIN BÄNDCHEN?", die beiden Roadies greifen an. Liegen sie, oder kommt Fistus Holger auf 4 m nahe, rennt der in Ingos Garderobe |
+| Garderobe | E an der Tür | beide Roadies greifen an, nach 6 s kommen zwei weitere durch die Tür. Liegen alle vier, oder hat Holger 40 Leben verloren, duckt er sich unter Fistus' Armen durch und rennt ins Lager |
+| Räume | – | Der VIP-Raum ist freiwillig. Alle Raumtüren öffnen mit E und bleiben dann offen. Das Lager ist bis zu Holgers zweiter Flucht verschlossen |
+| Lager | Betreten | drei Roadies, Verstärkung nach Kapitel 12, bis Holger K. o. ist |
 | Treppe | Holger K. o. | E an der Treppe, Zone 4 |
+
+Auf der Flucht rennt Holger 6 m/s und ist unverwundbar. Sein Leben bleibt, wie es ist.
 
 ### Zone 4: Bühne (L-BUEHNE-01 bis 04)
 
@@ -1209,7 +1229,7 @@ Die Bühne aus Zone 2, jetzt begehbar: 16 × 8 m. Fistus kommt über die Treppe 
 | Lautsprechertürme, 4 m hoch | −7, −14 und 7, −14 |
 | Nebelmaschine, Pyrotechnik | 3, −14,5 und −3, −14,5 |
 | Pappaufsteller von Ingo | 5, −19 |
-| Vorhang, davor das Neonschild | z = −20 |
+| Vorhang, davor das Neonschild auf einer festen Platte: Unterkante 2,2 m über dem Bühnenboden, Buchstaben 0,8 m hoch, 7 m breit | z = −20 |
 
 - **Vorderkante:** Wer sie berührt, wird von Händen 2 m zurückgeschubst, auch Ingo.
 - Der Boden ist um 1 m gegenüber der Tanzfläche erhöht, die Menge reicht bis an die Kante.
@@ -1221,7 +1241,7 @@ Die Bühne aus Zone 2, jetzt begehbar: 16 × 8 m. Fistus kommt über die Treppe 
 
 - Oben in der Mitte steht die Lebensleiste mit Namen, Phasen sind durch Kerben getrennt.
 - **Phasenwechsel:** 1 s unverwundbar, Spruch, dann neues Muster. Überschüssiger Schaden verfällt.
-- Betäubungen wirken bei Bossen nur 0,4 s und höchstens alle 5 s, Pfützen lassen sie 0,8 s taumeln. Packen geht nicht. Messer und Raserei machen halben Schaden. Rückstoß und Wegfliegen sind auf 0,5 m begrenzt, sonst hielte man sie mit Tritten fern. Treffer ×2 nach einem Trick ersetzen die ×1,5 für offene Gegner.
+- Betäubungen wirken bei Bossen nur 0,4 s und höchstens alle 5 s, Pfützen lassen sie 0,8 s taumeln. Packen geht nicht. Raserei und zersplitterte Flasche machen halben Schaden, das Messer ×0,8. Rückstoß und Wegfliegen sind auf 0,5 m begrenzt, sonst hielte man sie mit Tritten fern. Treffer ×2 nach einem Trick ersetzen die ×1,5 für offene Gegner.
 - Ohne Pegel und im Entzug macht Fistus etwa ein Viertel des Schadens eines Kampfs bei 80 %. Eine Sperre gibt es nicht.
 - Verliert Fistus, startet die Zone neu. Bei einem Blackout warten sie und erholen sich um 20 % (Kapitel 9).
 
@@ -1230,26 +1250,27 @@ Die Bühne aus Zone 2, jetzt begehbar: 16 × 8 m. Fistus kommt über die Treppe 
 | Kante und Strich | 500 gemeinsam | 1,7 und 5,0 m/s | 28 |
 | Huckepack | 600 | 3,0 m/s | 25 |
 | Brösel | 1.200, Phasen bei 800 und 400 | 2,6 m/s, mit Shake 3,9 | 20 |
-| Ingo | Phase 1: 600, Phase 2: 700, Phase 3: Wut-Anzeige | 3,2 m/s | 12, Pyrotechnik 25 |
+| Ingo | Phase 1: 900, Phase 2: 1.100, Phase 3: Wut-Anzeige | 3,2 m/s | 12, Pyrotechnik 25 |
 
 ### Kante und Strich (L-DRAUSSEN-05, 08, 16)
 
 | Aktion | Ansage | Wirkung |
 |---|---|---|
 | Kante: Schwinger | 1,2 s, holt weit aus und brummt | 2,2 m Reichweite, 100° breit, 28 Schaden, Fistus fliegt 3 m. Danach 2,5–3,5 s Pause |
-| Strich: Tritt | 0,45 s | 5 Schaden gegen das Schienbein, alle 1,2 s, dazwischen umkreist er Fistus und lästert |
+| Strich: Tritt | 0,45 s | 1,6 m Reichweite, 5 Schaden gegen das Schienbein, alle 1,2 s, dazwischen umkreist er Fistus und lästert. Er entfernt sich nie weiter als 5 m von Kante |
 | Strich: Klammern | sobald Kante ausholt | ist er höchstens 3 m entfernt, springt er Fistus ans Bein. Fistus kommt nur noch ×0,3 voran |
 
 - **Der Trick:** Weicht Fistus in den letzten 0,45 s des Ausholens aus, reißt er sich los, und Kante trifft Strich. Zu frühes Ausweichen rutscht am festgehaltenen Bein ab. Je Ausholen zählt nur der erste Versuch, Dauerdrücken hilft also nicht. In dieser Zeit leuchtet Kantes Faust kurz auf.
 - **Getroffen:** 50 Leben weg, beide streiten 4 s („Ups." „Ups?! Das war mein Auge!"), schubsen sich und sind offen. Treffer zählen in dieser Zeit ×2.
 - **Ab der Hälfte:** Ausholen nur noch 0,9 s, Kante geht 2,2 m/s.
+- Mit Beginn des Kampfs ist die Tür zu, Provokationen der Schlange zählen nicht mehr.
 - Bei 0 kippen beide gemeinsam um. Die Tür ist frei, E öffnet sie.
 
 ### Huckepack (L-DRAUSSEN-06, L-CLUB-06)
 
 | Aktion | Ansage | Wirkung |
 |---|---|---|
-| Doppelschlag | 0,5 s | zweimal 12 Schaden im Abstand von 0,5 s |
+| Doppelschlag | 0,5 s | 2,2 m Reichweite, zweimal 12 Schaden im Abstand von 0,5 s |
 | Strich wirft von oben | 0,5 s | Becher, 4 Schaden, alle 4 s |
 | Sturmlauf, alle 8–12 s | 0,9 s, Strich brüllt „LINKS!" | 8 m weit mit 8 m/s, 25 Schaden, Fistus liegt |
 
@@ -1258,15 +1279,15 @@ Die Bühne aus Zone 2, jetzt begehbar: 16 × 8 m. Fistus kommt über die Treppe 
 
 ### Security-Chef Brösel (L-BOSS-02 bis 04, L-BOSS-10)
 
-Jederzeit verwundbar, kein Trick. Gäste bilden einen Halbkreis und schauen zu.
+Jederzeit verwundbar, kein Trick. Gäste bilden einen Halbkreis und schauen zu. Die Kampffläche ist offen: Er folgt Fistus durch die ganze Halle, Zuschauer weichen aus, Klos und Raucherhof sind so lange von ihnen verstopft.
 
 | Phase | Aktion | Ansage | Wirkung |
 |---|---|---|---|
-| alle | Faust links, Faust rechts | 0,5 s | 14 Schaden je Schlag |
-| 1, 2 | Griff und Wurf | 0,7 s, beide Arme weit | 2 m Reichweite, hält Fistus 0,6 s und wirft ihn 8 m weit, 18 Schaden |
+| alle | Faust, abwechselnd links und rechts, wenn keine andere Aktion fällig ist | 0,5 s | 2,2 m Reichweite, 12 Schaden je Schlag, danach 1,8–2,8 s Pause |
+| 1, 2 | Griff und Wurf, alle 7–9 s | 0,7 s, beide Arme weit | 2 m Reichweite, hält Fistus 0,6 s und wirft ihn 8 m weit, 18 Schaden |
 | 1, 2 | Glatze, alle 10–14 s | 0,8 s, sie glitzert | senkt den Kopf in den Laser. Schaut Fistus ihn aus höchstens 10 m an, ist das Bild 1,2 s weiß. Danach versucht er den Griff |
-| 2 | Schulterrammen | 0,8 s | 6 m weit, 20 Schaden |
-| 3 | blindes Umsichschlagen | 0,6 s | dreht sich 3 s mit ausgestreckten Armen durch den Raum, 10 Schaden je Berührung. Danach schluchzt er 1,5 s und schlägt nicht |
+| 2 | Schulterrammen, alle 6–8 s ab 3 m Abstand | 0,8 s | 6 m weit mit 8 m/s, 20 Schaden, Fistus liegt |
+| 3 | blindes Umsichschlagen, alle 5–7 s | 0,6 s | dreht sich 3 s mit ausgestreckten Armen durch den Raum, 2,5 m ringsum, 10 Schaden je Berührung. Danach schluchzt er 1,5 s und schlägt nicht |
 
 - **Phase 2:** Er geht zum Hocker und trinkt 3 s lang den Shake, danach Tempo ×1,5. Beim Trinken ist er offen, unterbrechen lässt er sich nicht. Ist der Shake weg, sagt er „Das ... das war der gute!" und bleibt langsam.
 - **Shake klauen:** mit E, solange er auf dem Hocker steht, auch schon vor dem Kampf. Solange er Fistus nicht ernst nimmt, folgt darauf nur der Klaps. Der Shake bleibt trotzdem weg.
@@ -1274,7 +1295,7 @@ Jederzeit verwundbar, kein Trick. Gäste bilden einen Halbkreis und schauen zu.
 
 ### DJ Ibiza Ingo (L-BOSS-05 bis 09)
 
-**Phase 1, 600 Leben**
+**Phase 1, 900 Leben**
 
 | Aktion | Ansage | Wirkung |
 |---|---|---|
@@ -1284,7 +1305,7 @@ Jederzeit verwundbar, kein Trick. Gäste bilden einen Halbkreis und schauen zu.
 
 Ein leichter Schlag, wenn die Platte näher als 1,8 m ist, haut sie zurück: 25 Schaden, Ingo taumelt 1 s. Platten bleiben am Boden liegen. Den Kampf eröffnet er immer mit einer Platte, egal wie nah Fistus steht. So liegt am Ende sicher eine da (L-ENDE-05).
 
-**Phase 2, 700 Leben.** Muster wie vorher, dazu geht er alle 15 s zum Pult und nimmt eine von 8 Portionen (1,2 s, ein Treffer unterbricht ihn).
+**Phase 2, 1.100 Leben.** Muster wie vorher, dazu geht er alle 15 s zum Pult und nimmt zufällig eine der übrigen 8 Portionen (1,2 s, ein Treffer unterbricht ihn auch im Taumelschutz).
 
 | Portion | Anzahl | Wirkung auf Ingo |
 |---|---|---|
@@ -1292,7 +1313,7 @@ Ein leichter Schlag, wenn die Platte näher als 1,8 m ist, haut sie zurück: 25 
 | Schnaps | 3 | 20 s: torkelt, Schaden ×1,3, jeder dritte Schlag geht daneben |
 | Pilze | 2 | 20 s: jeder zweite Schlag trifft die Luft neben Fistus, er redet mit Leuten, die nicht da sind |
 
-- E am Pult nimmt Fistus eine Portion weg, mit denselben Wirkungen wie immer (L-BUEHNE-02). Ist das Pult leer oder verbrannt, bleibt Ingo nüchtern: Schaden ×0,6, Tempo ×0,8.
+- E am Pult nimmt die angeschaute Portion, sie wirkt sofort und mit denselben Folgen wie immer (L-BUEHNE-02), die Hand bleibt, wie sie ist. Das geht ab Phase 1. Ist das Pult in Phase 2 leer oder verbrannt, bleibt Ingo nüchtern: Schaden ×0,6, Tempo ×0,8.
 
 **Bühnentechnik in Phase 1 und 2 (L-BUEHNE-03, L-BUEHNE-04)**
 
@@ -1306,20 +1327,20 @@ Ein leichter Schlag, wenn die Platte näher als 1,8 m ist, haut sie zurück: 25 
 
 1. **Übergang, 6 s:** Ingo robbt zur Nebelmaschine und kippt seinen geheimen Vorrat hinein, auch wenn sie umgetreten ist. Bunter Nebel, beide atmen tief ein. Der Wahnsinn steigt auf mindestens 85. Ist die Raserei noch nicht gelernt, folgt jetzt ihr Moment.
 2. **Verwandlung:** Die Bühnenwände fliegen davon, der Boden schwebt in Farbwirbeln, am Himmel hängt Ingos Kopf (12 m hoch), die Menge hat Fistus' Gesicht, die Musik leiert. Die Fläche bleibt gleich groß, ihr Rand schubst zurück wie die Menge.
-3. **Drei Ingos:** Zwei machen keinen Schaden, zerplatzen beim ersten Treffer zu Konfetti und kommen nach 6 s wieder. Der dritte hält jeden Treffer aus und schlägt mit 0,7 s Ansage 12 Schaden. Wer genau hinsieht, merkt etwas: Er hüpft steif und dreht Fistus immer die Vorderseite zu.
+3. **Drei Ingos:** Zwei machen keinen Schaden, zerplatzen beim ersten Treffer zu Konfetti und kommen nach 6 s wieder. Der dritte hält jeden Treffer aus und schlägt mit 0,7 s Ansage und 2 m Reichweite 12 Schaden. Wer genau hinsieht, merkt etwas: Er hüpft steif und dreht Fistus immer die Vorderseite zu.
 4. **Riesenkopf:** lästert und spuckt alle 5 s eine Platte, die nicht wehtut.
 5. **Krawatte und Blondie** reden alle 6–9 s durcheinander (Kapitel 22).
-6. **Wut-Anzeige:** startet bei 0. Treffer gegen den dritten +8, gegen falsche +4, dazu 1 je Sekunde. So wird sie immer voll. Dann blinkt groß die Raserei-Taste.
+6. **Wut-Anzeige:** startet bei 0. Treffer gegen den dritten +8, gegen falsche +4, dazu 1 je Sekunde, zusammen höchstens 2 je Sekunde. Der Trip dauert so 50 bis 100 s, und die Anzeige wird immer voll. Dann blinkt groß die Raserei-Taste.
 7. **Schlussschlag:** Fistus rastet 4 s aus, das Bild flackert, der Ton schwillt an.
 8. **Harter Schnitt:** Stille, normale Bühne. Fistus kniet schnaufend auf dem zerfetzten Pappaufsteller. Ingo liegt drei Meter daneben besoffen am Boden: „Ingo ... war nie ... auf Ibiza. Ingo war ... auf Usedom." Weiter mit dem Ende (Kapitel 16).
 
-Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen Entzug. Verlieren kann man noch.
+Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen Entzug. Erscheinungen aus Kapitel 13 und Hetze der Krawatte sind aus. Der Bierkasten am Aufgang bleibt sichtbar und benutzbar. Verlieren kann man noch.
 
 ## 16. Szenen
 
 ### Regeln für alle Szenen (L-ZONE-12, L-DARST-01)
 
-- Kamera, Figuren und Texte laufen über einen `AnimationPlayer`, damit sich Zeiten leicht ändern lassen. Oben und unten liegen schwarze Balken (12 % der Höhe). Während einer Szene steht das Spiel, nur beim Kotzen läuft es weiter. Fistus ist immer unverwundbar.
+- Kamera, Figuren und Texte laufen über einen `AnimationPlayer`, damit sich Zeiten leicht ändern lassen. Oben und unten liegen schwarze Balken (12 % der Höhe). Während einer Szene steht das Spiel, nur beim Kotzen läuft es weiter. Fistus ist immer unverwundbar. Eine laufende Raserei endet mit jeder Szene.
 - Fistus zeigt immer seine aktuelle Stufe, Flecken und Kleidung und hat einen Joint im Mund.
 - **Überspringen:** Eine eigene Datei merkt sich je Szene „gesehen", unabhängig vom Spielstand. Ab dem zweiten Sehen steht unten rechts „{taste:ausweichen} halten: überspringen", 0,6 s Halten genügt. Die Taste muss dafür seit Beginn der Szene einmal losgelassen worden sein. Das Ergebnis der Szene tritt trotzdem ein, etwa das Messer in der Hand.
 
@@ -1330,9 +1351,12 @@ Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen E
 | Beginn der großen Prügelei | `pruegelei` | 4 s | 14 |
 | Messer-Szene | `messer` | etwa 27 s | hier |
 | Kotzen, Filmriss | `kotzen`, `filmriss` | 3,5 s, 8 s | 9 |
+| Wurf in den Container, wenn die Türsteher Fistus zum ersten Mal erwischen | `container` | 4 s | 14 |
 | Übergang in den Trip, harter Schnitt | `trip`, `schnitt` | 6 s, 5 s | 15 |
 | Schild, Lied auflegen, Schlussgag | `schild`, `lied`, `schlussgag` | 9 s, 5 s, 16 s | hier |
 | Endabrechnung und Abspann, von Anfang an mit Tastendruck weiter | `abrechnung` | etwa 75 s | 18 |
+
+**Beginn der großen Prügelei, 4 s:** 0–1 s Stille, Fistus steht von außen gesehen mitten auf der Tanzfläche. 1–3 s Schnitt zum Eingang: Das Duo oder die Security stürmt herein und brüllt den Satz aus Kapitel 22. 3–4 s Fahrt zurück in die Ich-Sicht, die Musik setzt schneller wieder ein.
 
 ### Eröffnung (L-START-01)
 
@@ -1380,15 +1404,16 @@ Auslöser siehe Kapitel 14. Zeiten ab dem fünften Griff sind fest an die Musik 
 
 ### Das Ende (L-ENDE-01 bis 05, L-STORY-03)
 
-**Schild, 9 s:** Nach Ingos Geständnis flackert das Neonschild. „INGOS" fällt Buchstabe für Buchstabe herunter. Fistus steigt aufs Pult und schmiert im Zeitraffer mit der Ketchup- und der Senfflasche vom vergammelten Buffet „FISTUS" an die Wand. Frontale Totale: „FISTUS FEST".
+**Schild, 9 s:** Nach Ingos Geständnis flackert das Neonschild. „INGOS" fällt Buchstabe für Buchstabe herunter. Fistus steigt auf eine Monitorbox und schmiert im Zeitraffer mit der Ketchup- und der Senfflasche vom vergammelten Buffet „FISTUS" auf die leere Stelle der Platte. Frontale Totale: „FISTUS FEST".
 
 **Lied auflegen, 5 s:** Fistus bückt sich, hebt irgendeine der geworfenen Platten auf, zuckt mit den Schultern und legt sie auf. Nadel, Knistern, eine Sekunde Stille. Dann setzt der Can-Can ein.
 
 **Schlussparty, 60 s, spielbar**
 
+- Beginn in der Mitte der Tanzfläche. Die ganze Halle samt Bar und Chill-Ecke ist offen, Klos und Raucherhof auch. Getränke stehen wie beim ersten Betreten von Zone 2 da, soweit die Tische noch stehen. Tasten ohne eigene Wirkung lösen Gegröle aus.
 - Außenkamera 4 m hinter Fistus, frei drehbar. Er tanzt, solange die Ausweichen-Taste gedrückt ist, mit Can-Can-Beinen im Takt. Gehen, trinken, pinkeln und beleidigen gehen weiter.
 - Jeder Angriff wird zur Umarmung mit der nächsten Figur. Alle lachen über alles.
-- Aus sind: Schaden, Punkte, Entzug, Kotzen, Blackout, Feuer, Ausziehen, Raserei, Harndrang-Zwang.
+- Aus sind: Schaden, Punkte, Entzug, Kotzen, Blackout, Feuer, Ausziehen, Raserei, Harndrang-Zwang, Erscheinungen und die Hetze der Krawatte.
 - **Karaoke-Zeile** unten mit hüpfendem Ball im Takt: Jeder Tastendruck hängt eine zufällige Silbe an („DÖÖÖ", „DÖ-DÖ", „AAAH", „\*rülps\*", „HEY HEY") und lässt Fistus sie grölen. Die Menge wiederholt jede vierte.
 - **Wer dabei ist:** alle Figuren mit Namen aus allen Zonen. Wer einmal K. o. war, trägt Verband. Tote schlackern mit Partyhütchen in der Polonaise mit, eingehängt zwischen Vorder- und Hintermann, dazu höchstens sechs namenlose. Runa feiert festgeklebt an der Bar, der Bärtige schläft weiter.
 - Die Polonaise zieht als Schlange um die Tanzfläche: lebende Figuren mit Namen und Gäste, dazwischen je ein Toter. Sie hat mindestens 14 und höchstens 24 Glieder.
@@ -1532,7 +1557,7 @@ Punkte und Texte stehen in A.16. Hier steht, wann eine Tat zählt und zu welchem
 
 ### Fotos (L-PUNKT-04)
 
-- Eine unsichtbare zweite Kamera rendert auf Anlass ein einzelnes Bild (960 × 720) in ein `SubViewport`. Sie steht 2–3,5 m vor Fistus, 1,0–2,2 m hoch, bis 12° verkantet, Sichtfeld 60°. Sie probiert acht Standorte und nimmt den ersten mit freier Sicht. Fistus ist vollständig zu sehen, auch der Kopf.
+- Eine unsichtbare zweite Kamera rendert auf Anlass ein einzelnes Bild (960 × 720) in ein `SubViewport` (Rezept in Kapitel 1). Sie steht 2–3,5 m vor Fistus, 1,0–2,2 m hoch, bis 12° verkantet, Sichtfeld 60°. Sie probiert acht Standorte und nimmt den ersten mit freier Sicht. Fistus ist vollständig zu sehen, auch der Kopf.
 - **Anlässe:** jede Art beim ersten Mal, außerdem fliegende Gegner, Töten, Kotzen, Ausziehen, Feuer, Rasensprenger, Luftballon, Boss am Boden. Mindestens 6 s Abstand, höchstens acht Kandidaten je Zone. Ist eine Zone voll, ersetzt eine neue Art das letzte Bild der häufigsten. Ausgelöst wird im Bildstopp, damit man das Ruckeln nicht merkt.
 - Danach kommen Blitzlicht, leichte Verwacklung, Rauschen und weißer Handyrahmen dazu. Gespeichert wird als JPG neben dem Spielstand.
 - **Auswahl für die acht:** seltenste Arten zuerst, höchstens zwei je Art, mindestens eines je gespielter Zone, zeitlich sortiert.
@@ -1566,7 +1591,7 @@ Maße für 1920 × 1080, verankert am jeweiligen Rand. In Szenen ist alles ausge
 | Hinweise zum Benutzen | am Gegenstand | Kapitel 7 |
 | Krawatte | unten Mitte, hinter dem Porträt | richtet sich bis auf 60 % der Bildhöhe auf (y 650), ihre Blase sitzt darüber und ist höchstens 760 breit. Im Kampf schaut nur die Spitze hervor, die Blase sitzt dann direkt darauf (Kapitel 13) |
 | Fistus' eigene Sätze | links über dem Porträt | höchstens 520 breit |
-| Türprüfung | Antworten Mitte, 900 × 180 ab y 600, Wasserwaage darunter, 360 × 40 bei y 800 | Antworten mit 1 bis 3 und Zeitbalken, die Frage schwebt über dem Türsteher. Die Krawatte schweigt so lange (Kapitel 14) |
+| Türprüfung | Antworten Mitte, 900 × 180 ab y 600, Wasserwaage darunter, 360 × 40 bei y 800 | Antworten mit 1 bis 3 und Zeitbalken, die Frage schwebt über dem Türsteher. Die Krawatte schweigt so lange, ihren Hinweis gibt sie davor (Kapitel 14) |
 | Losreißen | Balken Mitte, 360 × 28 bei y 800 | darüber „Losreißen!" (Kapitel 12) |
 | Einführungstafeln | oben Mitte, 1000 × 90 | Kapitel 14 |
 | Mischungen, neue Angriffe | Mitte, y 300 bis 460 | Kapitel 9 und 10 |
@@ -1600,7 +1625,7 @@ Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert. „Zone neu st
 
 Änderungen gelten sofort und werden beim Verlassen gespeichert.
 
-**Auflösung:** Im Fenster ist sie die Fenstergröße. Im Vollbild stellt Godot den Monitor nie um ([Doku](https://docs.godotengine.org/en/4.8/classes/class_displayserver.html)). Dort wird nur das 3D-Bild kleiner gerechnet, Anzeigen und Texte bleiben scharf: `scaling_3d_scale` = Höhe der Auflösung ÷ Höhe des Monitors × Wert der Grafikstufe.
+**Auflösung:** Im Fenster ist sie die Fenstergröße. Im Vollbild stellt Godot den Monitor nie um ([Doku](https://docs.godotengine.org/en/4.8/classes/class_displayserver.html)). Dort wird nur das 3D-Bild kleiner gerechnet, Anzeigen und Texte bleiben scharf: `scaling_3d_scale` = Höhe der Auflösung ÷ Höhe des Monitors × Wert der Grafikstufe. Die Rechnung ist eine reine Funktion und wird ohne Fenster getestet, das Umschalten selbst mit `xvfb-run`.
 
 | Risiko | Lösung |
 |---|---|
@@ -1613,7 +1638,7 @@ Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert. „Zone neu st
 | Tafeln und Hinweise nennen alte Tasten | Texte lesen immer die aktuelle Belegung (Kapitel 6) |
 | Mausrad auf einer Aktion zum Halten | wird für Gehen, Rennen, Ausweichen, Schlagen, Benutzen und Pinkeln abgelehnt |
 | Fünfmal Umschalt öffnet unter Windows die Einrastfunktion | „Rennen: umschalten" oder andere Taste, die Krawatte weist einmal darauf hin |
-| Neue Version bringt neue Aktionen | fehlende bekommen den Standard. Ist deren Taste belegt, die nächste freie aus einer festen Liste |
+| Neue Version bringt neue Aktionen | fehlende bekommen den Standard. Ist deren Taste belegt, die erste freie aus B, N, M, J, L, U, I, O, P |
 | Datei beschädigt oder Unsinn darin | Standard laden, alte Datei in `einstellungen.alt` umbenennen, Spiel startet normal |
 | Auflösung passt nicht, Bild bleibt schwarz | kann nicht vorkommen, der Monitor wird nie umgestellt |
 | Kleinerer Monitor angeschlossen | Auflösung wird beim Start auf den Monitor begrenzt |
@@ -1626,7 +1651,7 @@ Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert. „Zone neu st
 
 | Datei | Inhalt | Geschrieben |
 |---|---|---|
-| `spielstand.json` | Version, Zone, Punkte, Statistik, Kleidung, Flecken, verletzte und tote Figuren mit Namen, Zerstörtes, Merker (geschmuggelt oder Türsteher besiegt, Prügelei gewonnen, Shake weg), Liste der Fotos | beim Betreten einer Zone und nach der großen Prügelei |
+| `spielstand.json` | Version, Zone, Punkte, Statistik, erfüllte Wünsche, Zahl der verschiedenen Schandtaten im Club, Kleidung, Flecken, verletzte und tote Figuren mit Namen, Zerstörtes, Merker (geschmuggelt oder Türsteher besiegt, Prügelei gewonnen, Shake weg), Liste der Fotos | beim Betreten einer Zone und nach der großen Prügelei |
 | – Abschnitt „dauerhaft" darin | Wahnsinn, gelernte Angriffe, Messer, Pflicht-Bier getrunken, große Prügelei ausgelöst, schon begangene Arten von Schandtaten, Niederlagen je Boss und in der großen Prügelei, schon gegebene Hinweise der Krawatte | sofort bei jeder Änderung, höchstens alle 2 s |
 | `fotos/` | Kandidaten für die Partyfotos | mit dem Spielstand |
 | `einstellungen.cfg` | Kapitel 19 | beim Verlassen des Menüs |
@@ -1827,23 +1852,82 @@ Merkmale siehe Lastenheft, Kapitel 8. Hier Größe, Bau und Grundfarben im Model
 | `banane` | 1,75 m, 5 | Kostüm als gebogener Körper | #f2cf3a, Enden #5a3a1c |
 | `gast_01` bis `_24` | 1,65–1,90 m, 5,5–6 | dünn, normal oder dick, Frauen und Männer | Haare #2d2018, #573020, #8a5a2e, #c79a55, #4a4a55 |
 
-- **Hauttöne:** #e8b898, #d99a78, #b87a58, #8a5a3c, #5f3d2a, gleichmäßig gemischt über alle Gäste und alle drei Arten.
-- **Gäste** kommen aus einem Baukasten im Blender-Skript: 01 bis 12 Meckerer, 13 bis 18 Schläger, 19 bis 24 Ängstliche, gemischt aus Körper, Frisur, Kleidung und Gesicht. Die Art sieht man an Haltung und Gesicht. `gast_13` (Basecap, dunkelblaues Shirt, Khakihose) und `gast_14` (Unterhemd, Schnurrbart) sind die Prügelnden aus Bild 1.
+- **Hauttöne:** #e8b898, #d99a78, #b87a58, #8a5a3c, #5f3d2a, gleichmäßig gemischt über alle Gäste und alle drei Arten: je fünf Gäste, vom letzten vier. In jeder Art kommt jeder Ton vor.
+- **Haut der übrigen Figuren,** soweit oben nicht genannt: #e8b898 `strich`, `malte`, `konstantin`, `bjoern`, `roadie_1`. #d99a78 `kante`, `hawaii`, `runa`, `ralle`, `baertiger`, `security`. #b87a58 `vivi`, `holger`, `banane`, `roadie_3`. #8a5a3c `paar_1`, `roadie_2`. #5f3d2a `paar_2`. Ralles Haare sind #4a3020 wie sein Schnauzbart.
+- **Gäste** kommen aus einem Baukasten im Blender-Skript: 01 bis 12 Meckerer, 13 bis 18 Schläger, 19 bis 24 Ängstliche, gemischt aus Körper, Frisur, Kleidung und Gesicht nach der Tabelle „Gäste". Die Art sieht man an Haltung und Gesicht. `gast_13` (Basecap, dunkelblaues Shirt, Khakihose) und `gast_14` (Unterhemd, Schnurrbart) sind die Prügelnden aus Bild 1.
 - **Eigene Netze zum Ein- und Ausblenden:** Hose oder Rock, Unterhose, auffällige Teile und bei allen Figuren der Kopf. So können die Erscheinungen aus Kapitel 13 Fistus' Gesicht oder einen glatten Kopf aufsetzen.
 - **Hemdfarben** für Gäste und Menge, gedämpft (Helligkeit in CIELAB unter 45): #6b2a5e, #2a5378, #7a2f2d, #2f5f45, #73521f, #3f3680, #5a5770. Je weiter weg, desto mehr Lila durch den Nebel, nur Randlicht hebt sie ab. So lösen sich Fistus und seine Gegner vom Hintergrund.
 
+**Gäste**
+
+Zeilen 01 bis 12 sind Meckerer, 13 bis 18 Schläger, 19 bis 24 Ängstliche. Das Oberteil hat Alpha 0 und bekommt seine Farbe im Spiel zufällig aus den Hemdfarben. Fest sind nur das Shirt von 13, das Unterhemd von 14 und bei 12 und 24 das helle Teil darunter.
+
+| Nr. | Wer, Alter | Größe, Bau | Haut | Haare | Oberteil | Hose oder Rock | Merkmal | Stimme |
+|---|---|---|---|---|---|---|---|---|
+| 01 | Frau, 29 | 1,68 m, normal | #d99a78 | Pferdeschwanz #573020 | Top mit Trägern | Hose #2f3f5a | große Ohrringe #c9a45a | frau |
+| 02 | Frau, 44 | 1,74 m, dünn | #e8b898 | kurzer Bob #c79a55 | Bluse, lange Ärmel | Hose #3a3a44 | schmale Brille #1c1c24 | frau |
+| 03 | Mann, 52 | 1,80 m, dick | #b87a58 | Seitenscheitel #4a4a55 | Hemd, kurze Ärmel | Hose #5a4632 | Vollbart #4a4a55 | mann_tief |
+| 04 | Frau, 36 | 1,66 m, normal | #5f3d2a | kurze Locken #2d2018 | T-Shirt | Hose #4a4030 | große Nase | frau |
+| 05 | Mann, 27 | 1,78 m, normal | #e8b898 | kurz, vorn hochstehend #573020 | T-Shirt | Hose #2f3f5a | abstehende Ohren | mann_hell |
+| 06 | Frau, 58 | 1,65 m, dick | #8a5a3c | kinnlange Wellen #4a4a55 | weite Bluse | Rock, knielang #3a2a3e | Perlenkette #d8cfc0 | frau |
+| 07 | Mann, 41 | 1,76 m, normal | #d99a78 | Glatze | Hemd, Ärmel hochgekrempelt | Hose #3a3a44 | Glatze, Balkenbrauen #2d2018 | mann_tief |
+| 08 | Mann, 33 | 1,90 m, dünn | #8a5a3c | Mittelscheitel, ohrlang #8a5a2e | T-Shirt, zu weit | Hose #4a4030 | große Nase, langer Hals | mann_hell |
+| 09 | Frau, 24 | 1,72 m, normal | #b87a58 | lang und offen #2d2018 | bauchfreies Top | kurze Hose #3a4560 | Gürtel mit großer Schnalle #c9a45a | frau |
+| 10 | Frau, 39 | 1,76 m, dünn | #5f3d2a | geflochtener Zopf #2d2018 | Kapuzenpulli | Rock, kurz #2a2a33 | Stirnband #73521f | frau |
+| 11 | Mann, 47 | 1,84 m, dick | #e8b898 | Glatze | Hemd, spannt am Bauch | Hose #5a5048 | Glatze, Doppelkinn | mann_tief |
+| 12 | Mann, 61 | 1,73 m, normal | #b87a58 | Halbglatze mit Haarkranz #4a4a55 | Pullunder über hellem Hemd #b8b0a4 | Hose #4a4030 | Halbglatze, große Nase | mann_hell |
+| 13 | Mann, 34 | 1,83 m, normal | #d99a78 | kurz #2d2018, immer Basecap | T-Shirt, immer dunkelblau #26324f | lange Khakihose #a07c4e | Basecap, hängender Schnurrbart #2d2018 | mann_tief |
+| 14 | Mann, 30 | 1,80 m, normal | #e8b898 | kurz, wellig #573020 | Unterhemd, immer hell #c9c2b8 | Hose #2f3f5a | schmaler Schnurrbart #2d2018 | mann_tief |
+| 15 | Mann, 26 | 1,86 m, normal | #8a5a3c | Igelschnitt #2d2018 | Tanktop | Hose #3a3a44 | breiter Nacken, Kinnbart #2d2018 | mann_hell |
+| 16 | Frau, 38 | 1,74 m, dick | #d99a78 | kurz, nach hinten gekämmt #8a5a2e | T-Shirt, Ärmel aufgerollt | Hose #2f3f5a | breites Kinn | frau |
+| 17 | Frau, 31 | 1,70 m, normal | #5f3d2a | sehr kurz geschoren #2d2018 | Weste ohne Ärmel | Hose #4a4030 | große Nase | frau |
+| 18 | Frau, 22 | 1,72 m, dünn | #b87a58 | links lang, rechts kurz #c79a55 | Kapuzenpulli ohne Ärmel | Rock, kurz #2a2a33 | Pflaster quer über der Nase #e0c8a8 | frau |
+| 19 | Frau, 26 | 1,66 m, normal | #5f3d2a | schulterlang mit Pony #573020 | T-Shirt | Rock, knielang #2f3f5a | Umhängetasche #73521f | frau |
+| 20 | Frau, 49 | 1,70 m, dick | #8a5a3c | kurze Locken #4a4a55 | Strickjacke, zugeknöpft | Hose #4a3a44 | Halstuch #5a7a6a | frau |
+| 21 | Frau, 33 | 1,69 m, normal | #d99a78 | tiefer Pferdeschwanz #c79a55 | Bluse mit Kragen | Hose #3a3a44 | große Nase | frau |
+| 22 | Mann, 23 | 1,75 m, normal | #b87a58 | Pony bis zu den Brauen #8a5a2e | T-Shirt | Hose #2f3f5a | runde Brille #1c1c24 | mann_hell |
+| 23 | Mann, 37 | 1,88 m, dünn | #e8b898 | dünner Seitenscheitel #8a5a2e | Hemd, bis oben zugeknöpft | Hose, zu kurz #5a5048 | große Nase, Adamsapfel | mann_tief |
+| 24 | Mann, 56 | 1,72 m, dick | #8a5a3c | Glatze | offene Jacke, darunter helles Shirt #b8b0a4 | Hose #3a3a44 | Glatze, große Ohren | mann_hell |
+
+- **Köpfe hoch:** Dicke 5,5, alle anderen 6. Dick heißt Bauch 1,35-fach und Arme und Beine 1,15-fach, dünn heißt Rumpf 0,85-fach und Arme und Beine 0,8-fach. Eine große Nase ist 1,5-mal so lang und breit wie normal.
+- **Gesicht je Art:** Meckerer mit waagerechten Brauen, halb geschlossenen Augen und Mundwinkeln nach unten. Schläger mit Brauen, die innen 20° nach unten zeigen, und 1,1-fach breitem Kiefer. Ängstliche mit 1,25-fachen Augäpfeln, Brauen innen 20° nach oben und kleinem offenem Mund.
+- **Schuhe:** ungerade Nummern helle Turnschuhe #cfc8bc, gerade dunkle Schuhe #2b2b33. Die übrigen Figuren tragen dunkle, `hawaii` helle Turnschuhe und unter dem Hemd ein Unterhemd #c9c2b8, `konstantin` Segelschuhe #6b4a2e, `bjoern` keine.
+- **Auswahl:** Innerhalb einer Art werden die Modelle wie Karten gezogen. Ein Modell kommt erst doppelt vor, wenn alle der Art vergeben sind, und dann in anderer Hemdfarbe. `gast_13` und `_14` gibt es nie doppelt. Für getauschte Figuren der dichten Menge gilt das nicht.
+- **Auffällige Teile** kommen nach Kapitel 11 zufällig dazu. Nur `gast_13` trägt seine Basecap immer, sie lässt sich wie jede andere klauen. Getauschte Figuren der dichten Menge und der Kopfstand-Gast tragen keine. Unter Hut und Basecap sitzt eine flache Fassung der Haare. Ein auffälliges Teil blendet aus, was an derselben Stelle sitzt: Brille (`gast_02`, `_22`), Stirnband (`_10`), Perlenkette (`_06`), Halstuch (`_20`).
+- **Feste Plätze im Club:** Die zwei, die sich dauerhaft prügeln, sind `gast_13` und `_14`. Bierpong spielen `gast_08`, `_12`, `_15` und `_22`, kopf steht `gast_05` mit dem Hemd #5a5770.
+- **Ziele der Beleidigungen (Kapitel 11):** Bau, Glatze, große Nase und Stimme stehen je Modell in `werte/figuren.cfg`. Als Glatze zählen `gast_07`, `_11`, `_12` und `_24`, solange nichts den Kopf bedeckt. Bei den übrigen Figuren gelten Ingo, Ralle und die Roadies als dick, Strich, Holger und Malte-Torben als dünn, Brösel und `roadie_3` als Glatze.
+
+**Unterhosen** haben alle Figuren mit Hose oder Rock zum Ausziehen, das Muster ist je Figur zufällig. Farben stehen in der Tabelle „Kleidung" unten.
+
+**Lach-Zeichen (L-STORY-04)**
+
+- `bilder/lachen.png`, 256 × 256 Pixel, durchsichtiger Hintergrund, gezeichnet in `quellen/logo.py` wie das Heul-Emoji: ein Achteck #fdce64 mit 18 Pixel dickem Rand #24082e, die Augen zwei zugekniffene Winkel, der Mund weit offen #5c1a24 mit einer Zahnreihe #f2e9e4, links und rechts eine eckige Träne #84defd.
+- Im Spiel ein `Sprite3D`, 25 cm groß (`pixel_size` 0,00098), unbeleuchtet, immer zur Kamera gedreht, von Wänden und Figuren verdeckt. Die Unterkante schwebt 10 cm über Scheitel oder Kopfbedeckung, beim Kopfstand-Gast über den Füßen. Ab 20 m Abstand ist es ausgeblendet.
+- Es springt auf, sobald der Gast loslacht: in 0,2 s von 0 auf 30 cm, in weiteren 0,1 s zurück auf 25 cm. Danach wippt es einmal je Sekunde 2 cm auf und ab. Hat der Gast eine Sprechblase, steht es links daneben.
+- Geht der Gast in die dichte Menge zurück, bleibt es über seinem Platz und gilt beim nächsten Tausch wieder. Beim Umhauen zerspringt es in sechs gelbe Dreiecke.
+
 **Dichte Menge**
 
-- Sechs Modelle ohne Skelett sind vereinfachte Fassungen fester Gäste, damit der Tausch nicht auffällt: `menge_1` bis `_3` nach `gast_01`, `_05`, `_09`, `menge_4` nach `gast_15`, `menge_5` und `_6` nach `gast_19`, `_22`. Anteile 17, 17, 16, 25, 13 und 12 %, das ergibt die Mischung aus Kapitel 12. Drei jubeln, drei tanzen.
-- Jede Datei enthält ein zweites Netz mit Fistus' Kopf für die Erscheinung „Gäste mit Fistus' Gesicht".
+- Sechs Modelle ohne Skelett sind vereinfachte Fassungen fester Gäste, damit der Tausch nicht auffällt: `menge_1` bis `_3` nach `gast_01`, `_05`, `_09`, `menge_4` nach `gast_15`, `menge_5` und `_6` nach `gast_19`, `_22`. Anteile 17, 17, 16, 25, 13 und 12 %, das ergibt die Mischung aus Kapitel 12. Kleidung, Haare und Haut sind dieselben wie beim Gast.
+- Jede Datei enthält vier Netze mit höchstens je 1.500 Dreiecken. Zu sehen ist immer nur eines:
+
+| Netz | Haltung | Hüpfen im Shader (Tempo, Höhe) | Wann |
+|---|---|---|---|
+| `grund` | `menge_1`, `_4` und `_6` jubeln: beide Arme hoch, Fäuste geballt, Mund offen. `menge_2`, `_3` und `_5` tanzen: Arme angewinkelt, Hüfte zur Seite, Knie gebeugt | 7 rad/s, 9 cm | sonst |
+| `fistus` | wie `grund` mit Fistus' Kopf | 7 rad/s, 9 cm | Erscheinung „Gäste mit Fistus' Gesicht", Trip |
+| `lachen` | Oberkörper 15° nach vorn, Mund weit offen, Augen zugekniffen. Ein Arm zeigt gestreckt mit dem Zeigefinger nach vorn, 5° über der Waagerechten, bei `menge_1`, `_3`, `_4` und `_6` der rechte, sonst der linke. Die andere Hand hält den Bauch | 16 rad/s, 2 cm | Eröffnung, 11 bis 15 s |
+| `muede` | Schultern hängen, Kopf 15° schief, Augen halb zu, Mund ein Strich. Ein Arm mit schlaffer Hand nur bis auf Schulterhöhe gehoben, der andere hängt | 2,5 rad/s, 2 cm | Schlussgag |
+
+- **Eröffnung:** Während der Durchsage (4 bis 11 s) ist die Musik aus, die Höhe des Hüpfens steht auf 0. Ab 11 s wechseln die sechs Modelle im Abstand von 0,1 s zu `lachen`. Alle Figuren sind so gedreht, dass der Arm auf Fistus am Pult zeigt. Figuren mit Skelett spielen `auslachen`. Bei 15 s geht es zurück zu `grund`.
+- **Schlussgag:** Bei jeder Wiederholung wechseln weitere Modelle zu `muede`: beim zweiten Mal `menge_5` und `_6` (25 %), beim dritten `menge_4` (50 %), beim vierten `menge_3` (66 %), beim fünften alle. Figuren mit Skelett spielen ab dem zweiten Mal `jubeln` mit halbem Tempo, beim fünften `benommen`.
 - Für die große Prügelei gibt es `menge_pruegel_1` bis `_3`: je ein kämpfendes Paar in vier Haltungen als eigene Netze, die das Spiel alle 0,15–0,25 s wechselt.
-- Beides tauscht nur `MultiMesh.mesh`. Die Hemdfarbe steckt in `INSTANCE_CUSTOM`, Hemdflächen haben Alpha 0 (Kapitel 1). Der vorhandene Shader `menge.gdshader` erkennt das Hemd noch an Weiß und wird mit den neuen Modellen umgestellt.
+- All das tauscht nur `MultiMesh.mesh`, Tempo und Höhe sind Werte im Material. Die Hemdfarbe steckt in `INSTANCE_CUSTOM`, Hemdflächen haben Alpha 0 (Kapitel 1). Der vorhandene Shader `menge.gdshader` erkennt das Hemd noch an Weiß und wird mit den neuen Modellen umgestellt.
 
 ### Farben
 
 Gemessen in den Vorlagen, also mit Licht. Die Grundfarben im Modell sind heller und so einzustellen, dass im Bild diese Werte herauskommen.
 
-**Prüfen** an der Titelszene: Median eines Felds von 7 × 7 Pixeln auf einer Fläche, umgerechnet mit `lab()` aus `quellen/vergleich.py`. Haut, Faust, Haare, Hemd, Krawatte, Hawaiihemd, Tisch, Boden und Clubwand dürfen höchstens ΔE 15 (Abstand in CIELAB) vom nächsten der drei Töne abweichen. Der Rest nach Augenmaß.
+**Prüfen** an der Titelszene: Median eines Felds von 7 × 7 Pixeln auf einer Fläche, umgerechnet mit `lab()` aus `quellen/vergleich.py`. Für jede geprüfte Fläche sitzt ein `Marker3D` namens `messpunkt_…` mitten auf der hellsten freien Stelle, seine Lage im Bild liefert `Camera3D.unproject_position`. Das Foto schreibt alle Punkte als JSON daneben. Haut, Faust, Haare, Hemd, Krawatte, Hawaiihemd, Tisch, Boden und Clubwand dürfen höchstens ΔE 15 (Abstand in CIELAB) vom nächsten der drei Töne abweichen. Der Rest nach Augenmaß.
 
 | Teil | Hell | Mittel | Dunkel |
 |---|---|---|---|
@@ -1882,6 +1966,95 @@ Gemessen in den Vorlagen, also mit Licht. Die Grundfarben im Modell sind heller 
 - **Laser:** türkis #84defd, pink #ad41f0. **Lichtkegel:** #feefd0.
 - **Logo:** Fläche #fadeb8 und #f0ceaa, Rand #24082e.
 
+**Grundfarben der übrigen Bereiche,** ohne Licht, so wie sie im Modell stehen:
+
+| Bereich | Ding | Farben im Modell |
+|---|---|---|
+| Vorplatz | Fassade des Clubs | Putz #4c4058, Sockel und Fensterstürze #373044 |
+| Vorplatz | Brandmauer, Hauswand im Westen | Backstein #5c4038, Fugenbänder #46302c |
+| Vorplatz | Asphalt | Fläche #3e3f4c, Flicken #33343f, Bordstein #6a6972 |
+| Vorplatz | Müllcontainer | Wanne #35604c, Deckel #27453a, Rost #7a4a2c |
+| Vorplatz | Dixi-Klos | Wände #3b6a78, Rahmen und Dach #b9b4a6, Tür #31555f |
+| Vorplatz | Imbisswagen | Blech #85443a, Streifen und Klappe #d2c4a4, Theke innen #8f6a42 |
+| Vorplatz | Bushaltestelle | Gestell und Dach #4a525c, Bank #7a5636, Fahrplankasten #c9a23a |
+| Vorplatz | Geparkte Autos | erstes #6e3436, zweites #34506a, drittes #65665a |
+| Vorplatz | Kombi | Lack #7a6844, andersfarbige Türen #5c5a48, Kofferraum innen #3a343c |
+| Vorplatz | Bauzaun | Gitter und Rohre #7c828a, Betonfüße #5e5a56 |
+| Vorplatz | Holztor, Zaun im Hinterhof | Bretter #6b4c34, Querlatten #533a29, Beschläge #4a4448 |
+| Vorplatz | Kleines am Eingang | roter Teppich #7c2834, Absperrband #d8aa34, Pfosten #8a8f98 |
+| Vorplatz | Lastenrad, Klapptisch | Rahmen #5c6a40, Kiste #7a5a38, Tischplatte #8a8272 |
+| Vorplatz | Einkaufswagen, Grill, Laterne | Draht #8a8f98, Kessel #33343f, Mast #4a525c |
+| Vorplatz | Türen | Club-Eingang #3a3648, Notausgang #3f4a48, Griffe #8a8f98 |
+| Vorplatz | Mülleimer, Mülltonnen, Standaschenbecher | Mülleimer #4f5a58 (überall), Tonnen #3c4044, Standaschenbecher #7d838c |
+| Vorplatz | Campingstühle, Palmen | Stoff #5f4a6e, Blätter #5a6238, Töpfe #7a4c38 |
+| Klos, Raucherhof | Fliesen | Wand oben #66786f, Wand unten #3c5a50, Fugen und fehlende Fliesen #33443e |
+| Klos, Raucherhof | Boden der Klos | Fliesen #4a5450, nasse Stellen #363f3d |
+| Klos, Raucherhof | Kabinen | Wände und Türen #5a4660, Griffe und Rohre #8c939c |
+| Klos, Raucherhof | Becken und Schüsseln | Keramik #cfd2c6, Dreckrand #8a7a4c |
+| Klos, Raucherhof | Raucherhof, Mauer | Backstein #5e4440, Holzzaun darauf #4f3b2e |
+| Klos, Raucherhof | Raucherhof, Boden | Betonplatten #47454e, Fugen #35333c |
+| Klos, Raucherhof | Bierbänke | Holz #86592f, Gestell #3f5a48 |
+| Klos, Raucherhof | Heizpilz | Metall #7d838c, Schirm #5c6068 |
+| Klos, Raucherhof | Gartenzwerg | Mütze #a3362e, Jacke #3a5480, Bart #d8d0c2 |
+| Backstage | Flur | Wand oben #666c74, Wand unten #424d58, Boden #4a4a4c |
+| Backstage | Türen und Rohre | Türen #54453e, Rohre an der Decke #7c6a58 |
+| Backstage | Kisten | Flightcase #3c3e4c, Kanten und Ecken #9aa1ab, Holzkiste #7a5a38 |
+| Backstage | VIP-Raum | Wand #5a2c46, Teppich #4a2844, Sofa #d6cec4, Flecken darauf #a58d62 |
+| Backstage | Garderobe | Wand #6e4650, Boden #5a4032, Schminktisch #8a6038 |
+| Backstage | Garderobe, Kleines | Bilderrahmen #b98d3c, T-Shirt-Kartons #8c6c48, Plattenkoffer #39485c |
+| Backstage | Lager | Wand #5e5848, Boden #48443e, Regale #66503a |
+| Backstage | Bierkästen, Sackkarren | Kasten #7a3430, Karre #3f5c6e |
+| Bühne | Vorhang | goldener Stoff #8a682c, Falten #604820 |
+| Bühne | Bühnenboden | Bretter #4e3a44, Vorderkante #3a2f3d |
+| Bühne | DJ-Pult | Front #382c4e, Platte #4a3c60, Geräte #22202c |
+| Bühne | Lautsprechertürme, Boxen | Gehäuse #322e44, Membran #46405a, leuchtende Ringe #c23bff |
+| Bühne | Schlagzeug | Kessel #6b2f56, Becken #b8944a, Gestell #8c93a0 |
+| Bühne | Nebelmaschine | Gehäuse #42464f, Düse #9aa1ab |
+| Bühne | Pyrotechnik | Rohr #54484c, Warnstreifen #d8aa34 |
+| Bühne | Treppe, Absperrgitter | Stufen #46404c, Gitter #8c93a3 |
+| Bühne | Pappaufsteller | Rückseite #8c6c48 |
+| Club, Ergänzung | Theke | Front #573a30, Platte #6e4a34, Fußleiste aus Messing #a5823f |
+| Club, Ergänzung | Schnapsregal | Holz #46302a, Rückwand #6a4436 |
+| Club, Ergänzung | Garderobe am Eingang | Tresen #55463e, Streifenvorhang #6e6a86 |
+| Club, Ergänzung | Buffet | Tischdecke #8a8272, Essen #6b6a34, Schimmel #5f8a72 |
+| Club, Ergänzung | Leuchtplatten der Tanzfläche | im Wechsel #4a2f66, #5e2c52 und #2a4c5a (Material Leuchten), Fugen #2e2838 |
+| Club, Ergänzung | Backstage-Tür | Holz #6a4a34, Rahmen #4e382c |
+| Club, Ergänzung | Empore, Decke | Dachbalken #3e2c34, Stoffbahnen #4a2f5c, Geländer #46405a |
+| Club, Ergänzung | Stehtische, Bierpong-Tisch, Hocker | Platten #6e4a34, Gestelle #42464f |
+| Club, Ergänzung | Jackenständer | Gestell #4a4448, Jacken aus den Hemdfarben der Gäste |
+| Club, Ergänzung | Podest von Vivi | Stufe #4a4460, Kante #8d8aa0 |
+
+- **Große Flächen** (Wände, Böden, Fahrzeuge, Vorhang, Gehäuse der Boxen) liegen in CIELAB bei Helligkeit 20 bis 49 und Buntheit höchstens 40. Fistus' Haut hat 72, die schwarzen Shirts von Security und Roadies haben 8 und 11, beides hebt sich davon ab. Heller, dunkler oder bunter sind nur kleine Dinge und das weiße Sofa im VIP-Raum. Neue Dinge halten sich daran, nachgerechnet mit `lab()`.
+- Erreicht ein Bereich seine Messwerte nicht, wird das Licht geändert, nicht die Grundfarbe.
+- Vom selben Ding nebeneinander (Bretter, Kisten, Fliesen) weicht jedes zweite um ±4 % in der Helligkeit ab. Pult und Boxen aus der Probeszene sind dunkler und bekommen die neuen Werte.
+
+**Kleidung**
+
+| Teil | Farben im Modell |
+|---|---|
+| Hut | Filz #3a2e44, Band #7a2f2d |
+| Basecap | vorn #a8a29c, hinten #6b2a3e, Schirm #26263a |
+| Fahrradhelm, Headset | #3f7d5a / #1a1a22, wie bei Malte-Torben und Holger |
+| Pylon | #e2561f, zwei Streifen #f2efe8 |
+| Brautschleier | #f4f0ea, halb durchsichtig, Haarkranz #d8c8d0 |
+| Sonnenbrille | Gestell #1a1a22, Gläser #3a2a55 |
+| Taucherbrille | Gummi #2f8fa8, Glas #9fd0d8 |
+| Blumenkette | Blüten #d8457a, #f0b030 und #f2efe8 im Wechsel |
+| Pulli von Konstantin-Maximilian | #f0ead8, Ärmel vorn verknotet |
+| Klobrille | #ece8de, Scharniere #9aa1ab |
+| Armbinde | #e0b030, Schrift #17171d |
+| Bändchen | je Arm drei, Reihe aus #ff5fb0, #2fb8b0, #f0c24a und #8fc43a |
+| Schwimmflügel | #f29a1e, Ventil #fff0d8 |
+| Verband | #efe6da, ein Fleck #a3191e |
+| Partyhütchen | #ff3fae mit Punkten #fdce64 |
+| Regenschirme | reihum #c4283a, #f0c24a, #2fb8b0 und #ff5fb0 |
+| Unterhose mit Herzen | Grund #f2c4d0, Herzen #c4283a |
+| Unterhose mit Enten | Grund #8fc4d8, Enten #f2c83a, Schnäbel #e87a28 |
+| Unterhose mit Bananen | Grund #78b088, Bananen #f2cf3a, Enden #5a3a1c |
+| Unterhose mit Leopardenmuster | Grund #d6a552, Flecken #4a2c18 |
+
+Unterhosen und Fundstücke dürfen grell sein, sie sollen auffallen. Muster sind Vielecke im Netz: je Unterhose 8 bis 12 Stück, 5 bis 7 cm groß.
+
 ### Licht (L-GRAFIK-04)
 
 **Nahlicht überall:** Ein schwaches warmes Punktlicht (#ffd9b8, Stärke 0,8, Reichweite 2,5 m) hängt an der Ich-Kamera, 0,35 m nach rechts und 0,25 m nach oben versetzt. Fäuste und Gesichter vor Fistus sind dadurch warm, der Hintergrund bleibt kühl, wie auf den Bildern. In der Probeszene ausprobiert, bei Stärke 1,6 überstrahlt das Hemd.
@@ -1905,7 +2078,7 @@ Gemessen in den Vorlagen, also mit Licht. Die Grundfarben im Modell sind heller 
 | Name | Eigenschaften |
 |---|---|
 | Farbe | Vertexfarbe, Rauheit 0,72, Glanz 0,35, zweifarbiges Randlicht mit Stärke 0,45 |
-| Flecken | wie Farbe, dazu Stufe und drei Zähler für Blut, Bier und Kotze (Kapitel 10). Nur an Hemd, Krawatte und Fäusten von Fistus |
+| Flecken | wie Farbe, dazu Stufe und drei Zähler für Blut, Bier und Kotze an Hemd, Krawatte und Fäusten von Fistus (Kapitel 10), ein vierter namens `nass` nur an seiner Hose |
 | Metall | Rauheit 0,35, metallisch 0,6: Bierfass, Dosen, Geländer |
 | Glas | halb durchsichtig, Rauheit 0,08, helles Randlicht. Flüssigkeit als eigenes Netz darin |
 | Leuchten | unbeleuchtet, Stärke 1,25: Neon, Birnen, Glut, Laser |
@@ -1913,6 +2086,13 @@ Gemessen in den Vorlagen, also mit Licht. Die Grundfarben im Modell sind heller 
 | Nass | Asphalt, Pfützen |
 | Menge | wie Farbe, Hemdfarbe und Bewegung je Figur |
 | Ruß | jede Sache kann auf Schwarz überblenden (Feuer) |
+
+**Nasse Hose (L-ASO-10):** Fistus' Hose hat die Grundfarbe #2e2c36. Der Zähler `nass` von 0 bis 1 blendet darauf einen festen Fleck ein:
+
+- **Form:** im Schritt 22 cm breit, an den Innenseiten beider Beine bis zum Saum, am Knie 12 cm, unten 6 cm breit, mit eckigem Rand. Der Fleck ist ins Netz geschnitten. Jede seiner Flächen trägt in `UV.x` den Wert, ab dem sie nass ist: Schritt 0,05, Knie 0,5, Saum 1. Alle übrigen tragen 2. Randflächen tragen zusätzlich `UV.y` = 1.
+- **Farbe:** nasse Flächen #17161b mit Rauheit 0,2, sie glänzen also. Außen läuft ein 1,5 cm breiter Rand in #5a5236, sonst fiele der Fleck auf der dunklen Hose kaum auf.
+- **Verlauf:** Macht er sich in die Hose, steigt `nass` in 1,5 s von 0 auf 1, der Fleck läuft nach unten. In den letzten 15 der 90 s sinkt er wieder auf 0, der Fleck trocknet von unten her. Löscht Kapitel 8 alle Wirkungen (Niederlage, geladener Stand, Blackout), steht er sofort auf 0, und die übrigen Folgen enden mit ihm. Im Spielstand steht er nicht.
+- Zu sehen ist er in der Ich-Sicht beim Blick nach unten, im Spiegel, in Szenen und auf den Fotos (Kapitel 18).
 
 ### Räume füllen (L-GRAFIK-04, L-GRAFIK-05)
 
@@ -1946,15 +2126,16 @@ Fistus in Stufe 4 schlägt in der Pose `titelpose` mit der rechten Faust in die 
 
 | Was | Lage |
 |---|---|
-| Fistus: Gesicht / Faust / Flasche | Mitte 67, 27 / 34–65, 49–87 / Mitte 90, 20 |
-| Fistus: Krawatte | 66–81, 57–95 |
+| Fistus: Gesicht ohne Haare / Faust / Flasche | Mitte 68, 34 / 34–65, 49–87 / Mitte 91, 21 |
+| Fistus: Krawatte | 70–81, 55–95 |
 | Gast im Hawaiihemd: ganz / Kopf / Becher | 4–39, 37–77 / Mitte 16, 45 / Mitte 30, 40 |
 | Brösel im Lichtkegel, davor drei Liegende | 49, 33 und 48, 42 |
-| DJ am Pult zwischen zwei Lautsprechertürmen | 42, 22 |
+| DJ am Pult / rechts daneben zwei Lautsprechertürme | 42, 22 / 47, 21 und 54, 21 |
+| Jubelnde Frau mit zwei roten Bechern über der Menge | 81, 13 |
 | Discokugel, Lichterkette | 54, 6 und oben rechts |
 | Kopfstand-Gast am Bierfass | 6, 28 |
 | Zwei Prügelnde / Bärtiger auf dem Sofa / Stehlampe | 88, 59 / 94, 78 / 98, 46 |
-| Tisch vorn links | 0–37, ab 60 nach unten |
+| Tisch vorn links | 0–50, ab 66 nach unten, die hintere Kante fällt nach rechts ab |
 | – Bong, Gras, Pilze, Pillen, Aschenbecher, Pulver | 5, 70 / 12, 77 / 4, 88 / 15, 93 / 21, 83 / 27, 90 |
 | – drei rote Becher / drei Flaschen / Dose | 13, 63 und 33, 83 und 37, 92 / 1, 65 und 15, 70 und 24, 75 / 47, 94 |
 | Logo, nur im Steam-Bild | 11–41, 2–35 |
@@ -1974,7 +2155,7 @@ Dazwischen steht die dichte Menge. Figuren, die es in Meilenstein 2 noch nicht g
 | Lila | 17 % | 20 % | 65 % | höchstens 35 % | höchstens 50 % |
 | Warm (Rot, Orange, Gelb) | 55 % | 48 % | 18 % | mindestens 38 % | mindestens 20 % |
 
-Für Vorplatz, Backstage, Bühne und Raucherhof gilt nur: mittlere Helligkeit mindestens 14, hellste 10 % mindestens 40, damit nichts absäuft.
+Für Vorplatz, Klos, Raucherhof, Backstage und Bühne gilt nur: mittlere Helligkeit mindestens 14, hellste 10 % mindestens 40, damit nichts absäuft.
 
 Dazu kommt die Sichtprüfung: Figur, Licht, Menge und Tiefe wirken wie aus derselben Welt wie die Vorlagen. Danach braucht die Grafik eine Freigabe von Hand (Kapitel 25).
 
@@ -2045,14 +2226,14 @@ Jeder kommt höchstens einmal im Spiel. Wer die Aktion schon von selbst gemacht 
 - **Kasten „Aus Mitleid":** „Oh. Sogar der Getränkelieferant hat dich aufgegeben." / „Aus Mitleid. Trink es trotzdem. Trink es GERADE deshalb."
 - **Beginn der großen Prügelei:** „Hörst du das? Alle hauen alle. Fistus, das ist unser Lied. Fast."
 
-**Lob und Hetze, zusätzlich zu A.6**
+**Lob und Hetze, zusätzlich zu A.6.** Jede Stufe benutzt auch die Sätze der niedrigeren.
 
-| Stufe | Sätze |
-|---|---|
-| 1 | „Fein gemacht. Keiner hat's gesehen. Schade eigentlich." / „Du wirkst so ruhig. Bist du krank?" / „Weißt du, was hier fehlt? Ärger." |
-| 2 | „Da drüben lacht einer. Über dich. Vielleicht. Bestimmt." / „Eigentum ist, was man anderen noch nicht weggenommen hat." / „Schon wieder nüchtern geguckt. Lass das." |
-| 3 | „Mehr. MEHR. Das war ja fast Benehmen!" / „Reiß was ab. Egal was. Egal wem." / „Sechzig Sekunden Anstand! Willst du mich umbringen?" |
-| 4 | „WIR SIND NICHT IRRE. DIE ANDEREN SIND NUR ZU WENIGE." / „HAU DAS LICHT. ES GUCKT." / „ICH WILL EIN HEMD AUS HEMDEN." |
+| Stufe | Lob nach einer Schandtat | Hetze nach 60 s Ruhe |
+|---|---|---|
+| 1 | aus A.6 „Wunderschön ..." und „Siehst du? ...", dazu „Fein gemacht. Keiner hat's gesehen. Schade eigentlich." | aus A.6 „Der hat dich ...", „Du bist nicht betrunken ...", „Eine Flasche ..." und „Das war peinlich ...", dazu „Du wirkst so ruhig. Bist du krank?" / „Weißt du, was hier fehlt? Ärger." |
+| 2 | „Eigentum ist, was man anderen noch nicht weggenommen hat." | „Da drüben lacht einer. Über dich. Vielleicht. Bestimmt." / „Schon wieder nüchtern geguckt. Lass das." |
+| 3 | „Mehr. MEHR. Das war ja fast Benehmen!" | „Reiß was ab. Egal was. Egal wem." / „Sechzig Sekunden Anstand! Willst du mich umbringen?" |
+| 4 | „WIR SIND NICHT IRRE. DIE ANDEREN SIND NUR ZU WENIGE." | „HAU DAS LICHT. ES GUCKT." / „ICH WILL EIN HEMD AUS HEMDEN." |
 
 **Eifersucht, zusätzlich:** „Wer hat dir den Kotzfleck verdeckt? ICH. Nicht SIE." / „Sie ist kalt, Fistus. Fass sie an. Eiskalt." / „Kein Knoten, keine Tiefe. Nur Schneide."
 
@@ -2100,6 +2281,8 @@ Feste Reihenfolge, alle 6–9 s ein Paar, danach schweigen beide. Blondie klein 
 
 | Wer | Zusätzliche Sätze |
 |---|---|
+| Schnorren, abgelehnt | „Kauf dir selber was." / „Seh ich aus wie 'n Kiosk?" / „Nee. Ich kenn dich nich, und das soll so bleiben." / „Für dich? Nicht mal 'ne Kippe von unten." |
+| Schnorren, geklappt | „Boah, nimm und geh weg." / „Da. Aber dann bist du ruhig." |
 | Warteschlange | „Hinten drängelt einer!" / „Wer war das?!" / „Hat der grad ...?" / Beginn der Schlägerei: „DU WARST DAS!" „NEIN, DU!" |
 | Mann im Dixi | „BESETZT, DU ARSCHGEIGE!" / „Hier ist kein Papier! HAT JEMAND PAPIER?" / liegend: „Oh nein. Nein, nein, nein. ES IST ÜBERALL." / „WER WAR DAS?! ICH HAB 'NE BESCHREIBUNG! ES WAR DUNKEL!" |
 | Wartende am Dixi | „Der sitzt da seit Dienstag drin." |
@@ -2125,7 +2308,8 @@ Feste Reihenfolge, alle 6–9 s ein Paar, danach schweigen beide. Blondie klein 
 | Konstantin-Maximilian | „Papa hat dreihundert Quadratmeter. Nur Garage." / „Das Hemd ist aus Mailand! Ich bin aus Bielefeld, aber das HEMD!" |
 | Vivi Vibes | „Schreibt mal: Hose oder keine Hose?" / „Leute, der riecht auch so!" / Handy weg: „Mein Handy! ... Oh, die Zahlen! LASS ES LIEGEN!" / am Boden: „Nicht vergessen ... Glocke ... aktivieren ..." |
 | Björn | „Emotional sind wir längst Marktführer." / „Socken sind das neue Öl." / getroffen: „Ah! Direktes Feedback. Mag ich." / „Das nehm ich mit ins Meeting." / am Boden: „Von hier unten sieht man ganz andere Zielgruppen." |
-| Holger | „WO STEHST DU AUF MEINER LISTE?!" / „Nicht ins Klemmbrett! Da ist der Schichtplan drin!" / am Boden: „Ohne ... Bändchen ... ist das ... illegal ..." |
+| Roadies, zusätzlich | „Kein Bändchen? Dann gibt's Kabel." / „Ey, Fünf-Minuten-Pause, hab ich gesagt!" |
+| Holger | auf der Flucht: „DAS KLÄRT MEIN PERSONAL!" / „WO STEHST DU AUF MEINER LISTE?!" / „Nicht ins Klemmbrett! Da ist der Schichtplan drin!" / am Boden: „Ohne ... Bändchen ... ist das ... illegal ..." |
 
 ### Ingo
 
@@ -2188,7 +2372,7 @@ Feste Reihenfolge, alle 6–9 s ein Paar, danach schweigen beide. Blondie klein 
 
 ### Schilder und Deko
 
-Erfundene Marken: Bier „Hopfenunglück" und „Alte Plörre", Dose „Blechbüffel", Schnaps „Klarer Fall", Gin „Erbe No. 5". Echte Marken, Logos und Personen kommen nirgends vor.
+Erfundene Marken: Bier „Hopfenunglück" und „Alte Plörre", Dose „Blechbüffel", Schnaps „Klarer Fall", Gin „Erbe No. 5". Echte Marken, Logos und Personen kommen auf Schildern, Aufdrucken und Modellen nirgends vor. In Sprüchen sind Alltagswörter wie „Dixi-Klo" und „Windows" erlaubt.
 
 | Bereich | Aufschriften | Deko |
 |---|---|---|
@@ -2218,7 +2402,7 @@ Erfundene Marken: Bier „Hopfenunglück" und „Alte Plörre", Dose „Blechbü
 
 ## 23. Asset-Plan
 
-Fast alles entsteht mit eigenen Skripten in `quellen/`. Geladen werden nur Bewegungen, Aufprallgeräusche und Schriften (L-TECH-05). Jede geladene Datei bekommt beim Einchecken eine Zeile in [ASSETS.md](ASSETS.md), ihr Lizenztext liegt im selben Ordner. Die eigenen Skripte tragen jede Datei, die sie schreiben, in `quellen/erzeugt.txt` ein (Datei, Skript). So kann der Test für ASSETS.md beides trennen.
+Fast alles entsteht mit eigenen Skripten in `quellen/`. Geladen werden nur Bewegungen, Aufprallgeräusche und Schriften (L-TECH-05). Jede geladene Datei bekommt beim Einchecken eine Zeile in [ASSETS.md](ASSETS.md), ihr Lizenztext liegt im selben Ordner. Die eigenen Skripte tragen jede Datei, die sie schreiben, in `quellen/erzeugt.txt` ein (Datei, Skript). Ausnahme ist `uebertragen.py`: `bewegung_1` bis `bewegung_3` stammen aus fremden Paketen und stehen nur in ASSETS.md. So kann der Test für ASSETS.md beides trennen.
 
 ### Laden
 
@@ -2242,7 +2426,7 @@ sha256sum *.zip | cut -c1-16; git -C kaykit rev-parse --short HEAD; git -C kenne
 | Universal Animation Library 2 | 73bbe9efb5e72c34 | `UAL2_Standard.glb` | `modelle/bewegung_2.glb` |
 | KayKit Adventurers | 672074b | `addons/…/Characters/gltf/Barbarian.glb` | `modelle/bewegung_3.glb` |
 | Kenney, vier Geräuschpakete | 45df48c | `*/Audio/*.ogg` | `ton/*.ogg`, umbenannt |
-| Vier Schriften | Kapitel 4 | `*.ttf`, `OFL.txt` | `schrift/` |
+| Vier Schriften | Kapitel 4 | `*.ttf`, `OFL.txt` | `schrift/`, die Lizenz je Schrift als `OFL_<schrift>.txt` |
 
 ### Bewegungen
 
@@ -2288,8 +2472,9 @@ Alle aus Blender-Skripten, Vorgaben in Kapitel 21.
 |---|---|---|
 | `fistus` | alle Teile aus Kapitel 21, dazu das Hawaiihemd zum Überziehen | `figuren.py` |
 | `kante`, `strich`, `broesel`, `ingo`, `hawaii`, `malte`, `runa`, `konstantin`, `vivi`, `ralle`, `holger`, `bjoern`, `paar_1`, `paar_2`, `security`, `roadie_1` bis `roadie_3`, `baertiger`, `banane` | je eine Figur | `figuren.py` |
-| `gast_01` bis `gast_24` | Gäste aus dem Baukasten | `figuren.py` |
-| `menge_1` bis `menge_6`, `menge_pruegel_1` bis `_3` | Figuren ohne Skelett für die dichte Menge und die große Prügelei | `figuren.py` |
+| `gast_01` bis `gast_24` | Gäste aus dem Baukasten nach der Tabelle „Gäste" in Kapitel 21 | `figuren.py` |
+| `menge_1` bis `menge_6` | Figuren ohne Skelett für die dichte Menge, je vier Netze: `grund`, `fistus`, `lachen`, `muede` | `figuren.py` |
+| `menge_pruegel_1` bis `_3` | Paare ohne Skelett für die große Prügelei, je vier Netze `haltung_1` bis `_4` | `figuren.py` |
 | `krawatte` | Kette aus 12 Gliedern mit Maul und Augen | `figuren.py` |
 | `kleidung` | alle Teile aus L-ASO-12, vier Unterhosen, Regenschirm, Partyhütchen, Verband | `requisiten.py` |
 | `requisiten` | alles, was in eine Hand oder auf einen Tisch passt, Flasche in vier Zuständen | `requisiten.py` |
@@ -2307,8 +2492,8 @@ Alle aus Blender-Skripten, Vorgaben in Kapitel 21.
 
 | Was | Woher | Ergebnis |
 |---|---|---|
-| Logo, vier Zonentitel, Heul-Emoji | `quellen/logo.py`, Vielecke mit Pillow gezeichnet | `bilder/*.png` |
-| Titelbild beim Start | Kopie von `docs/referenz/bild1_rot.png` durch `quellen/logo.py` | `bilder/titelbild.png` |
+| Logo, vier Zonentitel, Heul-Emoji, Lach-Zeichen | `quellen/logo.py`, Vielecke mit Pillow gezeichnet | `bilder/*.png` |
+| Titelbild beim Start | Kopie von `docs/referenz/bild1_rot.png` durch `quellen/logo.py`. Ersatz, falls das Bild nicht bleiben soll: Foto der Titelszene mit dem Logo | `bilder/titelbild.png` |
 | Programmsymbol | Fistus' Kopf in Stufe 4 ohne Joint aus dem Kontaktbogen, mit Pillow als ICO in 16, 32, 48, 64, 128 und 256 Pixeln. Eintragen als `application/icon` in `export_presets.cfg` und als `config/icon` in `project.godot` | `bilder/icon.ico`, `bilder/icon.png` |
 | Schilder, Plakate, Aufdrucke | Schrift in der Welt nach Kapitel 21, Plakate dazu aus Vielecken | in den Szenen |
 | Symbole der Anzeigen | im Code gezeichnet (`_draw`) | – |
@@ -2356,7 +2541,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-ALLG-01 | Das Spiel läuft ohne Internet vollständig. Im Code gibt es keine Netzwerkklasse und im Menü keinen Mehrspieler-Punkt | T | 1 |
 | L-ALLG-02 | Der erste vollständige Durchgang dauert laut Statistik 30–60 min, davon draußen 8–12, Club 15–25, Backstage 6–10, Bühne 5–8 | S | 13 |
 | L-ALLG-03 | Auf dem Kontaktbogen aller Figuren wirkt jede erwachsen, kein Text macht jemanden jünger als 18 | B | 13 |
-| L-ALLG-04 | Nach jedem Zonenwechsel und nach der großen Prügelei liegt ein Spielstand mit Zone, Punkten und Statistik vor. Laden stellt Fistus an den Zonenanfang. Nach einer Niederlage sind Wahnsinn und Angriffe wie zuletzt, alles andere wie gespeichert | T | 1 |
+| L-ALLG-04 | Nach jedem Zonenwechsel und nach der großen Prügelei liegt ein Spielstand mit Zone, Punkten und Statistik vor. Laden stellt Fistus an den Zonenanfang. Nach einer Niederlage ist alles aus dem Abschnitt „dauerhaft" (Kapitel 19) wie zuletzt, alles andere wie gespeichert | T | 1 |
 | L-ALLG-05 | Nichts aus Kapitel 11 des Lastenhefts ist im Spiel erreichbar | S | 13 |
 | L-STORY-01 | Nach der Eröffnung ist ohne Erklärung klar, dass Fistus sein Lied hören will | S | 7 |
 | L-STORY-02 | Noten und Akkorde in `quellen/musik.py` stimmen mit Kapitel 20 überein, 120 Schläge pro Minute, 60 s lang, keine fremde Datei in `musik/`. Es klingt nach albernem Party-Pop | T, S | 5 |
@@ -2380,9 +2565,9 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-ZONE-03 | In Zone 3 greifen Gegner an, es erscheint nie eine Boss-Leiste | T | 1 |
 | L-ZONE-04 | Ist Ingo besiegt, folgt das Ende | T | 1 |
 | L-ZONE-05 | Kampfdauer = Leben ÷ Schaden je Sekunde bei leichten Schlägen, ohne Trick, Turm und Ingos dritte Phase. Bei 0 % und Wahnsinn Stufe 1, also im Entzug, dauert jeder Boss mindestens viermal so lang wie bei 80 % in Stufe 2 (draußen) oder 3. Nirgends eine Sperre nach Pegel | T | 1 |
-| L-ZONE-06 | Nach einer Niederlage: Zonenanfang, Leben 100, Pegel 25, Punkte wie gespeichert, Wahnsinn und Angriffe wie zuletzt. Nach einer Niederlage gegen Brösel ist die große Prügelei weiter gewonnen. „Zone neu starten" wirkt gleich, ohne Szene | T | 1 |
+| L-ZONE-06 | Nach einer Niederlage: Zonenanfang, Leben 100, Pegel 25, Punkte wie gespeichert, der Abschnitt „dauerhaft" (Kapitel 19) wie zuletzt. Nach einer Niederlage gegen Brösel ist die große Prügelei weiter gewonnen. „Zone neu starten" wirkt gleich, ohne Szene | T | 1 |
 | L-ZONE-07 | Jede der vier Szenen dauert 5 s (±0,5), zeigt den richtigen Ort und eine Ausrede aus A.5 | T, B | 10 |
-| L-ZONE-08 | Vor der gewonnenen Prügelei endet jedes Ansprechen und jeder Angriff aus der Nähe mit Klaps und Wurf ohne Schaden, danach hetzt die Krawatte. Nach dem Sieg beginnt der Kampf | T | 1 |
+| L-ZONE-08 | Vor der gewonnenen Prügelei endet jedes Ansprechen und jeder Angriff bis 2,5 m mit Klaps und Wurf ohne Schaden, danach hetzt die Krawatte. Nach dem Sieg beginnt der Kampf. In Meilenstein 1 zählen nur die Tasten, die es schon gibt | T | 1 |
 | L-ZONE-09 | Jeder Übergang geht nur unter seiner Bedingung auf, kein Weg führt zurück | T | 1 |
 | L-ZONE-10 | Mit beliebig vielen Schandtaten bleibt der Wahnsinn draußen bei höchstens 35, im Club bei höchstens 80 | T | 1 |
 | L-ZONE-11 | Beim Betreten von Zone 3 und 4 stehen vier Bier bereit, auch nach einer Niederlage | T | 1 |
@@ -2446,37 +2631,37 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-GAST-07 | Nach zehn umgehauenen Gästen ist die Sollzahl in 100 s wieder erreicht. Figuren mit Namen kommen nicht wieder | T | 3 |
 | L-GAST-08 | Zeugen einer Tötung in 12 m Umkreis rennen weg, Gegner nicht. Im Club kommen sofort vier Security-Leute | T | 3 |
 | L-GAST-09 | Beide Schlafenden reagieren auf keinen Treffer und kein Feuer, lassen sich einmal beklauen, der Bärtige ist danach verrußt | T, B | 7 |
-| L-GEGN-01 | Ärger 30, 60 und 100 ruft einen, zwei und vier Leute. Er sinkt nach 10 s Ruhe. In der großen Prügelei und gegen Brösel steht er still | T | 3 |
+| L-GEGN-01 | Ärger 30, 60 und 100 ruft einen, zwei und vier Leute. Harmlose Taten bringen 3, andere 15. Er sinkt nach 10 s Ruhe. In der großen Prügelei und gegen Brösel steht er still | T | 3 |
 | L-GEGN-02 | Roadies greifen auf Sicht an, werfen Kabeltrommeln, schwingen Mikrofonständer und machen nach drei Angriffen 5 s Pause, in der sie offen sind | T, S | 9 |
-| L-GEGN-03 | Holger schlägt nie, flieht unter 5 m, ruft alle 12 s zwei Roadies und geht auch durchs Messer nur K. o. Danach ist die Treppe frei | T | 9 |
-| L-GEGN-04 | Bei zehn Gegnern greifen nie mehr als fünf an, nie mehr als zwei schlagen gleichzeitig zu | T | 1 |
+| L-GEGN-03 | Holger schlägt nie, entkommt aus Flur und Garderobe, flieht im Lager unter 5 m, ruft dort alle 12 s zwei Roadies und geht auch durchs Messer nur K. o. Danach ist die Treppe frei | T | 9 |
+| L-GEGN-04 | Bei zehn Gegnern greifen nie mehr als fünf an, nie mehr als zwei sind zugleich zwischen Beginn der Ansage und Treffer, und zwischen zwei Ansagen liegen mindestens 1,2 s | T | 1 |
 | L-GEGN-05 | Der Rauswurf endet kopfüber im Klo: Leben −10, nie unter 5, Pegel −10, Sache weg. Losreißen gelingt mit 5 Tastendrücken je Sekunde in etwa 4 s. Kein Neustart der Zone | T, S | 3 |
-| L-BOSS-01 | Ein letzter Treffer mit dem Messer schickt jeden Boss nur K. o. Er liegt bis zum Zonenende und stöhnt | T | 10 |
-| L-BOSS-02 | Griff und Wurf befördern Fistus 8 m weit. Die Glatze blendet nur, wenn er hinsieht | T, S | 8 |
+| L-BOSS-01 | Ein letzter Treffer mit dem Messer schickt Kante und Strich, das Huckepack-Duo und Brösel nur K. o., Ingo beendet die Raserei. Alle liegen bis zum Zonenende und stöhnen | T | 10 |
+| L-BOSS-02 | Griff und Wurf befördern Fistus 8 m weit, das Schulterrammen in Phase 2 wirft ihn um. Die Glatze blendet nur, wenn er hinsieht | T, S | 8 |
 | L-BOSS-03 | Mit Shake ist Brösel 1,5-mal so schnell, ohne bleibt er langsam. Fistus heilt der Shake um 20 | T | 8 |
 | L-BOSS-04 | In Phase 3 ist das Tanktop zerrissen, das Tattoo „Mutti" lesbar, er heult und schlägt blind um sich | T, B | 8 |
 | L-BOSS-05 | Ingo sieht aus wie in L-GRAFIK-10. Kein Satz von ihm enthält „ich", „mich", „mir" oder „mein" | T, B | 10 |
 | L-BOSS-06 | Nach jedem dritten Schlag posiert er 2,5 s offen. Eine zurückgehauene Platte macht 25 Schaden | T, S | 10 |
 | L-BOSS-07 | Jede der drei Drogen ändert Tempo, Treffer oder Blick sichtbar. Ist das Pult leer oder verbrannt, macht er nur noch ×0,6 Schaden | T, B | 10 |
 | L-BOSS-08 | Der Trip kommt auch bei leerem Pult. Bilder zeigen Riesenkopf, Menge mit Fistus' Gesicht und drei Ingos. Zwei zerplatzen und kommen wieder, der dritte hält stand | T, B | 10 |
-| L-BOSS-09 | Die Wut ist auch ohne Treffer nach 100 s voll. Nach der Raserei folgt der harte Schnitt mit Pappaufsteller und liegendem Ingo. Im Trip kein Blackout, Kotzen oder Entzug | T, B | 10 |
+| L-BOSS-09 | Die Wut ist ohne Treffer nach 100 s voll, mit Dauertreffern frühestens nach 50 s. Bis dahin laufen mindestens fünf Wortwechsel zwischen Krawatte und Blondie. Nach der Raserei folgt der harte Schnitt mit Pappaufsteller und liegendem Ingo. Im Trip kein Blackout, Kotzen oder Entzug | T, B | 10 |
 | L-BOSS-10 | Brösel ist jederzeit verwundbar, außer 1 s beim Phasenwechsel, und hält doppelt so viel aus wie das Huckepack-Duo. Es braucht keinen Trick, nur Ausdauer | T, S | 8 |
 | L-ENDE-01 | 60 s Schlussparty von außen: Tanzen, Umarmungen, Karaoke, Runa klebt an der Bar, Besiegte mit Verband, Tote mit Hütchen in der Polonaise, alle Schäden sichtbar, keine Punkte, kein Entzug | T, B, S | 11 |
 | L-ENDE-02 | Fünf immer kürzere Wiederholungen, beim fünften Mal Stöhnen, dann Wurf in den Container | T, B | 11 |
 | L-ENDE-03 | Fotos, Titel, Statistik und Abspann laufen in dieser Reihenfolge. Danach zeigt das Menü nur „Neu anfangen" | T, S | 11 |
 | L-ENDE-04 | „INGOS FEST" hängt in Zone 2 und 4. Das Schlussbild der Szene zeigt „FISTUS FEST" in Ketchup und Senf | B | 11 |
-| L-ENDE-05 | Fistus hebt eine der geworfenen Platten auf, und genau die spielt sein Lied | B | 11 |
+| L-ENDE-05 | Fistus hebt eine der geworfenen Platten auf, und genau die spielt sein Lied: Sie stammt aus dem Kampf, danach startet der Can-Can | T, B | 11 |
 
 ### Klauen, Schandtaten, Punkte
 
 | ID | Abgenommen, wenn | Weg | M |
 |---|---|---|---|
-| L-KLAU-01 | Jeder Ort aus Kapitel 11 gibt an Getränken, Drogen und Essen her, was dort steht, und füllt sich nur ungesehen nach. Bier ist in jeder Zone immer zu bekommen, auch nach Zerstörung | T | 1 |
+| L-KLAU-01 | Jeder Ort der Tabelle „Nachschub" in Kapitel 11 gibt an Getränken, Drogen und Essen her, was dort steht, und füllt sich nur ungesehen nach. Bier ist in jeder Zone immer zu bekommen, auch nach Zerstörung | T | 1 |
 | L-KLAU-02 | Nach einem Treffer verliert der Gast seine Sache, Fistus kann sie nehmen | T | 1 |
 | L-KLAU-03 | In der Hand ist nie mehr als eine Sache. Konsumieren geht auch mitten im Kampf, Treffer brechen es nicht ab | T | 1 |
 | L-KLAU-04 | Beim Nehmen landet die alte Sache vor den Füßen und bleibt benutzbar | T | 1 |
 | L-KLAU-05 | E nimmt einem Gast sein Getränk in 0,4 s. Geschlagen fliegt es 0,9 s und lässt sich fangen | T | 1 |
-| L-KLAU-06 | Flasche, Dose und Becher lassen sich werfen und mit den Werten aus Kapitel 10 schlagen, vor FLASCHENPOST schlägt nur die Faust. Eine volle Flasche ist nach dem ersten Schlag leer | T | 1 |
+| L-KLAU-06 | Flasche, Dose und Becher lassen sich werfen und mit den Werten aus Kapitel 10 schlagen, vor FLASCHENPOST schlägt nur die Faust. Eine volle Flasche ist nach dem ersten Treffer leer | T | 1 |
 | L-KLAU-07 | Jede Gästeart reagiert auf Klauen, Beleidigen, Anpinkeln und Schläge wie in Kapitel 12 | T | 3 |
 | L-ASO-01 | Bei leerer Blase kommen 1,5 s, bei voller etwa 8 s. Auf der Pfütze rutschen 60 % (±5) aus, Gäste reagieren entsetzt. Zu sehen ist nur der Strahl | T, S | 3 |
 | L-ASO-02 | Von 1.000 Schnorrversuchen ohne Anmachen und ohne den Spruch mit den zwei Euro klappen 20 % (±3), nie gibt es Geld, nach jeder Absage beleidigt Fistus | T | 3 |
@@ -2486,7 +2671,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-ASO-06 | Nach dem Ausziehen sieht man eine gemusterte Unterhose, das Oberteil bleibt an. Fistus trägt je Körperstelle höchstens ein Teil | T, B | 6 |
 | L-ASO-07 | Weggeschnippte Glut zündet Brennbares nach 1,5 s an. Die Pyrotechnik prüft L-BUEHNE-03 | T | 3 |
 | L-ASO-08 | Zigaretten kommen nur vom Schnorren und aus Aschenbechern, stecken im Mund, lassen die Hand frei und beenden keinen Entzug | T | 3 |
-| L-ASO-09 | Alles aus der Tabelle „Feuer" brennt 30 s, verletzt, springt nicht über und bleibt verrußt. Im Club wird gelöscht. Durch Feuer gibt es nur K. o. | T, B | 3 |
+| L-ASO-09 | Alles aus der Tabelle „Feuer" brennt ohne Löschen 30 s, verletzt, springt nicht über und bleibt verrußt. Im Club wird gelöscht. Durch Feuer gibt es nur K. o. | T, B | 3 |
 | L-ASO-10 | 30 s nach vollem Drang ist die Hose nass, für 90 s, mit quatschenden Schritten, Abstand der Gäste und 300 Punkten | T, S | 3 |
 | L-ASO-11 | Beleidigen geht bei jeder Figur, die Gruppe passt zu dem, was man sieht. Jedes vierte Schnorren ist eine Anmache | T | 6 |
 | L-ASO-12 | Ein Kontaktbogen zeigt Fistus mit jedem Teil aus der Tabelle | T, B | 6 |
@@ -2500,11 +2685,11 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 
 | ID | Abgenommen, wenn | Weg | M |
 |---|---|---|---|
-| L-WERT-01 | Bier +12, Schnaps +25, Drogen +8. Die Stärke stimmt mit der Tabelle in Kapitel 8 überein | T | 1 |
+| L-WERT-01 | Bier +12, Radler +6, alkoholfreies 0, Schnaps +25, Drogen +8. Die Stärke stimmt mit der Tabelle in Kapitel 8 überein | T | 1 |
 | L-WERT-02 | Keine Aktion senkt den Wahnsinn. Die Stufe wechselt beim ersten Bier und bei 20, 55 und 85 | T | 1 |
 | L-WERT-03 | 10 min Herumstehen und jeder Zonenwechsel lassen ihn unverändert | T | 1 |
 | L-WERT-04 | Leben und Pegel ändern sich unabhängig. In 5 min ohne Bier kommt kein Leben zurück | T | 1 |
-| L-WERT-05 | Nur Bier, vier Essensreste und der Shake heilen, mit den Werten aus Kapitel 8 | T | 1 |
+| L-WERT-05 | Nur Bier, vier Essensreste und der Shake heilen, mit den Werten aus Kapitel 8. Was es im Spiel noch nicht zu finden gibt, bekommt Fistus im Test direkt in die Hand | T | 1 |
 | L-WERT-06 | Von 95 % auf 0 dauert es 200 s (±5), im Kampf 133 s (±5). Pinkeln bei vollem Drang kostet 8 | T | 1 |
 | L-WERT-07 | Stufe 1 sofort bei 0 %, Stufe 2 nach 20 s, Niederlage nach höchstens weiteren 50 s. Schluck oder Droge beendet ihn, Essen nicht. Alles Konsumierbare leuchtet | T, S | 1 |
 | L-KAMPF-01 | Die Faust geht von Beginn an. Vor dem ersten Bier macht sie 4,0 Schaden, im Entzug in Stufe 1 nur 3,1, bei 100 % in Stufe 4 dagegen 16,8 | T | 1 |
@@ -2513,7 +2698,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-KAMPF-04 | Für jede Kombination aus Zone und Stufe ist genau das frei, was die Tabelle sagt. Fehlendes kommt nach | T | 1 |
 | L-KAMPF-05 | Unter 0,35 s ist es der leichte, darüber der schwere Schlag. Die Sache in der Hand bestimmt den Angriff, die Kopfnuss ersetzt den schweren Schlag mit leerer Hand | T | 1 |
 | L-KAMPF-06 | Es gibt keine Blocktaste. Ausweichen bringt 2,2 m Abstand und schützt von 0,05 bis 0,35 s | T | 1 |
-| L-KAMPF-07 | Bildstopp und Wackeln wie in der Tabelle, Gegner taumeln oder fliegen. Es fühlt sich wuchtig an | T, S | 1 |
+| L-KAMPF-07 | Bildstopp und Wackeln wie in der Tabelle, Gegner taumeln oder fliegen. Dauerndes Klicken hält keinen im Taumeln: Wer Schläge einsteckt, greift trotzdem spätestens nach 4 s an. Es fühlt sich wuchtig an | T, S | 1 |
 | L-KAMPF-08 | Als letzter Treffer töten nur Messer und zersplitterte Flasche. K.-o.-Gegangene stehen nach 30–50 s auf, Tote bleiben | T | 1 |
 | L-KAMPF-09 | Drei Treffer, drei sichtbare Zustände, dann ist die Flasche weg. Fehlschläge zählen nicht | T, B | 1 |
 | L-KAMPF-10 | Blutmenge wie in der Tabelle, Zähne fliegen, Bodenflecken verschwinden nach 45 s, Flecken auf Fistus bleiben. Kein Körperteil löst sich | T, B | 3 |
@@ -2556,7 +2741,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-BLACK-03 | Bilder zeigen ihn im Plattenkoffer und im Porträt | T, B | 9 |
 | L-BLACK-04 | Bilder zeigen ihn in der Basstrommel und im Vorhang | T, B | 10 |
 | L-BLACK-05 | Nach jedem Aufwachen trägt er eines der fünf Fundstücke, das er vorher nicht trug | T | 4 |
-| L-BLACK-06 | Jede Tafel stammt aus A.5. Alle Orte gehen auch, wenn Malte-Torben, Trommler oder Gäste liegen | T | 4 |
+| L-BLACK-06 | Jede Tafel stammt aus A.5. Alle Orte gehen auch, wenn Malte-Torben oder Gäste liegen oder einer der beiden Orte brennt | T | 4 |
 
 ### Darstellung, Menüs, Musik
 
@@ -2565,7 +2750,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-DARST-01 | Gespielt wird in Ich-Sicht. Bilder aus Spiegel, Szene, Menü und Schlussparty zeigen den ganzen Fistus | B, S | 12 |
 | L-DARST-02 | Der Test aus Kapitel 17 besteht für jede Zeile in jeder Pegelstufe. Bei 90 % bleibt der Witz verständlich | T, S | 4 |
 | L-DARST-03 | Zu jedem Sprecher gibt es Stimmdateien ohne verständliches Wort. Eine gleichnamige Datei im Ordner `stimme` wird stattdessen gespielt | T, S | 5 |
-| L-DARST-04 | Das ganze Spiel lässt sich mit Maus und Tastatur bedienen | T | 1 |
+| L-DARST-04 | Der Selbstlauf steuert nur über erzeugte Tasten- und Mausereignisse und kommt durch. Jede Aktion aus Kapitel 7 hat eine Taste | T | 1 |
 | L-DARST-05 | Bilder zeigen alle Anzeigen aus Kapitel 19 an ihrem Platz in vier Zuständen: frisch, voll, verletzt, Bosskampf | T, B | 12 |
 | L-DARST-06 | Jede genannte Aktion hat eine Taste und wirkt. Springen gibt es nicht | T | 11 |
 | L-MENU-01 | Text wörtlich, beim ersten Start mit Bestätigung, danach 3 s | T, B | 12 |
@@ -2601,7 +2786,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-TECH-05 | Jede Datei in `modelle/`, `musik/`, `ton/`, `bilder/` und `schrift/` steht entweder in `quellen/erzeugt.txt` oder in ASSETS.md, keine in beiden. `.import`, `.uid` und Lizenztexte zählen nicht. `texte/lizenzen.txt` ist auf dem Stand von ASSETS.md | T | 13 |
 | L-TECH-06 | Zur neuen Versionsnummer gibt es ein Release mit ZIP und Altershinweis, der Link in ENTWICKLUNG.md lädt es. Der Test prüft, dass die Versionsnummern übereinstimmen und der Begleittext mit dem Altershinweis beginnt | T | 1 |
 | L-TECH-07 | Eine Fassung von Bild 1 ohne Drogen und Blut liegt in allen Größen aus Kapitel 5 vor. Von Hand freigegeben | B, S | 14 |
-| L-HUMOR-01 | Beleidigungen treffen Frauen und Männer gleich oft und immer den Angesprochenen | T, S | 6 |
+| L-HUMOR-01 | Auswahl der Sprüche und Chancen hängen nie vom Geschlecht ab, jede Beleidigung gilt dem Angesprochenen | T, S | 6 |
 | L-HUMOR-02 | Keine Anmache hat Erfolg, auf jede folgt eine Abfuhr aus A.2 | T | 3 |
 | L-HUMOR-03 | Eine Durchsicht aller Texte findet keinen Witz über Herkunft, Religion, Hautfarbe oder andere Gruppen | S | 13 |
 | L-HUMOR-04 | Anhang A steht wörtlich in der Textdatei, neue Sprüche treffen denselben Ton | T, S | 13 |
@@ -2613,7 +2798,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 
 Welche Anforderungen wann abgenommen werden, steht in Kapitel 24 und in [PLAN.md](PLAN.md). Hier steht, was dafür gebaut wird.
 
-- Jeder Meilenstein endet mit Version 0.N.0, dem Windows-Release und einer Testliste mit höchstens zehn Punkten im Begleittext (`.github/testversion.md`). Wird die Arbeit daran unterbrochen, ist der Stand lauffähig und gepusht, und PLAN.md nennt den Rest.
+- Jeder Meilenstein endet mit Version 0.N.0, dem Windows-Release und einer Testliste mit höchstens zehn Punkten im Begleittext (`.github/testversion.md`). Bei einer Pause ist der Stand lauffähig und gepusht, und PLAN.md nennt den Rest.
 - **Fertig** ist er, wenn alle T- und B-Kriterien erfüllt sind, alle Tests bestehen, drei Selbstläufe (je Weg durch die Tür einer) „DURCHLAUF OK" melden und jede S-Anforderung in der Testliste steht. Ein Selbstlauf geht von der Eröffnung bis zur Statistik und zurück ins Hauptmenü. Zusammen enthalten die drei beide Fassungen der großen Prügelei und die Messer-Szene. **Abgenommen** ist er nach dem Testspiel.
 - Rückmeldungen aus dem Testspiel kommen in PLAN.md unter „Offene Punkte" und werden als Erstes im nächsten Meilenstein erledigt. Stört ein Fehler das Testen, gibt es vorher eine Korrekturversion 0.N.1.
 - Nach Meilenstein 2 braucht die Grafik eine Freigabe. Solange sie fehlt, sind 3 bis 5 möglich, 6 nicht.
@@ -2621,39 +2806,39 @@ Welche Anforderungen wann abgenommen werden, steht in Kapitel 24 und in [PLAN.md
 
 | Nr. | Kapitel |
 |---|---|
-| 1 | 8–20, 22, 23 |
+| 1 | 8–23 |
 | 2 | 10, 21, 23 |
-| 3 | 8–12, 14, 17 („Wann wer redet"), 18, 22 |
-| 4 | 8, 9, 13, 17, 21, 22 |
+| 3 | 8–12, 14, 17 („Wann wer redet"), 18, 21, 22 |
+| 4 | 8, 9, 11, 13, 17, 20–22 |
 | 5 | 4, 20, 23 |
 | 6 | 9, 11, 12, 14 (Zone 1), 15–17, 21–23 |
 | 7 | 9, 11–13, 14 (Zone 2), 16, 21–23 |
-| 8 | 10, 12, 14 (Zone 2), 15, 16, 20, 22 |
+| 8 | 10, 12, 14 (Zone 2), 15, 16, 20–23 |
 | 9 | 9, 11–13, 14 (Zone 3), 16, 21–23 |
 | 10 | 9–11, 14 (Zone 4), 15, 16, 21–23 |
 | 11 | 16, 18, 20–22 |
 | 12 | 19, 21, 22 |
 | 13 | alles |
-| 14 | 5, 21 |
+| 14 | 5, 21, 22 |
 
 ### 1: Durchlauf mit Platzhaltern
 
-Vom Müllcontainer bis zur Statistik spielbar, geschätzt 20–40 Minuten. Es zählt das Spielgefühl: klauen, saufen, prügeln. Gebaut wird in der Reihenfolge der Tabelle, danach läuft das Spiel jeweils weiter.
+Vom Müllcontainer bis zur Statistik spielbar, zusammen 20–40 Minuten. Es zählt das Spielgefühl: klauen, saufen, prügeln. Gebaut wird in der Reihenfolge der Tabelle, danach läuft das Spiel jeweils weiter.
 
 | Teil | In Meilenstein 1 |
 |---|---|
-| Grundlagen | Aufbau nach Kapitel 2, Wertedateien, Textdatei gleich mit allen Texten, Audiobusse, Sprechblasen, Spielstand, Tastenbelegung und Einstellungen vollständig, Selbstlauf mit `--weg=hemd`, `--weg=aufhetzen`, `--weg=kampf`, Test für ASSETS.md samt `quellen/erzeugt.txt` (L-TECH-05), `werte/`, `texte/` und die Lizenzliste im Ablauf der Testversion |
+| Grundlagen | Aufbau nach Kapitel 2, Wertedateien, Textdatei gleich mit allen Texten, Audiobusse, Sprechblasen, Spielstand, Tastenbelegung und Einstellungen vollständig, Selbstlauf mit `--weg=hemd`, `--weg=aufhetzen`, `--weg=kampf`: Er spielt über erzeugte Tasten- und Mausereignisse, Schaden an Fistus zählt für ihn nur ×0,3, und nach 120 s Spielzeit ohne neues Ziel bricht er mit Fehler ab. Im Testlauf läuft er nur bis in den Club, die drei ganzen Durchläufe sind eigene Aufrufe, denn der Ablauf auf GitHub endet nach 30 Minuten. Dazu Test für ASSETS.md samt `quellen/erzeugt.txt` (L-TECH-05), `werte/`, `texte/` und die Lizenzliste im Ablauf der Testversion |
 | Fistus | Bewegung, Körperwerte, Entzug, Freischaltungen, alle Angriffe und Raserei vollständig. Stufen ändern Zahlen, noch nicht das Aussehen. Macht er sich in die Hose, sinken nur Harndrang und Pegel |
-| Figuren und Räume | Platzhalter nach Kapitel 23 mit Bewegungen aus den drei Paketen. Zonen als Kästen in den Maßen aus Kapitel 14, alle genannten Orte sind benutzbar. Fehlende Gegenstände (Messer, Flasche in vier Zuständen, Joint, Tütchen, Essen, Shake, Bierkasten, Mikrofonständer, Schallplatte) als einfache Körper über `quellen/requisiten.py`. Fehlt eine Bewegung, gilt die ähnlichste vorhandene |
-| Gäste | drei Arten, Sichtkegel ohne Ablenkung, Reaktion auf Klauen und Schläge, einfacher Nachschub (Kapitel 12), laufen zwischen Punkten. Dichte Menge aus der Probeszene ohne Kollision und ohne Tausch gegen echte Figuren, Fistus läuft darin ×0,7. In der großen Prügelei rückt sie an den Rand |
+| Figuren und Räume | Platzhalter nach Kapitel 23 mit Bewegungen aus den drei Paketen. Zonen als Kästen in den Maßen aus Kapitel 14, alle genannten Orte sind benutzbar. Fehlende Gegenstände (Messer, Flasche in vier Zuständen, Joint, Tütchen, Essen, Shake, Bierkasten, Mikrofonständer, Schallplatte) als einfache Körper über `quellen/requisiten.py`. Fehlt eine Bewegung, gilt die ähnlichste vorhandene. Alle Figuren mit Namen stehen an ihrem Platz, nur Schläfer, Björn, Pärchen und Kopfstand-Gast kommen mit ihrer Zone. Björns Tisch steht schon da. Leben, K. o. und Beute gelten nach Kapitel 12, Malte-Torben und Runa wehren sich noch nicht |
+| Gäste | drei Arten, die Ängstlichen rennen alle weg und petzen noch nicht, Sichtkegel ohne Ablenkung, Reaktion auf Klauen und Schläge, einfacher Nachschub (Kapitel 12), laufen zwischen Punkten. Dichte Menge aus der Probeszene ohne Kollision und ohne Tausch gegen echte Figuren, Fistus läuft darin ×0,7. In der großen Prügelei rückt sie an den Rand |
 | Hand und Nachschub | vollständig nach Kapitel 11, ohne Mülleimer, Zigaretten, Ausziehen und den Kasten „Aus Mitleid" |
 | Substanzen | Pegel, Vorteile und Nachteile als Zahlen, Rülpser, Schwanken, graues Bild im Entzug. Pilze und Pillen geben nur Pegel und Wahnsinn. Der Pegel endet bei 100 %, kein Kotzen, kein Filmriss, keine Mischungen |
-| Schandtaten | klauen, aus der Hand reißen, Reste, Bierpong, beleidigen, pinkeln (einfacher Strahl), Einrichtung umtreten, K. o., töten. Punkte ohne Kombi |
+| Schandtaten | klauen, aus der Hand reißen, Reste, Bierpong, beleidigen, pinkeln (einfacher Strahl), alles aus „Zerstören" (Kapitel 11), was schon steht, noch ohne Ablenkung, K. o., töten. Punkte ohne Kombi |
 | Zone 1 | alle drei Wege durch die Tür, Prüfung mit Wasserwaage und Fragen (Antworten unverlallt), Kampf gegen Kante und Strich mit dem Trick |
-| Zone 2 | zwei Security-Leute stehen da. Wer einen schlägt, hat beide und zwei weitere aus dem Eingang gegen sich, sonst kein Ärger-System. Ralle wehrt sich, Runa und die anderen Figuren stehen nur da. Große Prügelei in beiden Varianten. Vorher wirft Brösel Fistus nur ohne Schaden zurück, danach Kampf mit drei Phasen und Shake, ohne Blenden |
-| Zone 3 | Roadies, Holger, Björns Tisch |
+| Zone 2 | zwei Security-Leute stehen da. Wer einen schlägt, hat beide und zwei weitere aus dem Eingang gegen sich, sonst kein Ärger-System. Ralle verhält sich vollständig nach Kapitel 12. Große Prügelei in beiden Varianten. Vorher wirft Brösel Fistus nur ohne Schaden zurück, danach Kampf mit drei Phasen und Shake, ohne Blenden |
+| Zone 3 | Roadies, Holger mit beiden Fluchten, Björns Tisch |
 | Zone 4 | Ingo mit drei Phasen, Pult und Lautsprecherturm. Trip nur mit Farbwechsel und drei Ingos |
-| Szenen | Eröffnung als Texttafel: „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!", Ingos Durchsage aus A.13, dann Scheppern im Dunkeln. Niederlagen als Texttafel. Messer-Szene einfach: Gesicht, vier Fehlgriffe per Taste, Messer, Texte. Ende: Fistus legt auf, 30 s Tanzfläche, Punkte und Statistik |
+| Szenen | Eröffnung als Texttafel: „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!", Ingos Durchsage aus A.13, dann Scheppern im Dunkeln. Niederlagen als Texttafel. Messer-Szene einfach: Gesicht, vier Fehlgriffe per Taste, Messer, Texte. Ende: Fistus legt auf, 30 s Tanzfläche mit der Außenkamera und den Abschaltungen der Schlussparty, nur gehen und tanzen, dann Punkte und Statistik |
 | Krawatte | rote Textblasen, Sätze aus A.6 und Hinweise zu allem, was es schon gibt |
 | Ton | Kenney-Geräusche, eine einfache Clubschleife aus `quellen/musik.py`, das Hauptthema aus Kapitel 20 mit einem Rechteck-Ton |
 | Menü | schlichte Liste mit allen Punkten, Pausenmenü, Ladebildschirm mit Balken, einfache Anzeigen aus Balken und Zahlen |

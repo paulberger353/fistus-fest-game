@@ -4,7 +4,7 @@ Engine: Godot 4.8 Standard (nicht .NET). Aufbau, Begründung und Stolperfallen s
 
 **Windows:** [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/) entpacken, starten, `project.godot` importieren, F5 startet das Spiel. Für Exporte einmal Editor → Exportvorlagen verwalten → Herunterladen, dann Projekt → Exportieren → „Windows". Tests: `Godot_v4.8-stable_win64_console.exe --headless --path . -s tests/start.gd`. [Blender 5.2 LTS](https://download.blender.org/release/Blender5.2/) braucht nur, wer Modelle ändert.
 
-**Linux, Ubuntu 24.04 ohne Grafikkarte:** einmalig einrichten, etwa 2 GB Download und 2–3 Minuten
+**Linux, Ubuntu 24.04 ohne Grafikkarte:** einmalig einrichten, etwa 2 GB Download
 ```bash
 mkdir -p ~/werkzeug/blender ~/.local/share/godot/export_templates/4.8.stable && sudo mkdir -p /etc/apt/keyrings && cd ~/werkzeug
 sudo curl -sSLo /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key

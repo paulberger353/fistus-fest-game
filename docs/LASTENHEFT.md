@@ -3,7 +3,7 @@
 Stand: Spielinhalt für Version 1 festgelegt. Hier steht, was das Spiel sein soll und warum. Wie es umgesetzt wird, steht im Pflichtenheft.
 
 **Priorität:** Muss, Soll, Kann
-**Herkunft:** Kernidee = ursprüngliche Vorgabe, Ergänzung = später dazugekommen
+**Herkunft:** Kernidee = von Anfang an dabei, Ergänzung = später dazugekommen
 
 ## 1. Vision
 
@@ -53,7 +53,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-ZONE-03 | Zone 3, Backstage. Gegner, aber kein Boss | Muss | Kernidee |
 | L-ZONE-04 | Zone 4, auf der Bühne. Endboss ist der DJ. Wer ihn besiegt, hat gewonnen | Muss | Kernidee |
 | L-ZONE-05 | Kein Mindestpegel für Bosse. Nüchtern sind sie kaum zu schaffen, mit steigendem Pegel und Wahnsinn wird der Kampf leichter | Muss | Kernidee |
-| L-ZONE-06 | Bei einer Niederlage startet man am Anfang der aktuellen Zone neu. Gegner, Gäste, Beute, Punkte und Statistik sind wieder wie im letzten gespeicherten Stand (L-ALLG-04). Nur Wahnsinn und gelernte Angriffe bleiben erhalten. Wer gegen den Security-Chef verliert, hat die große Prügelei schon gespeichert und kann direkt wieder zu ihm. Fistus hat volles Leben und 25 % Pegel. „Zone neu starten" im Menü wirkt genauso, nur ohne Niederlagen-Szene | Muss | Kernidee |
+| L-ZONE-06 | Bei einer Niederlage startet man am Anfang der aktuellen Zone neu. Gegner, Gäste, Beute, Punkte und Statistik sind wieder wie im letzten gespeicherten Stand (L-ALLG-04). Erhalten bleiben nur Wahnsinn, gelernte Angriffe, das Messer und was sich nicht wiederholen soll: ausgelöste Prügelei, schon begangene Arten von Schandtaten, Hinweise der Krawatte und die Zahl der Niederlagen. Wer gegen den Security-Chef verliert, hat die große Prügelei schon gespeichert und kann direkt wieder zu ihm. Fistus hat volles Leben und 25 % Pegel. „Zone neu starten" im Menü wirkt genauso, nur ohne Niederlagen-Szene | Muss | Kernidee |
 | L-ZONE-07 | Jede Niederlage zeigt eine etwa 5 Sekunden lange Szene, in der Fistus peinlich entsorgt wird, dazu eine Texttafel mit einer Ausrede wie „Der hat angefangen". Der Ort passt zur Zone: draußen der Müllcontainer, im Club kopfüber in der Toilette, im Backstage eine Instrumentenkiste. Auf der Bühne reicht ihn die Menge auf Händen bis zum Ausgang durch und lässt ihn dort einfach fallen | Muss | Ergänzung |
 | L-ZONE-08 | Ist Fistus vor dem Security-Chef noch nicht irre genug, nimmt der ihn nicht ernst: Er lacht ihn aus, gibt ihm einen Klaps und wirft ihn zurück auf die Tanzfläche. Die Krawatte hetzt ihn auf. Das wiederholt sich, bis die große Prügelei mit der Messer-Szene gewonnen ist | Muss | Ergänzung |
 | L-ZONE-09 | Übergänge: In den Club geht es durch die Tür, sobald man geschmuggelt oder die Türsteher besiegt hat. In den Backstage geht es nach dem Sieg über den Security-Chef, auf die Bühne nach dem K. o. des Tourmanagers. Einen Weg zurück gibt es nicht | Muss | Ergänzung |
