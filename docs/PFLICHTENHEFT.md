@@ -1314,7 +1314,7 @@ Auslöser siehe Kapitel 14. Zeiten ab dem fünften Griff sind fest an die Musik 
 
 ### Das Ende (L-ENDE-01 bis 05, L-STORY-03)
 
-**Schild, 9 s:** Nach Ingos Geständnis flackert das Neonschild. „INGOS" fällt Buchstabe für Buchstabe herunter. Fistus steigt aufs Pult und schmiert im Zeitraffer mit einer Ketchup- und einer Senfflasche „FISTUS" an die Wand. Frontale Totale: „FISTUS FEST".
+**Schild, 9 s:** Nach Ingos Geständnis flackert das Neonschild. „INGOS" fällt Buchstabe für Buchstabe herunter. Fistus steigt aufs Pult und schmiert im Zeitraffer mit der Ketchup- und der Senfflasche vom vergammelten Buffet „FISTUS" an die Wand. Frontale Totale: „FISTUS FEST".
 
 **Lied auflegen, 5 s:** Fistus bückt sich, hebt irgendeine der geworfenen Platten auf, zuckt mit den Schultern und legt sie auf. Nadel, Knistern, eine Sekunde Stille. Dann setzt der Can-Can ein.
 
@@ -1329,3 +1329,316 @@ Auslöser siehe Kapitel 14. Zeiten ab dem fünften Griff sind fest an die Musik 
 - Der Club zeigt alle Schäden aus dem Spielstand: umgekippte Tische, Ruß, fehlendes Handy, eingetretene Boxen. Die Musik klingt sauber.
 
 **Schlussgag, 16 s:** Die Menge ruft nach Zugabe. Fistus legt dasselbe Lied noch einmal auf, immer schneller hintereinander geschnitten (4, 3, 2, 1,5 und 1 s), der Jubel wird jedes Mal müder. Beim fünften Mal stöhnen alle. Brösel klemmt sich Fistus unter den Arm wie in der Eröffnung, Wurf in den Müllcontainer, Deckel zu, Schwarz. Weiter mit Kapitel 18.
+
+## 17. Sprache
+
+### Sprechblasen (L-DARST-03)
+
+- Die Blase schwebt über dem Kopf des Sprechers. Ist er nicht im Bild, klebt sie am Bildrand auf seiner Seite. Fistus' eigene Sätze stehen links über dem Porträt.
+- Dauer 1,6 s plus 0,045 s je Zeichen. Höchstens drei fremde Blasen gleichzeitig, dazu Fistus und Krawatte. Vorrang: Boss, Reaktion auf Fistus, Hintergrundgerede. Hintergrundgerede nur bis 8 m.
+- Schrift eckig und fett, weiße Blase mit dunklem Rand. Krawatte rot, Blondie rosa, Riesenkopf gelb, Megafon gezackt, Flüstern gestrichelt.
+- Zu jeder Blase läuft Gebrabbel in der Stimme des Sprechers (Kapitel 20). Zeichen wie \*rülps\* lösen das passende Geräusch aus.
+
+### Lallen (L-DARST-02)
+
+Es gilt nur für Fistus. Kein Dialekt: Nur die Aussprache verrutscht, „ich", „nich" und „sich" bleiben immer stehen, ebenso die Anfangsbuchstaben. Der Zufall hängt nur vom Text ab. Dieselbe Zeile sieht deshalb immer gleich aus und wird mit dem Pegel schrittweise schlimmer.
+
+| Pegel | Veränderte Wörter | Zweite Veränderung am selben Wort | Gedehnte Wörter höchstens | Zusammengeklebte Paare | Chance auf Einwurf |
+|---|---|---|---|---|---|
+| 0–19 % | 0 | – | 0 | 0 | 0 |
+| 20–39 % | 12 % | 0 | 1 | 0 | 10 % |
+| 40–59 % | 28 % | 15 % | 1 | 1 | 25 % |
+| 60–79 % | 45 % | 40 % | 2 | 1 | 45 % |
+| 80–100 % | 65 % | 70 % | 2 | 2 | 65 % |
+
+**Regeln für ein gewähltes Wort,** die erste passende gilt, bei der Hälfte der Wörter die zweite:
+
+1. Kurzform: nicht → nich, ist → is, jetzt → jetz, mal → ma, und → un, haben → ham, sind → sin, eine → 'ne, einen → 'nen, ein → 'n. Nicht am Satzende.
+2. s, ss oder ß im Wort oder am Ende wird sch. Nicht am Anfang, nicht vor ch und p, nicht bei Wörtern mit „sch", höchstens einmal je Wort.
+3. Endung: „-en" nach Mitlaut wird „-n", das letzte t oder d nach Mitlaut fällt weg.
+4. Der erste Selbstlaut wird gedehnt, bis 59 % einfach, darüber doppelt.
+
+- Mindestens ein Wort ändert sich ab 20 %. Das letzte Wort eines Satzes trägt meist den Witz: Es wird bis 79 % nur gedehnt.
+- Zusammenkleben: ein kurzes Wort mit folgendem „du", „dir", „mir", „er", „es", „wir", „ich" oder „is".
+- Einwurf nach einem Satzzeichen: \*hicks\* oder \*rülps\*, ab 80 % auch \*würg\*.
+- GROSS geschriebene Wörter und Kampfsprüche werden nur gedehnt.
+
+| Pegel | Beispiel 1 | Beispiel 2 |
+|---|---|---|
+| 10 % | Komm her, du Sackgesicht, ich mach dir 'n neues! | Boah, is das widerlich. Haste noch eins? |
+| 30 % | Komm her, du Sackgeschicht, ich mach dir 'n neues! | Boah, is das wiiderlich. Haste noch eins? |
+| 50 % | Komm her, du Sackgeschich, ich maachdir 'n neues! | Boah, is das wiiderlich. Haschte noch eins? |
+| 70 % | Kooomm her, du Sackgeschich, ich maaachdir 'n neues! | Boah, is das wiiiderlich. \*rülps\* Haschte noch eeeins? |
+| 90 % | Kooomm her, \*hicks\* du Sackgeschich, ich maaachdir 'n neuesch! | Boah, is das wiiiderlich. \*würg\* Haschte noch eeeinsch? |
+
+Kampfspruch: „FRESSE!" wird zu „FREESSE!" und ab 60 % zu „FREEESSE!".
+
+### Antworten bei der Türprüfung (L-DRAUSSEN-10)
+
+| Pegel | Regel | „Nur Wasser." | „Was haste denn da?" |
+|---|---|---|---|
+| 0–19 % | klar | Nur Wasser. | Was haste denn da? |
+| 20–39 % | wie Lallen bei 50 % | Nuur Wasser. | Was haschte denn da? |
+| 40–59 % | je Wort zwei benachbarte Buchstaben in der Mitte vertauscht | Nur Wsaser. | Was hatse dnen da? |
+| 60–79 % | Mitte jedes Worts ganz durcheinander, jeder vierte Buchstabe doppelt | Nur Wsaesr. | Was htaase dennnn daa? |
+| 80–100 % | wie davor, dazu wird jeder dritte Buchstabe zu „~", die Zeilen schwimmen und sind unscharf | Nur W~~esr. | W~s h~~s~ dne~ da? |
+
+### Wann wer redet
+
+| Sprecher und Text | Anlass | Chance |
+|---|---|---|
+| Fistus, kurz im Kampf | Treffer oder K. o., dazu alle 4–7 s von selbst | 30 % |
+| Falsches Bier | nach jedem Bier. „Da is 'ne Kippe drin" nur bei Resten mit Kippe | 35 % |
+| Pinkeln, nach dem Kotzen, Entzug | beim Strahl, nach der Szene, alle 8 s | 60 %, 100 %, 100 % |
+| Ich war das nicht | nach einer gesehenen Tat, passend zur Tat: Messer, Feuer, Pinkeln, sonst allgemein | 40 % |
+| „Warm. Kurz." | Hose nass | immer |
+| Blondie, allgemein | erster Stich in einem Kampf. „Finger weg! Die is vergeben!", wenn Fistus getroffen wird, während sie draußen ist | 30 % |
+| Blondie, blutig | frühestens nach drei Stichen, höchstens alle 120 s | 20 % |
+| Gäste | Tat an ihnen oder vor ihren Augen, nach ihrer Art | 80 % |
+| Figuren mit Namen | siehe Kapitel 12 und 15 | – |
+| Ingo im Club | alle 60–90 s eine Durchsage | – |
+
+Ein Test vergleicht jede Zeile in jeder Stufe: Ab 20 % ist mindestens ein Wort verändert, „ich", „nich" und „sich" sind unverändert, der Anteil bleibt unter der Grenze, eine höhere Stufe hat nie weniger Veränderungen als die davor.
+
+## 18. Punkte, Fotos und Endabrechnung
+
+### Schandtaten (L-PUNKT-01)
+
+Punkte und Texte stehen in A.16. Hier steht, wann eine Tat zählt und zu welchem Schwerpunkt sie gehört.
+
+| Tat | Zählt, wenn | Schwerpunkt |
+|---|---|---|
+| Sache vom Tisch klauen | vom Tisch, Kofferraum, Tresen, Fass oder Zapfhahn genommen, und jemand hat es gesehen | Langfingerei |
+| Unbemerkt klauen | dasselbe ohne Zeugen, oder Fund bei einem Liegenden oder Schlafenden | Langfingerei |
+| Aus der Hand reißen | E auf einen stehenden Gast | Langfingerei |
+| Reste trinken, Bierpong austrinken | ausgetrunken | Fremdtrinken |
+| Schnorren, Anmachen | Satz zu Ende gesprochen | Schnorren |
+| Lied vorgrölen | zu Ende gegrölt, mit Zuhörer | Rumschreien |
+| Beleidigen | mit C, mit Zuhörer | Rumpöbeln |
+| Irgendwohin pinkeln, jemanden anpinkeln, in die Hose machen | je Strahl einmal, je Figur einmal alle 30 s, je Unglück einmal | Wildpinkeln |
+| Ins Klo pinkeln | mehr als die Hälfte des Strahls in Klo, Becken oder Dixi | – (0 Punkte) |
+| Kotzen | jede Szene | Dauerkotzen |
+| K.-o.-Schlag | jeder K. o. durch Schlag, Wurf, Keule oder Umgeworfenes, nicht durch Feuer oder andere Figuren | Zuhauen |
+| Töten mit Flasche | letzter Treffer mit zersplitterter Flasche | Zuhauen |
+| Töten mit Messer, Rasensprenger, Luftballon | letzter Treffer mit Messer, Einlage gezeigt | Messerkunde |
+| Ausziehen | Hose oder Rock ist ab | Textilraub |
+| Einrichtung zerstören, Buffet, Dixi-Klo, Handy, Warteschlange | je Sache einmal | Randale |
+| Feuer legen | Sache brennt | Brandschutzverstöße |
+| Besondere Mischung | jede Auslösung | Hobbychemie |
+| Auslacher umhauen, Blackout, Wunsch, Boss | Zuschlag, kein eigener Schwerpunkt | – |
+
+- Jede Zeile in A.16 ist eine eigene Art. Keine Schandtaten im Sinn von „verschiedene Schandtaten" sind Auslacher-Zuschlag, Blackout, Wunsch, Boss und das Klo.
+- **Einblendung:** oben rechts unter den Punkten, Schreibmaschinenschrift, 2,5 s, höchstens vier Zeilen.
+
+### Kombi (L-PUNKT-03)
+
+- Eine andere Art innerhalb von 8 s erhöht den Multiplikator um 1, höchstens ×5. Dieselbe Art hält die Zeit nur am Laufen. Nach 8 s ohne Tat gilt wieder ×1.
+- Dieselbe Art hintereinander: dritte Tat 50 %, vierte 25 %, ab der fünften 10 %. Eine andere Art setzt das zurück.
+- Punkte = Grundwert × Multiplikator × Abwertung, auf 5 gerundet. Zuschläge, Blackout, Wunsch und Boss zählen immer einfach und ändern die Kombi nicht.
+
+### Titel (L-PUNKT-02)
+
+- **Rang:** ab 0, 10.000, 25.000, 50.000 und 100.000 Punkten. Die Schwellen werden nach den ersten Testspielen angepasst.
+- **Zusatz:** Anzahl je Schwerpunkt geteilt durch die typische Anzahl, der höchste Wert gewinnt. Liegt keiner über 0,5, heißt es „Rumstehen".
+
+| Schwerpunkt | Typisch | Schwerpunkt | Typisch |
+|---|---|---|---|
+| Langfingerei | 25 | Textilraub | 5 |
+| Fremdtrinken | 5 | Randale | 15 |
+| Schnorren | 8 | Brandschutzverstöße | 2 |
+| Rumschreien | 6 | Dauerkotzen | 3 |
+| Rumpöbeln | 10 | Messerkunde | 5 |
+| Wildpinkeln | 6 | Hobbychemie | 4 |
+| Zuhauen | 40 | | |
+
+### Statistik (A.17)
+
+| Wert | Zählweise |
+|---|---|
+| Liter Bier | 0,33 je Bier, 0,2 je Rest, 1,2 je Bierpong |
+| Schnäpse, andere Substanzen | je Portion |
+| Bepinkelte Gäste, K.-o.-Schläge, Dauerschläfer, Kotz-Szenen, Filmrisse, Brände | je Ereignis |
+| Geklaute Klamotten | Hosen, Röcke, Hawaiihemd und auffällige Teile |
+| Auslacher und gerächte | je Gast einmal |
+| Nüchterne Minuten | Zeit unter 5 % Pegel, auf eine Nachkommastelle |
+| Spielzeit | ohne Pausen und Menüs |
+
+### Fotos (L-PUNKT-04)
+
+- Eine unsichtbare zweite Kamera rendert auf Anlass ein einzelnes Bild (960 × 720) in ein `SubViewport`. Sie steht 2–3,5 m vor Fistus, 1,0–2,2 m hoch, bis 12° verkantet, Sichtfeld 60°. Sie probiert acht Standorte und nimmt den ersten mit freier Sicht. Fistus ist vollständig zu sehen, auch der Kopf.
+- **Anlässe:** jede Art beim ersten Mal, außerdem fliegende Gegner, Töten, Kotzen, Ausziehen, Feuer, Rasensprenger, Luftballon, Boss am Boden. Mindestens 6 s Abstand, höchstens 24 Kandidaten. Ausgelöst wird im Bildstopp, damit man das Ruckeln nicht merkt.
+- Danach kommen Blitzlicht, leichte Verwacklung, Rauschen und weißer Handyrahmen dazu. Gespeichert wird als JPG neben dem Spielstand.
+- **Auswahl für die acht:** seltenste Arten zuerst, höchstens zwei je Art, mindestens eines je gespielter Zone, zeitlich sortiert.
+
+### Endabrechnung (L-ENDE-03)
+
+| Zeit | Inhalt |
+|---|---|
+| 28 s | acht Fotos zu je 3,5 s, schräg hereingeworfen, mit Kommentaren aus A.17. „Ist das Pisse?" nur bei Pinkelfotos, „Der Typ hat meine Hose an." nur beim Ausziehen |
+| 6 s | Urkunde mit Stempel: Rang „mit Schwerpunkt" Zusatz, darunter die Punkte |
+| bis Tastendruck, höchstens 20 s | Statistik, die Zahlen zählen hoch |
+| 20 s | „Ein Spiel von Paul", dann die Lizenzen aus `docs/ASSETS.md` und Godot |
+
+Dahinter läuft der Can-Can leise weiter. Ein Tastendruck springt zum nächsten Teil. Danach wird der Spielstand gelöscht, im Hauptmenü gibt es nur noch „Neu anfangen".
+
+## 19. Anzeigen, Menüs und Speichern
+
+### Anzeigen im Spiel (L-DARST-05, L-WERT-04)
+
+Maße für 1920 × 1080, verankert am jeweiligen Rand. In Szenen ist alles ausgeblendet.
+
+| Anzeige | Ort und Größe | Verhalten |
+|---|---|---|
+| Porträt | unten Mitte, 180 × 180 | Fistus' 3D-Kopf in einem kleinen eigenen Bild, 15-mal je Sekunde. Zeigt Stufe, Blut, Schielen ab 60 % Pegel, verzieht sich bei Treffern |
+| Leber (Leben) | links daneben, 130 × 110 | von rosigem #b5524a über Braun zu Schwarz. Unter 25 Leben zittert sie und tropft |
+| Bierglas (Pegel) | rechts daneben, 90 × 130 | füllt sich mit #f3b23c und Schaum, über 100 % schäumt es über. Bei 0 % ist es leer und wackelt |
+| Blase | rechts neben dem Glas | erscheint ab 50 % Harndrang, füllt sich, wird bei 100 % rot |
+| Dampf (Wut) | aus den Ohren des Porträts | ab 50 %, bei voller Wut pfeift es, und die Taste steht daneben |
+| Punkte, Multiplikator, Einblendungen, Wunsch | oben rechts | Kapitel 13 und 18 |
+| Boss | oben Mitte, 700 × 26 | Name und Lebensleiste mit Kerben |
+| Hinweise zum Benutzen | am Gegenstand | Kapitel 7 |
+
+### Start und Hauptmenü (L-MENU-01 bis 03)
+
+- **Warnhinweis:** schwarzer Bildschirm mit dem Text aus L-MENU-01. Beim ersten Start mit „Verstanden", danach 3 s.
+- **Hauptmenü:** die Chill-Ecke als eigene kleine 3D-Szene. Fistus in Stufe 4 liegt regungslos mit offenen Augen auf dem Sofa, der Joint qualmt, überall liegt Zeug, dahinter Party in Unschärfe, darüber das Logo. Alle 16–24 s ein Rülpser oder ein zuckendes Auge, eine Fliege krabbelt über sein Gesicht. Die Kamera wiegt sich um 2 cm.
+- „Weitersaufen" erscheint nur mit Spielstand. „Neu anfangen" fragt dann nach: „Dann ist alles weg. Wie gestern." „Nach Hause gehen" beendet das Spiel.
+- **Bedienung:** Maus, Pfeiltasten, Eingabe und Esc funktionieren in allen Menüs immer, unabhängig von der Belegung.
+
+### Pausenmenü (L-MENU-04)
+
+Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert. „Zone neu starten" und „Aufgeben" fragen nach. Der aktuelle Wunsch der Krawatte steht daneben.
+
+### Einstellungen (L-MENU-05, L-MENU-07)
+
+| Punkt | Bereich | Standard |
+|---|---|---|
+| Musik, Geräusche | 0–100 %, beim Loslassen ein Probeton | 80 % |
+| Mausempfindlichkeit | 0,2–3,0 | 1,0 |
+| Rennen | halten oder umschalten | halten |
+| Tastenbelegung | alle Aktionen aus Kapitel 7 | siehe dort |
+| Grafikstufe | Niedrig, Mittel, Hoch | Mittel |
+| Auflösung | alle, die der Monitor kann | die des Monitors |
+| Vollbild | an, aus (auch F11) | an |
+
+Änderungen gelten sofort und werden beim Verlassen gespeichert.
+
+| Risiko | Lösung |
+|---|---|
+| Taste ist schon vergeben | Beide Aktionen tauschen, Hinweis „Getauscht mit Treten" |
+| Aktion ohne Taste | nicht möglich, es gibt kein Löschen, nur Ändern |
+| Esc, F11, Windows-Taste, Druck, Alt+Tab gewählt | werden abgelehnt mit „Die gehört nicht dir" |
+| Aus Versehen „Taste drücken" gestartet | Esc oder 8 s warten bricht ab |
+| Völlig verstellt | „Standardbelegung wiederherstellen" mit Rückfrage, betrifft nur Tasten |
+| Andere Tastaturen | gespeichert wird die Lage der Taste, angezeigt die Beschriftung (`DisplayServer.keyboard_get_label_from_physical`) |
+| Tafeln und Hinweise nennen alte Tasten | Texte lesen immer die aktuelle Belegung (Kapitel 6) |
+| Mausrad auf einer Halte-Aktion | wird für Rennen, Pinkeln und Schlagen abgelehnt |
+| Fünfmal Umschalt öffnet unter Windows die Einrastfunktion | „Rennen: umschalten" oder andere Taste, die Krawatte weist einmal darauf hin |
+| Neue Version bringt neue Aktionen | fehlende bekommen den Standard. Ist deren Taste belegt, die nächste freie aus einer festen Liste |
+| Datei beschädigt oder Unsinn darin | Standard laden, alte Datei in `einstellungen.alt` umbenennen, Spiel startet normal |
+| Auflösung passt nicht, Bild bleibt schwarz | nach 15 s ohne Bestätigung zurück zur alten |
+| Kleinerer Monitor angeschlossen | Auflösung wird beim Start auf den Monitor begrenzt |
+| Lautstärke versehentlich 0 oder zu laut | Regler einzeln, Begrenzer auf der Summe |
+
+### Laden und Speichern (L-ALLG-04, L-ZONE-06, L-MENU-08)
+
+- **Ladebildschirm:** Ein Bierglas füllt sich mit dem Fortschritt, darunter ein zufälliger Spruch (Kapitel 22). Geladen wird mit `ResourceLoader.load_threaded_request`.
+- Alles liegt in `user://`, also unter `%APPDATA%\Godot\app_userdata\Fistus Fest`.
+
+| Datei | Inhalt | Geschrieben |
+|---|---|---|
+| `spielstand.json` | Version, Zone, Punkte, Statistik, Kleidung, Flecken, verletzte und tote Figuren mit Namen, Zerstörtes, Merker (geschmuggelt oder Türsteher besiegt, wie oft erwischt, Prügelei gewonnen, Shake weg), Niederlagen je Boss, Liste der Fotos | beim Betreten einer Zone und nach der großen Prügelei |
+| – Abschnitt „dauerhaft" darin | Wahnsinn, gelernte Angriffe, Messer | sofort bei jeder Änderung, höchstens alle 2 s |
+| `fotos/` | Kandidaten für die Partyfotos | mit dem Spielstand |
+| `einstellungen.cfg` | Kapitel 19 | beim Verlassen des Menüs |
+| `gesehen.json` | gesehene Szenen, bestätigter Warnhinweis | sofort |
+
+- Geschrieben wird erst eine neue Datei, dann wird umbenannt. Die vorige bleibt als `.alt` liegen. Ist der Spielstand kaputt, wird `.alt` geladen. Geht auch das nicht, verhält sich das Spiel wie ohne Spielstand.
+- Passt der Spielstand nicht mehr zur Version, steht im Menü: „Alter Spielstand passt nicht mehr. Neu anfangen."
+- **Niederlage und „Zone neu starten"** laden den letzten Stand, übernehmen aber den Abschnitt „dauerhaft". Startwerte stehen in Kapitel 8. In der Zone ist alles frisch.
+- Spielstand und Fotos dürfen in die Steam-Cloud, Einstellungen nicht (Kapitel 5).
+
+## 20. Musik und Ton
+
+### Aufbau
+
+- **Audiobusse:** Summe mit Begrenzer (−1 dB), darunter Musik, Geräusche, Stimmen und Umgebung. Der Regler „Geräusche" steuert die letzten drei. Substanzen und Wahnsinn wirken als Effekte auf Musik und Umgebung (Tiefpass, Hall, Tonhöhe, Verzerrung).
+- Spricht ein Boss oder kommt eine Durchsage, wird die Musik 6 dB leiser.
+- Geräusche in der Welt sind räumlich (`AudioStreamPlayer3D`), höchstens 32 gleichzeitig. Häufige Geräusche haben mindestens drei Fassungen und ±6 % Tonhöhe.
+- **Raum:** Draußen und im Raucherhof klingt die Clubmusik nur als Bass (Tiefpass 120 und 400 Hz), auf den Klos und im Backstage gedämpft (800 Hz).
+
+### Musikstücke (L-MUSIK-01 bis 03, L-STORY-02, L-MESSER-04)
+
+| Stück | Wo | Tempo | Länge | Aufbau |
+|---|---|---|---|---|
+| Zappeltechno | Menü (gedämpft), Zone 1 (nur Bass), Zone 2 | 132 | 64 Takte, Schleife | gerade Bassdrum, ein Basston, alle 16 Takte kommt genau ein Geräusch dazu, absichtlich eintönig |
+| Zappeltechno, Kampf | Kämpfe in Zone 2 | 144 | wie oben | dieselben Takte, schneller. Überblendung am Taktanfang in 0,5 s |
+| Zappeltechno, Schlägerei | große Prügelei, Brösel | 150 | wie oben | zusätzliche Snare, verzerrter Bass |
+| Fahrstuhl-Jazz | Zone 3, dazu der Techno durch die Wand | 92 | 32 Takte, Schleife | billige Orgel, Besen-Schlagzeug, Bass |
+| „Ingo über Ingo" | Zone 4, Phase 1 und 2 | 140 | 48 Takte, Schleife | Trance mit Fanfaren, Chorflächen und künstlichem Applaus nach jeder Wiederholung |
+| Trip | Phase 3 | wechselt 90–150 | 32 Takte, Schleife | „Ingo über Ingo" in Stücke geschnitten, rückwärts und verstimmt |
+| Suchmusik | Messer-Szene bis zum fünften Griff | 72 | 4 Takte, Schleife | leise Synthesizerfläche in Es-Dur |
+| Refrain | Messer-Szene | 72 | 4 Takte | siehe unten |
+| Can-Can | Schlussparty, Abspann | 120 | 60 s | siehe unten |
+
+Nach dem Fall des Lautsprecherturms läuft die Musik durch Verzerrung und einen Mittenfilter, bis die Schlussparty beginnt. Der Can-Can steckt in keinem anderen Stück, auch nicht als Andeutung.
+
+### Der Can-Can
+
+Hauptthema und Zwischenteil aus dem „Galop infernal", Jacques Offenbach (1819–1880), gemeinfrei. Noten mit [flutetunes.com](https://www.flutetunes.com/tunes.php?id=69) abgeglichen. Schreibweise international (B = deutsches H), 2/4-Takt, Achtel ohne Zeichen, Viertel mit `-`, Halbe mit `--`.
+
+```
+Hauptthema in G, 16 Takte
+G4--      | A4 C5 B4 A4 | D5- D5-     | D5 E5 B4 C5 | A4- A4- | A4 C5 B4 A4 | G4 G5 F#5 E5 | D5 C5 B4 A4 |
+G4--      | A4 C5 B4 A4 | D5- D5-     | D5 E5 B4 C5 | A4- A4- | A4 C5 B4 A4 | G4 D5 A4 B4  | G4-- |
+
+Zwischenteil in D, 16 Takte
+F#6- D6-  | B5- A5- | A5 E5 F#5 G5  | F#5 E5 D5-  | F#6- D6-  | B5- A5- | G#5 A5 B5 C#6 | E6 D6 D6- |
+F#6- D6-  | B5- A5- | A5 E5 F#5 G5  | F#5 E5 D5-  | F#6- D6-  | B5- A5- | G#5 A5 B5 C#6 | D6 A5 D6- |
+```
+
+| Zeit | Teil | Klang |
+|---|---|---|
+| 0–4 s | Auftakt, Trommelwirbel | Knistern der Platte geht in volle Breite über |
+| 4–20 s | Hauptthema | Computerspiel-Lead (Rechteckwelle), gerade Bassdrum, hüpfender Bass auf den Achteln, Klatschen auf 2 und 4 |
+| 20–36 s | Zwischenteil | breite Synthesizerfläche, Lead eine Oktave tiefer |
+| 36–52 s | Hauptthema | zwei Leads in Oktaven, grölende Menge, Party-Rufe |
+| 52–60 s | Schluss | letzte vier Takte wiederholt, Beckenschlag |
+
+Fistus' Gegröle vorher hat nur den Rhythmus des Hauptthemas (lang, vier kurze, zwei lange) auf zwei schiefen Tönen.
+
+### Der Refrain der Ballade
+
+- Eigene Melodie, bewusst in Dur und ohne Bezug zum Lied des Vorbilds: andere Tonart, andere Akkorde, anderer Rhythmus. Kein Gesang.
+- Klang: breite Fläche, glockiges E-Piano, Schlagzeug mit abgeschnittenem Hall auf 2 und 4, Lead mit viel Vibrato, tiefe Trommeln beim Einsatz.
+- Entwurf in Es-Dur, 4/4: Akkorde Es | B/D | Cm | As–B. Lead: G4 (1½), B♭4 (½), E♭5 (2) | D5 (1½), C5 (½), B♭4 (2) | C5 (1), E♭5 (1), G5 (2) | F5 (1½), E♭5 (½), D5 (2, wird vom Kratzen abgeschnitten).
+- Ob der Entwurf zufällig einem bekannten Lied ähnelt, ist nicht geprüft **[Unbelegt]**. Vor der Veröffentlichung einmal mit einer Melodie-Erkennung gegenhören.
+
+### Stimmen (L-DARST-03)
+
+- Kein verständliches Wort. Eine Formant-Synthese in `quellen/stimme.py` erzeugt Gebrabbel, Grunzen und Schreie.
+- Jede Stimme hat eigene Dateien: `ton/stimme/<wer>_<was>_<nr>.wav`. Eine Aufnahme mit gleichem Namen ersetzt sie ohne weitere Änderung. Liegt neben der EXE ein Ordner `stimme` mit gleichnamigen Dateien, gelten diese.
+
+| Wer | Was |
+|---|---|
+| fistus | brabbeln (6), grunzen (4), schlag (6), schmerz (4), rülpsen (5), würgen (3), kotzen (3), lachen (2), grölen (8 Silben), brüllen (3), jammern (3), schnarchen (1), seufzen (2) |
+| mann_tief, mann_hell, frau | je brabbeln (4), schmerz (3), lachen (2), schrei (2), meckern (2) |
+| kante, strich, broesel, ingo, holger, runa, vivi, malte | je brabbeln (3), schmerz (2). Ingo zusätzlich mit Mikrofonverzerrung, Runa mit Megafon |
+| broesel | heulen (2) |
+| menge | jubel (2), raunen (3 Stärken), lachen (1), buhen (1), stöhnen (1) |
+| krawatte | zischeln (4) |
+| fluestern | unverständliches Zischen (4) |
+
+### Geräusche
+
+| Gruppe | Geräusche |
+|---|---|
+| Kampf | Schlag leicht (4) und schwer (3), Tritt (3), Kopfnuss, Wischen beim Ausholen (3), Glas splittert (4), Stich (3), Blut spritzt (3), Zahn fällt, Körper fällt (3), Rasensprenger, Luftballon-Zischen, Regenschirm klappt auf |
+| Trinken und Drogen | Gluckern (3), Flasche ploppt, Dose zischt, Zapfhahn, Feuerzeug, Ziehen am Joint, Bong, Schniefen (2), Kauen, Kronkorken |
+| Körper | Schritte auf Asphalt, Beton, Teppich, Leuchtboden, nass (je 4), quatschende Schritte (3), Pinkelstrahl auf Boden, Metall, Wasser und Figur, Herzschlag, Knie knackt |
+| Einrichtung | Tisch kippt, Mülleimer kippt, Holztor bricht, Dixi kippt, Kisten rutschen, Box knistert, Lautsprecherturm knarzt und kracht, Feuer lodert, Feuerlöscher, Nebelmaschine, Pyrotechnik, Neon brummt |
+| Wahnsinn | Schritte hinter ihm, Wispern, Wände knarzen, Konfetti platzt, Ohrensausen |
+| Szenen | Containerdeckel, Klospülung, Kontrabasskiste, Plattenkratzer, Nadel und Knistern, Glühbirne sirrt, Griff in die Tasche (4), Glitzern, Neonbuchstabe fällt, Kameraauslöser, Stempel |
+| Menü | Auswahl, Bestätigen, Zurück, Bierglas füllt sich |
+
+Zahlen in Klammern sind die Mindestzahl der Fassungen, ohne Zahl eine. Woher die Dateien kommen, steht in Kapitel 23.
