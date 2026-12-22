@@ -83,4 +83,7 @@ jobs:
           zip -9j build/FistusFest.zip build/FistusFest.exe build/LIZENZEN.txt quellen/Start_ohne_Grafikkarte.bat
 
       - name: Release anlegen
-        run: gh release create "v$V" build/FistusFest.zip --target "$GITHUB_SHA" --title "Testversion $V" --notes-file .github/testversion.md
+        run: |
+          # Ab 1.0 nur als Entwurf, den sieht außer dem Besitzer niemand
+          case "$V" in 0.*) ENTWURF= ;; *) ENTWURF=--draft ;; esac
+          gh release create "v$V" build/FistusFest.zip --target "$GITHUB_SHA" --title "Testversion $V" --notes-file .github/testversion.md $ENTWURF
