@@ -1,6 +1,6 @@
 # Entwicklung
 
-Engine: Godot 4.8 Standard (nicht .NET). Aufbau und Begründung stehen im [Pflichtenheft](PFLICHTENHEFT.md). Das Spielprojekt ist noch nicht angelegt: Bis das Grundgerüst aus Kapitel 2 steht, funktioniert nur die Einrichtung. Alle Befehle sind mit einem Mini-Projekt in diesem Aufbau geprüft.
+Engine: Godot 4.8 Standard (nicht .NET). Aufbau, Begründung und Stolperfallen stehen im [Pflichtenheft](PFLICHTENHEFT.md).
 
 **Windows:** [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/) entpacken, starten, `project.godot` importieren, F5 startet das Spiel. Für Exporte einmal Editor → Exportvorlagen verwalten → Herunterladen, dann Projekt → Exportieren → „Windows". Tests: `Godot_v4.8-stable_win64_console.exe --headless --path . -s tests/start.gd`. [Blender 5.2 LTS](https://download.blender.org/release/Blender5.2/) braucht nur, wer Modelle ändert.
 
@@ -9,7 +9,7 @@ Engine: Godot 4.8 Standard (nicht .NET). Aufbau und Begründung stehen im [Pflic
 mkdir -p ~/werkzeug/blender ~/.local/share/godot/export_templates/4.8.stable && sudo mkdir -p /etc/apt/keyrings && cd ~/werkzeug
 sudo curl -sSLo /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
 sudo curl -sSLo /etc/apt/sources.list.d/winehq.sources https://dl.winehq.org/wine-builds/ubuntu/dists/noble/winehq-noble.sources
-sudo apt-get update -qq && sudo apt-get install -yqq --no-install-recommends mesa-vulkan-drivers libvulkan1 xvfb xauth unzip zip wine-stable-amd64
+sudo apt-get update -qq && sudo apt-get install -yqq --no-install-recommends mesa-vulkan-drivers libvulkan1 xvfb xauth unzip zip ffmpeg wine-stable-amd64
 apt-get download wine-stable && sudo dpkg -x wine-stable_*.deb /   # Startprogramm von Wine, ohne 32-Bit-Pakete
 G='https://downloads.godotengine.org/?version=4.8&flavor=stable'
 curl -sSLZ -o godot.zip "$G&slug=linux.x86_64.zip&platform=linux.64" -o vorlagen.tpz "$G&slug=export_templates.tpz&platform=templates" \
@@ -17,23 +17,22 @@ curl -sSLZ -o godot.zip "$G&slug=linux.x86_64.zip&platform=linux.64" -o vorlagen
   -o blender.tar.xz https://download.blender.org/release/Blender5.2/blender-5.2.6-linux-x64.tar.xz
 for f in godot.zip vorlagen.tpz; do grep -q "$(sha512sum $f | cut -c1-128)" summen.txt && echo "$f in Ordnung"; done
 unzip -oq godot.zip && sudo ln -sf ~/werkzeug/Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
-unzip -ojq vorlagen.tpz templates/version.txt 'templates/windows_*_x86_64.exe' -d ~/.local/share/godot/export_templates/4.8.stable
-tar -xJf blender.tar.xz -C blender --strip-components=1
+unzip -ojq vorlagen.tpz templates/version.txt 'templates/windows_*_x86_64.exe' -d ~/.local/share/godot/export_templates/4.8.stable && tar -xJf blender.tar.xz -C blender --strip-components=1
 ```
-Im Projektordner: Import (nach jedem Klonen), Tests, Bild, Windows-Build
+Im Projektordner: Import (nach jedem Klonen), Tests, Bild, Film (etwa 2 Minuten), Windows-Build
 ```bash
-godot --headless --path . --import
-godot --headless --path . -s tests/start.gd
+godot --headless --path . --import && godot --headless --path . -s tests/start.gd
 mkdir -p build && touch build/.gdignore; mitbild() { xvfb-run -a -s '-screen 0 1920x1080x24' godot --path . --windowed --audio-driver Dummy "$@"; }
 mitbild --resolution 1920x1080 -- --foto="$PWD/build/bild.png"
+mitbild --write-movie build/film.avi --fixed-fps 24 && ffmpeg -v error -y -i build/film.avi -pix_fmt yuv420p build/film.mp4
 mitbild --export-release Windows build/FistusFest.exe
 ```
-Windows-Build prüfen und packen
+Windows-Build prüfen und packen. Modelle neu erzeugen: `~/werkzeug/blender/blender -b --python-exit-code 1 -P quellen/figuren.py -- modelle`, Gegenstände mit `quellen/requisiten.py -- modelle/requisiten.glb`
 ```bash
 (Xvfb :7 -screen 0 1280x720x24 & echo $! > build/xvfb.pid) >/dev/null 2>&1
 inwine() { env -i HOME="$HOME" DISPLAY=:7 WINEDEBUG=-all WINEDLLOVERRIDES='mscoree,mshtml=' PATH=/opt/wine-stable/bin:/usr/bin:/bin "$@"; }
 inwine timeout 180 wine build/FistusFest.exe --windowed --audio-driver Dummy --resolution 640x360 -- --foto="Z:$PWD/build/wine.png" > build/wine.log 2>&1 < /dev/null
 inwine wineserver -k; kill "$(cat build/xvfb.pid)"; ls -l build/wine.png
-(cd build && zip -9 FistusFest.zip FistusFest.exe)
+godot --headless --path . -s quellen/lizenz.gd -- build/LIZENZEN.txt && zip -9j build/FistusFest.zip build/FistusFest.exe build/LIZENZEN.txt quellen/Start_ohne_Grafikkarte.bat
 ```
-**Übergabe:** ZIP direkt weitergeben oder auf GitHub von Hand als Release hochladen. Die EXE ist nicht signiert, Windows warnt beim ersten Start: „Weitere Informationen" → „Trotzdem ausführen". Weitere Stolperfallen: Pflichtenheft, Kapitel 1.
+**Übergabe:** ZIP, Bild und Film direkt weitergeben oder von Hand als GitHub-Release hochladen. Die EXE ist nicht signiert, Windows warnt beim ersten Start: „Weitere Informationen" → „Trotzdem ausführen".

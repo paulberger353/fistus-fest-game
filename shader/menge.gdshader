@@ -1,0 +1,16 @@
+shader_type spatial;
+// Weiße Vertexfarbe = Hemd, wird je Figur eingefärbt. Hüpfen läuft auf der Grafikkarte.
+varying vec3 hemd;
+void vertex() {
+	hemd = INSTANCE_CUSTOM.rgb;
+	float t = TIME * 7.0 + INSTANCE_CUSTOM.a * 6.28;
+	VERTEX.y += abs(sin(t)) * 0.09;
+	VERTEX.x += sin(t * 0.5) * 0.05 * VERTEX.y;
+}
+void fragment() {
+	bool weiss = min(COLOR.r, min(COLOR.g, COLOR.b)) > 0.97;
+	ALBEDO = weiss ? hemd : COLOR.rgb;
+	ROUGHNESS = 0.8;
+	RIM = 0.5;
+	RIM_TINT = 0.3;
+}

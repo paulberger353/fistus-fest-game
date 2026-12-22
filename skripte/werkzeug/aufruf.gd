@@ -1,0 +1,43 @@
+class_name Aufruf
+## Startwerte für Tests und Aufnahmen. Sie stehen beim Start hinter einem einzelnen "--".
+##   --foto=PFAD      Bild speichern und beenden, Code 1 über der Obergrenze
+##   --stufe=NAME     Grafikstufe vorgeben: test, niedrig, mittel, hoch
+##   --messen         15 Sekunden messen, Ergebnis ausgeben, beenden
+
+## Obergrenzen je Bild, siehe Pflichtenheft, Kapitel 3
+const MAX_ZEICHENAUFRUFE := 1000
+const MAX_PRIMITIVE := 1_000_000
+
+
+static func wert(name_: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % name_):
+			return a.trim_prefix("--%s=" % name_)
+	return ""
+
+
+static func hat(name_: String) -> bool:
+	return "--" + name_ in OS.get_cmdline_user_args()
+
+
+static func film() -> bool:
+	return OS.has_feature("movie")
+
+
+## Foto oder Film: Aufnahmen zeigen immer die echte Optik, auch ohne Grafikkarte.
+static func nimmt_auf() -> bool:
+	return film() or not wert("foto").is_empty()
+
+
+## Speichert ein Bild, gibt die Kennzahlen aus und beendet das Spiel.
+static func fotografieren(szene: Node) -> void:
+	var baum := szene.get_tree()
+	for i in 8:
+		await baum.process_frame
+	await RenderingServer.frame_post_draw
+	var fehler := szene.get_viewport().get_texture().get_image().save_png(wert("foto"))
+	var aufrufe := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	var primitive := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+	print("Zeichenaufrufe: %d von %d  Primitive: %d von %d  Treiber: %s auf %s" % [aufrufe, MAX_ZEICHENAUFRUFE, primitive, MAX_PRIMITIVE,
+		RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name()])
+	baum.quit(1 if fehler != OK or aufrufe > MAX_ZEICHENAUFRUFE or primitive > MAX_PRIMITIVE else 0)

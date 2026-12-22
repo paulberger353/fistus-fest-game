@@ -12,7 +12,7 @@ Hier steht, wie das Spiel technisch umgesetzt wird. Was es können soll, steht i
 - Szenen, Skripte und Einstellungen sind Textdateien und damit in Git lesbar.
 - MIT-Lizenz, keine Abgaben, kein Pflicht-Logo. Der Lizenztext muss im Spiel oder daneben liegen ([Doku](https://docs.godotengine.org/en/4.8/about/complying_with_licenses.html)).
 - Der Stil braucht nur eingebaute Technik: volumetrischer Nebel, Glow, Lichtprojektion, MultiMesh.
-- Ein Mini-Projekt hat die ganze Kette bestätigt: Import, Test, Bild ohne Grafikkarte, Windows-EXE.
+- Die ganze Kette ist bestätigt: Import, Test, Bild und Film ohne Grafikkarte, Windows-EXE. Sie startet auch auf echtem Windows.
 
 | Verworfen | Grund |
 |---|---|
@@ -36,11 +36,11 @@ renderer/rendering_method="forward_plus"
 rendering_device/driver.windows="vulkan"
 ```
 
-Vulkan statt Direct3D 12, weil sich unter Linux nur Vulkan testen und vorbereiten lässt. Schlägt Vulkan fehl, wechselt Godot von selbst auf Direct3D 12. Ein Vergleich beider Treiber auf dem Test-PC steht noch aus (Start mit `--rendering-driver d3d12`).
+Vulkan statt Direct3D 12, weil sich unter Linux nur Vulkan testen und vorbereiten lässt. Schlägt Vulkan fehl, wechselt Godot von selbst auf Direct3D 12. Das hat auf einer Windows-VM funktioniert. Ein Vergleich beider Treiber auf dem Test-PC steht noch aus (Start mit `--rendering-driver d3d12`).
 
-Export-Vorlage „Windows" in `export_presets.cfg`: `x86_64`, `embed_pck=true` (eine einzige EXE), `shader_baker/enabled=true`, `modify_resources=true`, `include_filter=""`, Ausschluss `quellen/*, tests/*`. Shader-Baker heißt: Shader werden schon beim Export übersetzt, das verkürzt den ersten Start.
+Export-Vorlage „Windows" in `export_presets.cfg`: `x86_64`, `embed_pck=true` (eine einzige EXE), `shader_baker/enabled=true`, `modify_resources=true`, `include_filter=""`, Ausschluss `quellen/*, tests/*`. In `docs/` und `build/` hält eine leere `.gdignore` Bilder aus der EXE heraus. Shader-Baker heißt: Shader werden schon beim Export übersetzt, das verkürzt den ersten Start.
 
-### Festlegungen aus dem Mini-Projekt
+### Festlegungen aus der Erprobung
 
 - **Figuren und Gegenstände** entstehen per Blender-Skript als GLB mit Vertexfarben (Farbe steckt im Modell, keine Texturen). Fünf Figuren mit Skelett und Animationen brauchen zusammen etwa 4 Sekunden Rechenzeit. Eine neue Figur ist ein Satz Parameter, eine neue Animation 3 bis 6 Posen.
 - **Knochennamen** folgen Godots Humanoid-Profil (`Hips`, `Spine`, `LeftUpperArm` …). Damit ließen sich Clips der Universal Animation Library auf eine eigene Figur übertragen; Tanz, Schlag, Treffer und Sitzen sehen richtig aus.
@@ -53,6 +53,12 @@ Export-Vorlage „Windows" in `export_presets.cfg`: `x86_64`, `embed_pck=true` (
 - **Zeitlupe:** `Engine.time_scale` ändert den Ton nicht, dafür `AudioServer.playback_speed_scale` mitführen.
 - **Geräusche** wie Schläge lassen sich mit wenigen Zeilen Python als WAV erzeugen.
 
+### Noch nicht geprüft
+
+- Bildrate und Treibervergleich auf einem PC mit Grafikkarte
+- Ton auf echtem Windows: Bei der nächsten Testversion gezielt danach fragen
+- GodotSteam mit Godot 4.8, Spiegel, Massenschlägerei
+
 ### Was nicht klappte, und die Lösung
 
 | Problem | Lösung |
@@ -63,7 +69,7 @@ Export-Vorlage „Windows" in `export_presets.cfg`: `x86_64`, `embed_pck=true` (
 | Wine bricht mit „free(): invalid pointer" ab | Mit leerer Umgebung starten: `env -i HOME=… PATH=… DISPLAY=…` |
 | Wine-Aufrufe hängen, obwohl das Programm fertig ist | Ausgabe in eine Datei statt in eine Pipe leiten, danach `wineserver -k` |
 | Releases lassen sich aus der Linux-Umgebung nicht anlegen (403) | ZIP direkt übergeben oder von Hand auf der GitHub-Seite als Release hochladen |
-| Bilder im Ordner `build/` werden importiert und landen in der EXE | Leere Datei `build/.gdignore` anlegen |
+| Bilder aus `build/` und `docs/` werden importiert und landen in der EXE | Leere Datei `.gdignore` im jeweiligen Ordner |
 | Farben brennen mit ACES-Tonemapping zu Weiß aus | Filmic verwenden, Lichtstärken niedrig halten |
 | Godot entfernt die Endung `_loop` aus Animationsnamen und schaltet dafür die Schleife ein | Clips ohne diese Endung ansprechen (`dance` statt `dance_loop`) |
 | Meldungen über Speicherlecks beim Beenden | Nur zum Auslesen instanzierte Szenen mit `free()` freigeben, statische Zwischenspeicher leeren |
@@ -74,23 +80,28 @@ Export-Vorlage „Windows" in `export_presets.cfg`: `x86_64`, `embed_pck=true` (
 
 ```
 project.godot, export_presets.cfg
-szenen/       Zonen, Menü, Zwischenszenen (.tscn)
+szenen/       Zonen, Menü, Zwischenszenen (.tscn); bisher nur probe.tscn
 skripte/      Spiellogik (.gd), je Thema ein Unterordner
+  figuren/    figur.gd lädt Figur, Skelett und Animationen
+  grafik/     grafikstufe.gd, materialien.gd
+  werkzeug/   aufruf.gd (Startwerte, Foto), messanzeige.gd (Bildrate)
+  probe/      probe.gd, die Probeszene
 shader/       Figuren, Menge, Leuchten, Sichteffekte
 modelle/      erzeugte GLB-Dateien
 ton/  musik/  Geräusche und Lieder
 schrift/      Schriften mit OFL.txt
-quellen/      Blender- und Ton-Skripte, mit .gdignore vom Import ausgenommen
+quellen/      Skripte für Modelle, Ton, Animationen und Lizenztext, Startdatei für PCs ohne Grafikkarte
 tests/        start.gd und test_*.gd
 docs/         Dokumente, ASSETS.md listet fremde Dateien
 build/        Exporte, nicht in Git
 ```
 
+- **Probeszene:** `szenen/probe.tscn` ist die vorläufige Startszene. Sie zeigt Raum, Licht, Menge, Figuren, Schlag und Ton als Vorlage für die echten Zonen. Sobald das Spiel ein Menü hat, wird sie ersetzt.
 - Regeln: Dateinamen klein, ohne Umlaute und Leerzeichen. Spielwerte wie Schaden, Dauer und Pegel stehen als Ressourcen (`.tres`) und nicht verstreut im Code. Texte liegen gesammelt in einer Datei.
 - In Git gehören auch `*.import`- und `*.uid`-Dateien. Ausgeschlossen sind `.godot/` und `build/`.
 - GLB- und WAV-Dateien liegen fertig im Repository. Blender braucht nur, wer Modelle ändert.
 - **Tests:** `tests/start.gd` führt in jeder `tests/test_*.gd` alle Methoden aus, die mit `test_` beginnen. Es beendet sich mit Code 1, sobald eine Prüfung fehlschlägt, ein Skript nicht lädt oder ein Test nichts prüft. Jede neue Spielregel bekommt einen Test.
-- **Sichtprüfung:** Szenen nehmen `-- --foto=<pfad>` an, speichern ein Bild und beenden sich.
+- **Sichtprüfung:** Szenen nehmen `-- --foto=<pfad>` an, speichern ein Bild und beenden sich. Über den Obergrenzen aus Kapitel 3 endet der Aufruf mit Code 1. Mit `--write-movie` entsteht ein Film mit Ton, der unabhängig von der Rechenzeit flüssig läuft.
 - Protokolle unter Windows: `%APPDATA%\Godot\app_userdata\<Projektname>\logs\godot.log`
 
 ## 3. Leistungsziele
@@ -99,10 +110,10 @@ build/        Exporte, nicht in Git
 
 Ohne Grafikkarte gelten Ersatzwerte. Es sind Richtwerte **[Unbelegt]**, die mit Messungen auf dem Test-PC angepasst werden.
 
-| Wert je Bild | Mini-Projekt | Obergrenze |
+| Wert je Bild, Stufe Mittel | Probeszene | Obergrenze |
 |---|---|---|
-| Draw Calls (Zeichenaufrufe) | 362 | 1.000 |
-| Primitive inklusive Schatten | 246.760 | 1.000.000 |
+| Draw Calls (Zeichenaufrufe) | 345 | 1.000 |
+| Primitive inklusive Schatten | 236.872 | 1.000.000 |
 | Dreiecke je Figur | 1.448–3.660 | 6.000 |
 | Figuren in der Menge (MultiMesh) | 110 | 300 |
 | Figuren mit eigenem Skelett | 6 | 25 |
@@ -110,17 +121,44 @@ Ohne Grafikkarte gelten Ersatzwerte. Es sind Richtwerte **[Unbelegt]**, die mit 
 
 ### Messweg
 
-1. **Unter Linux:** `RenderingServer.get_rendering_info()` nach dem Rendern auslesen, mit `xvfb-run` statt `--headless` (dort sind alle Werte 0). Ein Test je Zone vergleicht mit der Obergrenze.
-2. **Auf dem Test-PC:** Testversionen zeigen Bildrate, Durchschnitt, schwächste 1 %, Auflösung und Grafikkarte. VSync ist dort aus. Gemessen wird an der vollsten Stelle jeder Zone, mindestens 20 Sekunden.
-3. Bildraten aus der Linux-Umgebung sagen nichts über echte Grafikkarten aus.
+1. **Unter Linux:** `RenderingServer.get_rendering_info()` nach dem Rendern auslesen, mit `xvfb-run` statt `--headless` (dort sind alle Werte 0). Jede Zone bekommt ein Foto, das prüft auch die Obergrenze.
+2. **Auf dem Test-PC:** Testversionen zeigen Bildrate, Durchschnitt, schwächste 1 %, Auflösung und Grafikkarte. VSync ist dort aus. Zuständig ist `Messanzeige`. Gemessen wird an der vollsten Stelle jeder Zone, mindestens 20 Sekunden.
+3. Bildraten ohne Grafikkarte sagen nichts über echte Hardware aus. Das gilt für Linux und für virtuelle Maschinen. In der Anzeige steht dort „llvmpipe" oder „Microsoft Basic Render Driver".
+
+### Mindestanforderung
+
+**Eine kleine Grafikkarte ist Voraussetzung**, Richtwert GTX 1050 oder RX 460. Das ist die Klasse, die Godot für Forward+ empfiehlt ([Quelle](https://docs.godotengine.org/en/4.8/about/system_requirements.html)). Eingebaute Grafik wie Intel UHD wird nicht zugesagt. Ob die Stufe Niedrig auf einer GTX 1050 flüssig läuft, ist noch nicht gemessen **[Unbelegt]**.
 
 ### Grafikstufen
 
-| Stufe | Unterschied |
+Die Werte stehen in `skripte/grafik/grafikstufe.gd`.
+
+| Stufe | Nebel, SSAO | Glow | Schatten | Menge | Renderauflösung | MSAA |
+|---|---|---|---|---|---|---|
+| Niedrig (L-TECH-04) | aus | an | nur Hauptlicht | halb | 75 %, mit FSR scharf gerechnet | 2× |
+| Mittel | an | an | alle | voll | 100 % | 2× |
+| Hoch | an, feinerer Nebel | an | alle | voll | 100 % | 4× |
+| Test, nur ohne Grafikkarte | aus | aus | keine | ein Drittel | 40 % | aus |
+
+### Testen ohne Grafikkarte
+
+Als Test-PC steht nur eine Windows-VM ohne Grafikkarte bereit. Deshalb wird getrennt geprüft:
+
+- **Funktion:** in der VM mit der Stufe Test. Das Spiel wählt sie dort selbst, am schnellsten läuft sie mit OpenGL (`Start_ohne_Grafikkarte.bat`). Sie sieht bewusst einfach aus, zeigt nie die echte Optik und steht nicht im Einstellungsmenü.
+- **Optik:** über Bilder und kurze Filme in Stufe Mittel, die unter Linux entstehen (`--foto`, `--write-movie`). Jede Testversion wird mit beidem übergeben.
+- **Bildrate und Spielgefühl:** Dafür braucht es vor der Veröffentlichung einen PC mit Grafikkarte. 6 Bilder pro Sekunde reichen nicht, um Kampf und Reaktionszeiten zu beurteilen.
+
+| Messung ohne Grafikkarte, 1680 × 1050 | Bilder pro Sekunde |
 |---|---|
-| Niedrig (Kann) | kein volumetrischer Nebel, kein SSAO, halbe Menge, ein Schattenlicht, 75 % Renderauflösung |
-| Mittel | wie Mini-Projekt: Nebel, SSAO, Glow, 2× MSAA |
-| Hoch | mehr Schattenlichter, feinerer Nebel, 4× MSAA |
+| Windows-VM, Mittel | etwa 1 |
+| Windows-VM, Test | etwa 6 |
+| Linux, Vulkan, Mittel | 1,1 |
+| Linux, Vulkan, Test | 8,9 |
+| Linux, OpenGL, Test | 11,4 |
+
+Auf der VM dauert es etwa 16 Sekunden bis zum Fenster und 30 Sekunden bis zur fertigen Szene. Das Spiel braucht deshalb früh einen Ladebildschirm, Zonen werden im Hintergrund geladen (`ResourceLoader.load_threaded_request`).
+
+Im OpenGL-Modus weichen Farben ab, Nebel und Lichtprojektion fehlen. MultiMesh braucht dort `use_colors = true`, sonst wird die Menge schwarz.
 
 Gegen Ruckeln beim ersten Auftreten werden alle Effekte beim Laden einer Zone einmal unsichtbar gezeigt.
 

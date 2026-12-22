@@ -17,4 +17,4 @@ Keine. Der Spielinhalt für Version 1 steht vollständig im [Lastenheft](LASTENH
 
 ## Nächster Schritt
 
-Meilensteine und Prüfung festlegen (Punkt 4), danach beginnt die Umsetzung. Die Technik steht im [Pflichtenheft](PFLICHTENHEFT.md), die Einrichtung in [ENTWICKLUNG.md](ENTWICKLUNG.md).
+Meilensteine und Prüfung festlegen (Punkt 4), danach beginnt die Umsetzung. Die Technik steht im [Pflichtenheft](PFLICHTENHEFT.md), die Einrichtung in [ENTWICKLUNG.md](ENTWICKLUNG.md). Das technische Grundgerüst mit Probeszene, Grafikstufen, Tests und Windows-Export ist angelegt.

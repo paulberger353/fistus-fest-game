@@ -1,0 +1,58 @@
+class_name Materialien
+## Ordnet den Materialnamen aus den Modellen die Materialien im Spiel zu.
+
+static var _cache := {}
+
+
+static func hole(name_: String) -> Material:
+	if not _cache.has(name_):
+		_cache[name_] = _bauen(name_)
+	return _cache[name_]
+
+
+## Vor dem Beenden aufrufen, sonst meldet Godot nicht freigegebene Ressourcen.
+static func leeren() -> void:
+	_cache.clear()
+
+
+## Setzt die Materialien für einen Knoten und alles darunter.
+static func anwenden(wurzel: Node) -> void:
+	var netze := wurzel.find_children("*", "MeshInstance3D", true, false)
+	if wurzel is MeshInstance3D:
+		netze.append(wurzel)
+	for m: MeshInstance3D in netze:
+		for i in m.mesh.get_surface_count():
+			var alt := m.mesh.surface_get_material(i)
+			m.set_surface_override_material(i, hole(alt.resource_name if alt else "Farbe"))
+
+
+static func _bauen(name_: String) -> Material:
+	match name_:
+		"Leuchten":
+			return _shader("res://shader/leuchten.gdshader")
+		"Glas":
+			var g := StandardMaterial3D.new()
+			g.vertex_color_use_as_albedo = true
+			g.albedo_color = Color(1, 1, 1, 0.45)
+			g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			g.roughness = 0.08
+			g.metallic_specular = 0.8
+			g.rim_enabled = true
+			g.rim = 0.6
+			return g
+		"Spiegel":
+			var s := StandardMaterial3D.new()
+			s.vertex_color_use_as_albedo = true
+			s.metallic = 0.35
+			s.emission_enabled = true
+			s.emission = Color("#6a5a9a")
+			s.emission_energy_multiplier = 0.35
+			s.roughness = 0.22
+			return s
+	return _shader("res://shader/farbe.gdshader")
+
+
+static func _shader(pfad: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load(pfad)
+	return m
