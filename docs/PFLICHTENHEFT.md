@@ -631,7 +631,7 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 | Raserei | VÖLLIG NORMALES VERHALTEN | Bühne erreicht, Stufe 4 |
 
 - Geprüft wird bei jeder Schandtat und beim Betreten einer Zone, nie in einer Szene. Fehlen Bedingungen, kommt der Angriff nach, sobald sie erfüllt sind.
-- **Moment:** Die Zeit steht 2 s still. Über Fistus' Kopf, also am oberen Bildrand, hängt eine flackernde Glühbirne ins Bild. Dazu „FISTUS HATTE EINE IDEE", der Name und die Taste. Er lässt sich nicht überspringen.
+- **Moment:** Die Zeit steht 2 s still. Über Fistus' Kopf, also am oberen Bildrand, hängt eine flackernde Glühbirne ins Bild. Dazu „FISTUS HATTE EINE IDEE", der Name und die Taste. Ab dem zweiten Sehen lässt er sich überspringen.
 - Der erste Treffer mit dem neuen Angriff macht doppelten Schaden, der Getroffene fliegt 6 m.
 
 ### Gegner im Kampf (L-GEGN-04, L-KAMPF-06)
@@ -683,3 +683,649 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 
 - Auslösen mit V bei voller Wut. Dauer 8 s: Fistus rennt mit Tempo ×1,2 von selbst nach vorn, der Spieler lenkt höchstens 90° je Sekunde. Er schlägt mit beiden Armen um sich, brüllt und ist unverwundbar. Roter Bildrand, Sichtfeld +10°.
 - Danach schnauft er 2 s und kann sich nicht wehren. Die Wut steht auf 0.
+
+## 11. Gegenstände, Klauen und Schandtaten
+
+### Die Hand (L-KLAU-03, L-KLAU-04, L-KLAU-06)
+
+- Fistus hält höchstens eine Sache, immer links. Nimmt er etwas Neues, fällt das Alte vor seine Füße und bleibt benutzbar. Zigarette und Joint stecken im Mund und zählen nicht.
+- Lose Sachen sind einfache Physikkörper, höchstens 60 je Zone. Darüber verschwinden die ältesten, sobald sie nicht im Bild sind.
+
+| Sache | Konsumieren | Bemerkung |
+|---|---|---|
+| Bierflasche, Bierdose, roter Becher | Bier | Becher laufen beim Hinfallen aus, Flaschen und Dosen bleiben voll |
+| Schnapsflasche | Schnaps | |
+| Gin | wie Schnaps | nur von Konstantin-Maximilian |
+| Einmachglas Bio-Hanfschnaps | Kapitel 9 | nur von Runa |
+| Reste, oft mit Kippe drin | Reste | |
+| Joint, Tütchen Kokain, Pilz, bunte Pille | Kapitel 9 | |
+| Angebissene Pizza, Döner, kalte Pommes, Bratwurst mit Schuhabdruck | räudiges Essen | liegt am Boden, im Müll oder auf dem Stehtisch am Imbiss |
+| Shake | Kapitel 9 | nur bei Brösel |
+| Leere Flasche, Dose, Becher | – | zum Werfen und Schlagen |
+| Zigarette | wandert in den Mund | aus Aschenbechern oder vom Schnorren |
+
+### Nachschub (L-KLAU-01, L-SUBST-09, L-ZONE-11)
+
+| Ort | Bestand | Neu nach |
+|---|---|---|
+| **Draußen:** Kofferraum | 4 Bier, 1 Schnaps, 1 Joint | 45 s |
+| Stehtisch am Imbiss | 2 Reste, 1 kalte Pommes | 60 s |
+| Standaschenbecher, zwei Stück | je 1 Zigarette | 60 s |
+| **Club:** vier Stehtische an der Tanzfläche | je 3 Bier, 1 Rest | 45 s |
+| Theke | 4 Schnaps, Zapfhahn ohne Ende | 60 s |
+| Bierfass | Becher Bier ohne Ende | – |
+| Tisch in der Chill-Ecke | 2 Kokain, 2 Pillen, 1 Joint, Bong, mit 30 % Chance 1 Pilz | 60 s |
+| Tische im Raucherhof | 2 Bier, 2 Joints, 2 Zigaretten | 60 s |
+| **Backstage:** Eingang | 4 Bier | 45 s |
+| Björns Tisch | 4 Kokain, 4 Pillen, 3 Pilze, 2 Joints, 2 Schnaps | 30 s |
+| Ingos Garderobe | 2 Kokain, 1 Schnaps | 60 s |
+| Lager | 6 Bier | 45 s |
+| **Bühne:** Treppenaufgang | 4 Bier | 45 s |
+| Ingos Pult | 8 Portionen (Kapitel 15) | nie |
+
+- „Neu nach" gilt je Stück. Neues erscheint nur, wenn der Ort nicht im Bild oder mehr als 8 m weg ist. Umgeworfene Tische füllen sich nicht mehr.
+- **Bier geht nie aus:** Kofferraum, Zapfhahn, Bierfass und die Kästen an den Eingängen von Zone 3 und 4 sind unzerstörbar.
+- **Kasten „Aus Mitleid" (L-MENU-06):** Nach drei Niederlagen am selben Boss oder in der großen Prügelei stehen am Zonenanfang zusätzlich 6 Bier und 2 Schnaps. Die Krawatte lästert (Kapitel 22). Nach dem Sieg zählt es wieder ab null.
+
+### Klauen (L-KLAU-01, L-KLAU-02, L-KLAU-05, L-GAST-01)
+
+- **Sehen:** Ein Gast sieht Fistus, wenn er höchstens 8 m entfernt ist, Fistus höchstens 55° neben seiner Blickrichtung steht und nichts dazwischen ist. Nur Figuren mit Skelett sehen etwas, Liegende und Schlafende nicht.
+- Gäste schauen alle 4–9 s woanders hin: zum Gesprächspartner, zur Bühne, aufs Handy, ins Glas.
+- **Ablenkung:** Zerstörung lenkt in 10 m Umkreis 4 s ab, eine Schlägerei 8 m, ein Feuer 15 m, solange es dauert. Abgelenkte sehen dorthin. Rülpser wirken umgekehrt (Kapitel 9).
+
+| Weg | Ablauf | Bemerkt |
+|---|---|---|
+| Vom Tisch | E, 0,3 s | nur wenn jemand hinsieht. Der nächste Zeuge reagiert nach seiner Art (Kapitel 12) |
+| Aus der Hand reißen | E auf den Gast, 0,4 s | vom Beklauten immer |
+| Schlagen | ein Treffer, die Sache fliegt 0,9 s im Bogen. E fängt sie, sonst fällt sie hin | immer, zählt nicht als Klauen |
+| Von Liegenden | E, 1,2 s, je Person einmal | nur wenn jemand hinsieht |
+
+- **Fund bei Liegenden:** was sie in der Hand hatten, sonst zu 40 % Bier, 20 % Zigarette, 15 % leere Flasche, 10 % eine Droge der Zone (draußen ein Joint), 15 % nichts („Nur Quittungen.").
+- **Mülleimer (L-CLUB-09):** E durchsucht ihn in 1,2 s und bringt eine Sache: 35 % Reste, 35 % räudiges Essen, 20 % leere Flasche, 10 % volle Dose. Nach 3 Funden ist er 120 s leer. Ein Tritt kippt ihn um, drei Sachen kullern heraus. Der Mülleimer an der Tanzfläche kippt immer auf die Tanzfläche.
+
+### Anquatschen (L-ASO-02, L-ASO-11, L-STORY-04, L-STORY-05)
+
+Ziel ist die nächste Figur in Blickrichtung, beim Beleidigen bis 6 m, sonst bis 2,5 m. Ohne Ziel redet Fistus ins Leere, das bringt nichts. Beim selben Gast geht jede Art höchstens dreimal, dann dreht er sich weg.
+
+| Taste | Dauer | Ergebnis |
+|---|---|---|
+| Schnorren T | 1,5 s | 20 % Erfolg, davon 50 % Zigarette, 30 % Schluck, 20 % Zug am Joint (nur bei Gästen mit Joint, sonst Schluck). Sonst Absage und Fistus' Spruch dazu. Wer nach zwei Euro fragt, bekommt immer eine Absage. Mit nasser Hose klappt es nie |
+| Anmache | statt Schnorren | bei jedem vierten Schnorren, klappt nie. Die Antwort kommt aus A.2 |
+| Nach dem Lied fragen Z | 2,5 s | 95 % lachen und tragen danach dauerhaft ein kleines Lach-Zeichen über dem Kopf. 5 % kennen das Lied und hüpfen 6 s mit ihm, höchstens einmal je Zone |
+| Beleidigen C | 1,2 s, Pause 2 s | Gäste reagieren nach ihrer Art, Türsteher schimpfen zurück, bei der Türprüfung ist es ein Fehler, Malte-Torben und Runa beginnen zu kämpfen |
+
+- Lehnt ein Schläger das Schnorren ab, greift er mit 25 % Chance an.
+- **Passende Beleidigung:** Die Gruppe richtet sich nach dem, was man sieht. Tanzstil nur bei Tanzenden, Bierwahl nur bei Radler, alkoholfreiem Bier, Strohhalm oder Hugo in der Hand, Mundgeruch nur unter 1,5 m, „Fettsack" nur bei Dicken, „Lauch" und „Spargel" nur bei Dünnen, Glatze und Nase nur, wo sie auffallen, Musikgeschmack nur im Club und gegen Ingo. Outfit und „Für jeden" passen immer.
+- Im Kampf ruft Fistus von selbst alle 4–7 s einen kurzen Spruch. Das bringt keine Punkte.
+- **Pappaufsteller von Ingo:** Er lässt sich anquatschen wie ein Gast und sagt nichts. Der nächste Gast antwortet: „Du redest seit fünf Minuten mit einem Pappaufsteller."
+
+### Zerstören (L-ASO-04, L-DRAUSSEN-18, L-BUEHNE-03, L-BUEHNE-04)
+
+| Sache | Tritte oder schwere Schläge | Danach |
+|---|---|---|
+| Mülleimer, Stehtisch, Jackenständer, Pappaufsteller, Absperrpfosten | 1 | umgekippt |
+| Holztor im Hinterhof | 2 | fällt nach außen, der Weg ist frei |
+| Buffet | 2 | umgeworfen. Anpinkeln (0,5 s) ruiniert es ebenso |
+| Kistenstapel | 2 | rutscht um, trifft jeden im Weg mit 10 Schaden |
+| Lautsprecherbox auf der Tanzfläche | 3 | eingetreten, die Musik verliert dort die Höhen |
+| Dixi-Klo | 3 | kippt um. Der Mann darin flucht liegend weiter |
+| Nebelmaschine, Pyrotechnik | 1 | Kapitel 15 |
+| Lautsprecherturm auf der Bühne | 5 | Kapitel 15 |
+
+Zerstörtes bleibt zerstört und steht im Spielstand, damit der Club am Ende so aussieht, wie Fistus ihn hinterlassen hat.
+
+### Kleidung (L-ASO-05, L-ASO-06, L-ASO-12)
+
+- E 0,8 s halten zieht einem Liegenden Hose oder Rock und alles Auffällige aus. Darunter ist eine Unterhose mit Herzen, Enten, Bananen oder Leopardenmuster. Das Oberteil bleibt an. Einzige Ausnahme ist das Hawaiihemd, das E sofort nimmt.
+- Auffällige Teile zieht Fistus gleich an. Ein altes Teil an derselben Körperstelle fällt herunter. Hosen wirft er weg, sie zählen nur.
+- Normale Gäste tragen zu 10 % Hut, 12 % Basecap, 10 % Sonnenbrille, 6 % Blumenkette. Security-Leute tragen zu 50 % die Armbinde. Die übrigen Teile gehören zu ihren Figuren.
+- Was er trägt, sieht man in jedem Spiegel, jeder Szene und auf der Schlussparty. Es bringt keine Vorteile.
+
+### Feuer (L-ASO-07 bis 09)
+
+- **Legen:** H schnippt die brennende Zigarette oder den Joint 6 m weit. Trifft die Glut etwas Brennbares, brennt es nach 1,5 s. Dazu kommt die Pyrotechnik auf der Bühne.
+
+| Zone | Brennbar |
+|---|---|
+| Draußen | Mülleimer, Mülltonnen, Absperrband, Unterschriftenliste, Unterstand der Bushaltestelle |
+| Club | Mülleimer, Vorhang am Eingang, Jackenständer, Sofa, Theke, Buffet, Pappaufsteller |
+| Backstage | Kisten, Sofa im VIP-Raum, Porträt, T-Shirt-Kartons |
+| Bühne | Vorhang, DJ-Pult mit allem, was darauf liegt |
+
+- Ein Feuer brennt 30 s und macht im Umkreis von 1 m 6 Schaden je Sekunde, auch bei Fistus. Es springt nicht über. Danach ist die Sache schwarz und bleibt es.
+- Gäste im Umkreis von 6 m rennen schreiend weg. Im Club kommen nach 10 s zwei Security-Leute mit Feuerlöscher. Sie löschen zuerst und werden erst danach auf Fistus wütend. Ein Pinkelstrahl löscht ebenfalls.
+- Wer durch Feuer umfällt, ist K. o. Die Schlafenden wachen nicht auf und werden nur schwarz.
+
+## 12. Figuren
+
+### Gästearten (L-GAST-02, L-KLAU-07)
+
+| Art | Anteil | Leben | Erkennbar an | Beklaut, beleidigt, angepinkelt | Geschlagen |
+|---|---|---|---|---|---|
+| Meckerer | 50 % | 30 | verschränkte Arme, Mundwinkel unten | meckert 3 s, läuft 2 s hinterher | wehrt sich, 5 Schaden |
+| Schläger | 25 % | 45 | breitbeinig, Fäuste geballt | greift sofort an | greift an, 7 Schaden |
+| Ängstliche | 25 % | 20 | Schultern hochgezogen, große Augen | die Hälfte rennt weg, die Hälfte petzt. Beleidigte rennen immer heulend weg | lässt alles fallen und rennt weg |
+
+- Die Arten werden wie Karten gemischt, damit die Anteile immer stimmen.
+- **Petzen:** Der Ängstliche rennt mit 4,5 m/s zur nächsten Security, draußen zu den Türstehern. Ein Treffer hält ihn auf. Kommt er im Club an, steigt der Ärger um 30, draußen gibt es die Zusatzfrage (Kapitel 14).
+- **Alltag:** plaudern, trinken, tanzen, rauchen, aufs Handy schauen, anstehen, alle 20–40 s den Platz wechseln. 70 % halten ein Getränk, draußen meist Dose oder Flasche, im Club Becher. 10 % der Getränke sind Radler, alkoholfreies Bier, Hugo oder Bier mit Strohhalm. 8 % der Gäste rauchen einen Joint.
+- **Tempo:** gehen 1,4 m/s, fliehen 4,5 m/s, Gegner 4,2 m/s. Rennend hängt Fistus sie ab.
+- **Nachschub (L-GAST-07):** Fehlen Gäste zur Sollzahl der Zone (Kapitel 14), kommt alle 10 s einer durch den Eingang, draußen von der Straße. Sie steigen über Liegende. Figuren mit Namen kommen nicht wieder.
+- **Dichte Menge:** Der größte Teil der Tanzfläche besteht aus MultiMesh-Figuren, die im Shader wippen. Kommt Fistus einer näher als 3 m, wird sie gegen eine Figur mit Skelett in denselben Farben getauscht, ab 5 m Abstand zurück. Höchstens 25 Figuren haben gleichzeitig ein aktives Skelett. In der Menge läuft Fistus ×0,7, sie weicht ihm 0,6 m aus.
+
+### Security im Club (L-GEGN-01, L-GEGN-05)
+
+Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer da: am Eingang und neben der Bar.
+
+| Ärger ab | Reaktion |
+|---|---|
+| 30 | einer kommt, meckert und bleibt 8 s neben Fistus stehen |
+| 60 | zwei wollen ihn hinauswerfen, Griff mit 0,6 s Ansage und 1,5 m Reichweite |
+| 100 | vier greifen mit Schlagstöcken an |
+
+- Jede Schandtat, die ein Gast oder die Security sieht, bringt 15 Ärger. Petzen 30, Feuer 30, Schlag gegen Security sofort 60, Tötung mit Zeugen sofort 100. Höchstens 100.
+- Nach 10 s ohne neue gesehene Tat sinkt der Ärger um 1 je Sekunde. Ist die ganze Gruppe K. o. oder 15 s lang abgehängt, springt er auf 25.
+- In der großen Prügelei und im Kampf gegen Brösel steht das System still. Die normale Security bleibt weg, danach beginnt es bei 0.
+- **Rauswurf:** Beide halten Fistus und tragen ihn in etwa 12 s zu den Klos. Losreißen: Jeder Druck auf die Ausweichen-Taste füllt einen Balken um 8 %, er sinkt um 12 % je Sekunde. Bei 100 % ist Fistus frei, beide taumeln 1 s. Gelingt es nicht, taucht sein Kopf 3 s in die Schüssel: Leben −10, aber nie unter 5, Pegel −10, Sache aus der Hand weg, Ärger 0.
+
+### Besondere Gäste
+
+| Figur | Ort | Leben | Verhalten |
+|---|---|---|---|
+| Gast im Hawaiihemd (L-DRAUSSEN-01) | Ende der Schlange | 30 | Meckerer mit rotem Becher. Er verlässt den Vorplatz erst, wenn das Hemd weg ist, und flieht nur bis zum Ende der Schlange. Ist er K. o. oder tot, nimmt E das Hemd. Bis dahin bleibt es neben ihm liegen |
+| Mann im Dixi | Dixi 2 | – | nur zu hören, flucht weiter, auch liegend |
+| Schläfer im Bananenkostüm (L-GAST-09) | Bushaltestelle | – | wacht nie auf, nicht verletzbar. Einmal durchsuchen bringt ein Bier |
+| Schlafender Bärtiger (L-GAST-09) | Sofa | – | wie oben, hat einen Joint. Nach einem Brand schwarz im Gesicht |
+| Kopfstand-Gast (L-CLUB-15) | Bierfass | 30 | trinkt im Kopfstand. Jeder Treffer oder Rempler beim Rennen lässt ihn umfallen, nach 20 s steht er wieder kopf |
+| Konstantin-Maximilian (L-GAST-03) | Stehtisch neben der Chill-Ecke | 25 | prahlt, sobald Fistus unter 5 m ist. E nimmt ihm den Gin. Beim ersten Treffer lässt er Gin und Tütchen fallen, droht mit dem Anwalt und rennt heulend in den Raucherhof. Danach droht er bei jedem Treffer wieder |
+| Vivi Vibes (L-GAST-04) | Podest | 25 | filmt Fistus, sobald er unter 10 m ist, kommentiert jede Schandtat. Unter 6 m blendet das Ringlicht, wenn sie ihn anleuchtet. Geht nur K. o. und kommentiert auch im Liegen fröhlich weiter |
+| Pärchen (L-GAST-06) | Backstage | – | unverwundbar, steht in dem Raum im Weg, den Fistus als Nächstes betritt. Umgestellt wird nur, wenn er nicht hinsieht |
+| Björn (L-GAST-05) | Sofa im VIP-Raum | 60 | redet ohne Pause, bemerkt keinen Diebstahl und wehrt sich nie. Auch K. o. redet er weiter, nur tot ist er still |
+
+**Vivis Handy:** Jeder Treffer, Wurf oder E schlägt es ihr weg. Es liegt dann am Boden und streamt weiter. Die Zuschauerzahl hängt als kleines Schild daran, Start 312. Jede Schandtat im Bild erhöht sie um 15 %, das Weghauen verdoppelt sie sofort, danach steigt sie um 3 % je Sekunde bis 99.999.
+
+### Malte-Torben (L-DRAUSSEN-07, L-DRAUSSEN-17, L-CLUB-03)
+
+- Leben 90. Solange man ihn in Ruhe lässt, hält er jedem unter 4 m Vorträge, alle 8–14 s einen Satz.
+- Der Kampf beginnt, wenn man ihn beleidigt, schlägt, anpinkelt, beklaut oder sein Lastenrad umwirft.
+- **Muster:** drei Lauchschläge (je 6 Schaden, Ansage 0,5 s, Abstand 0,6 s), dann erschrickt er und hält 2,5 s einen Vortrag über Gewalt. So lange ist er offen.
+- Jeder Schlag, mit dem er etwas trifft, bricht 15 cm vom Lauch ab, von 1,4 m bis höchstens 30 cm. Die Reichweite sinkt von 1,8 auf 0,9 m.
+- Liegt er, fallen aus dem Jutebeutel drei Pilze.
+
+### Runa (L-CLUB-01, L-CLUB-13, L-CLUB-03)
+
+- Leben 110. Die linke Hand klebt an der Bar, sie bewegt sich nicht vom Fleck. Unprovoziert brüllt sie alle 10–16 s eine Parole.
+- Der Kampf beginnt wie bei Malte-Torben und endet, wenn Fistus 12 m weg ist.
+- **Ohrfeige:** 7 Schaden, Reichweite 1,6 m, Ansage 0,45 s, trifft jeden in Reichweite.
+- **Megafon:** alle 5 s, 0,8 s Luft holen, dann ein Schallkegel von 5 m und 60°, der Fistus 4 m zurückwirft, 3 Schaden. Trifft in dieser Zeit ein Schlag oder Wurf sie oder das Megafon, pfeift es, und sie ist 3 s betäubt.
+- K. o. oder tot hängt sie an der festgeklebten Hand an der Bar. Neben ihr steht dann das Einmachglas mit dem Hanfschnaps.
+
+### Ralle (L-CLUB-07, L-CLUB-08)
+
+- Leben 80. Er steht hinter der Theke und dreht sich alle 8–12 s für 4 s zum Schnapsregal um. Bedient sich Fistus dann, merkt er nichts.
+- Sieht er ihn hinter der Theke, an Flaschen oder am Zapfhahn, brüllt er und hetzt die drei nächsten Gäste auf ihn, egal welcher Art. Er selbst schlägt mit dem nassen Lappen: 6 Schaden, Reichweite 1,8 m, danach sieht Fistus 1 s verschwommen.
+- Ist er K. o. oder tot, ist die Theke unbewacht.
+
+### Backstage: Roadies und Holger (L-GEGN-02, L-GEGN-03, L-BACK-02)
+
+- **Roadies:** Leben 80, greifen an, sobald sie Fistus sehen. Kabeltrommel ab 4 m Abstand: 14 Schaden, Ansage 0,9 s, rollt danach weiter und wirft jeden um. Mikrofonständer: 10 Schaden, Reichweite 2 m, Ansage 0,6 s.
+- **Raucherpause:** nach je drei Angriffen 5 s. Der Roadie steckt sich eine an, sagt seinen Satz und ist offen. In der Pause gehen Schnorren (40 % Erfolg, immer eine Zigarette) und die Frage nach dem Lied.
+- Wer als Erster nach dem Bändchen gefragt wird, erfährt von der Krawatte, dass es ohne Prügel keines gibt.
+- **Holger:** Leben 120, kämpft nie. Unter 5 m Abstand rennt er mit 4,8 m/s zum am weitesten entfernten Punkt des Lagers, in der Ecke duckt er sich hinter das Klemmbrett (Schaden ×0,5). Nach einem schweren Treffer liegt er 1,5 s und ist offen.
+- Alle 12 s ruft er zwei neue Roadies durch die Hintertür, höchstens fünf sind gleichzeitig da. Liegt er, kommen keine mehr, die übrigen geben auf und rauchen.
+
+## 13. Krawatte und Wahnsinn
+
+### Die Krawatte (L-KRAW-01 bis 04)
+
+- **Modell:** eigene Kette aus 12 Gliedern, die in der Ich-Sicht an der Kamera hängt. Spricht sie, richtet sie sich in 0,4 s unten in der Bildmitte auf wie eine Kobra und pendelt. Die breite Spitze ist der Kopf, eine Querfalte klappt als Mund bei jeder Silbe auf. Knoten, Naht und Streifen bleiben immer sichtbar, damit sie eine Krawatte bleibt.
+
+| Stufe | Größe | Augen | Ton der Texte |
+|---|---|---|---|
+| 1 | ×1,0 | keine | lockend, fast höflich |
+| 2 | ×1,15 | zwei Falten wie geschlossene Lider | drängend |
+| 3 | ×1,3 | offene gelbliche Augen | fordernd, beleidigt schnell |
+| 4 | ×1,5 | große, blutunterlaufene Augen | größenwahnsinnig |
+
+- **Sprechen:** rote Textblase direkt über ihr, Dauer 2 s plus 0,05 s je Zeichen, dazu ein Zischeln statt einer Stimme. Zwischen zwei Sätzen liegen mindestens 12 s. Im Kampf hebt sie nur die Spitze, damit sie nichts verdeckt.
+- **Reihenfolge, wenn mehreres ansteht:** Hinweis, Wunsch, Eifersucht, Lob und Hetze.
+
+| Anlass | Text |
+|---|---|
+| Nach dem Pflicht-Bier | „Hallo Fistus. Endlich hörst du zu." |
+| Eine Möglichkeit taucht zum ersten Mal auf | Hinweis mit Taste, je einmal im Spiel (Liste in Kapitel 22) |
+| Schandtat | zu 20 % Lob |
+| 60 s lang nichts angestellt | Hetze |
+| Nach der Messer-Szene | jeder vierte Satz ist Eifersucht, dazu immer einer beim ersten Stich |
+| Stufe 4 erreicht | „ICH TRAGE JETZT DICH, FISTUS." |
+| Nach Niederlage, zu brav vor Brösel, Kasten „Aus Mitleid" | eigener Satz |
+
+### Wunschliste im Club (L-CLUB-05)
+
+Sie beginnt 10 s nach Betreten des Clubs und läuft bis zum Backstage. Es ist immer ein Wunsch aktiv, er steht klein und rot unter den Punkten und im Pausenmenü. Reihenfolge wie in A.15.
+
+- **Erfüllt:** Wahnsinn +5, 500 Punkte, Lob. Der nächste kommt nach 15 s.
+- **Schon vorher erledigt:** zählt sofort, sobald der Wunsch an der Reihe ist.
+- **Ignoriert:** Nach 120 s wechselt sie zum nächsten, der alte kommt ans Ende.
+- **Unmöglich:** wird übersprungen.
+
+| Nr. | Erfüllt, wenn | Unmöglich, wenn |
+|---|---|---|
+| 1 | fünf verschiedene Gäste nach dem Lied gefragt | nie |
+| 2 | Bierpong leer getrunken | nie |
+| 3 | 0,5 s in die Garderobe gepinkelt | nie |
+| 4 | Gin aus der Hand genommen oder nach einem Treffer aufgehoben | der Gin ist ohne Fistus verloren gegangen |
+| 5 | der Mülleimer an der Tanzfläche ist umgekippt | nie, umgekippt zählt immer |
+| 6 | an Theke oder Zapfhahn bedient und Ralle einmal getroffen | Ralle liegt, ohne dass Fistus sich vorher bedient hat |
+| 7 | Rest mit Kippe getrunken | nie |
+| 8 | jemandem die Hose ausgezogen | nie |
+| 9 | Vivi das Handy weggeschlagen | nie |
+| 10 | das Sofa brennt | nie, verrußt zählt als erledigt |
+
+### Erscheinungen (L-WAHN-01 bis 07)
+
+Ein eigenes Skript wählt in Abständen eine passende Erscheinung aus. Nie in Szenen, bei der Türprüfung oder während ein Boss schwer ausholt, nie zweimal hintereinander dieselbe. Nach einem Kokain-Absturz kommen sie doppelt so oft.
+
+| Stufe | Abstand | Gleichzeitig |
+|---|---|---|
+| 1 | 45–75 s | 1 |
+| 2 | 30–50 s | 1 |
+| 3 | 20–35 s | 1 |
+| 4 | 10–18 s | 2 |
+
+| Erscheinung | ab Stufe | Dauer | Ablauf |
+|---|---|---|---|
+| Augen im Hintergrund | 1 | 4 s | Figuren und Plakate ab 8 m Entfernung folgen Fistus mit den Augen. In dunklen Ecken glimmen Augenpaare, die beim direkten Hinsehen verschwinden |
+| Tuscheln | 2 | 3 s | Zischen aus der falschen Richtung, Textblase am Bildrand („Fistuuus ...") |
+| Schatten | 2 | bis 5 s | schwarze Gestalt ganz am Bildrand, verschwindet in 0,3 s, sobald man sich hindreht |
+| Schritte | 2 | 12 s | Schritte 1,5 m hinter ihm im gleichen Takt. Bleibt er stehen, stoppen sie 0,4 s später |
+| Köpfe drehen sich | 2 | bis 6 s | schaut er weg, drehen sich alle Köpfe der Gruppe zu ihm. Schaut er zurück, zucken sie gerade noch weg |
+| Beleidigte Gegenstände | 2 | 3 s | Pinkelbecken, Mülleimer, Zapfhahn, Bierflasche oder Box sagen ihren Satz aus A.8, sobald er sie benutzt. Chance 60 %, danach 20 s Pause |
+| Gäste mit Fistus' Gesicht | 3 | 1,5 s | alle Gesichter im Bild tragen sein Grinsen und starren. Nach einem Blinzeln (0,12 s Schwarz) ist alles normal |
+| Zweiter Fistus | 3 | bis 8 s | steht 8–14 m entfernt in der Menge, winkt und prostet. Unter 4 m oder nach dem Wegschauen ist er weg |
+| Gast ohne Gesicht | 3 | bis 12 s | dreht den glatten Kopf immer zu Fistus. Unter 3 m ist er weg |
+| Wände bewegen sich | 3 | 6 s | Wände wölben sich um ±12 cm mit 0,2 Hz, die Kollision bleibt |
+| Musik verzerrt | 3 | 4 s | Musik leiert um −8 % und läuft kurz rückwärts |
+| Eingebildete Gegner | 4 | 8 s | zwei bis drei Angreifer, die aussehen wie echte. Sie schlagen, ohne zu verletzen, und zerplatzen beim ersten Treffer oder nach 8 s zu Konfetti |
+
+- Schein-Gegner durch Pilze sind dieselben Figuren, nur schimmern sie in Regenbogenfarben. Eingebildete zählen nicht zum Angriffskreis, bringen weder Punkte noch Beute und keinen Wahnsinn.
+- Stimmen sind nie verständlich. Der Text steht in einer Blase.
+
+### Spiegel (L-CLUB-11, L-BACK-01)
+
+- Gespiegelte zweite Kamera in ein eigenes Bild (`SubViewport`) mit halber Auflösung, in Stufe Niedrig ein Viertel. Sie läuft nur, wenn der Spiegel im Bild und höchstens 6 m entfernt ist.
+- Fistus ist darin vollständig zu sehen, mit aktueller Stufe, Flecken und Kleidung. Unter 2,5 m spricht das Spiegelbild den Satz seiner Stufe aus A.8 und zwinkert dabei, obwohl Fistus es nicht tut. Danach 20 s Pause.
+
+## 14. Zonen
+
+Koordinaten in Metern: x nach Osten, z nach Süden, Ursprung in der Mitte. In den Skizzen ist ein Zeichen 1 m breit und eine Zeile 2 m tief. Die Maße sind Startwerte und dürfen sich beim Bauen um bis zu 2 m verschieben, die Anordnung bleibt.
+
+| Zone | Szene | Titel | Spielzeit | Figuren |
+|---|---|---|---|---|
+| 1 Vorplatz | `szenen/zone1_draussen.tscn` | DRAUSSEN | 8–12 min | 26 |
+| 2 Club | `szenen/zone2_club.tscn` | DRINNEN | 15–25 min | 28 und 140 in der dichten Menge |
+| 3 Backstage | `szenen/zone3_backstage.tscn` | HINTEN | 6–10 min | 6 Roadies, Holger, Björn, Pärchen |
+| 4 Bühne | `szenen/zone4_buehne.tscn`, nutzt den Club-Raum | OBEN | 5–8 min | Ingo, Trommler, 200 in der dichten Menge |
+
+**Betreten einer Zone (L-ALLG-04, L-ZONE-09, L-ZONE-13):** Abblende 0,5 s, Ladebildschirm mindestens 1,5 s, speichern, Aufblende, Titel für 2,5 s. Der Weg zurück ist zu.
+
+### Zone 1: Vorplatz (L-DRAUSSEN-01 bis 18)
+
+```
+#####2###################4+4#############
+#       #     ==========5:::6           #
+#  1    #     ========== :::            #
+#       #     ========== :::            #
+#    3  #    7           :::      14 13 #
+#       +                               #
+#########                               #
+#                                       #
+#               9                       #
+#  88                                   #
+#                                  12   #
+#                            11         #
+#                                  12   #
+#                            12         #
+#               10                      #
+#########################################
+```
+
+| Nr. | Ort | x, z |
+|---|---|---|
+| 1 | Müllcontainer im Hinterhof, Start | −17, −11 |
+| 2 | Notausgang ohne Klinke, dahinter dröhnt der Bass | −15, −15 |
+| 3 | Pflicht-Bier am Boden | −15, −7 |
+| + | morsches Holztor zum Vorplatz | −12, −5 |
+| 4 | Eingang mit Neonschild, davor roter Teppich (:) | 6, −15 |
+| 5, 6 | Kante, Strich | 4, −13 und 8, −13 |
+| 7 | Ende der Schlange mit dem Gast im Hawaiihemd, davor Absperrband (=) in drei Schleifen | −7, −7 |
+| 8 | zwei Dixi-Klos | −17, 3 |
+| 9 | Lastenrad, Klapptisch, Malte-Torben | −4, 1 |
+| 10 | Bushaltestelle mit Schläfer und Laterne | −4, 13 |
+| 11 | Kombi mit offenem Kofferraum, Campingstühle | 9, 7 |
+| 12 | geparkte Autos | 15, 5 / 15, 9 / 9, 11 |
+| 13, 14 | Imbisswagen, Stehtisch mit Resten | 17, −7 und 14, −7 |
+
+- **Grenzen:** im Norden die 8 m hohe Clubwand, im Westen Zaun und Hauswand, im Osten eine Brandmauer, im Süden ein Bauzaun vor der Straße.
+- **Figuren:** 12 in der Schlange, 6 am Parkplatz, 2 vor den Dixis, 2 am Imbiss, dazu Kante, Strich, Malte-Torben und der Schläfer. Neue Gäste kommen von der Straße im Südwesten.
+
+**Ablauf**
+
+| Schritt | Auslöser | Was passiert |
+|---|---|---|
+| Hinterhof | Ende der Eröffnungsszene | Fistus klettert aus dem Container (1,5 s). Pegel 0, kein Entzug, Tor verschlossen. Tafeln 1 bis 8 aus A.18 nacheinander, jede bis die Aktion einmal gemacht ist |
+| Pflicht-Bier | E am Bier, dann trinken | auf ex in 4 s. Pegel steigt auf 40, Wahnsinn Stufe 1, die Krawatte spricht. Erst jetzt bricht das Tor nach zwei Tritten auf |
+| Vorplatz | Tor offen | freies Spiel |
+| Tür | siehe unten | Zone 2 |
+
+Nach einer Niederlage steigt Fistus aus dem Container, das Tor ist offen, Bier und Tafeln entfallen.
+
+**Weg 1, Verkleidung (L-DRAUSSEN-01, 02, 10, 11, 12)**
+
+1. Dem Gast das Hawaiihemd abnehmen. Fistus zieht es sofort über.
+2. E am Ende der Schlange: Anstellen, kurze Abblende, Fistus steht vor den Türstehern. Ohne Hemd schubsen sie ihn 3 m zurück, das zählt nicht als Erwischtwerden und macht keinen Schaden.
+3. **Prüfung:** drei Fragen aus A.11, zufällig, keine doppelt. Hat jemand gepetzt, vier. Je Frage 8 s, Antwort mit 1, 2 oder 3 in zufälliger Reihenfolge. Die Antworten sind nach Kapitel 17 verlallt.
+4. **Gleichgewicht:** In der Bildmitte unten liegt eine kleine Wasserwaage. Das Bild kippt, die Maus zieht es gerade. Der Schwung wechselt zufällig alle 0,8–2 s und beträgt 4° je Sekunde bei 0 % Pegel, 12° bei 50 %, 24° bei 100 %. Dazu verstärkt sich jede Neigung von selbst um 20 % je Sekunde. Über 30° kippt Fistus um und wird wieder hingestellt.
+5. **Fehler:** falsche Antwort, keine Antwort, Umkippen, Rülpser, Hose nass, Beleidigen. Rülpser kommen nur, solange Bier wirkt (Kapitel 9), also wartet man vorher besser eine Minute. Nach dem ersten Fehler gibt es eine Warnung, nach dem zweiten ist er erwischt.
+6. Während der Prüfung stehen Pegel und Harndrang still, außer beim Trippeln, das läuft weiter.
+7. Geschafft: Die Tür geht auf, dahinter fliegt das Hemd weg.
+
+**Weg 2, Aufhetzen (L-DRAUSSEN-03, 13)**
+
+- Als Provokation zählt jede dieser Taten an einem Gast der Schlange, im Abstand von mindestens 2 s: mit etwas bewerfen, anpinkeln, beklauen, beleidigen, schlagen, ein Getränk zustecken. Fistus pfeift danach von selbst unschuldig, wenn ihn niemand gesehen hat.
+- Je Provokation wird das Raunen lauter. Vergehen 60 s ohne neue, sinkt der Zähler um eins.
+- Nach der dritten prügeln sich nach 2 s alle zwölf, Kante und Strich gehen dazwischen. Die Tür ist 15 s frei: Das Neonschild blinkt grün, die Krawatte ruft „LAUF!".
+- Wer in dieser Zeit durch die Tür geht, ist drin. Wer beim Ablauf näher als 4 m an der Tür steht, ist erwischt. Danach endet die Schlägerei nach 10 s, die Schlange füllt sich in 60 s wieder auf, der Zähler steht auf 0.
+
+**Erwischt (L-DRAUSSEN-04):** Beim ersten Mal werfen ihn beide in den Container, in Ich-Sicht, mit „Recycling." und „Restmüll, du Idiot!". Er verliert kein Leben und behält das Hemd. Beim zweiten Mal beginnt sofort der Kampf (Kapitel 15). Beide Wege zählen zusammen.
+
+**Weg 3, Kampf (L-DRAUSSEN-14):** Der erste Treffer gegen einen der beiden startet ihn, jederzeit.
+
+**Türsteher sonst (L-DRAUSSEN-15):** Schandtaten auf dem Vorplatz kommentieren sie nur. Auf Petzen sagen sie „Aha." und schauen Fistus streng an.
+
+### Zone 2: Club (L-CLUB-01 bis 15)
+
+```
+       #################
+       #      DJ       #
+       #               #
+       #L             L#
+##########################+####
+#    2                    1   #
+#  T     .............        #
+#  T     .............        #
+#3 T     .............        #########
+#  T  5  ............. 12     #       #
+#  T     .............        +   11  #
+#  T    m.............        #       #
+#   4   t   t     t   t       #########
+#     6                 8     #
+#                           7 #
+#9                            #
+####+#############+############
+               #        #
+               #   10   #
+               ##########
+```
+
+| Nr. | Ort | x, z |
+|---|---|---|
+| DJ, L | Bühne 16 × 8 m, 1 m hoch, Pult, zwei Lautsprechertürme, Neonschild „INGOS FEST", davor Absperrgitter | 0, −18 |
+| . | Tanzfläche 12 × 10 m mit Leuchtplatten, darüber die Discokugel | 0, −3 |
+| 1 | Backstage-Tür (+) mit Brösel, daneben Hocker mit Shake. Kampffläche 8 × 10 m davor | 11, −10 |
+| 2 | Bierfass mit Kopfstand-Gast | −10, −10 |
+| T, 3 | Theke 10 m, dahinter Ralle und das Schnapsregal. Offener Durchgang am Nordende | −12, −3 |
+| 4 | Runa am Südende der Theke | −11, 4 |
+| 5 | Bierpong-Tisch mit vier Spielern | −9, −2 |
+| 6 | Buffet | −9, 6 |
+| 7 | Chill-Ecke: Sofa mit dem Bärtigen, Tisch, Stehlampe | 13, 8 |
+| 8 | Stehtisch von Konstantin-Maximilian | 9, 6 |
+| 9 | Eingang (+) mit Streifenvorhang, Garderobe, Jackenständer, Pappaufsteller | −14, 10 |
+| 10 | Klos: drei Pinkelbecken, drei Kabinen, Waschbecken mit Spiegel | 4, 16 |
+| 11 | Raucherhof unter freiem Himmel | 19, 0 |
+| 12 | Podest mit Vivi | 8, −2 |
+| m, t | Mülleimer an der Tanzfläche, vier Stehtische | −7, 2 und z = 4 |
+
+- Die Halle ist 30 × 24 m groß und 7 m hoch. Lautsprecherboxen stehen an den vier Ecken der Tanzfläche.
+- **Figuren:** 2 Security, Ralle, Runa, Vivi, Konstantin-Maximilian, Brösel, Bärtiger, Kopfstand-Gast, 4 Bierpong-Spieler, dazu 15 Gäste an Tischen, Bar, Klos und im Raucherhof. Zwei davon prügeln sich dauerhaft in einer Ecke. Auf der Tanzfläche wippt die dichte Menge.
+- Ingo legt auf der Bühne auf und hält alle 60–90 s eine Durchsage. Fliegt etwas auf die Bühne, prallt es vom Pult ab, und er kommentiert es, höchstens alle 20 s.
+- **Bierpong (L-CLUB-10):** Kommt Fistus unter 3 m, laden ihn die Spieler ein. E: Er trinkt in 5 s alle Becher, die vier schauen fassungslos zu.
+
+**Ablauf**
+
+| Schritt | Auslöser | Was passiert |
+|---|---|---|
+| Ankunft | Tür | freies Spiel, nach 10 s der erste Wunsch der Krawatte |
+| Kopfnuss | Stufe 2 | DENKANSTOSS |
+| Zu brav | Brösel ansprechen oder schlagen, bevor die große Prügelei gewonnen ist | er lacht, gibt Fistus einen Klaps und wirft ihn 10 m auf die Tanzfläche. Kein Schaden, 6 s später darf er wieder. Die Krawatte hetzt |
+| Große Prügelei | Stufe 3, fünf verschiedene Schandtaten im Club, Fistus betritt die Tanzfläche | siehe unten |
+| Brösel | nach dem Sieg ansprechen, schlagen oder den Shake klauen | Kapitel 15, danach steht die Tür offen |
+
+**Große Prügelei (L-CLUB-06, 12, 14)**
+
+- Beginn: Die Musik setzt 1 s aus. Hat Fistus sich hineingeschmuggelt, kracht das Türsteher-Duo huckepack durch den Eingang. Hat er es schon besiegt, marschiert die Security ein. Die Musik läuft danach mit höherem Tempo weiter.
+- 20 Gäste auf der Tanzfläche prügeln sich paarweise, alle 6–10 s fällt einer um und steht nach 8 s wieder auf. Die dichte Menge weicht an die Ränder und jubelt. Schläge von Gästen treffen Fistus nur aus Versehen und machen 2 Schaden.
+- Alle Ausgänge sind von Schaulustigen verstopft, bis die Prügelei vorbei ist.
+
+| Variante | Gegner | Messer-Szene |
+|---|---|---|
+| Duo | Kante und Strich huckepack (Kapitel 15) | sobald die Hälfte ihres Lebens weg ist |
+| Security | drei Wellen: 3 Mann, 3 Mann, 4 mit Schlagstöcken. Die nächste kommt 2 s, nachdem die vorige liegt | vor der dritten Welle |
+
+- **Gewonnen,** wenn alle Gegner liegen. Es wird sofort gespeichert, die Gäste klopfen Fistus auf die Schulter, die Party geht weiter.
+- **Verloren:** Zonenanfang. Sie startet, sobald er die Tanzfläche wieder betritt, ohne neue Schandtaten. Lief die Messer-Szene schon, kommt sie nicht noch einmal, das Messer hat er dann von Anfang an.
+
+### Zone 3: Backstage (L-BACK-01, L-BACK-02)
+
+Flur in Ost-West-Richtung, x = 0 ist der Eingang aus dem Club.
+
+| Raum | x | z | Inhalt |
+|---|---|---|---|
+| Flur | 0 bis 24 | −1,5 bis 1,5 | Kisten- und Kabelstapel bei x = 4, 12 und 18 abwechselnd an beiden Wänden, so entsteht ein Slalom. Am Eingang ein Kasten Bier. Zwei Roadies |
+| VIP-Raum, Tür bei x = 8 | 4 bis 12 | −8,5 bis −1,5 | Sofa mit Björn, niedriger Tisch mit dem meisten Stoff im Spiel, Lichterkette |
+| Ingos Garderobe, Tür bei x = 14 | 11 bis 17 | 1,5 bis 7,5 | Porträt 2 × 3 m, Schminkspiegel, Plattenkoffer, Kartons mit T-Shirts, ein Roadie |
+| Lager | 24 bis 34 | −4 bis 4 | Kistenreihen, Bierkästen, Hintertür im Norden, Holger und drei Roadies. Im Osten die Treppe zur Bühne |
+
+| Schritt | Auslöser | Was passiert |
+|---|---|---|
+| Ankunft | Tür | Packen und Werfen werden freigeschaltet |
+| Flur und Räume | – | Räume sind freiwillig. Roadies greifen einzeln oder zu zweit an |
+| Holger | Betreten des Lagers | „WO IST DEIN BÄNDCHEN?", die Tür zum Flur bleibt offen, Verstärkung nach Kapitel 12 |
+| Treppe | Holger K. o. | E an der Treppe, Zone 4 |
+
+### Zone 4: Bühne (L-BUEHNE-01 bis 04)
+
+Die Bühne aus Zone 2, jetzt begehbar: 16 × 8 m. Fistus kommt über die Treppe an der Ostseite.
+
+| Ding | x, z |
+|---|---|
+| Treppenaufgang mit Bier | 7, −16 |
+| DJ-Pult, 3 m breit, mit Ingos Drogen | 0, −18 |
+| Schlagzeug mit Trommler (Roadie, unbeteiligt) | −5, −18 |
+| Lautsprechertürme, 4 m hoch | −7, −14 und 7, −14 |
+| Nebelmaschine, Pyrotechnik an der Vorderkante | 3, −13 und −3, −13 |
+| Pappaufsteller von Ingo | 5, −19 |
+| Vorhang, davor das Neonschild | z = −20 |
+
+- **Vorderkante:** Wer sie berührt, wird von Händen 2 m zurückgeschubst, auch Ingo.
+- Der Boden ist um 1 m gegenüber der Tanzfläche erhöht, die Menge reicht bis an die Kante.
+- Beim Betreten ruft Ingo die Menge auf zu buhen, nach 3 s beginnt der Kampf. Die Raserei wird frei, sobald Stufe 4 erreicht ist.
+
+## 15. Bosse
+
+### Gemeinsame Regeln (L-ZONE-05, L-BOSS-01, L-SUBST-05)
+
+- Oben in der Mitte steht die Lebensleiste mit Namen, Phasen sind durch Kerben getrennt.
+- **Phasenwechsel:** 1 s unverwundbar, Spruch, dann neues Muster. Überschüssiger Schaden verfällt.
+- Betäubungen wirken bei Bossen nur 0,4 s und höchstens alle 5 s, Pfützen lassen sie 0,8 s taumeln. Packen geht nicht. Messer und Raserei machen halben Schaden.
+- Ohne Pegel und im Entzug macht Fistus etwa ein Viertel des Schadens eines Kampfs bei 80 %. Eine Sperre gibt es nicht.
+- Verliert Fistus, startet die Zone neu. Bei einem Blackout warten sie und erholen sich um 20 % (Kapitel 9).
+
+| Boss | Leben | Tempo | Härtester Treffer |
+|---|---|---|---|
+| Kante und Strich | 500 gemeinsam | 1,7 und 5,0 m/s | 28 |
+| Huckepack | 600 | 3,0 m/s | 25 |
+| Brösel | 1.200, Phasen bei 800 und 400 | 2,6 m/s, mit Shake 3,9 | 20 |
+| Ingo | Phase 1: 600, Phase 2: 700, Phase 3: Wut-Anzeige | 3,2 m/s | 12, Pyrotechnik 25 |
+
+### Kante und Strich (L-DRAUSSEN-05, 08, 16)
+
+| Aktion | Ansage | Wirkung |
+|---|---|---|
+| Kante: Schwinger | 1,2 s, holt weit aus und brummt | 2,2 m Reichweite, 100° breit, 28 Schaden, Fistus fliegt 3 m. Danach 2,5–3,5 s Pause |
+| Strich: Tritt | 0,45 s | 5 Schaden gegen das Schienbein, alle 1,2 s, dazwischen umkreist er Fistus und lästert |
+| Strich: Klammern | sobald Kante ausholt | ist er höchstens 3 m entfernt, springt er Fistus ans Bein. Fistus kommt nur noch ×0,3 voran |
+
+- **Der Trick:** Weicht Fistus in den letzten 0,45 s des Ausholens aus, reißt er sich los, und Kante trifft Strich. Zu frühes Ausweichen rutscht am festgehaltenen Bein ab. In dieser Zeit leuchtet Kantes Faust kurz auf.
+- **Getroffen:** 50 Leben weg, beide streiten 4 s („Ups." „Ups?! Das war mein Auge!"), schubsen sich und sind offen. Treffer zählen in dieser Zeit ×2.
+- **Ab der Hälfte:** Ausholen nur noch 0,9 s, Kante geht 2,2 m/s.
+- Bei 0 kippen beide gemeinsam um. Die Tür ist frei, E öffnet sie.
+
+### Huckepack (L-DRAUSSEN-06, L-CLUB-06)
+
+| Aktion | Ansage | Wirkung |
+|---|---|---|
+| Doppelschlag | 0,5 s | zweimal 12 Schaden |
+| Strich wirft von oben | 0,5 s | Becher, 4 Schaden, alle 4 s |
+| Sturmlauf, alle 8–12 s | 0,9 s, Strich brüllt „LINKS!" | 8 m weit mit 8 m/s, 25 Schaden, Fistus liegt |
+
+- **Der Trick:** Weicht Fistus aus, wenn sie näher als 2,5 m sind, hält Strich Kante aus Versehen die Augen zu. Kante rennt blind weiter, bis er gegen Einrichtung oder Wand kracht (höchstens 2 s): 60 Leben weg, 4 s offen, Treffer ×2. Was im Weg stand, ist kaputt.
+- Bei der Hälfte des Lebens kommt die Messer-Szene, falls sie noch nicht lief.
+
+### Security-Chef Brösel (L-BOSS-02 bis 04, L-BOSS-10)
+
+Jederzeit verwundbar, kein Trick. Gäste bilden einen Halbkreis und schauen zu.
+
+| Phase | Aktion | Ansage | Wirkung |
+|---|---|---|---|
+| alle | Faust links, Faust rechts | 0,5 s | 14 Schaden je Schlag |
+| 1, 2 | Griff und Wurf | 0,7 s, beide Arme weit | 2 m Reichweite, Fistus fliegt 8 m, 18 Schaden |
+| 1, 2 | Glatze, alle 10–14 s | 0,8 s, sie glitzert | senkt den Kopf in den Laser. Schaut Fistus ihn aus höchstens 10 m an, ist das Bild 1,2 s weiß. Danach versucht er den Griff |
+| 2 | Schulterrammen | 0,8 s | 6 m weit, 20 Schaden |
+| 3 | blindes Umsichschlagen | 0,6 s | dreht sich 3 s mit ausgestreckten Armen durch den Raum, 10 Schaden je Berührung. Danach schluchzt er 1,5 s und schlägt nicht |
+
+- **Phase 2:** Er geht zum Hocker und trinkt 3 s lang den Shake, danach Tempo ×1,5. Ist der Shake weg, sagt er „Das ... das war der gute!" und bleibt langsam.
+- **Shake klauen:** jederzeit mit E, auch schon vor dem Kampf. Solange er Fistus nicht ernst nimmt, folgt darauf nur der Klaps. Der Shake bleibt trotzdem weg.
+- **Phase 3:** Das Tanktop reißt, das Tattoo „Mutti" ist zu sehen. Er heult Wasserfälle.
+
+### DJ Ibiza Ingo (L-BOSS-05 bis 09)
+
+**Phase 1, 600 Leben**
+
+| Aktion | Ansage | Wirkung |
+|---|---|---|
+| Mikrofonständer | 0,55 s | 2,4 m Reichweite, 12 Schaden |
+| Pose | nach jedem dritten Schlag | 2,5 s zum Publikum gedreht, offen |
+| Schallplatte, ab 5 m Abstand | 0,5 s | alle 1,6 s eine, 9 m/s, 6 Schaden |
+
+Ein leichter Schlag, wenn die Platte näher als 1,8 m ist, haut sie zurück: 25 Schaden, Ingo taumelt 1 s. Platten bleiben am Boden liegen.
+
+**Phase 2, 700 Leben.** Muster wie vorher, dazu geht er alle 15 s zum Pult und nimmt eine von 8 Portionen (1,2 s, ein Treffer unterbricht ihn).
+
+| Portion | Anzahl | Wirkung auf Ingo |
+|---|---|---|
+| Kokain | 3 | 15 s: Tempo ×1,6, zuckt, Pulver im Gesicht |
+| Schnaps | 3 | 20 s: torkelt, Schaden ×1,3, jeder dritte Schlag geht daneben |
+| Pilze | 2 | 20 s: jeder zweite Schlag trifft die Luft neben Fistus, er redet mit Leuten, die nicht da sind |
+
+- E am Pult nimmt Fistus eine Portion weg, mit denselben Wirkungen wie immer (L-BUEHNE-02). Ist das Pult leer oder verbrannt, bleibt Ingo nüchtern: Schaden ×0,6, Tempo ×0,8.
+
+**Bühnentechnik in Phase 1 und 2 (L-BUEHNE-03, L-BUEHNE-04)**
+
+| Ding | Tritte | Wirkung |
+|---|---|---|
+| Nebelmaschine | 1 | 12 s dichter Nebel, nur Umrisse zu sehen. Ingo schlägt dorthin, wo er Fistus zuletzt sah |
+| Pyrotechnik | 1 | 1 s Zischen, dann 3 s Feuerfontäne: 25 Schaden für jeden im Umkreis von 1,5 m. Vorhang und Pult fangen Feuer, wenn sie näher als 2 m sind |
+| Lautsprecherturm | 5 | wackelt, bis Ingo näher als 4 m ist, und kippt dann auf ihn: 200 Schaden, Fistus bekommt 20, wenn er darunter steht. Einmal je Kampf, danach klingt die Musik blechern |
+
+**Phase 3, der Trip**
+
+1. **Übergang, 6 s:** Ingo robbt zur Nebelmaschine und kippt seinen geheimen Vorrat hinein, auch wenn sie umgetreten ist. Bunter Nebel, beide atmen tief ein. Der Wahnsinn steigt auf mindestens 85. Ist die Raserei noch nicht gelernt, folgt jetzt ihr Moment.
+2. **Verwandlung:** Die Bühnenwände fliegen davon, der Boden schwebt in Farbwirbeln, am Himmel hängt Ingos Kopf (12 m hoch), die Menge hat Fistus' Gesicht, die Musik leiert. Die Fläche bleibt gleich groß, ihr Rand schubst zurück wie die Menge.
+3. **Drei Ingos:** Zwei machen keinen Schaden, zerplatzen beim ersten Treffer zu Konfetti und kommen nach 6 s wieder. Der dritte hält jeden Treffer aus und schlägt mit 0,7 s Ansage 12 Schaden. Wer genau hinsieht, merkt etwas: Er hüpft steif und dreht Fistus immer die Vorderseite zu.
+4. **Riesenkopf:** lästert und spuckt alle 5 s eine Platte, die nicht wehtut.
+5. **Krawatte und Blondie** reden alle 6–9 s durcheinander (Kapitel 22).
+6. **Wut-Anzeige:** startet bei 0. Treffer gegen den dritten +8, gegen falsche +4, dazu 1 je Sekunde. So wird sie immer voll. Dann blinkt groß die Raserei-Taste.
+7. **Schlussschlag:** Fistus rastet 4 s aus, das Bild flackert, der Ton schwillt an.
+8. **Harter Schnitt:** Stille, normale Bühne. Fistus kniet schnaufend auf dem zerfetzten Pappaufsteller. Ingo liegt drei Meter daneben besoffen am Boden: „Ingo ... war nie ... auf Ibiza. Ingo war ... auf Usedom." Weiter mit dem Ende (Kapitel 16).
+
+Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen Entzug. Verlieren kann man noch.
+
+## 16. Szenen
+
+### Regeln für alle Szenen (L-ZONE-12, L-DARST-01)
+
+- Kamera, Figuren und Texte laufen über einen `AnimationPlayer`, damit sich Zeiten leicht ändern lassen. Oben und unten liegen schwarze Balken (12 % der Höhe). Während einer Szene steht das Spiel, Fistus ist unverwundbar.
+- Fistus zeigt immer seine aktuelle Stufe, Flecken und Kleidung und hat einen Joint im Mund.
+- **Überspringen:** Eine eigene Datei merkt sich je Szene „gesehen", unabhängig vom Spielstand. Ab dem zweiten Sehen steht unten rechts „{taste:ausweichen} halten: überspringen", 0,6 s Halten genügt. Das Ergebnis der Szene tritt trotzdem ein, etwa das Messer in der Hand.
+
+| Szene | Dauer | Kapitel |
+|---|---|---|
+| Eröffnung | 26 s | hier |
+| Niederlage, vier Fassungen | je 5 s | hier |
+| Beginn der großen Prügelei | 4 s | 14 |
+| Messer-Szene | etwa 27 s | hier |
+| Kotzen, Filmriss | 3,5 s, 8 s | 9 |
+| Übergang in den Trip, harter Schnitt | 6 s, 5 s | 15 |
+| Schild, Lied auflegen, Schlussgag | 9 s, 5 s, 16 s | hier |
+| Endabrechnung und Abspann | etwa 75 s | 18 |
+
+### Eröffnung (L-START-01)
+
+| Zeit | Bild | Ton |
+|---|---|---|
+| 0–4 s | Aufblende auf den vollen Club, Kamera schwebt über die Menge zum Pult. Fistus hängt halb darüber | Techno, dann Fistus: „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!" |
+| 4–11 s | Ingo am Mikrofon, von unten gefilmt, dahinter „INGOS FEST" | Musik aus. Durchsage aus A.13 |
+| 11–15 s | die ganze Menge lacht, Finger zeigen auf Fistus, sein Gesicht wird lang | Gelächter |
+| 15–20 s | Brösel klemmt sich Fistus unter den Arm und trägt ihn durch die Menge | Musik setzt wieder ein, wird dumpfer |
+| 20–24 s | Hinterhof: Wurf in den Müllcontainer, der Deckel fällt zu | Scheppern |
+| 24–26 s | schwarz, dann Ich-Sicht durch den Spalt | nur Bass durch die Wand |
+
+### Niederlagen (L-ZONE-07)
+
+Außenansicht, 5 s. Ab 2,5 s steht darüber eine Texttafel mit einer Ausrede aus A.5.
+
+| Zone | Was man sieht |
+|---|---|
+| Draußen | Kante und Strich schwingen Fistus an Armen und Beinen und werfen ihn in den Müllcontainer, die Beine ragen heraus |
+| Club | zwei Security-Leute stecken ihn kopfüber in die Toilette und spülen, die Beine zappeln |
+| Backstage | zwei Roadies falten ihn in eine Kontrabasskiste, klappen den Deckel zu und setzen sich darauf |
+| Bühne | die Menge reicht ihn auf Händen rückwärts bis zum Ausgang und lässt ihn einfach fallen |
+
+### Messer-Szene (L-MESSER-02 bis 08)
+
+Auslöser siehe Kapitel 14. Zeiten ab dem fünften Griff sind fest an die Musik gebunden: Refrain mit 72 Schlägen je Minute, 4 Takte = 13,3 s.
+
+| Zeit | Bild | Kamera | Licht | Ton |
+|---|---|---|---|---|
+| 0–1,5 s | alles wird langsam und bleibt stehen, Blutstropfen und Becher hängen in der Luft | gleitet aus Fistus' Augen heraus vor ihn | Farben verblassen um 50 % | Lärm und Musik verstummen in 0,8 s |
+| 1,5–3,5 s | Fistus schaut an sich hinunter und tastet seine Hose ab. Einblendung „{taste:benutzen} In die Tasche greifen" | halbnah, Sichtfeld 45° | warmer Lichtkegel nur auf ihm | leise Synthesizerfläche beginnt |
+| 3,5–10,5 s | vier Griffe, je Tastendruck einer, spätestens nach 4 s von selbst: Pfandbon, benutztes Taschentuch, abgelaufenes Kondom, halbe Frikadelle. Er hält jedes Teil hoch, betrachtet es enttäuscht und wirft es weg | rückt je Griff ein kleines Stück näher | unverändert | Fläche läuft weiter, je Griff ein kleiner Ton |
+| 10,5–12,5 s | fünfter Griff: Die Hand stockt. Sein Gesicht ist schlagartig verliebt, Augen riesig, Mund offen | schneller Zoom aufs Gesicht, Sichtfeld 45° auf 30° | wechselt zu weichem Rosa | Trommelwirbel mit Hall |
+| 12,5–14,7 s | Schnitt: das Messer, schräg im Bild, dreht sich langsam und glitzert | Nahaufnahme, leichte Fahrt | rosa Gegenlicht #f7a6c8, Glitzerpunkte, Hintergrund unscharf | **Refrain setzt voll ein** |
+| 14,7–18,3 s | Gesicht, Blase „Du warst ... die ganze Zeit da?" | langsamer Zoom, 45° auf 28° | die Menge ist nur noch ein Meer aus Lichtkreisen | Refrain |
+| 18,3–21,7 s | Messer, in der Klinge spiegelt sich sein Auge. „So glänzend. So spitz. So ... mein Typ." | Nahaufnahme | funkelnde Sterne an der Schneide | Refrain |
+| 21,7–25,8 s | nur noch die Augen, in den Pupillen spiegelt sich das Messer. „Ich nenn dich Blondie." | Zoom 28° auf 14° | dunkelt am Rand ab | letzter Takt |
+| 25,8 s | harter Schnitt in die Ich-Sicht, der Kampf läuft sofort weiter | – | Clublicht | Kratzen einer Schallplatte, dann voller Lärm |
+
+- Von 16,5 bis 23,5 s steht in geschwungener rosa Schrift unten im Bild: „Oh, I just found you in my pants tonight!"
+- Danach steckt das Messer in der rechten Hand, Einblendung „{taste:zustechen} Zustechen", Fistus ist 1,5 s unverwundbar. Die Krawatte sagt ihren ersten eifersüchtigen Satz.
+- Unschärfe über `CameraAttributesPractical` (Schärfentiefe), Lichtkreise als weiche Partikel im Hintergrund, falls die Unschärfe allein nicht reicht.
+
+### Das Ende (L-ENDE-01 bis 05, L-STORY-03)
+
+**Schild, 9 s:** Nach Ingos Geständnis flackert das Neonschild. „INGOS" fällt Buchstabe für Buchstabe herunter. Fistus steigt aufs Pult und schmiert im Zeitraffer mit einer Ketchup- und einer Senfflasche „FISTUS" an die Wand. Frontale Totale: „FISTUS FEST".
+
+**Lied auflegen, 5 s:** Fistus bückt sich, hebt irgendeine der geworfenen Platten auf, zuckt mit den Schultern und legt sie auf. Nadel, Knistern, eine Sekunde Stille. Dann setzt der Can-Can ein.
+
+**Schlussparty, 60 s, spielbar**
+
+- Außenkamera 4 m hinter Fistus, frei drehbar. Er tanzt, solange die Ausweichen-Taste gedrückt ist, mit Can-Can-Beinen im Takt. Gehen, trinken, pinkeln und beleidigen gehen weiter.
+- Jeder Angriff wird zur Umarmung mit der nächsten Figur. Alle lachen über alles.
+- Aus sind: Schaden, Punkte, Entzug, Kotzen, Blackout, Feuer, Ausziehen, Raserei, Harndrang-Zwang.
+- **Karaoke-Zeile** unten mit hüpfendem Ball im Takt: Jeder Tastendruck hängt eine zufällige Silbe an („DÖÖÖ", „DÖ-DÖ", „AAAH", „\*rülps\*", „HEY HEY") und lässt Fistus sie grölen. Die Menge wiederholt jede vierte.
+- **Wer dabei ist:** alle Figuren mit Namen aus allen Zonen. Wer einmal K. o. war, trägt Verband. Tote werden mit Partyhütchen von zwei Gästen gestützt und schlackern in der Polonaise mit, dazu höchstens sechs namenlose. Runa feiert festgeklebt an der Bar, der Bärtige schläft weiter.
+- Die Polonaise zieht als Schlange von 14 Figuren um die Tanzfläche.
+- Der Club zeigt alle Schäden aus dem Spielstand: umgekippte Tische, Ruß, fehlendes Handy, eingetretene Boxen. Die Musik klingt sauber.
+
+**Schlussgag, 16 s:** Die Menge ruft nach Zugabe. Fistus legt dasselbe Lied noch einmal auf, immer schneller hintereinander geschnitten (4, 3, 2, 1,5 und 1 s), der Jubel wird jedes Mal müder. Beim fünften Mal stöhnen alle. Brösel klemmt sich Fistus unter den Arm wie in der Eröffnung, Wurf in den Müllcontainer, Deckel zu, Schwarz. Weiter mit Kapitel 18.
