@@ -3,7 +3,7 @@
 Stand: Spielinhalt für Version 1 festgelegt. Hier steht, was das Spiel sein soll und warum. Wie es umgesetzt wird, steht im Pflichtenheft.
 
 **Priorität:** Muss, Soll, Kann
-**Herkunft:** Kernidee = ursprüngliche Vorgabe, Ergänzung = später vorgeschlagen und bestätigt
+**Herkunft:** Kernidee = ursprüngliche Vorgabe, Ergänzung = später dazugekommen
 
 ## 1. Vision
 
