@@ -830,7 +830,7 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 4. Staatlich geprüfter Vollassi
 5. Endgegner der Zivilisation
 
-**Zusatz nach der auffälligsten Art von Schandtat (L-PUNKT-02):** „mit Schwerpunkt ..." Wildpinkeln, Fremdtrinken, Schnorren, Rumschreien, Zuhauen, Textilraub, Brandschutzverstöße, Dauerkotzen, Messerkunde, Rumpöbeln, Langfingerei, Randale, Hobbychemie. Wer kaum etwas angestellt hat, bekommt „mit Schwerpunkt Rumstehen"
+**Zusatz nach der auffälligsten Art von Schandtat (L-PUNKT-02):** „mit Schwerpunkt", danach Wildpinkeln, Fremdtrinken, Schnorren, Rumschreien, Zuhauen, Textilraub, Brandschutzverstöße, Dauerkotzen, Messerkunde, Rumpöbeln, Langfingerei, Randale, Hobbychemie. Wer kaum etwas angestellt hat, bekommt „mit Schwerpunkt Rumstehen"
 
 **Statistik:** Liter Bier, Schnäpse, andere Substanzen, bepinkelte Gäste, K.-o.-Schläge, Dauerschläfer (Tote), Kotz-Szenen, Filmrisse, geklaute Klamotten, Brände, Auslacher und wie viele davon gerächt wurden, nüchterne Minuten, Spielzeit
 

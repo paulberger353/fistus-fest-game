@@ -24,7 +24,7 @@
 
 ## Nächster Schritt
 
-Meilenstein 1.
+Meilenstein 1. Schon da sind dafür Schriften, 52 Bewegungen (`modelle/bewegung_1` bis `_3`), alle Musikstücke, Geräusche und Stimmen, nur gemessen, noch nicht angehört.
 
 ## Offene Punkte
 
