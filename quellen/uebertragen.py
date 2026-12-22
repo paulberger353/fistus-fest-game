@@ -1,20 +1,39 @@
-"""Überträgt Clips einer fremden Animationsbibliothek auf eine eigene Figur.
-Aufruf: blender -b --python-exit-code 1 -P uebertragen.py -- QUELLE.glb FIGUR.glb ZIEL.glb Clip1 Clip2 ..."""
+"""Überträgt Clips einer fremden Animationsbibliothek auf das eigene Skelett.
+Aufruf: blender -b --python-exit-code 1 -P uebertragen.py -- QUELLE.glb FIGUR.glb ZIEL.glb Clip=name Clip=name ...
+Kennt die Knochennamen der Universal Animation Library 1 und 2 und von KayKit. Die Zieldatei enthält nur Skelett und Clips."""
 import sys, bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix
 quelle, figur, ziel, *clips = sys.argv[sys.argv.index('--') + 1:]
-PAARE = {'Hips': 'DEF-hips', 'Spine': 'DEF-spine.001', 'Chest': 'DEF-spine.002', 'UpperChest': 'DEF-spine.003', 'Neck': 'DEF-neck', 'Head': 'DEF-head'}
-for s, k in (('Left', 'L'), ('Right', 'R')):
-    for a, b in (('Shoulder', 'shoulder'), ('UpperArm', 'upper_arm'), ('LowerArm', 'forearm'), ('Hand', 'hand'), ('UpperLeg', 'thigh'), ('LowerLeg', 'shin'), ('Foot', 'foot')):
-        PAARE[s + a] = 'DEF-%s.%s' % (b, k)
+
+
+def paare(rumpf, arm, seiten):
+    """Eigener Knochen -> Knochen der Quelle. Fehlt der Quelle einer, nimmt sie den darüber."""
+    p = dict(zip(('Hips', 'Spine', 'Chest', 'UpperChest', 'Neck', 'Head'), rumpf))
+    for s, k in seiten:
+        for a, b in zip(('Shoulder', 'UpperArm', 'LowerArm', 'Hand', 'UpperLeg', 'LowerLeg', 'Foot'), arm):
+            p[s + a] = b % k if '%' in b else b
+    return p
+
+
+BIBLIOTHEKEN = {
+    'DEF-hips': paare(('DEF-hips', 'DEF-spine.001', 'DEF-spine.002', 'DEF-spine.003', 'DEF-neck', 'DEF-head'),
+                      ('DEF-shoulder.%s', 'DEF-upper_arm.%s', 'DEF-forearm.%s', 'DEF-hand.%s', 'DEF-thigh.%s', 'DEF-shin.%s', 'DEF-foot.%s'), (('Left', 'L'), ('Right', 'R'))),
+    'pelvis': paare(('pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'),
+                    ('clavicle_%s', 'upperarm_%s', 'lowerarm_%s', 'hand_%s', 'thigh_%s', 'calf_%s', 'foot_%s'), (('Left', 'l'), ('Right', 'r'))),
+    'hips': paare(('hips', 'spine', 'chest', 'chest', 'chest', 'head'),
+                  ('chest', 'upperarm.%s', 'lowerarm.%s', 'hand.%s', 'upperleg.%s', 'lowerleg.%s', 'foot.%s'), (('Left', 'l'), ('Right', 'r'))),
+}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=quelle)
 src = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
-srcakt = {a.name.split('_Armature')[0]: a for a in bpy.data.actions}
+PAARE = next(p for k, p in BIBLIOTHEKEN.items() if k in src.data.bones)
+srcakt = {a.name: a for a in bpy.data.actions}
 alt = set(bpy.data.objects)
 bpy.ops.import_scene.gltf(filepath=figur)
 tgt = next(o for o in bpy.data.objects if o.type == 'ARMATURE' and o not in alt)
+eigene = [a for a in bpy.data.actions if a not in srcakt.values()]
 sc = bpy.context.scene
+
 
 def lesen(akt, bild):
     src.animation_data.action = akt
@@ -24,16 +43,17 @@ def lesen(akt, bild):
     W = src.matrix_world
     return {z: (W @ src.pose.bones[q].matrix) for z, q in PAARE.items()}
 
-for t in list(src.animation_data.nla_tracks):
-    src.animation_data.nla_tracks.remove(t)
-for t in list(tgt.animation_data.nla_tracks):
-    tgt.animation_data.nla_tracks.remove(t)
-ruhe = lesen(srcakt['A_TPose'], 1)
+
+for o in (src, tgt):
+    for t in list(o.animation_data.nla_tracks):
+        o.animation_data.nla_tracks.remove(t)
+ruhe = lesen(srcakt.get('A_TPose') or srcakt['T-Pose'], 1)
 faktor = tgt.data.bones['Hips'].head_local.z / ruhe['Hips'].translation.z
 rq = {k: m.to_quaternion() for k, m in ruhe.items()}
 for c in clips:
+    c, _, name = c.partition('=')
     a = srcakt[c]
-    neu = bpy.data.actions.new(c.lower())
+    neu = bpy.data.actions.new(name or c.lower())
     neu.use_fake_user = True
     von, bis = (int(round(x)) for x in a.frame_range)
     for f in range(von, bis + 1, 2):
@@ -51,10 +71,10 @@ for c in clips:
             if n == 'Hips':
                 pb.location = M.inverted() @ ((p[n].translation - ruhe[n].translation) * faktor)
                 pb.keyframe_insert('location', frame=f - von)
-    print('CLIP', c, bis - von)
-for o in list(bpy.data.objects):
-    if o in alt:
-        bpy.data.objects.remove(o)
-for a in srcakt.values():
+    print('CLIP', name or c, bis - von)
+for a in [*srcakt.values(), *eigene]:
     bpy.data.actions.remove(a)
-bpy.ops.export_scene.gltf(filepath=ziel, export_format='GLB', export_animation_mode='ACTIONS', export_vertex_color='ACTIVE', export_all_vertex_colors=False)
+for o in list(bpy.data.objects):
+    if o is not tgt:
+        bpy.data.objects.remove(o)
+bpy.ops.export_scene.gltf(filepath=ziel, export_format='GLB', export_animation_mode='ACTIONS')
