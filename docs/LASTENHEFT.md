@@ -14,7 +14,8 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-ALLG-01 | Reines Einzelspieler-Spiel | Muss | Kernidee |
 | L-ALLG-02 | Version 1 dauert etwa 30–60 Minuten | Muss | Kernidee |
 | L-ALLG-03 | Alle Figuren im Spiel sind erwachsen | Muss | Ergänzung |
-| L-ALLG-04 | Das Spiel speichert automatisch bei jeder neuen Zone. Geladen wird immer der Stand beim Betreten der Zone. Wahnsinn, gelernte Angriffe und die gewonnene große Prügelei werden auch nach einer Niederlage gespeichert | Muss | Ergänzung |
+| L-ALLG-04 | Das Spiel speichert automatisch beim Betreten jeder neuen Zone und sofort nach der gewonnenen großen Prügelei, jeweils samt Punkten und Statistik. Geladen wird immer der letzte gespeicherte Stand, Fistus steht dann am Anfang der Zone. Wahnsinn und gelernte Angriffe werden auch nach einer Niederlage gespeichert | Muss | Ergänzung |
+| L-ALLG-05 | Was in Kapitel 11 steht, gehört ausdrücklich nicht in Version 1 | Muss | Ergänzung |
 
 ### Motivation
 
@@ -32,7 +33,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 |---|---|---|---|
 | L-START-01 | Eröffnungsszene: Fistus steht am DJ-Pult und wünscht sich sein Lied. Der DJ lacht ihn über das Mikrofon aus, der ganze Club lacht mit. Der Security-Chef trägt ihn hinaus und wirft ihn in den Müllcontainer vor dem Club. Ab jetzt hat er Hausverbot, deshalb lassen ihn die Türsteher auch nüchtern nicht hinein | Muss | Ergänzung |
 | L-START-02 | Das Spiel beginnt im Müllcontainer bei 0 % Pegel, noch ohne Entzug. Fistus klettert heraus und muss ein angebrochenes Bier vom Boden nehmen, das er auf ex trinkt. Vorher geht es nicht weiter. So ist sofort klar, dass Konsum der Kern des Spiels ist | Muss | Kernidee |
-| L-START-03 | Bis zu diesem Bier erklären kurze Texttafeln die Steuerung. Direkt nach dem Bier zuckt die Krawatte und spricht zum ersten Mal. Pflicht-Bier und Einführung kommen nur beim ersten Mal, nicht nach einer Niederlage | Muss | Kernidee |
+| L-START-03 | Bis zu diesem Bier erklären kurze Texttafeln in trockenem Amtsdeutsch die Steuerung (A.18). Alles Weitere erklärt die Krawatte. Direkt nach dem Bier zuckt die Krawatte und spricht zum ersten Mal. Pflicht-Bier und Einführung kommen nur beim ersten Mal, nicht nach einer Niederlage | Muss | Kernidee |
 
 ### Die Krawatte
 
@@ -41,6 +42,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-KRAW-01 | Die rote Krawatte ist die Stimme von Fistus' Wahnsinn. Nur er hört sie. Sie spricht in eigenen roten Textblasen, lobt Schandtaten, hetzt ihn auf und erklärt nebenbei neue Möglichkeiten | Muss | Ergänzung |
 | L-KRAW-02 | Je höher der Wahnsinn, desto frecher und fordernder wird sie | Muss | Ergänzung |
 | L-KRAW-03 | Sobald Fistus sein Messer entdeckt hat, ist sie eifersüchtig und stichelt bis zum Spielende gegen das Messer | Muss | Ergänzung |
+| L-KRAW-04 | Spricht sie, richtet sie sich in der Ich-Sicht unten im Bild auf wie eine Schlange. Sie bleibt dabei klar als Krawatte erkennbar: Die breite Spitze ist der Kopf, eine Falte der Mund. Mit steigendem Wahnsinn wird sie größer und bekommt Augen | Muss | Ergänzung |
 
 ## 2. Spielablauf
 
@@ -51,13 +53,14 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-ZONE-03 | Zone 3, Backstage. Gegner, aber kein Boss | Muss | Kernidee |
 | L-ZONE-04 | Zone 4, auf der Bühne. Endboss ist der DJ. Wer ihn besiegt, hat gewonnen | Muss | Kernidee |
 | L-ZONE-05 | Kein Mindestpegel für Bosse. Nüchtern sind sie kaum zu schaffen, mit steigendem Pegel und Wahnsinn wird der Kampf leichter | Muss | Kernidee |
-| L-ZONE-06 | Bei einer Niederlage startet man am Anfang der aktuellen Zone neu. Gegner, Gäste, Beute, Punkte und Statistik sind wieder wie beim Betreten der Zone. Nur Wahnsinn, gelernte Angriffe und die gewonnene große Prügelei bleiben erhalten. Wer gegen den Security-Chef verliert, kann also direkt wieder zu ihm. Fistus hat volles Leben und 25 % Pegel. „Zone neu starten" im Menü wirkt genauso, nur ohne Niederlagen-Szene | Muss | Kernidee |
-| L-ZONE-07 | Jede Niederlage zeigt eine etwa 5 Sekunden lange Szene, in der Fistus peinlich entsorgt wird, dazu eine Texttafel mit einer Ausrede wie „Der hat angefangen". Der Ort passt zur Zone, zum Beispiel Müllcontainer, kopfüber in der Clubtoilette oder in einer Instrumentenkiste | Muss | Ergänzung |
+| L-ZONE-06 | Bei einer Niederlage startet man am Anfang der aktuellen Zone neu. Gegner, Gäste, Beute, Punkte und Statistik sind wieder wie im letzten gespeicherten Stand (L-ALLG-04). Nur Wahnsinn und gelernte Angriffe bleiben erhalten. Wer gegen den Security-Chef verliert, hat die große Prügelei schon gespeichert und kann direkt wieder zu ihm. Fistus hat volles Leben und 25 % Pegel. „Zone neu starten" im Menü wirkt genauso, nur ohne Niederlagen-Szene | Muss | Kernidee |
+| L-ZONE-07 | Jede Niederlage zeigt eine etwa 5 Sekunden lange Szene, in der Fistus peinlich entsorgt wird, dazu eine Texttafel mit einer Ausrede wie „Der hat angefangen". Der Ort passt zur Zone: draußen der Müllcontainer, im Club kopfüber in der Toilette, im Backstage eine Instrumentenkiste. Auf der Bühne reicht ihn die Menge auf Händen bis zum Ausgang durch und lässt ihn dort einfach fallen | Muss | Ergänzung |
 | L-ZONE-08 | Ist Fistus vor dem Security-Chef noch nicht irre genug, nimmt der ihn nicht ernst: Er lacht ihn aus, gibt ihm einen Klaps und wirft ihn zurück auf die Tanzfläche. Die Krawatte hetzt ihn auf. Das wiederholt sich, bis die große Prügelei mit der Messer-Szene gewonnen ist | Muss | Ergänzung |
 | L-ZONE-09 | Übergänge: In den Club geht es durch die Tür, sobald man geschmuggelt oder die Türsteher besiegt hat. In den Backstage geht es nach dem Sieg über den Security-Chef, auf die Bühne nach dem K. o. des Tourmanagers. Einen Weg zurück gibt es nicht | Muss | Ergänzung |
 | L-ZONE-10 | Obergrenze für den Wahnsinn je Zone: draußen Stufe 2, im Club Stufe 3, ab Backstage Stufe 4. So überspringt niemand den Club | Muss | Ergänzung |
 | L-ZONE-11 | In Zone 3 und 4 liegt am Eingang immer Bier bereit, auch nach einer Niederlage | Muss | Ergänzung |
 | L-ZONE-12 | Alle Szenen lassen sich ab dem zweiten Sehen überspringen, auch nach „Neu anfangen" | Muss | Ergänzung |
+| L-ZONE-13 | Beim Betreten einer Zone steht kurz ihr Titel im Stil des Logos im Bild: DRAUSSEN, DRINNEN, HINTEN, OBEN | Muss | Ergänzung |
 
 ### Zone 1: Draußen vor dem Club
 
@@ -69,9 +72,12 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-DRAUSSEN-04 | Beim ersten Erwischtwerden fliegt Fistus in den Müllcontainer und darf es neu versuchen. Beim zweiten Mal kommt es zum Kampf. Beide Schmuggelwege zählen zusammen | Muss | Ergänzung |
 | L-DRAUSSEN-05 | Die Türsteher sind ein ungleiches Duo: ein großer Kräftiger, langsam und hart, und ein kleiner Dürrer, schnell und nervig. Sie streiten sich ständig und kämpfen gleichzeitig | Muss | Ergänzung |
 | L-DRAUSSEN-08 | Kern des Türsteher-Kampfs ist, die beiden gegeneinander auszuspielen: Der Große holt langsam und gewaltig aus. Torkelt Fistus rechtzeitig weg, trifft er den Kleinen. Dann beschimpfen und schubsen sie sich und sind kurz offen für Schläge. Sie teilen sich eine Lebensleiste und gehen gemeinsam zu Boden | Muss | Ergänzung |
+| L-DRAUSSEN-16 | Holt der Große aus, hängt sich der Kleine an Fistus' Bein und hält ihn fest. Reißt man sich im letzten Moment los, kracht der Schlag auf den Kleinen. In der übrigen Zeit tritt er gegen Schienbeine und lästert | Muss | Ergänzung |
 | L-DRAUSSEN-06 | Hat Fistus sich vorbeigeschmuggelt, stürmen später beide Türsteher in den Club: Der Große trägt den Kleinen huckepack, sie kämpfen als ein Gegner. Der Kampf ist etwas schwerer als draußen. Torkelt Fistus rechtzeitig weg, hält der Kleine dem Großen aus Versehen die Augen zu, und der rennt blind gegen die Einrichtung | Muss | Ergänzung |
 | L-DRAUSSEN-07 | Zusatzgegner Öko vor dem Club: auf den ersten Blick als links-grün erkennbar, mit Dutt, Strickpulli, Jutebeutel, Fahrradhelm, selbst gemalten Buttons und Lastenrad. Er hält Vorträge über Plastikbecher und schlägt mit einer Lauchstange | Muss | Ergänzung |
-| L-DRAUSSEN-09 | Aufbau: ein kompakter, offener Vorplatz bei Nacht, alles in Sichtweite. Hinterhof mit Müllcontainer (Start), Warteschlange mit Absperrband und rotem Teppich, zwei Dixi-Klos, Parkplatz mit Leuten, die am Kofferraum vorglühen, Bushaltestelle mit einem Schlafenden, Lastenrad des Ökos. Ziel ist der bunt beleuchtete Eingang. Spielzeit etwa 8–12 Minuten | Muss | Ergänzung |
+| L-DRAUSSEN-17 | Kampf mit dem Öko: Er haut dreimal zu, erschrickt über sich selbst und hält einen Vortrag über Gewalt. So lange ist er offen für Schläge. Seine Lauchstange wird mit jedem Treffer kürzer | Muss | Ergänzung |
+| L-DRAUSSEN-18 | Die Dixi-Klos lassen sich umtreten. In einem sitzt jemand und flucht liegend weiter | Muss | Ergänzung |
+| L-DRAUSSEN-09 | Aufbau: ein kompakter, offener Vorplatz bei Nacht, alles in Sichtweite. Hinterhof mit Müllcontainer (Start), Warteschlange mit Absperrband und rotem Teppich, zwei Dixi-Klos, Parkplatz mit Leuten, die am Kofferraum vorglühen, Bushaltestelle mit einem Schlafenden, Lastenrad des Ökos, geschlossener Imbisswagen. Der Asphalt ist nass, in den Pfützen spiegeln sich die Neonfarben. Ziel ist der bunt beleuchtete Eingang. Einzelheiten stehen unter „Bereiche des Vorplatzes". Spielzeit etwa 8–12 Minuten | Muss | Ergänzung |
 | L-DRAUSSEN-10 | Prüfung an der Tür: Der Spieler hält Fistus mit der Maus gerade, während er schwankt. Gleichzeitig stellen die Türsteher drei Fragen („Was getrunken?"), der Spieler wählt aus je drei Antworten, zwei davon sind dämlich. Je höher der Pegel, desto stärker das Schwanken und desto verlallter und unlesbarer die Antworten. Fehler sind: dämliche Antwort, Umkippen, Rülpsen, in die Hose machen. Beleidigt er die Türsteher, zählt das ebenfalls als Fehler. Beim ersten Fehler gibt es eine Warnung, beim zweiten ist er erwischt. Kotzen und Blackout kommen während der Prüfung nicht, der Entzug pausiert | Muss | Ergänzung |
 | L-DRAUSSEN-11 | Das Hawaiihemd trägt Fistus nur für die Tür. Gleich dahinter wirft er es weg. Fällt er bei der Prüfung durch, behält er es für den zweiten Versuch | Muss | Kernidee |
 | L-DRAUSSEN-12 | Petzt ein Ängstlicher draußen bei den Türstehern, sind sie gewarnt und stellen bei der Prüfung eine Zusatzfrage. Man kann ihn vorher abfangen | Muss | Ergänzung |
@@ -79,28 +85,60 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-DRAUSSEN-14 | Man kann die Türsteher jederzeit angreifen, der erste Schlag startet sofort den Bosskampf. Schmuggeln ist also freiwillig | Muss | Ergänzung |
 | L-DRAUSSEN-15 | Schandtaten auf dem Vorplatz ignorieren die Türsteher: „Nicht unser Bereich. Wir sind Tür." Nur auf Petzen reagieren sie (L-DRAUSSEN-12). Beleidigt er sie, schimpfen sie zurück | Muss | Ergänzung |
 
+#### Bereiche des Vorplatzes (L-DRAUSSEN-09, Muss, Ergänzung)
+
+| Bereich | Was dort ist | Was man dort tun kann |
+|---|---|---|
+| Hinterhof (Start) | Müllcontainer, leere Bierkästen, Mülltonnen, ein Notausgang ohne Klinke, aus dem der Bass dröhnt, und ein morsches Holztor zum Vorplatz | herausklettern, Pflicht-Bier trinken, an den Mülltonnen Schläge üben, das Tor eintreten |
+| Eingang | Neonschild „ZAPPELBUNKER", bei dem ein Buchstabe flackert, roter Teppich, Kante und Strich vor der Tür | anstellen, Türprüfung, Türsteher angreifen |
+| Warteschlange | Absperrband in Schleifen, etwa zwölf Gäste, ganz hinten der im Hawaiihemd, dazu Mülleimer und Standaschenbecher | klauen, schnorren, aufhetzen, Hemd holen |
+| Parkplatz | geparkte Autos, ein alter Kombi mit offenem Kofferraum voller Getränke und scheppernder Anlage, Campingstühle, etwa sechs Leute beim Vorglühen | wichtigster Nachschub: Bier, Schnaps und Joints. Der Kofferraum gilt als Tisch und füllt sich nach |
+| Dixi-Klos | zwei Stück, zwei Wartende davor, einer drin | umtreten, anpinkeln, Aufwach-Ort nach einem Filmriss |
+| Bushaltestelle | flackernde Laterne, Wartehäuschen mit Ingo-Plakat, ein Fahrplan mit einer einzigen Abfahrt („Mo"), der Schlafende im Bananenkostüm | ihn beklauen, das Plakat anpinkeln |
+| Lastenrad | Malte-Torben mit Klapptisch, Unterschriftenliste und Pappschild „DEIN BECHER HASST DICH" | Vorträge anhören, kämpfen, Pilze holen |
+| Imbisswagen | „ZUR FETTEN GABEL", geschlossen, davor ein überquellender Mülleimer und ein Stehtisch mit Resten | räudiges Essen suchen, Reste trinken |
+
 ### Zone 2: Im Club
 
 | ID | Anforderung | Priorität | Herkunft |
 |---|---|---|---|
 | L-CLUB-01 | Zusatzgegnerin im Club, eine andere Person als der Öko vor dem Club: links-grüne Aktivistin mit Dreadlocks, Latzhose und Megafon. Sie hat sich aus Protest an der Bar festgeklebt und kämpft deshalb nur mit einer Hand und dem Megafon | Muss | Ergänzung |
+| L-CLUB-13 | Kampf mit der Aktivistin: Sie ohrfeigt alles in Reichweite und brüllt Fistus mit dem Megafon weg. Trifft man das Megafon, pfeift es, und sie ist kurz betäubt. Sie klebt auch K. o. und auf der Schlussparty noch an der Bar | Muss | Ergänzung |
 | L-CLUB-02 | Im Backstage und beim DJ-Kampf kommen keine Ökos vor. Echte Parteilogos und reale Personen gibt es nirgends | Muss | Kernidee |
 | L-CLUB-03 | Beide Ökos sind freiwillige Gegner. Wer sie in Ruhe lässt, wird nur weiter vollgequatscht. Wer sie beleidigt oder schlägt, startet den Kampf. Der Sieg lohnt sich: draußen gibt es Pilze aus dem Jutebeutel, im Club selbst gebrauten Bio-Hanfschnaps im Einmachglas. Er wirkt wie Schnaps und Cannabis zugleich | Muss | Ergänzung |
-| L-CLUB-04 | Aufbau: Eingang mit Garderobe, in der Mitte die große Tanzfläche mit Discokugel, drumherum Bar, Klos, Chill-Ecke mit Sofa und schlafendem Bärtigen, Raucherhof. Die Bühne mit dem DJ ist von der Tanzfläche aus die ganze Zeit zu sehen, aber nicht erreichbar. An der Backstage-Tür daneben steht der Security-Chef. Spielzeit etwa 15–25 Minuten | Muss | Ergänzung |
+| L-CLUB-04 | Aufbau: Eingang mit Garderobe, in der Mitte die große Tanzfläche mit Discokugel, drumherum Bar mit Bierpong-Tisch und Buffet, Klos, Chill-Ecke mit Sofa und schlafendem Bärtigen, Raucherhof. Einzelheiten stehen unter „Bereiche des Clubs". Die Bühne mit dem DJ ist von der Tanzfläche aus die ganze Zeit zu sehen, aber nicht erreichbar. An der Backstage-Tür daneben steht der Security-Chef. Spielzeit etwa 15–25 Minuten | Muss | Ergänzung |
 | L-CLUB-05 | Wunschliste der Krawatte: Sie flüstert Fistus nacheinander Schandtaten zu, die ganze Liste steht in A.15. Erledigte Wünsche bringen extra Wahnsinn und Punkte. Man kann sie ignorieren, alle anderen Schandtaten zählen genauso. Schon Erledigtes zählt nachträglich, Unmögliches wird übersprungen, ignorierte Wünsche wechseln nach einer Weile | Muss | Ergänzung |
 | L-CLUB-06 | Auslöser der großen Prügelei mit der Messer-Szene, sobald Fistus Wahnsinn Stufe 3 hat, im Club mindestens fünf verschiedene Schandtaten begangen hat und die Tanzfläche betritt: Hat er sich vorbeigeschmuggelt, krachen die Türsteher huckepack durch die Tür, und die ganze Tanzfläche prügelt mit. Hat er sie draußen schon besiegt, kommt stattdessen die Security mit voller Mannschaft | Muss | Ergänzung |
-| L-CLUB-12 | Die große Prügelei ist ein Pflichtkampf. Die Gäste prügeln sich untereinander, Türsteher oder Security gehen auf Fistus. Etwa zur Hälfte kommt die Messer-Szene. Gewonnen ist sie, wenn das Türsteher-Duo oder die Security-Mannschaft am Boden liegt. Wer währenddessen verliert, muss sie wiederholen. Die Messer-Szene entfällt dabei nur, wenn sie schon lief. Das Türsteher-Duo zählt auch hier als besiegter Boss | Muss | Ergänzung |
-| L-CLUB-07 | Selbstbedienung: Die Theke ist frei zugänglich. Dahinter nimmt sich Fistus Schnapsflaschen oder zapft Bier direkt vom Hahn. Sieht ihn der Barkeeper dabei, zettelt der eine Schlägerei an und hetzt die Umstehenden auf Fistus | Muss | Kernidee |
+| L-CLUB-12 | Die große Prügelei ist ein Pflichtkampf. Die Gäste prügeln sich untereinander, Türsteher oder Security gehen auf Fistus. Etwa zur Hälfte kommt die Messer-Szene. Gewonnen ist sie, wenn das Türsteher-Duo oder die Security-Mannschaft am Boden liegt. Wer währenddessen verliert, muss sie wiederholen: Sie startet, sobald Fistus die Tanzfläche wieder betritt, neue Schandtaten sind dafür nicht nötig. Die Messer-Szene entfällt dabei nur, wenn sie schon lief. Das Türsteher-Duo zählt auch hier als besiegter Boss | Muss | Ergänzung |
+| L-CLUB-14 | Kommt in der großen Prügelei die Security, dann in drei Wellen, die letzte mit Schlagstöcken. Die Messer-Szene liegt vor der letzten Welle | Muss | Ergänzung |
+| L-CLUB-07 | Selbstbedienung: Die Theke ist frei zugänglich. Dahinter nimmt sich Fistus Schnapsflaschen oder zapft Bier direkt vom Hahn. Sieht ihn der Barkeeper dabei, zettelt der eine Schlägerei an und hetzt die Umstehenden auf Fistus. Er selbst wehrt sich mit einem nassen Lappen. Ist er K. o., bleibt die Theke unbewacht | Muss | Kernidee |
 | L-CLUB-08 | Die Aktivistin klebt am Rand der Bar, unabhängig von der Theke und dem Barkeeper | Muss | Kernidee |
 | L-CLUB-09 | Mülleimer lassen sich auskippen und durchsuchen. Darin sind Reste, räudiges Essen und Flaschen. Einer steht direkt an der Tanzfläche | Muss | Kernidee |
 | L-CLUB-10 | Bierpong: Fistus wird zum Mitspielen eingeladen und trinkt einfach alle Becher aus, während die anderen zuschauen. Das gibt viel Pegel auf einmal | Muss | Ergänzung |
+| L-CLUB-15 | Kleine Gags: Ein Gast macht am Bierfass Kopfstand wie auf Bild 1 und fällt beim Schubsen um. Wirft man etwas auf die Bühne, bewirkt das nichts, aber Ingo kommentiert es per Durchsage (A.13) | Muss | Ergänzung |
 | L-CLUB-11 | Klospiegel: Fistus sieht sich selbst. Sein Spiegelbild macht ihm Komplimente („Du siehst fantastisch aus"), obwohl er jedes Mal schlimmer aussieht | Muss | Ergänzung |
+
+#### Bereiche des Clubs (L-CLUB-04, Muss, Ergänzung)
+
+| Bereich | Was dort ist | Was man dort tun kann |
+|---|---|---|
+| Eingang und Garderobe | Vorhang aus Plastikstreifen, unbesetzte Garderobe mit Schild „Bin gleich wieder da (seit Donnerstag)", Ständer voller Jacken, Pappaufsteller von Ingo | in die Garderobe pinkeln, Ständer umwerfen, den Pappaufsteller anquatschen |
+| Tanzfläche | leuchtende Bodenplatten, Discokugel, dichte Menge, an den Ecken Boxen, am Rand ein Mülleimer | klauen, schnorren, nach dem Lied fragen, Mülleimer auskippen, große Prügelei |
+| Bühne | DJ-Pult, Lautsprechertürme, Neonschild „INGOS FEST", davor Absperrgitter | nicht erreichbar, nur bewerfen |
+| Backstage-Tür | neben der Bühne in warmem Lichtkegel, davor der Security-Chef, sein Eiweißshake steht auf einem Hocker | sich auslachen lassen, Bosskampf, Shake klauen |
+| Bar | lange Theke mit Zapfhähnen und Schnapsregal, dahinter Ralle, am Ende klebt Runa | sich selbst bedienen, prügeln, Runa ärgern |
+| Bierpong und Buffet | Spieltisch voller roter Becher, seit Tagen vergammelndes Buffet, Bierfass mit Kopfstand-Gast | alles austrinken, Buffet umwerfen oder anpinkeln, zapfen, schubsen |
+| Chill-Ecke | Sofa mit dem schlafenden Bärtigen, niedriger Tisch mit Bong, Pulver, Pillen und seltenen Pilzen, warme Stehlampe, daneben der Stehtisch des Schnösels | Drogen klauen, Sofa anzünden, Schnösel ausnehmen |
+| Klos | drei Pinkelbecken, drei Kabinen, davon eine immer besetzt („BESETZT!"), Waschbecken mit großem Spiegel | in den Spiegel schauen, pinkeln, sich mit Pinkelbecken streiten. Hierhin führt auch der Rauswurf |
+| Raucherhof | kleiner Innenhof unter freiem Himmel mit Bierbänken, Heizpilz, Lichterkette und kiffenden Gästen, die Musik ist hier gedämpft | Joints und Kippen holen, kurz durchatmen |
+| Podest | kleine Stufe am Rand der Tanzfläche, auf der Vivi mit Ringlicht filmt | ihr das Handy weghauen |
 
 ### Zone 3: Backstage
 
 | ID | Anforderung | Priorität | Herkunft |
 |---|---|---|---|
-| L-BACK-01 | Aufbau: ein enger Flur voller Kisten und Kabel. Davon gehen ab: VIP-Raum mit Sofa und Stoff, Garderobe des DJs mit einem riesigen Porträt von ihm selbst, Lager der Roadies. Am Ende führt eine Treppe zur Bühne, bewacht vom Tourmanager. Spielzeit etwa 6–10 Minuten | Muss | Ergänzung |
+| L-BACK-01 | Aufbau: ein enger Flur voller Kisten und Kabel. Davon gehen ab: VIP-Raum mit Sofa und Stoff, Garderobe des DJs mit einem riesigen Porträt von ihm selbst, einem Schminkspiegel, der wie der Klospiegel antwortet (L-CLUB-11), und Kartons voller unverkaufter „INGO"-T-Shirts, Lager der Roadies. Am Ende führt eine Treppe zur Bühne, bewacht vom Tourmanager. Spielzeit etwa 6–10 Minuten | Muss | Ergänzung |
+| L-BACK-02 | Normale Gäste gibt es im Backstage nicht. Dafür lassen sich Roadies in ihrer Raucherpause anschnorren und nach dem Lied fragen | Muss | Ergänzung |
 
 ### Zone 4: Bühne
 
@@ -117,11 +155,12 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 |---|---|---|---|
 | L-GAST-01 | Fistus wird beim Klauen erwischt, wenn gerade jemand hinschaut. Wer sich wegdreht oder abgelenkt ist, bemerkt nichts. Ein Rülpser lässt alle in der Nähe zu ihm schauen. Schleichen gibt es nicht | Muss | Ergänzung |
 | L-GAST-02 | Jeder normale Gast hat eine von drei Arten, erkennbar an Haltung und Gesicht: Meckerer (etwa die Hälfte), Schläger (etwa ein Viertel), Ängstliche (etwa ein Viertel). Danach richtet sich seine Reaktion nach L-KLAU-07 | Muss | Ergänzung |
-| L-GAST-03 | Poloshirt-Schnösel im Club: BWL-Student mit hochgestelltem Kragen, prahlt mit Papas Geld, trinkt teuren Gin. Er droht bei jedem Schlag mit seinem Anwalt und rennt heulend weg. Er hat besonders gute Beute | Muss | Ergänzung |
-| L-GAST-04 | Influencerin mit Ringlicht im Club: Sie filmt und kommentiert live alles, was Fistus tut. Ihr Licht blendet. Haut man ihr das Handy weg, läuft der Livestream vom Boden aus weiter, und die eingeblendete Zuschauerzahl steigt | Muss | Ergänzung |
-| L-GAST-05 | VIP im Backstage: Er sitzt im weißen Anzug auf dem Sofa, hält sich für wichtig und redet ohne Pause über sein Start-up. Auf seinem Tisch liegt die größte Menge Stoff im Spiel | Muss | Ergänzung |
+| L-GAST-03 | Poloshirt-Schnösel im Club: BWL-Student mit hochgestelltem Kragen, prahlt mit Papas Geld, trinkt teuren Gin. Er droht bei jedem Schlag mit seinem Anwalt und rennt heulend weg. Er hat besonders gute Beute: Gin und ein Tütchen Kokain | Muss | Ergänzung |
+| L-GAST-04 | Influencerin mit Ringlicht im Club: Sie filmt und kommentiert live alles, was Fistus tut. Ihr Licht blendet. Haut man ihr das Handy weg, läuft der Livestream vom Boden aus weiter, und die eingeblendete Zuschauerzahl steigt. Sie kämpft nie und kommentiert alles fröhlich weiter, auch wenn sie selbst etwas abbekommt | Muss | Ergänzung |
+| L-GAST-05 | VIP im Backstage: Er sitzt im weißen Anzug auf dem Sofa, hält sich für wichtig und redet ohne Pause über sein Start-up. Auf seinem Tisch liegt die größte Menge Stoff im Spiel. Dass er beklaut wird, merkt er nicht. Er redet einfach weiter, sogar während Fistus ihn verprügelt | Muss | Ergänzung |
 | L-GAST-06 | Knutschendes Pärchen im Backstage: Es klebt in jedem Raum im Weg und lässt sich durch nichts stören, weder durch Prügeleien noch durch Kotze. Es ist immer dasselbe Pärchen und unverwundbar | Muss | Ergänzung |
 | L-GAST-07 | Die Party läuft ungerührt weiter: Für umgehauene und tote Gäste kommen ständig neue durch den Eingang und steigen über die Liegenden. Besondere Figuren kommen nicht wieder | Muss | Ergänzung |
+| L-GAST-09 | Zwei Gäste schlafen: der Bärtige auf dem Sofa im Club und ein Mann im Bananenkostüm an der Bushaltestelle. Sie wachen nie auf, auch nicht auf dem brennenden Sofa, danach ist der Bärtige nur verrußt. Beide lassen sich unbemerkt beklauen | Muss | Ergänzung |
 | L-GAST-08 | Wer einen Mord direkt sieht, rennt schreiend weg. Das gilt nur für Gäste, nie für Gegner. Im Club kommt dann sofort die Security mit vier Leuten | Muss | Ergänzung |
 
 ### Gegner
@@ -131,7 +170,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-GEGN-01 | Normale Security im Club: Jede Schandtat, die jemand sieht, macht sie wütender. Zuerst kommt einer und meckert, dann zwei zum Rauswerfen, dann vier mit Schlagstöcken. Sind sie besiegt oder abgehängt, beruhigt es sich langsam. Während der großen Prügelei und im Kampf gegen den Security-Chef mischt sich keine weitere Security ein | Muss | Ergänzung |
 | L-GEGN-05 | Rauswurf: Erwischen die zwei Security-Leute Fistus, tragen sie ihn aufs Klo und tauchen seinen Kopf in die Schüssel. Unterwegs kann er sich per Tastenhämmern losreißen. Sonst verliert er etwas Leben, etwas Pegel und die Sache in der Hand. Das ist keine Niederlage | Muss | Ergänzung |
 | L-GEGN-02 | Roadies im Backstage: Bühnentechniker in schwarzen Shirts mit Bierbauch. Weil Fistus kein Bändchen hat, greifen sie an, sobald sie ihn sehen. Sie werfen Kabeltrommeln, schwingen Mikrofonständer und machen immer wieder mitten im Kampf Raucherpause | Muss | Ergänzung |
-| L-GEGN-03 | Tourmanager im Backstage: kleiner Mann mit Headset und Klemmbrett. Er kämpft nicht selbst, sondern brüllt „WO IST DEIN BÄNDCHEN?" und schickt ständig neue Leute, bis er K. o. ist. Er ist Pflichtgegner und geht nur K. o. | Muss | Ergänzung |
+| L-GEGN-03 | Tourmanager im Backstage: kleiner Mann mit Headset und Klemmbrett. Er kämpft nicht selbst, sondern brüllt „WO IST DEIN BÄNDCHEN?" und schickt ständig neue Leute, bis er K. o. ist. Kommt Fistus näher, rennt er weg und versteckt sich hinter dem Klemmbrett. Er ist Pflichtgegner und geht nur K. o. | Muss | Ergänzung |
 | L-GEGN-04 | Gleichzeitig greifen höchstens etwa fünf Gegner an, weitere warten oder feuern an. So bleibt der Kampf überschaubar | Muss | Ergänzung |
 
 ### Security-Chef und DJ
@@ -142,20 +181,22 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-BOSS-02 | Security-Chef, Phase 1: Er greift und wirft Fistus. Seine polierte Glatze spiegelt das Laserlicht und blendet | Muss | Ergänzung |
 | L-BOSS-03 | Security-Chef, Phase 2: Er trinkt einen riesigen Eiweißshake und wird schneller. Klaut man ihm den Shake vorher, bleibt er langsam. Fistus kann den Shake selbst trinken, er heilt etwas | Muss | Ergänzung |
 | L-BOSS-04 | Security-Chef, Phase 3: Das Tanktop reißt, darunter ist ein Tattoo „Mutti". Er heult und schlägt blind um sich | Muss | Ergänzung |
+| L-BOSS-10 | Der Kampf gegen den Security-Chef ist eine reine Prügelei: Er ist jederzeit verwundbar, hält aber sehr viel aus und schlägt hart. Einen besonderen Trick braucht man nicht | Muss | Ergänzung |
 | L-BOSS-05 | Der DJ ist ein arroganter Mochtegern-Star: Mitte 40, dicker Bauch, Vokuhila, Sonnenbrille im Dunkeln. Er spricht von sich in der dritten Person, nennt seine Musik „Kunst" und war angeblich mal auf Ibiza | Muss | Kernidee |
-| L-BOSS-06 | DJ, Phase 1: Prügelei auf der Bühne. Er kommt mit dem Mikrofonständer vom Pult und wirft Schallplatten | Muss | Kernidee |
-| L-BOSS-07 | DJ, Phase 2: Er nimmt ständig Drogen vom Pult und bekommt dieselben Effekte wie Fistus. Man kann ihm das Zeug vorher wegschnappen und selbst nehmen. Ist das Pult leer oder verbrannt, bleibt er nüchtern und schwächer | Muss | Kernidee |
-| L-BOSS-08 | DJ, Phase 3: Gemeinsamer Trip. Die Bühne löst sich auf, am Himmel hängt ein riesiger DJ-Kopf, die Menge hat Fistus' Gesicht, Krawatte und Messer reden durcheinander, die Musik ist völlig verzerrt. Drei Ingos greifen an, zwei sind eingebildet und zerplatzen beim Treffer zu Konfetti, tauchen aber neu auf, bis die Wut-Anzeige voll ist. Der Riesenkopf ist Kulisse, lästert und spuckt Schallplatten, die nicht wehtun | Muss | Kernidee |
-| L-BOSS-09 | Am Ende von Phase 3 füllt sich die Wut-Anzeige garantiert, die Raserei ist der Schlussschlag. Dann folgt ein harter Schnitt in die Wirklichkeit: Der DJ liegt längst besoffen am Boden | Muss | Ergänzung |
+| L-BOSS-06 | DJ, Phase 1: Prügelei auf der Bühne. Er kommt mit dem Mikrofonständer vom Pult und wirft Schallplatten. Nach jedem dritten Schlag posiert er eitel fürs Publikum und ist offen. Die Platten lassen sich mit der Faust zurückhauen | Muss | Kernidee |
+| L-BOSS-07 | DJ, Phase 2: Er nimmt ständig Drogen vom Pult und bekommt dieselben Effekte wie Fistus. Man sieht ihm jede Droge an: Kokain macht ihn schnell, Schnaps torkelig, auf Pilzen schlägt er in die Luft. Man kann ihm das Zeug vorher wegschnappen und selbst nehmen. Ist das Pult leer oder verbrannt, bleibt er nüchtern und schwächer | Muss | Kernidee |
+| L-BOSS-08 | DJ, Phase 3: Gemeinsamer Trip. Ingo kippt seinen geheimen Vorrat in die Nebelmaschine, und beide atmen den bunten Nebel ein. Das passiert immer, auch wenn das Pult leer ist. Die Bühne löst sich auf, am Himmel hängt ein riesiger DJ-Kopf, die Menge hat Fistus' Gesicht, Krawatte und Messer reden durcheinander, die Musik ist völlig verzerrt. Drei Ingos greifen an. Zwei tun nicht weh und zerplatzen beim Treffer zu Konfetti, tauchen aber neu auf, bis die Wut-Anzeige voll ist. Der dritte hält stand und schlägt hart zurück. Der Riesenkopf ist Kulisse, lästert und spuckt Schallplatten, die nicht wehtun | Muss | Kernidee |
+| L-BOSS-09 | Am Ende von Phase 3 füllt sich die Wut-Anzeige garantiert, die Raserei ist der Schlussschlag. Dann folgt ein harter Schnitt in die Wirklichkeit: Der DJ liegt längst besoffen am Boden, und Fistus hat die ganze Zeit auf dessen Pappaufsteller eingeprügelt. Während des Trips gibt es keinen Blackout, kein Kotzen und keinen Entzug | Muss | Ergänzung |
 
 ### Das Ende
 
 | ID | Anforderung | Priorität | Herkunft |
 |---|---|---|---|
-| L-ENDE-01 | Fistus legt sein Lied auf. Der Spieler steuert ihn etwa eine Minute frei über die Tanzfläche, mit eigener Tanz-Taste. Trinken, Pinkeln und Beleidigen gehen weiter, alle lachen darüber, Schläge werden zu Umarmungen. Es gibt keinen Entzug, kein Kotzen, keinen Blackout und keine Punkte mehr. Der Club sieht so verwüstet aus, wie der Spieler ihn hinterlassen hat, die Musik klingt aber wieder sauber. Eine Karaoke-Zeile mit hüpfendem Ball zeigt ernsthaft sein Gegröle an („DÖÖÖ DÖ-DÖ AAAH \*rülps\* HEY HEY"). Jeder Tastendruck lässt ihn etwas anderes brüllen, die Menge grölt mit. Alle Besiegten feiern mit Verbänden mit, die Toten werden mit Partyhütchen in die Polonaise eingebaut | Muss | Ergänzung |
-| L-ENDE-04 | Über der Bühne hängt das ganze Spiel über ein Neonschild „INGOS FEST". Nach dem Sieg über den DJ, noch vor dem Lied, fällt „INGOS" herunter, und Fistus schmiert „FISTUS" davor. So entsteht der Spieltitel erst am Schluss | Muss | Ergänzung |
+| L-ENDE-05 | Fistus' Lied ist auf einer der Platten, mit denen Ingo im Kampf geworfen hat. Fistus hebt zufällig genau diese vom Bühnenboden auf | Muss | Ergänzung |
+| L-ENDE-01 | Fistus legt sein Lied auf. Der Spieler steuert ihn etwa eine Minute frei über die Tanzfläche, mit eigener Tanz-Taste. Diese Minute läuft in Außenansicht: Man sieht seine Can-Can-Beine, alle geklauten Klamotten und den mittanzenden Club. Trinken, Pinkeln und Beleidigen gehen weiter, alle lachen darüber, jeder Angriff wird zur Umarmung. Es gibt keinen Entzug, kein Kotzen, keinen Blackout und keine Punkte mehr. Der Club sieht so verwüstet aus, wie der Spieler ihn hinterlassen hat, die Musik klingt aber wieder sauber. Eine Karaoke-Zeile mit hüpfendem Ball zeigt ernsthaft sein Gegröle an („DÖÖÖ DÖ-DÖ AAAH \*rülps\* HEY HEY"). Jeder Tastendruck lässt ihn etwas anderes brüllen, die Menge grölt mit. Die Besiegten aus allen vier Zonen feiern mit Verbänden mit, die Toten werden mit Partyhütchen in die Polonaise eingebaut | Muss | Ergänzung |
+| L-ENDE-04 | Über der Bühne hängt das ganze Spiel über ein Neonschild „INGOS FEST". Nach dem Sieg über den DJ, noch vor dem Lied, fällt „INGOS" herunter, und Fistus schmiert „FISTUS" davor, mit Ketchup und Senf vom vergammelten Buffet. So entsteht der Spieltitel erst am Schluss | Muss | Ergänzung |
 | L-ENDE-02 | Schlussgag: Die Menge will mehr, aber Fistus kennt nur ein Lied und spielt es immer wieder, als Zeitraffer. Beim fünften Mal stöhnen alle. Der Security-Chef trägt ihn hinaus und wirft ihn wieder in den Müllcontainer. Der Kreis zum Anfang schließt sich | Muss | Ergänzung |
-| L-ENDE-03 | Danach laufen Partyfotos, Titel, Statistik und ein kurzer Abspann. Danach ist im Menü nur noch „Neu anfangen" möglich | Muss | Ergänzung |
+| L-ENDE-03 | Danach laufen Partyfotos, Titel, Statistik und ein kurzer Abspann: „Ein Spiel von Paul", dann die verwendeten Lizenzen. Danach ist im Menü nur noch „Neu anfangen" möglich | Muss | Ergänzung |
 
 ## 3. Klauen
 
@@ -175,22 +216,33 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 |---|---|---|---|
 | L-ASO-01 | Pinkeln: Nach viel Bier muss Fistus. Ein bisschen geht immer, bei vollem Drang viel mehr. Er kann überall hinpinkeln, Gäste reagieren entsetzt, Gegner rutschen aus. Comic-Stil, zu sehen ist nur der Strahl | Muss | Ergänzung |
 | L-ASO-10 | Ignoriert der Spieler den Pinkeldrang, trippelt Fistus erst mit verschränkten Beinen, dann macht er sich in die Hose. Danach hat er eine Weile eine nasse Hose, seine Schritte quatschen, und Gäste weichen angeekelt aus. Fistus: „Warm. Kurz." Auch das bringt Punkte | Muss | Ergänzung |
-| L-ASO-02 | Schnorren: Er quatscht Gäste an, zum Beispiel „Haste mal ne Kippe?". Das klappt selten und nervt immer. Wer ablehnt, wird beleidigt | Muss | Ergänzung |
+| L-ASO-02 | Schnorren: Er quatscht Gäste an, zum Beispiel „Haste mal ne Kippe?". Das klappt selten und nervt immer. Klappt es, bekommt er eine Kippe, einen Schluck oder einen Zug am Joint, nie Geld. Wer ablehnt, wird beleidigt | Muss | Ergänzung |
 | L-ASO-11 | Beleidigen: eigene Taste, jederzeit und gegen jeden. Gäste reagieren nach ihrer Art: meckern, zuschlagen oder heulend wegrennen. Das bringt Punkte und zählt als Schandtat. Im Kampf beleidigt Fistus zusätzlich von selbst. Seine Anmachen (L-HUMOR-02) kommen zufällig beim Schnorren | Muss | Ergänzung |
 | L-ASO-03 | Reste: Er trinkt fremde Reste und Becher mit Kippen drin. Das gibt Pegel, erhöht aber die Chance auf die Kotz-Szene | Muss | Ergänzung |
 | L-ASO-04 | Einrichtung zerstören: Tische umwerfen, Boxen eintreten, Mülleimer umtreten und ein vergammeltes Buffet im Club ruinieren. Das Buffet kann man umwerfen und anpinkeln, aber nicht essen. Zerstörung lenkt Gäste ab | Muss | Ergänzung |
-| L-ASO-05 | Wer K. o. oder tot am Boden liegt, lässt sich anpinkeln, ausziehen und beklauen | Muss | Kernidee |
-| L-ASO-06 | Beim Ausziehen bleibt immer eine Unterhose mit albernem Muster an. Auffällige Teile wie Hut oder Sonnenbrille zieht Fistus selbst an. Sie sind im Spiegel, in Zwischenszenen und am Ende zu sehen, bringen Punkte, aber keine Vorteile im Kampf. Er trägt je Körperstelle höchstens ein Teil | Muss | Ergänzung |
+| L-ASO-05 | Wer K. o. oder tot am Boden liegt, lässt sich anpinkeln, ausziehen und beklauen, aber nicht weiter verletzen oder töten | Muss | Kernidee |
+| L-ASO-06 | Ausziehen nimmt nur Hose oder Rock und auffällige Teile. Das Oberteil bleibt bei allen an, einzige Ausnahme ist das Hawaiihemd (L-DRAUSSEN-01), darunter trägt der Gast ein Unterhemd. Zu sehen ist immer eine Unterhose mit albernem Muster. Auffällige Teile (L-ASO-12) zieht Fistus selbst an. Sie sind im Spiegel, in Zwischenszenen und am Ende zu sehen, bringen Punkte, aber keine Vorteile im Kampf. Er trägt je Körperstelle höchstens ein Teil | Muss | Ergänzung |
 | L-ASO-07 | Feuer legen: Fistus schnippt eine brennende Zigarette oder einen Joint weg oder tritt die Pyrotechnik auf der Bühne um | Muss | Kernidee |
 | L-ASO-08 | Zigaretten bekommt er durch Schnorren oder aus Aschenbechern. Zigarette und Joint stecken im Mund und belegen die Hand nicht. Nach Cannabis bleibt der Joint im Mund, bis er ihn wegschnippt. Zigaretten haben sonst keine Wirkung und beenden keinen Entzug. In Zwischenszenen und im Menü hat er immer einen Joint im Mund | Muss | Ergänzung |
 | L-ASO-09 | Brennbar sind einzelne Dinge in allen Zonen: Mülleimer, Vorhänge, Sofa, Theke, Kisten, DJ-Pult. Sie brennen etwa 30 Sekunden und verletzen jeden, der hineingerät. Gäste rennen schreiend weg, im Club kommt die Security mit Feuerlöscher. Danach bleibt alles verrußt. Feuer springt nicht über, das Gebäude brennt nicht ab. Wer durch Feuer umfällt, ist nur K. o. | Muss | Ergänzung |
+| L-ASO-12 | Fistus kann die Teile aus der Tabelle „Auffällige Kleidung" tragen | Muss | Ergänzung |
+| L-ASO-13 | Pinkelt Fistus ausnahmsweise in ein Klo oder Pinkelbecken, steht da nur „+0 Bestimmungsgemäßer Gebrauch" | Muss | Ergänzung |
+
+#### Auffällige Kleidung (L-ASO-12, Muss, Ergänzung)
+
+| Körperstelle | Geklaut | Fundstück nach einem Filmriss (L-BLACK-05) |
+|---|---|---|
+| Kopf | Hut, Basecap, Fahrradhelm von Malte-Torben, Headset von Holger | Pylon, Brautschleier |
+| Augen | Sonnenbrille | Taucherbrille |
+| Hals | Blumenkette, Pulli von Konstantin-Maximilian | Klobrille |
+| Arme | Armbinde „SECURITY", Bändchen von Holger | Schwimmflügel |
 
 ### Bewertung
 
 | ID | Anforderung | Priorität | Herkunft |
 |---|---|---|---|
 | L-PUNKT-01 | Jede Schandtat bringt sofort Asozial-Punkte und blendet einen Text in trockenem Behördendeutsch ein, zum Beispiel „+100 Öffentliches Urinieren" (Liste in A.16) | Muss | Ergänzung |
-| L-PUNKT-02 | Am Ende gibt es einen Titel und eine Statistik (A.17). Der Titel besteht aus einem Rang nach Punkten und einem Zusatz nach der häufigsten Art von Schandtat, zum Beispiel „Staatlich geprüfter Vollassi mit Schwerpunkt Wildpinkeln" | Muss | Ergänzung |
+| L-PUNKT-02 | Am Ende gibt es einen Titel und eine Statistik (A.17). Der Titel besteht aus einem Rang nach Punkten und einem Zusatz nach der Art von Schandtat, die im Vergleich zu einem normalen Durchgang am meisten heraussticht, zum Beispiel „Staatlich geprüfter Vollassi mit Schwerpunkt Wildpinkeln" | Muss | Ergänzung |
 | L-PUNKT-03 | Kombi: Wer innerhalb von 8 Sekunden eine andere Schandtat begeht, erhöht den Multiplikator um 1, bis höchstens ×5. Ab der dritten gleichen Tat hintereinander gibt es immer weniger Punkte | Muss | Ergänzung |
 | L-PUNKT-04 | Das Spiel macht im Hintergrund automatisch Bilder von Schandtaten. Am Ende laufen etwa acht davon als verwackelte, geblitzte Handyfotos mit fiesen Kommentaren (A.17). So sieht jeder Durchgang anders aus | Muss | Ergänzung |
 
@@ -202,9 +254,9 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-WERT-02 | Der Wahnsinn steigt im Spielverlauf nur an. Er schaltet Angriffe dauerhaft frei, löst die Messer-Szene aus und verstärkt Aussehen, Paranoia und Halluzinationen | Muss | Ergänzung |
 | L-WERT-03 | Der Wahnsinn steigt durch Taten, Drogen und Alkohol, nicht durch bloßen Spielfortschritt | Muss | Kernidee |
 | L-WERT-04 | Fistus hat eine eigene Lebensanzeige, getrennt vom Pegel. Leben kommt nie von allein zurück | Muss | Ergänzung |
-| L-WERT-05 | Geheilt wird nur durch Bier und ein paar räudige Essensreste, beides jeweils ein bisschen: angebissene Pizza vom Boden, Döner aus dem Mülleimer und Ähnliches. Einzige Ausnahme ist der Shake des Security-Chefs (L-BOSS-03). Normales Essen gibt es nicht zu essen | Muss | Kernidee |
+| L-WERT-05 | Geheilt wird nur durch Bier und ein paar räudige Essensreste, beides jeweils ein bisschen: angebissene Pizza vom Boden, Döner aus dem Mülleimer, kalte Pommes und Bratwurst mit Schuhabdruck. Einzige Ausnahme ist der Shake des Security-Chefs (L-BOSS-03). Normales Essen gibt es nicht zu essen | Muss | Kernidee |
 | L-WERT-06 | Ohne Nachschub sinkt der Pegel in etwa 3–4 Minuten von fast voll auf 0 %. In Kämpfen sinkt er schneller, durch Kotzen und Pinkeln auf einen Schlag etwas | Muss | Ergänzung |
-| L-WERT-07 | Bei 0 % Pegel beginnt der Entzug. Stufe 1: Zittern, Schweiß, graues Bild, Jammern, schwache Schläge. Stufe 2 nach etwa 20 Sekunden: Krämpfe und langsamer Lebensverlust bis zum Zusammenbruch, der als Niederlage zählt. Alles Konsumierbare leuchtet währenddessen. Jeder Konsum beendet den Entzug sofort | Muss | Kernidee |
+| L-WERT-07 | Bei 0 % Pegel beginnt der Entzug. Stufe 1: Zittern, Schweiß, graues Bild, Jammern, schwache Schläge. Stufe 2 nach etwa 20 Sekunden: Krämpfe und langsamer Lebensverlust bis zum Zusammenbruch, der als Niederlage zählt. Alles Konsumierbare leuchtet währenddessen. Jeder Schluck Alkohol und jede Droge beendet den Entzug sofort, Essen nicht | Muss | Kernidee |
 | L-KAMPF-01 | Zuschlagen geht von Anfang an, ist nüchtern aber schwach | Muss | Kernidee |
 | L-KAMPF-02 | Neue Angriffe kommen stufenweise dazu, zum Beispiel Glasflaschen über den Schädel ziehen | Muss | Kernidee |
 | L-KAMPF-03 | Gewalt im Comic-Stil mit etwas Blut, bewusst gezeigt. Man sieht, wie Fistus immer mehr durchdreht | Muss | Kernidee |
@@ -213,10 +265,10 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-KAMPF-14 | Das Messer steckt in der anderen Hand und hat eine eigene Taste zum Zustechen. Fistus kann also gleichzeitig ein Bier halten und stechen | Muss | Ergänzung |
 | L-KAMPF-06 | Kein Blocken. Fistus weicht aus, indem er zur Seite torkelt | Muss | Ergänzung |
 | L-KAMPF-07 | Treffer fühlen sich wuchtig an: kurzer Bildstopp, Kamerawackeln, dumpfer Schlag, Gegner taumeln oder fliegen | Muss | Ergänzung |
-| L-KAMPF-08 | Die Waffe entscheidet über Leben und Tod. Fäuste, Tritte, Kopfnuss, Geworfenes, Mensch als Keule und Raserei hauen nur K. o. Diese Figuren wachen nach einer Weile auf und torkeln davon. Zersplitterte Flasche und Messer töten mit dem letzten Treffer. Tote bleiben regungslos liegen | Muss | Kernidee |
+| L-KAMPF-08 | Die Waffe entscheidet über Leben und Tod. Fäuste, Tritte, Kopfnuss, die heile Flasche, Geworfenes, Mensch als Keule und Raserei hauen nur K. o. Diese Figuren wachen nach einer Weile auf und torkeln davon. Zersplitterte Flasche und Messer töten mit dem letzten Treffer. Tote bleiben regungslos liegen | Muss | Kernidee |
 | L-KAMPF-09 | Eine Flasche hält drei Schläge. Mit jedem Schlag bricht mehr ab, ab dem ersten ist sie als scharfkantige, zersplitterte Waffe erkennbar. Nach dem dritten ist sie weg | Muss | Kernidee |
 | L-KAMPF-10 | Blut als eckige Spritzer, dazu fliegende Zähne und Flecken am Boden, die nach einer Weile verschwinden. Bei Flasche und Messer deutlich mehr. Auf Hemd und Fäusten sammeln sich Blut, Bier und Kotze dauerhaft an. Keine abgetrennten Körperteile | Muss | Ergänzung |
-| L-KAMPF-11 | Bei besonders schlimmen Treffern, zum Beispiel einem Messerstich in den Hals, kommt zufällig eine maßlos übertriebene Animation. Fest eingeplant ist der Rasensprenger: Blut spritzt im Kreis mit dem Geräusch eines Rasensprengers, Umstehende spannen Regenschirme auf | Muss | Kernidee |
+| L-KAMPF-11 | Bei besonders schlimmen Treffern, zum Beispiel einem Messerstich in den Hals, kommt zufällig eine maßlos übertriebene Animation. Fest eingeplant ist der Rasensprenger: Blut spritzt im Kreis mit dem Geräusch eines Rasensprengers, Umstehende spannen Regenschirme auf. Zweite Animation ist der Luftballon: Der Getroffene zischt wie ein losgelassener Luftballon durch den Raum. Erst danach rennen die Zeugen weg (L-GAST-08). Bei Figuren, die nur K. o. gehen, kommt keine von beiden | Muss | Kernidee |
 | L-KAMPF-12 | Lernt Fistus einen neuen Angriff, friert das Bild 2 Sekunden ein. Über ihm flackert eine kaputte Glühbirne, dazu steht „FISTUS HATTE EINE IDEE" mit einem bescheuerten Namen für den Angriff (A.14) und der Taste. Der erste Treffer damit ist extra heftig. Beim Messer ersetzt die Messer-Szene diesen Moment | Muss | Ergänzung |
 | L-KAMPF-13 | Raserei: Treffer und Konsum füllen eine Wut-Anzeige. Ist sie voll, löst der Spieler sie aus. Fistus dreht 8 Sekunden durch, brüllt, schlägt um sich, ist unverwundbar und nur grob steuerbar. Danach schnauft er kurz und ist wehrlos | Muss | Ergänzung |
 
@@ -227,11 +279,12 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-MESSER-01 | Fistus trägt das Messer von Anfang an bei sich, bemerkt es aber erst ab einem gewissen Punkt. Danach kann er es dauerhaft benutzen | Muss | Kernidee |
 | L-MESSER-02 | Die Entdeckung ist eine eigene Szene mit Musik und wirkt wie ein wunderschöner, romantischer Moment. Der Gag ist der Gegensatz zum Messer | Muss | Kernidee |
 | L-MESSER-03 | Ablauf: Mitten im Kampf wird alles langsam und still. Fistus merkt, dass er etwas in der Tasche hat (L-MESSER-06). Die Kamera zeigt ihn von außen und fährt langsam auf sein verliebtes Gesicht zu, Schnitt auf das glitzernde Messer in weichem rosa Licht, wieder näher auf sein Gesicht. Die Menge verschwimmt. Genau wenn das Messer erscheint, setzt der Refrain der Ballade ein. Dann reißt die Musik mit einem Kratzen ab: harter Schnitt zurück ins Chaos | Muss | Kernidee |
-| L-MESSER-04 | Vorbild ist die Machart des Memes [„Bruce Wayne Zoom-In"](https://knowyourmeme.com/memes/lego-bruce-wayne-zoom-in): Zoom auf ein schlagartig verliebtes Gesicht zu einer 80er-Powerballade. Das Meme soll klar erkennbar sein. Übernommen wird nur die Idee. Die Ballade ist eine eigene Komposition mit großem Synthesizer, hallendem Schlagzeug und dramatischem Refrain. Keine geschützten Songs, Melodien, Liedtexte, Filmbilder oder Figuren, auch nicht leicht abgewandelt | Muss | Kernidee |
+| L-MESSER-04 | Vorbild ist die Machart des Memes [„Bruce Wayne Zoom-In"](https://knowyourmeme.com/memes/lego-bruce-wayne-zoom-in): Zoom auf ein schlagartig verliebtes Gesicht zu einer 80er-Powerballade. Das Meme soll klar erkennbar sein. Übernommen wird nur die Idee. Die Ballade ist eine eigene Komposition mit großem Synthesizer, hallendem Schlagzeug und dramatischem Refrain. Keine geschützten Songs, Melodien, Liedtexte, Filmbilder oder Figuren, auch nicht leicht abgewandelt. Einzige Ausnahme ist die Parodie-Zeile aus L-MESSER-08 | Muss | Kernidee |
 | L-MESSER-05 | Die Szene kommt im Club, mitten in einer Prügelei auf der vollen Tanzfläche und vor dem Security-Chef. Danach ist das Messer sofort nutzbar, schon im Rest der Prügelei | Muss | Ergänzung |
 | L-MESSER-06 | Der Spieler greift in der Szene selbst per Taste in die Tasche. Fistus zieht erst Schrott heraus: Pfandbon, benutztes Taschentuch, abgelaufenes Kondom, halbe Frikadelle. Dabei ist nur leise ein Synthesizer zu hören. Erst beim letzten Griff kommt das Messer, und genau dann setzt der Refrain voll ein. Fistus' Sätze aus A.7 laufen als Textblasen über dem Refrain. Dauer etwa 30 Sekunden | Muss | Ergänzung |
 | L-MESSER-07 | Fistus nennt das Messer „Blondie" und behandelt es bis zum Ende wie seine große Liebe. Ist es blutig, kommen selten dezente Anspielungen (A.7) | Muss | Kernidee |
-| L-MESSER-08 | Im Refrain steht in kitschiger Schrift eine eigene Parodie-Zeile im Bild: „Oh, I just found you in my pants tonight!" Sie wird nicht gesungen | Muss | Ergänzung |
+| L-MESSER-08 | Im Refrain steht in kitschiger Schrift eine eigene Parodie-Zeile im Bild: „Oh, I just found you in my pants tonight!" Sie spielt bewusst auf das Vorbild des Memes an, wird aber nicht gesungen, und die Melodie bleibt eigen | Muss | Ergänzung |
+| L-MESSER-09 | Das Messer spricht nur ein einziges Mal, auf dem Trip in Phase 3 des Endkampfs (L-BOSS-08), in rosa Textblasen. Ausgerechnet das Messer ist dabei völlig vernünftig, und die Krawatte rastet darüber aus | Muss | Ergänzung |
 
 ## 6. Substanzen und Wahnsinn
 
@@ -251,8 +304,10 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-WAHN-03 | Halluzination „Gäste mit Fistus' Gesicht": Plötzlich tragen alle Umstehenden sein irres Grinsen und starren ihn an. Nach einem Blinzeln ist alles normal | Muss | Ergänzung |
 | L-WAHN-04 | Halluzination „Beleidigte Gegenstände": Pinkelbecken, Mülleimer, Zapfhahn und Ähnliches reden mit ihm und sind beleidigt („Zielen kannst du auch nicht.") | Muss | Ergänzung |
 | L-WAHN-05 | Verfolgungswahn: Schritte dicht hinter ihm, die stoppen, wenn er stehen bleibt. Köpfe drehen sich gleichzeitig zu ihm, sobald er wegschaut. Geflüster aus der falschen Richtung. Stimmen sind unverständliches Zischen, der Text steht in einer Textblase | Muss | Ergänzung |
+| L-WAHN-06 | Gestalten, die nicht da sind (ab Stufe 3): Ein zweiter Fistus steht in der Menge, winkt fröhlich und prostet ihm zu. Ein Gast ohne Gesicht dreht seinen glatten Kopf immer zu Fistus. Geht er hin, sind sie weg | Muss | Ergänzung |
+| L-WAHN-07 | In Stufe 4 kommen alle früheren Erscheinungen häufiger. Dazu greifen eingebildete Gegner an. Sie tun nicht weh und zerplatzen beim ersten Treffer zu Konfetti | Muss | Ergänzung |
 
-### Stufen des Wahnsinns (L-WAHN-02, Ergänzung)
+### Stufen des Wahnsinns (L-WAHN-02, Muss, Ergänzung)
 
 | Stufe | Was man sieht und hört | Aussehen von Fistus | Angriff ab dieser Stufe |
 |---|---|---|---|
@@ -271,10 +326,10 @@ Die Angriffe kommen nach L-KAMPF-04 zusätzlich erst in ihrer Zone. Stufe 4 wird
 | L-BLACK-02 | Aufwach-Orte im Club: an der Discokugel hängend, die sich langsam dreht, oder schlafend im Arm des Bärtigen auf dem Sofa | Muss | Ergänzung |
 | L-BLACK-03 | Aufwach-Orte im Backstage: zusammengefaltet im Plattenkoffer des DJs oder mit dem Kopf durch das Riesenporträt des DJs gesteckt | Muss | Ergänzung |
 | L-BLACK-04 | Aufwach-Orte auf der Bühne: in der Basstrommel, auf der gerade jemand spielt, oder in den Vorhang eingerollt über der Bühne | Muss | Ergänzung |
-| L-BLACK-05 | Fistus trägt nach dem Aufwachen ein zufälliges Fundstück, zum Beispiel Pylon als Hut, Klobrille um den Hals, Brautschleier oder Schwimmflügel. Es verhält sich wie geklaute Kleidung (L-ASO-06) | Muss | Ergänzung |
+| L-BLACK-05 | Fistus trägt nach dem Aufwachen ein zufälliges Fundstück: Pylon als Hut, Brautschleier, Taucherbrille, Klobrille um den Hals oder Schwimmflügel. Es verhält sich wie geklaute Kleidung (L-ASO-12) | Muss | Ergänzung |
 | L-BLACK-06 | Eine Texttafel sagt, was er angeblich getan hat, zum Beispiel „Du hast jemandem einen Heiratsantrag gemacht. Er hat Ja gesagt." Die Aufwach-Orte funktionieren auch, wenn die Figur dort schon tot ist | Muss | Ergänzung |
 
-### Wirkung der Substanzen (L-SUBST-02, Ergänzung)
+### Wirkung der Substanzen (L-SUBST-02, Muss, Ergänzung)
 
 | Substanz | Dauer | Vorteil | Nachteil | Bild | Ton |
 |---|---|---|---|---|---|
@@ -287,7 +342,7 @@ Die Angriffe kommen nach L-KAMPF-04 zusätzlich erst in ihrer Zone. Stufe 4 wird
 
 Bunte Pillen wirken jedes Mal rein zufällig: Superkraft, riesige Fäuste, Mondschwerkraft, vertauschte Steuerung oder alle Gäste mit Riesenköpfen.
 
-### Besondere Mischungen (L-SUBST-06, Ergänzung)
+### Besondere Mischungen (L-SUBST-06, Muss, Ergänzung)
 
 | Name | Mischung | Effekt |
 |---|---|---|
@@ -300,12 +355,12 @@ Bunte Pillen wirken jedes Mal rein zufällig: Superkraft, riesige Fäuste, Monds
 
 | ID | Anforderung | Priorität | Herkunft |
 |---|---|---|---|
-| L-DARST-01 | First Person. Fistus ist in Spiegeln, Zwischenszenen und im Menü zu sehen | Muss | Kernidee |
-| L-DARST-02 | Sprache Deutsch, kein Dialekt. Mit steigendem Pegel wird sie verwaschener, ab und zu mit Einwürfen wie \*rülps\* oder \*würg\* | Muss | Kernidee |
-| L-DARST-03 | Sprüche als Textblasen, dazu Grunzen und Lallen. Keine Sprachausgabe | Muss | Kernidee |
+| L-DARST-01 | First Person. Fistus ist in Spiegeln, Zwischenszenen, im Menü und auf der Schlussparty zu sehen | Muss | Kernidee |
+| L-DARST-02 | Sprache Deutsch, kein Dialekt. Mit steigendem Pegel wird sie verwaschener, ab und zu mit Einwürfen wie \*rülps\* oder \*würg\*. Der Witz bleibt immer verständlich. Nur die Antworten bei der Türprüfung werden bei hohem Pegel fast unlesbar | Muss | Kernidee |
+| L-DARST-03 | Sprüche als Textblasen, dazu Grunzen und Lallen. Keine Sprachausgabe. Die Stimmgeräusche werden zuerst künstlich erzeugt, jede Datei lässt sich später ohne weitere Änderung durch eine Aufnahme ersetzen | Muss | Kernidee |
 | L-DARST-04 | Steuerung mit Maus und Tastatur | Muss | Ergänzung |
-| L-DARST-05 | Anzeigen: unten in der Mitte ein kleines Porträt von Fistus, das blutet, schielt und mit dem Wahnsinn verfällt. Links seine Leber als Lebensanzeige, sie wird immer schwärzer. Rechts ein Bierglas, das sich mit dem Pegel füllt und bei Blackout-Gefahr überschäumt. Für den Wahnsinn gibt es keine Leiste, man sieht ihn am Gesicht. Dazu kommen eine volle Blase bei Pinkeldrang und Dampf aus den Ohren des Porträts als Wut-Anzeige. Punkte und Kombi stehen oben rechts | Muss | Ergänzung |
-| L-DARST-06 | Aktionen des Spielers: gehen, rennen, schlagen, treten, ausweichen, zustechen, packen, Raserei auslösen, nehmen und benutzen (auch klauen, ausziehen, durchsuchen), konsumieren, werfen, pinkeln, beleidigen, schnorren, nach dem Lied fragen, Zigarette oder Joint wegschnippen, Finger in den Hals. Springen gibt es nicht, bei Mondschwerkraft werden seine Schritte zu hohen Hüpfern | Muss | Ergänzung |
+| L-DARST-05 | Anzeigen: unten in der Mitte ein kleines Porträt von Fistus, das blutet, schielt und mit dem Wahnsinn verfällt. Links seine Leber als Lebensanzeige, sie wird immer schwärzer. Rechts ein Bierglas, das sich mit dem Pegel füllt und bei Blackout-Gefahr überschäumt. Für den Wahnsinn gibt es keine Leiste, man sieht ihn am Gesicht. Dazu kommen eine volle Blase bei Pinkeldrang und Dampf aus den Ohren des Porträts als Wut-Anzeige. Punkte und Kombi stehen oben rechts. Bei Bossen kommt oben in der Mitte eine Lebensleiste mit Namen dazu | Muss | Ergänzung |
+| L-DARST-06 | Aktionen des Spielers: gehen, rennen, schlagen, treten, ausweichen, zustechen, packen, Raserei auslösen, nehmen und benutzen (auch klauen, ausziehen, durchsuchen), konsumieren, werfen, pinkeln, beleidigen, schnorren, nach dem Lied fragen, Zigarette oder Joint wegschnippen, Finger in den Hals, tanzen (nur auf der Schlussparty). Springen gibt es nicht, bei Mondschwerkraft werden seine Schritte zu hohen Hüpfern | Muss | Ergänzung |
 
 ### Start und Menüs
 
@@ -315,8 +370,10 @@ Bunte Pillen wirken jedes Mal rein zufällig: Superkraft, riesige Fäuste, Monds
 | L-MENU-02 | Hauptmenü: Fistus liegt völlig weggetreten auf dem Sofa in der Chill-Ecke, regungslos mit aufgerissenen Augen, rundherum alles voller Drogen, dahinter Party und das normale Logo „Fistus Fest". Nur der Joint qualmt. Etwa alle 20 Sekunden zeigt ein Rülpser oder ein zuckendes Auge, dass er lebt, eine Fliege krabbelt über sein Gesicht | Muss | Kernidee |
 | L-MENU-03 | Menüpunkte: „Weitersaufen" (nur mit Spielstand), „Neu anfangen" (fragt nach, bevor der Spielstand überschrieben wird), „Einstellungen", „Nach Hause gehen" (Beenden). Es gibt einen Spielstand | Muss | Ergänzung |
 | L-MENU-04 | Pausenmenü: „Weitersaufen", „Zone neu starten", „Einstellungen", „Aufgeben" (Hauptmenü) | Muss | Ergänzung |
-| L-MENU-05 | Einstellungen: Lautstärke von Musik und Geräuschen, Mausempfindlichkeit, Tastenbelegung, Grafikstufe, Auflösung, Vollbild | Muss | Ergänzung |
-| L-MENU-06 | Ein Schwierigkeitsgrad für alle. Wer dreimal am selben Boss oder in der großen Prügelei verliert, findet vorher mehr Bier, und die Krawatte macht sich darüber lustig | Muss | Ergänzung |
+| L-MENU-05 | Einstellungen: Lautstärke von Musik und Geräuschen, Mausempfindlichkeit, Tastenbelegung, Grafikstufe, Auflösung, Vollbild. Erreichbar im Haupt- und im Pausenmenü | Muss | Ergänzung |
+| L-MENU-06 | Ein Schwierigkeitsgrad für alle. Wer dreimal am selben Boss oder in der großen Prügelei verliert, findet vorher mehr Bier: einen Kasten mit dem Zettel „Aus Mitleid". Die Krawatte macht sich darüber lustig | Muss | Ergänzung |
+| L-MENU-07 | Alle Spieltasten lassen sich im Menü ändern. Ein Knopf stellt die Standardbelegung wieder her. Niemand kann sich dabei aussperren: Doppelte oder fehlende Tasten sind nicht möglich, das Menü bleibt immer bedienbar, und kaputte Einstellungen setzen sich von selbst auf Standard zurück | Muss | Ergänzung |
+| L-MENU-08 | Ladebildschirm: Ein Bierglas füllt sich, dazu steht ein zufälliger Spruch | Muss | Ergänzung |
 
 ### Musik
 
@@ -324,11 +381,11 @@ Bunte Pillen wirken jedes Mal rein zufällig: Superkraft, riesige Fäuste, Monds
 |---|---|---|---|
 | L-MUSIK-01 | Draußen dröhnt nur dumpfer Bass durch die Wand. Im Club läuft treibender, eintöniger Techno, den Ingo per Durchsage als Kunst lobt (verzerrtes Gebrabbel plus Textblase) und der in Kämpfen schneller wird | Muss | Ergänzung |
 | L-MUSIK-02 | Im Backstage läuft gedämpfte Clubmusik, dazu billiger Fahrstuhl-Jazz. Auf der Bühne läuft Ingos bombastisches Eigenlob-Stück | Muss | Ergänzung |
-| L-MUSIK-03 | Der Can-Can am Ende soll dagegen wie eine Erlösung wirken. Er ist vorher nie zu hören, auch nicht als Andeutung | Muss | Ergänzung |
+| L-MUSIK-03 | Der Can-Can am Ende soll dagegen wie eine Erlösung wirken. Er ist vorher nie zu hören, auch nicht als Andeutung. Einzige Ausnahme ist der schiefe Rhythmus in Fistus' Gegröle (L-STORY-05) | Muss | Ergänzung |
 
 ## 8. Grafikstil
 
-Vorlagen: [Bild 1](referenz/bild1_rot.png) (zugleich Thumbnail des Spiels) und [Bild 2](referenz/bild2_blau.png) (nur Stilvorlage). Die Spielgrafik kommt beiden so nahe wie möglich. Abweichungen bei Gesichtern und Details sind in Ordnung.
+Vorlagen: [Bild 1](referenz/bild1_rot.png) (zugleich Titelbild des Spiels, für den Steam-Shop gilt L-TECH-07) und [Bild 2](referenz/bild2_blau.png) (nur Stilvorlage). Die Spielgrafik kommt beiden so nahe wie möglich. Abweichungen bei Gesichtern und Details sind in Ordnung.
 
 | ID | Anforderung | Priorität | Herkunft |
 |---|---|---|---|
@@ -341,6 +398,29 @@ Vorlagen: [Bild 1](referenz/bild1_rot.png) (zugleich Thumbnail des Spiels) und [
 | L-GRAFIK-06 | Figuren: Gast im bunten Hawaiihemd, der umgehauen wird und seinen Becher verliert (im Spiel nur draußen, auf den Bildern im Club), jubelnde Menge, prügelnde Gäste, schlafender bärtiger Gast im Kapuzenpulli, K.-o.-Gegangene am Boden, DJ am Pult | Muss | Kernidee |
 | L-GRAFIK-07 | Der Security-Chef ist ein riesiger glatzköpfiger Muskelmann im dunklen Tanktop | Muss | Kernidee |
 | L-GRAFIK-08 | Logo: eckige, rissige cremefarbene Buchstaben mit dickem dunkellila Rand, leicht gekippt | Muss | Kernidee |
+| L-GRAFIK-10 | Die übrigen Figuren sehen aus wie in der Tabelle „Aussehen der Figuren" | Muss | Ergänzung |
+
+### Aussehen der Figuren (L-GRAFIK-10, Muss, Ergänzung)
+
+| Figur | Aussehen |
+|---|---|
+| Kante | über zwei Meter groß, breit, Bürstenschnitt, schwarze Bomberjacke |
+| Strich | klein und dürr, Gelfrisur, dieselbe Jacke, aber viel zu groß |
+| Brösel | riesiger Muskelmann mit Glatze, dunkles Tanktop, darunter das Tattoo „Mutti" |
+| DJ Ibiza Ingo | Mitte 40, dicker Bauch, Vokuhila, Sonnenbrille, Glitzerhemd offen bis zum Bauch, Goldkette mit „INGO", weiße Hose |
+| Gast im Hawaiihemd | buntes Hemd mit Blüten, darunter ein Unterhemd, kurze Khakihose, Turnschuhe |
+| Malte-Torben | Dutt, Strickpulli, Jutebeutel, Fahrradhelm, selbst gemalte Buttons |
+| Runa | Dreadlocks, Latzhose, Megafon |
+| Konstantin-Maximilian | rosa Poloshirt mit hochgestelltem Kragen, Pulli über den Schultern, Segelschuhe |
+| Vivi Vibes | Ende 20, pinke Haare, silberne Jacke, Handy mit Ringlicht am Stab |
+| Ralle | Schnauzbart, Lederweste, Geschirrtuch über der Schulter |
+| Holger | klein, Headset, Klemmbrett, Weste mit vielen Taschen, beide Arme voller Bändchen |
+| Björn | weißer Anzug, zwei verschiedene Socken, keine Schuhe |
+| Knutschendes Pärchen | gleiche T-Shirts mit Pfeilen aufeinander |
+| Security | schwarze Shirts mit „SECURITY", alle mit demselben grimmigen Gesicht |
+| Roadies | schwarze Shirts, Bierbauch |
+| Schlafender auf dem Sofa | Vollbart, Mütze, Kapuzenpulli |
+| Schlafender an der Bushaltestelle | Bananenkostüm |
 
 ## 9. Technischer Rahmen
 
@@ -351,7 +431,8 @@ Vorlagen: [Bild 1](referenz/bild1_rot.png) (zugleich Thumbnail des Spiels) und [
 | L-TECH-03 | 60 Bilder pro Sekunde in 1080p bei mittleren Einstellungen auf einem PC der Klasse GTX 1060 | Muss | Kernidee |
 | L-TECH-04 | Niedrige Grafikstufe für schwächere PCs | Kann | Kernidee |
 | L-TECH-05 | Modelle, Texturen, Animationen, Musik und Sounds sind selbst erstellt oder kostenlos mit passender Lizenz geladen. Nichts wird gekauft | Muss | Kernidee |
-| L-TECH-06 | Testversionen dürfen öffentlich herunterladbar sein | Kann | Ergänzung |
+| L-TECH-06 | Testversionen stehen öffentlich als Release auf GitHub bereit, mit Altershinweis | Muss | Ergänzung |
+| L-TECH-07 | Für den Steam-Shop entsteht eine Fassung von Bild 1 ohne Drogen und Blut, weil Steam das Original dort voraussichtlich nicht zulässt | Muss | Ergänzung |
 
 ## 10. Humor
 
@@ -363,8 +444,9 @@ Vorlagen: [Bild 1](referenz/bild1_rot.png) (zugleich Thumbnail des Spiels) und [
 | L-HUMOR-04 | Ton: voll auf die Fresse. Kurze Sprüche mit harten Schimpfwörtern, Fäkalwörtern, Jugendsprache und dummen Bildern. Verbindliche Sprüche stehen in Anhang A | Muss | Kernidee |
 | L-HUMOR-05 | Running Gag „Ich war das nicht": Fistus streitet alles ab, egal wie eindeutig die Lage ist | Muss | Ergänzung |
 | L-HUMOR-06 | Running Gag „Das falsche Bier": Er beschwert sich über jede Sorte und trinkt sie trotzdem immer aus | Muss | Ergänzung |
+| L-HUMOR-07 | Figuren und Orte heißen wie in der Tabelle „Namen" | Muss | Ergänzung |
 
-### Namen (Ergänzung)
+### Namen (L-HUMOR-07, Muss, Ergänzung)
 
 | Figur oder Ort | Name |
 |---|---|
@@ -381,7 +463,7 @@ Vorlagen: [Bild 1](referenz/bild1_rot.png) (zugleich Thumbnail des Spiels) und [
 | VIP | Björn, Gründer |
 | Messer | Blondie |
 
-## 11. Nicht in Version 1
+## 11. Nicht in Version 1 (L-ALLG-05)
 
 - Mehrspieler
 - Sprachausgabe
@@ -605,6 +687,9 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 - „Blondie, zeig dem Herrn mal, was du kannst."
 - „Finger weg! Die is vergeben!"
 
+**Auf dem Trip in Phase 3**, das Messer selbst
+- „Fistus. Ich bin ein Messer. Trink mal ein Wasser."
+
 **Wenn sie blutig ist, selten.** Die Pointe ist Fistus' hilflose Fürsorge, nicht Blondie
 - „Oh. Blondie hat ihre Tage. Will wer 'ne Schokolade spenden?"
 - „Alles gut, Blondie. Wir bleiben heut auf'm Sofa. Nach dem Typen da."
@@ -671,6 +756,7 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 
 - Eröffnung: „Leute, der Typ hier will sich ein LIED wünschen! Bei INGO! Ingo spielt keine Lieder. Ingo spielt KUNST."
 - Durchsagen im Club: „Ingo sieht euch. Ingo fühlt euch. Ingo verkauft auch T-Shirts." / „Dieser Übergang hat Ingo drei Jahre Therapie gekostet."
+- Etwas fliegt auf die Bühne: „Ingo wurde beworfen. Ingo nennt das Konfetti."
 - Phase 1: „Das ist Vinyl! Das ist ORIGINAL! *wirft*"
 - Phase 2: „Auf Ibiza nannten sie Ingo den Staubsauger!"
 - Phase 3, riesiger Kopf: „INGO IST ÜBERALL. INGO IST BASS."
@@ -704,7 +790,7 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 | Tat | Einblendung | Punkte |
 |---|---|---|
 | Sache vom Tisch klauen | Eigentumsumverteilung | 50 |
-| Unbemerkt klauen | Diskrete Eigentumsumverteilung | 100 |
+| Unbemerkt klauen, auch von Liegenden | Diskrete Eigentumsumverteilung | 100 |
 | Aus der Hand reißen | Fahrlässige Getränkeübernahme | 100 |
 | Reste trinken | Resteverwertung | 75 |
 | Schnorren | Bettelei ohne Gewerbeschein | 50 |
@@ -714,15 +800,20 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 | Irgendwohin pinkeln | Öffentliches Urinieren | 100 |
 | Jemanden anpinkeln | Unerbetene Bewässerung Dritter | 200 |
 | In die Hose machen | Selbstversorgung | 300 |
+| Ins Klo pinkeln | Bestimmungsgemäßer Gebrauch | 0 |
 | Kotzen | Rückgabe ohne Pfand | 150 |
 | K.-o.-Schlag | Körperverletzung mit Anlauf | 150 |
 | Töten mit Flasche | Unsachgemäße Altglasentsorgung | 300 |
 | Töten mit Messer | Unsachgemäßer Gebrauch von Besteck | 300 |
 | Rasensprenger-Treffer | Gartenbewässerung | 1.000 |
+| Luftballon-Treffer | Unangemeldeter Flugbetrieb | 1.000 |
 | Auslacher umhauen (Zuschlag) | Späte Genugtuung | 200 |
 | Ausziehen | Entwendung eines Beinkleids | 250 |
 | Einrichtung zerstören | Sachbeschädigung | 100 |
 | Buffet ruinieren | Verstoß gegen die Lebensmittelhygiene | 300 |
+| Dixi-Klo umtreten | Verlegung einer Sanitäreinheit | 200 |
+| Handy weghauen | Störung des Sendebetriebs | 200 |
+| Warteschlange aufhetzen | Förderung des Kontaktsports | 300 |
 | Feuer legen | Unangemeldetes Lagerfeuer | 250 |
 | Bierpong austrinken | Sportliche Höchstleistung | 300 |
 | Besondere Mischung | Eigenmächtige Laborarbeit | 300 |
@@ -739,7 +830,7 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 4. Staatlich geprüfter Vollassi
 5. Endgegner der Zivilisation
 
-**Zusatz nach häufigster Tat:** „mit Schwerpunkt ..." Wildpinkeln, Fremdtrinken, Schnorren, Rumschreien, Zuhauen, Textilraub, Brandschutzverstöße, Dauerkotzen, Messerkunde, Rumpöbeln, Langfingerei, Randale, Hobbychemie. Wer kaum etwas angestellt hat, bekommt „mit Schwerpunkt Rumstehen"
+**Zusatz nach der auffälligsten Art von Schandtat (L-PUNKT-02):** „mit Schwerpunkt ..." Wildpinkeln, Fremdtrinken, Schnorren, Rumschreien, Zuhauen, Textilraub, Brandschutzverstöße, Dauerkotzen, Messerkunde, Rumpöbeln, Langfingerei, Randale, Hobbychemie. Wer kaum etwas angestellt hat, bekommt „mit Schwerpunkt Rumstehen"
 
 **Statistik:** Liter Bier, Schnäpse, andere Substanzen, bepinkelte Gäste, K.-o.-Schläge, Dauerschläfer (Tote), Kotz-Szenen, Filmrisse, geklaute Klamotten, Brände, Auslacher und wie viele davon gerächt wurden, nüchterne Minuten, Spielzeit
 
@@ -752,3 +843,16 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 - „Ich war dabei. Ich wünschte, ich wäre es nicht."
 - „Der Typ hat meine Hose an."
 - „Bester Abend ever. Hab zwei Zähne weniger."
+
+### A.18 Einführungstafeln
+
+Sie erscheinen im Hinterhof nacheinander und verschwinden, sobald die Aktion einmal ausgeführt ist. Statt der Tasten hier steht immer die eingestellte Belegung.
+
+1. „Umsehen durch Bewegen der Maus. Hinsehen ist freiwillig."
+2. „Zur Fortbewegung W, A, S, D betätigen."
+3. „Beschleunigte Fortbewegung: Umschalttaste gedrückt halten."
+4. „Zuschlagen: linke Maustaste. Längeres Halten erhöht den Sachschaden."
+5. „Treten: F. Das Ziel ist vorher nicht zu befragen."
+6. „Ausweichen: Leertaste. Blocken ist nicht vorgesehen."
+7. „Aufnehmen fremden Eigentums: E."
+8. „Verzehr: rechte Maustaste."
