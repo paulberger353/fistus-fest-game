@@ -29,8 +29,9 @@ func _schritt(_delta: float) -> void:
 		_teil = 2
 		Ton.musik("")
 		Ton.spiele("mikro_knackt")
-		Ton.spiele("ingo_brabbeln", null, "stimmen", "Stimmen")
 		_text.text = Texte.text("ingo.eroeffnung")
+		if not Ton.erzaehle("detlef", _text.text, "Mikrofon"):
+			Ton.spiele("ingo_brabbeln", null, "stimmen", "Stimmen")
 	elif _teil == 2 and zeit > ganz * 0.8:
 		_teil = 3
 		_text.text = ""

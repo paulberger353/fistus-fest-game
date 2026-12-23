@@ -1,0 +1,117 @@
+class_name Sprecher
+## Wer mit welcher Sprecherstimme redet. Aufnahmen liegen in ton/sprache/<Stimme>/<Kennzahl des Satzes>.ogg.
+## Fehlt zu einem Satz die Aufnahme, brabbelt die Figur wie zuvor, siehe Ton.rede.
+
+const ORDNER := "res://ton/sprache/"
+## Was jede Figur hört, die man anquatscht
+const ANGEQUATSCHT := ["gast.anmachen", "gast.schnorren_nein", "gast.schnorren_ja", "gast.lied", "gast.lied_kennt", "gast.angepinkelt"]
+const GAST := ["gast.anmachen", "gast.schnorren_nein", "gast.schnorren_ja", "gast.lied", "gast.lied_kennt", "gast.angepinkelt",
+	"bierpong.einladung", "bierpong.danach", "schlange.raunen", "schlange.schlaegerei"]
+## Stimme der Figur (Eigenschaft „stimme") -> Sprecherstimme
+const FUER := {"fistus": "fistus", "spitzer": "spitzer", "kante": "jannik", "strich": "kai", "broesel": "albrecht", "winge": "winge",
+	"ingo": "detlef", "runa": "greta", "malte": "bernd", "vivi": "vivi", "holger": "holger", "raucher": "raucher", "kabine": "mann_3",
+	"mann_tief": "mann_1", "mann_hell": "mann_4", "frau": "frau_1"}
+## Figuren, die sich ihre Stimme sonst mit anderen teilen: Kennung -> Sprecherstimme
+const KENNUNG := {"konstantin": "leopold", "bjoern": "till", "hawaii": "mann_1", "maurice": "mann_4"}
+## Sprecherstimmen der Gäste je Art: Männer, Frauen
+const GAESTE := {"meckerer": [["mann_1", "mann_4"], ["frau_1", "frau_4"]], "schlaeger": [["mann_2"], ["frau_2"]], "aengstlich": [["mann_3"], ["frau_3"]]}
+## Welche Abschnitte aus texte/deutsch.txt eine Sprecherstimme eingesprochen hat
+const SAETZE := {
+	"fistus": ["beleidigung.jeder", "beleidigung.kampf", "beleidigung.outfit", "beleidigung.tanz", "beleidigung.mund", "beleidigung.bier",
+		"beleidigung.musik", "beleidigung.koerper", "fistus.schnorren", "fistus.schnorren_absage", "fistus.anmachen", "fistus.lied",
+		"fistus.unschuldig", "fistus.unschuldig_messer", "fistus.unschuldig_feuer", "fistus.unschuldig_pinkeln", "fistus.bier", "fistus.kippe",
+		"fistus.entzug", "fistus.pinkeln", "fistus.kotzen", "fistus.philosoph", "fistus.container", "fistus.klauen", "fistus.nichts",
+		"fistus.ausziehen", "fistus.essen", "fistus.shake", "fistus.bierpong", "fistus.filmriss", "fistus.anstellen", "fistus.bestanden",
+		"tuer.antwort_1", "tuer.antwort_2", "tuer.antwort_3", "tuer.antwort_4", "tuer.antwort_5",
+		"niederlage"],
+	"spitzer": ["ralle.meckert", "ralle.grantelt", "ralle.erwischt", "ralle.lappen", "ralle.boden"] + ANGEQUATSCHT,
+	"jannik": ["tuer.frage_1", "tuer.frage_3", "tuer.frage_5", "tuer.frage_2", "tuer.frage_4", "tuersteher.schandtat", "tuersteher.petzen", "tuersteher.kante"],
+	"kai": ["tuer.frage_1", "tuer.frage_2", "tuer.frage_3", "tuer.frage_4", "tuer.frage_5", "tuersteher.schandtat", "tuersteher.petzen", "tuersteher.laestern", "huckepack.links"],
+	"albrecht": ["broesel.brav", "broesel.phase_1", "broesel.phase_2", "broesel.shake_weg", "broesel.phase_3", "broesel.boden", "broesel.shake_vorher"],
+	"winge": ["winge"],
+	"detlef": ["ingo.eroeffnung", "ingo.durchsage", "ingo.platte", "ingo.phase_2", "ingo.boden", "ingo.ansage", "ingo.pose", "ingo.selbst_getroffen",
+		"ingo.kokain", "ingo.schnaps", "ingo.pilze", "ingo.pult_leer", "ingo.turm", "ingo.trip"],
+	"greta": ["runa.parole", "runa.boden"] + ANGEQUATSCHT,
+	"bernd": ["malte.vortrag", "malte.lastenrad"] + ANGEQUATSCHT,
+	"vivi": ["vivi.filmt", "vivi.boden"] + ANGEQUATSCHT,
+	"leopold": ["konstantin.prahlt", "konstantin.gin", "konstantin.anwalt"] + ANGEQUATSCHT,
+	"holger": ["holger.frage", "holger.ruft", "holger.flucht", "holger.boden"],
+	"security": ["security.meckern", "security.rauswurf", "security.schlagstock", "security.loeschen", "security.abgehaengt", "security.einmarsch"],
+	"roadie": ["roadie.trommel", "roadie.pause", "roadie.kampf"],
+	"raucher": ["gast.meckerer"] + ANGEQUATSCHT,
+	"mann_1": ["gast.meckerer"] + GAST,
+	"mann_4": ["gast.meckerer"] + GAST,
+	"frau_1": ["gast.meckerer"] + GAST,
+	"frau_4": ["gast.meckerer"] + GAST,
+	"mann_2": ["gast.schlaeger"] + GAST,
+	"frau_2": ["gast.schlaeger"] + GAST,
+	"mann_3": ["gast.aengstlich", "dixi.mann", "dixi.liegt"] + GAST,
+	"frau_3": ["gast.aengstlich"] + GAST,
+}
+## Gespräche: Jeder Teil gehört der Stimme seines Sprechers
+const GESPRAECHE := ["tuersteher.streit", "tuersteher.ups", "tuersteher.container", "tuersteher.weg", "tuersteher.schandtat", "tuersteher.anstellen",
+	"tuersteher.beleidigt", "tuersteher.warnung", "tuersteher.bestanden", "huckepack.einmarsch"]
+const IM_GESPRAECH := {"Jannik": "jannik", "Kai": "kai"}
+
+
+## Sprecherstimme einer Figur, leer heißt: Sie hat keine und brabbelt
+static func fuer(wer: Node) -> String:
+	if wer == null:
+		return ""
+	if wer is Kaempfer:
+		if KENNUNG.has(wer.kennung):
+			return KENNUNG[wer.kennung]
+		if wer is Security or wer is Loescher:
+			return "security"
+		if wer is Roadie:
+			return "roadie"
+	var s := Ton.stimme_von(wer)
+	if wer is Gast and s in ["frau", "mann_tief", "mann_hell"]:
+		var wahl: Array = GAESTE[wer.art][1 if s == "frau" else 0]
+		return wahl[_nummer(wer) % wahl.size()]
+	return FUER.get(s, "")
+
+
+## Gäste mit derselben Sprecherstimme klingen je Modell etwas höher oder tiefer
+static func hoehe(wer: Node) -> float:
+	if wer is Gast and Ton.stimme_von(wer) in ["frau", "mann_tief", "mann_hell"]:
+		return 0.95 + 0.025 * (_nummer(wer) * 2 % 5)
+	return 1.0
+
+
+static func _nummer(g: Gast) -> int:
+	return int(g.modell.trim_prefix("gast_"))
+
+
+## Pfad der Aufnahme eines Satzes, ob es sie gibt oder nicht
+static func pfad(stimme: String, satz: String) -> String:
+	return "%s%s/%s.ogg" % [ORDNER, stimme, satz.md5_text().left(12)]
+
+
+static func aufnahme(wer: Node, satz: String) -> AudioStream:
+	var s := fuer(wer)
+	return hole(s, satz) if not s.is_empty() else null
+
+
+static func hole(stimme: String, satz: String) -> AudioStream:
+	var p := pfad(stimme, satz)
+	return load(p) if ResourceLoader.exists(p) else null
+
+
+## Alles, was eingesprochen sein muss: Stimme -> Sätze
+static func alle_saetze() -> Dictionary:
+	var alle := {}
+	for s: String in SAETZE:
+		var liste: Array[String] = []
+		for ab: String in SAETZE[s]:
+			for z: String in Texte.alle(ab):
+				for teil in Texte.dialog(z):
+					if teil.wer.is_empty() and not teil.text in liste:
+						liste.append(teil.text)
+		alle[s] = liste
+	for ab: String in GESPRAECHE:
+		for z: String in Texte.alle(ab):
+			for teil in Texte.dialog(z):
+				if IM_GESPRAECH.has(teil.wer) and not teil.text in alle[IM_GESPRAECH[teil.wer]]:
+					alle[IM_GESPRAECH[teil.wer]].append(teil.text)
+	return alle

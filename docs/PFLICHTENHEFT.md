@@ -121,7 +121,7 @@ skripte/      Spiellogik (.gd), je Thema ein Unterordner
   probe/      probe.gd, die Probeszene
 shader/       Figuren, Menge, Leuchten, Sichteffekte
 modelle/      erzeugte GLB-Dateien
-ton/  musik/  Geräusche und Lieder, Stimmen in ton/stimme/
+ton/  musik/  Geräusche und Lieder, Laute in ton/stimme/, gesprochene Sätze in ton/sprache/
 bilder/       Logo, Zonentitel, Titelbild, Programmsymbol
 schrift/      Schriften mit je einer Lizenzdatei
 quellen/      Skripte für Modelle, Bewegungen, Ton, Stimmen, Musik, Logo, Bildvergleich, Abnahmeliste und Lizenztext (Kapitel 23), Startdatei für PCs ohne Grafikkarte
@@ -1076,6 +1076,7 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 
 - **Winge** (`skripte/figuren/winge.gd`) steht im Imbisswagen, 7 s am Grill, 5,5 s an der Klappe mit Bier, schwankt die ganze Zeit. Ist Fistus unter 9 m, ruft er alle 8 bis 15 s einen Satz mit „Alleweil!". Er hat keine Kollision und gehört nicht zur Gruppe `figuren`, also kein Hinweis, kein Treffer, kein Zeuge.
 - **Maurice** (`skripte/figuren/maurice.gd`, Gang in `watschelgang.gd`): Leben 30, kommt einmal je Besuch im Club ab 60 % Pegel, nicht während der großen Prügelei oder im Kampf gegen Albrecht. Er geht eine Runde um die Tanzfläche und bleibt ab und zu stehen, um Fistus anzustarren. Er wehrt sich wie ein Meckerer nur mit Worten.
+- **Der Dauerraucher** (`skripte/figuren/raucher.gd`, Kennung `raucher`) steht in der Chill-Ecke, zieht alle 4 bis 7 s am Joint und bläst Rauch aus. Wehrt sich nur mit Worten, Leben wie ein Meckerer. Ohne Namensschild, bis der Name feststeht.
 - **Stillstehen und Punktlandung** (`skripte/zonen/ostereier.gd`): je einmal pro Besuch im Club. Die Punktlandung gilt, wenn der letzte Schluck rechnerisch auf 99 bis 101 % führt, wer darüber hinaus trinkt, geht leer aus.
 - **Loses „'s"** (`skripte/welt/baumelt.gd`): Kennung `schild_lose`, bleibt im Spielstand abgeworfen.
 - Werte in `werte/zonen.cfg`, Abschnitt `ostereier`, Punkte in `werte/punkte.cfg`. Test: `tests/test_ostereier.gd`.
@@ -1495,6 +1496,7 @@ Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen E
 | Übergang in den Trip, harter Schnitt | `trip`, `schnitt` | 6 s, 5 s | 15 |
 | Schild, Lied auflegen, Schlussgag | `schild`, `lied`, `schlussgag` | 9 s, 5 s, 16 s | hier |
 | Schlussparty, spielbar | `party` | 60 s | hier |
+| Fahrt mit Maria, nur ein Extra | `maria` | etwa 49 s | hier |
 | Endabrechnung und Abspann, von Anfang an mit Tastendruck weiter | `abrechnung` | etwa 75 s | 18 |
 
 **Beginn der großen Prügelei, 4 s:** 0–1 s Stille, Fistus steht von außen gesehen mitten auf der Tanzfläche. 1–3 s Schnitt zum Eingang: Das Duo oder die Security stürmt herein und brüllt den Satz aus Kapitel 22. Vom Duo ist hier nur Kais erster Ruf zu sehen, die zwei Antworten laufen in den ersten Sekunden des Kampfs weiter. 3–4 s Fahrt zurück in die Ich-Sicht, die Musik setzt schneller wieder ein.
@@ -1509,6 +1511,23 @@ Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen E
 | 15–20 s | Albrecht klemmt sich Fistus unter den Arm und trägt ihn durch die Menge | Musik setzt wieder ein, wird dumpfer |
 | 20–24 s | Hinterhof: Wurf in den Müllcontainer, der Deckel fällt zu | Scheppern |
 | 24–26 s | schwarz, dann Ich-Sicht durch den Spalt | nur Bass durch die Wand |
+
+### Fahrt mit Maria
+
+Auf dem Vorplatz steht ein weißer kompakter Geländewagen ohne Marke und Schriftzug, darin sitzt Maria. „Einsteigen" geht einmal je Lauf, erst nach einer Niederlage oder einem Neustart der Zone wieder. Gesperrt ist es im Hinterhof, bei der Türprüfung, im Kampf, bei Verfolgung und während anderer Szenen. Die Fahrt hat keinen Nutzen: Pegel, Leben, Wahnsinn, Punkte, Schandtaten und Fortschritt bleiben gleich.
+
+- **Ablauf:** schwarz mit Tür und Motor, Wagen auf nächtlicher Straße, beide durch die Scheibe, Radio an, Schnaps, Dosenbier auf einen Zug, Joint, Schnaps daneben verschüttet, bunte Pillen aus der Bonbondose, Pulver vom Armaturenbrett, Pilze aus der Papiertüte, Duftbaum und Radioknopf singen ihn an, Feiern mit zwei Flaschen, Augen fallen zu. Danach wacht Fistus am Mülleimer `muelleimer_vorplatz` auf, brennt es dort, an `muelleimer_imbiss`. Acht Einstellungen sind von außen, sieben mit seinen Augen gesehen. Die Zeiten stehen in `werte/szenen.cfg`, Abschnitt `maria`.
+- **Maria fährt** und nimmt selbst nichts, sie singt, lacht, wippt mit und schüttelt über ihn den Kopf.
+- **Rausch im Bild:** Jedes Mittel hat einen eigenen Regler in `shader/filmfahrt.gdshader`, alle bleiben bis zum Schluss mit im Spiel. Von außen wirken sie nur etwa halb so stark.
+  - Alkohol: Doppelbilder, Schwanken, Nachziehen
+  - Joint: weiche Ränder, grünlicher Dunst, Straße und Musik werden langsamer
+  - Pillen: das Bild atmet, Farben wandern, Lichter ziehen Schweife
+  - Pulver: scharf, grell, zittrig, enger Blick im Herzschlag
+  - Pilze: Häuser schwanken, Laternen verlaufen, Köpfe wachsen und schrumpfen, Duftbaum und Radioknopf bekommen Gesichter
+  - Nichts blitzt, Hell und Dunkel wechseln weich und höchstens dreimal je Sekunde.
+- **Zustand des Wagens:** alt und schmuddelig, matter Lack mit Schmutzrand, Kratzern und Rost, innen fleckiger Himmel, rissiges Leder, Klebeband, Krümel, Kippen und Pfandflaschen. Haut und Stoff glänzen nicht (`shader/gebraucht.gdshader`), dazu warmes Licht und leichtes Filmkorn.
+- **Ton:** Vor dem Radio nur Motor und Reifen, danach „Detlef über Detlef" ohne die Höhen, wie aus Autolautsprechern.
+- **Technik:** `skripte/ablauf/fahrtbuehne.gd` stellt jedes Bild nur aus der Zeit her, `skripte/figuren/sitzfigur.gd` führt die fein gebauten Figuren ohne Clips. Modelle aus `quellen/maria.py`: je Figur etwa 45.000 bis 55.000 Dreiecke, Innenraum mit Gegenständen 84.000. Der geparkte Wagen kostet höchstens 15 Zeichenaufrufe.
 
 ### Niederlagen (L-ZONE-07)
 
@@ -1530,16 +1549,28 @@ Auslöser siehe Kapitel 14. Zeiten ab dem fünften Griff sind fest an die Musik 
 | 0–1,5 s | alles wird langsam und bleibt stehen, Blutstropfen und Becher hängen in der Luft | gleitet aus Fistus' Augen heraus vor ihn | Farben verblassen um 50 % | Lärm und Musik verstummen in 0,8 s |
 | 1,5–3,5 s | Fistus schaut an sich hinunter und tastet seine Hose ab. Einblendung „{taste:benutzen} In die Tasche greifen" | halbnah, Sichtfeld 45° | warmer Lichtkegel nur auf ihm | leise Synthesizerfläche beginnt |
 | 3,5–10,5 s | vier Griffe, je Tastendruck einer, jeder dauert mindestens 1,2 s und kommt spätestens nach 2,5 s von selbst: Pfandbon, benutztes Taschentuch, abgelaufenes Kondom, halbe Frikadelle. Er hält jedes Teil hoch, betrachtet es enttäuscht und wirft es weg | rückt je Griff ein kleines Stück näher | unverändert | Fläche läuft weiter, je Griff ein kleiner Ton |
-| 10,5–12,5 s | fünfter Griff: Die Hand stockt. Sein Gesicht ist schlagartig verliebt, Augen riesig, Mund offen | schneller Zoom aufs Gesicht, Sichtfeld 45° auf 30° | wechselt zu weichem Rosa | Trommelwirbel mit Hall |
-| 12,5–15,0 s | Schnitt: das Messer, schräg im Bild, dreht sich langsam und glitzert | Nahaufnahme, leichte Fahrt | rosa Gegenlicht #f7a6c8, Glitzerpunkte, Hintergrund unscharf | **Refrain setzt voll ein** |
+| 10,5–12,5 s | fünfter Griff: Die Hand stockt. Sein Gesicht ist schlagartig verliebt, Augen riesig, Mund offen | schneller Zoom aufs Gesicht, Sichtfeld 45° auf 30° | wird weicher und etwas röter, bleibt trübes Kneipenlicht | Trommelwirbel mit Hall |
+| 12,5–15,0 s | Schnitt: das Messer, schräg im Bild, dreht sich langsam, matt und rostfleckig, ein trüber Reflex | Nahaufnahme, leichte Fahrt | warmes Gegenlicht #f2b89e, Hintergrund unscharf | **Refrain setzt voll ein** |
 | 15,0–18,3 s | Gesicht, Blase „Du warst ... die ganze Zeit da?" | langsamer Zoom, 45° auf 28° | die Menge ist nur noch ein Meer aus Lichtkreisen | Refrain |
-| 18,3–21,7 s | Messer, in der Klinge spiegelt sich sein Auge. „So glänzend. So spitz. So ... mein Typ." | Nahaufnahme | funkelnde Sterne an der Schneide | Refrain |
+| 18,3–21,7 s | Messer, in der Klinge spiegelt sich sein Auge. „So glänzend. So spitz. So ... mein Typ." | Nahaufnahme | matter Stahl, einzelne trübe Reflexe an der Schneide | Refrain |
 | 21,7–25,8 s | nur noch die Augen, in den Pupillen spiegelt sich das Messer. „Ich nenn dich Blondie." | Zoom 28° auf 14° | dunkelt am Rand ab | letzter Takt |
 | 25,8 s | harter Schnitt in die Ich-Sicht, der Kampf läuft sofort weiter | – | Clublicht | Kratzen einer Schallplatte, dann voller Lärm |
 
 - Ab 12,5 s liegt jeder Schnitt auf einem Schlag der Musik (12,50, 15,00, 18,33, 21,67 und 25,83 s).
 - Die Zeiten gelten, wenn die vier Griffe zusammen 7 s dauern. Sind es mehr oder weniger, verschiebt sich alles danach.
-- Von 16,5 bis 23,5 s, also 4 bis 11 s nach dem Einsatz des Refrains, steht in geschwungener rosa Schrift unten im Bild: „Oh, I just found you in my pants tonight!"
+- **Nur Melodie:** Im Refrain singt und brabbelt niemand, auch Fistus' Sätze stehen stumm als Schrift im Bild. Ein Liedtext wird nicht eingeblendet.
+- **Eigene Bühne:** Die Szene läuft in einem `SubViewport` mit eigener Welt. Fistus schaut nach +z, der Club liegt hinter ihm. Für die zwei Aufnahmen des Messers sitzt die Kamera in seinen Augen, Kulisse und Licht drehen sich dafür mit. Lichtkreise, Staub, Sterne und Rauch rechnet je ein Shader (`film_licht`, `film_rauch`).
+- **Eigene Modelle** aus `quellen/film_messer.py`, zusammen je Bild höchstens 300.000 Dreiecke ohne Schatten: Kopf 26.000 mit den Verformungen `mund_auf`, `froh`, `lang` und `stirn_hoch`, dazu Augen, Lider, Brauen, einzelne Zähne, Haarbüschel, Stoppeln und Schweißperlen je Stufe, vier Handformen zu 18.000, Rumpf 60.000, Messer 39.000, vier Fundstücke. Flächen sind sanft gebrochen (`shader/film.gdshader`), Farben und Umrisslicht bleiben die des Spiels. `Filmfistus` führt die Teile ohne Skelett, die Arme rechnen sich aus dem Ort des Handgelenks.
+- **Rustikaler Film, nichts glänzt:** Haut mit Poren, Runzeln, roten Flecken, Dreck und Stoppeln, verwaschenes fleckiges Hemd, strähnige stumpfe Haare. Rauheit von Haut, Haar und Stoff mindestens 0,8, nur einzelne feuchte Stellen und die Augen haben ein kleines Glanzlicht. Das Messer ist alt: Kratzer, Rost, Scharten in der Schneide, abgegriffener Holzgriff, angelaufenes Messing (`film_klinge`, `film_holz`). Licht wie in einer alten Kneipe, Hauptlicht #ffc98a, dazu ziehender Rauch und Staub, fast kein Überstrahlen. `film_korn` bleicht das fertige Bild aus und legt feines Korn darüber, das 24-mal je Sekunde wechselt.
+- **Gesicht des Messers** (`Blondie`): Es liegt fest auf dem flachen Stahl, die Fassungen aus angelaufenem Messing halten die Augen. Augäpfel, Ober- und Unterlider, Brauen und Mund sind eigene Teile, der Mund hat die Verformungen `mund_auf`, `froh` und `rund`. Zeiten ab dem Einsatz des Refrains:
+
+| Zeit | Messer |
+|---|---|
+| 0–0,85 s | Augen zu, nur ein trüber Reflex |
+| 0,85–2,5 s | schlägt die Augen auf, blinzelt zweimal, schaut sich um, findet Fistus und lächelt |
+| 2,5–5,8 s | neben seinem Gesicht: schaut zu ihm auf, blinzelt, der Mund öffnet sich |
+| 5,8–9,2 s | schaut ihm in die Augen, blinzelt und formt lautlos etwas, oben auf der Klinge spiegelt sich sein Auge |
+
 - Danach steckt das Messer in der rechten Hand, Einblendung „{taste:zustechen} Zustechen", Fistus ist 1,5 s unverwundbar. Die Krawatte sagt ihren ersten eifersüchtigen Satz.
 - Unschärfe über `CameraAttributesPractical` (Schärfentiefe), Lichtkreise als weiche Partikel im Hintergrund, falls die Unschärfe allein nicht reicht.
 
@@ -1569,7 +1600,7 @@ Auslöser siehe Kapitel 14. Zeiten ab dem fünften Griff sind fest an die Musik 
 - Die Blase schwebt über dem Kopf des Sprechers. Ist er nicht im Bild, klebt sie am Bildrand auf seiner Seite. Fistus' eigene Sätze stehen links über dem Porträt.
 - Dauer 1,6 s plus 0,045 s je Zeichen. Höchstens drei fremde Blasen gleichzeitig, dazu Fistus und Krawatte. Vorrang: Boss, Reaktion auf Fistus, Hintergrundgerede. Hintergrundgerede nur bis 8 m.
 - Fette Schrift (Kapitel 21), helle Blase mit dunklem Rand. Krawatte rot, Blondie rosa, Riesenkopf gelb, Megafon gezackt, Flüstern gestrichelt.
-- Zu jeder Blase läuft Gebrabbel in der Stimme des Sprechers (Kapitel 20). Zeichen wie \*rülps\* lösen das passende Geräusch aus.
+- Zu jeder Blase läuft der gesprochene Satz in der Stimme der Figur (Kapitel 20), die Blase steht mindestens so lange, wie er dauert. Zeichen wie \*rülps\* lösen das passende Geräusch aus.
 
 ### Lallen (L-DARST-02)
 
@@ -1729,7 +1760,7 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 | Dampf (Wut) | unten Mitte | 800, 820, 68 × 80 und 1052, 820, 68 × 80 | aus den Ohren des Porträts ab 50 %. Bei voller Wut pfeift es, die Taste steht daneben bei 1130, 826, 280 × 48, im Trip stattdessen im Mittelfeld |
 | Zielpunkt | Mitte | 19 breit, als Ring 46 | heller Punkt, auf Benutzbarem ein gelber Ring, vor einem Gegner rot. Er liegt vor allen anderen Anzeigen (Kapitel 7), bei der Türprüfung und auf der Schlussparty aus |
 | Krawatte | unten Mitte | 870, 650, 180 × 230 | hinter dem Porträt, richtet sich bis auf 60 % der Bildhöhe auf. Im Kampf schaut nur die Spitze hervor: 900, 820, 120 × 60 (Kapitel 13) |
-| Blase der Krawatte | unten Mitte | 580, 494, 760 × 146, im Kampf 580, 624, 760 × 146 | Schrift 30, höchstens drei Zeilen, wächst von der Unterkante nach oben, ein Zipfel reicht bis zur Spitze. Im Trip Schrift 40, zwei Zeilen |
+| Blase der Krawatte | unten Mitte | 580, 494, 760 × 146, im Kampf und solange Tasten neben dem Zielpunkt stehen 580, 624, 760 × 146 | Schrift 30, höchstens drei Zeilen, wächst von der Unterkante nach oben, ein Zipfel reicht bis zur Spitze. Im Trip Schrift 40, zwei Zeilen |
 | Blase von Blondie | unten Mitte | 1430, 730, 450 × 110 | nur im Trip, neben dem Messer in der rechten Hand, Schrift 26 (Kapitel 22) |
 | Fistus' eigene Sätze | unten Mitte | 250, 780, 520 × 150 | links über dem Porträt, Schrift 28, höchstens vier Zeilen, wächst von der Unterkante nach oben |
 | Punkte | oben rechts | 1560, 36, 320 × 48 | rechtsbündig, Courier Prime 44 |
@@ -1845,7 +1876,7 @@ Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert, beim Laden gle
 
 ### Aufbau
 
-- **Audiobusse:** Summe mit Begrenzer (−1 dB), darunter Musik, Geräusche, Stimmen und Umgebung. Der Regler „Geräusche" steuert die letzten drei. Substanzen und Wahnsinn wirken als Effekte auf Musik und Umgebung (Tiefpass, Hall, Tonhöhe, Verzerrung).
+- **Audiobusse:** Summe mit Begrenzer (−1 dB), darunter Musik, Geräusche, Stimmen und Umgebung. Der Regler „Geräusche" steuert die letzten drei. Damit nichts schrill klingt, sinken dort die Höhen ab 3,5 kHz (Stimmen ab 5,5 kHz) auf 45 %, über 9 kHz bleibt fast nichts, und reine Töne liegen unter 2,5 kHz (`werte/ton.cfg`, `[hoehen]`). Substanzen und Wahnsinn wirken als Effekte auf Musik und Umgebung (Tiefpass, Hall, Tonhöhe, Verzerrung).
 - Spricht ein Boss oder kommt eine Durchsage, wird die Musik 6 dB leiser.
 - Geräusche in der Welt sind räumlich (`AudioStreamPlayer3D`), höchstens 32 gleichzeitig. Häufige Geräusche haben mindestens drei Fassungen und ±6 % Tonhöhe.
 - **Hörweite** (`max_distance`): Stimmen und Geräusche 20 m, Zerstörung, Feuer, Pyrotechnik und Menge 40 m, Flüstern 3 m, der Kombi 5 m. Überall gleich laut sind Fistus, die Krawatte, der Riesenkopf, Detlefs Durchsagen im Club und der Ton der Szenen. Durchsagen werden je Raum wie die Musik gedämpft.
@@ -2011,6 +2042,44 @@ Jede Suche bekommt eine Zeile in `quellen/melodien.txt`: Datum, Stück, Suche, E
 
 ### Stimmen (L-DARST-03)
 
+**Gesprochene Sätze**
+
+- Jeder Satz, der im Spiel vorkommt, ist eingesprochen: `ton/sprache/<Stimme>/<Kennzahl>.ogg`, die Kennzahl sind die ersten zwölf Stellen der MD5-Summe des Satzes aus `texte/deutsch.txt`. Ändert sich ein Satz, fehlt die Aufnahme, und `test_sprecher` meldet es.
+- `skripte/kern/sprecher.gd` legt fest, welche Figur welche Stimme hat und welche Abschnitte jede Stimme spricht. Gäste derselben Art teilen sich Stimmen, je Modell bis zu 5 % höher oder tiefer. Abschnitte, die erst in späteren Meilensteinen vorkommen, werden dann eingesprochen.
+- `quellen/sprecher.py` spricht neue Sätze mit den Vorlagen aus `quellen/stimmen/` ein. Die Vorlagen sind frei erfunden, keine gehört einer echten Person.
+- Fistus lallt nur in der Blase, die Aufnahme bleibt klar und wird ab 60 % Pegel 6 % langsamer. GROSS geschriebene Sätze sind 4 dB lauter.
+- Fehlt eine Aufnahme, spielt das Spiel das Gebrabbel aus dem nächsten Abschnitt.
+
+| Stimme | Wer | Grundton |
+|---|---|---|
+| `fistus` | Fistus, rau und verlebt | 82 Hz |
+| `spitzer` | Spitzer, tief, grummelig, rau | 98 Hz |
+| `jannik` | Jannik, tief, ruhig | 77 Hz |
+| `kai` | Kai, tief | 102 Hz |
+| `albrecht` | Albrecht, tief, gutmütig | 94 Hz |
+| `security` | Security und Löscher, tief | 102 Hz |
+| `winge` | Winge | 107 Hz |
+| `detlef` | DJ Detlef | 133 Hz |
+| `holger` | Holger | 133 Hz |
+| `roadie` | Roadies | 97 Hz |
+| `raucher` | Dauerraucher, tief, träge | 87 Hz |
+| `leopold` | Leopold von Schnöselburg | 108 Hz |
+| `bernd` | Bio-Bernd | 94 Hz |
+| `greta` | Greta Grün | 233 Hz |
+| `vivi` | Vivi | 249 Hz |
+| `mann_1` | Meckerer, Gast im Hawaiihemd | 109 Hz |
+| `mann_4` | Meckerer, Maurice | 133 Hz |
+| `mann_2` | Schläger | 82 Hz |
+| `mann_3` | Ängstliche, Mann im Dixi | 98 Hz |
+| `frau_1` | Meckerinnen | 201 Hz |
+| `frau_4` | Meckerinnen | 205 Hz |
+| `frau_2` | Schlägerinnen | 189 Hz |
+| `frau_3` | Ängstliche Frauen | 255 Hz |
+
+Grundton: Mittelwert (Median) der fertigen Aufnahmen. `quellen/sprecher.py` legt Holger um vier und Kai um zwei Halbtöne tiefer.
+
+**Laute und Gebrabbel**
+
 - Kein verständlicher Satz. `quellen/sprache.py` nimmt die Sätze der Figur aus `texte/deutsch.txt`, verdreht Selbstlaute und einen Teil der Mitlaute und lässt das Kauderwelsch von einer Sprachsynthese sprechen (Piper, Stimmen in `docs/ASSETS.md`). Satzmelodie, Betonung und Länge bleiben so natürlich. Einzige Ausnahme ist Winges „Alleweil!", das bleibt verständlich.
 - Jede Stimme hat eigene Dateien: `ton/stimme/<wer>_<was>_<nr>.wav`, die Nummer beginnt bei 1. Eine Aufnahme mit gleichem Namen ersetzt sie ohne weitere Änderung. Liegt neben der EXE ein Ordner `stimme` mit gleichnamigen Dateien, gelten diese.
 - **Figur daraus machen:** Die Abspielrate ändert die Größe des Kopfes, danach verschiebt `rubberband` nur noch die Tonhöhe auf den Grundton der Tabelle. Dazu kommen Tempo, Gefühl (betrunken, wütend, froh, ruhig, schläfrig, überrascht, angeekelt) und Filter. Vorn und hinten bleibt keine Stille.
@@ -2166,6 +2235,7 @@ Dateien `ton/<name>_<nr>`. In Klammern steht die Mindestzahl der Fassungen, bei 
 | `turm_knarzt` (1) K, `turm_kracht` (1) | Knarzen / Einsturz mit Rückkopplung, 3 s | Lautsprecherturm |
 | `feuer_zuendet` (1), `feuer_lodert` (1), `feuer_geloescht` (1), `feuerloescher` (1) | 0,6 s / Schleife 3 s / Zischen, 1 s / Schleife 2 s | Feuer |
 | `nebelmaschine` (1), `pyro_zischt` (1), `pyro_fontaene` (1) | 2 / 1 / 3 s | Bühnentechnik |
+| `autotuer` (2), `motor_start` (1), `motor_innen` (1), `radio_rauschen` (1), `pillen_klappern` (1), `tuete_raschelt` (1) | dumpfer Schlag / 2,2 s / Schleife 4 s, tief / 0,9 s / 1 s / 1,1 s | Fahrt mit Maria, Kapitel 16 |
 | `neon_brummt` (1), `kombi_scheppern` (3) | Schleife 2 s / klapperndes Blech, 0,25 s | Schilder / Kombi, siehe „Aufbau" |
 | `flasche_abgestellt` (2) K, `flasche_faellt` (2) K, `dose_faellt` (2) K, `becher_faellt` (2) | je 0,3 s | Fallenlassen, Austauschen, leere Gefäße |
 | `handy_faellt` (1) K, `klemmbrett` (2) K | dünne Platte | Vivi / Holger |
@@ -2327,6 +2397,7 @@ Merkmale siehe Lastenheft, Kapitel 8. Hier Größe, Bau und Grundfarben im Model
 | `ralle` (Modell `spitzer`) | 1,76 m, 5,5 | alt, schmal | Hemd kariert in Rot und Schwarz, Hosenträger, Hose braun, Tuch #e8e2d2, Haare weiß |
 | `winge` | 1,80 m, 5,5 | Bauch | Schürze und Mütze hell mit Flecken, Hemd blau gestreift |
 | `maurice` | 1,80 m, 5,5 | normal | Shirt grau, Hose blau, Hut in Tarnfarben |
+| `raucher` | 1,82 m, 5,5 | dünn | Haut #2c1b14, Mütze und Shirt in #c8281e, #e8b020, #2f8a3a und Schwarz, Zöpfe #2a1a12, Augäpfel #e8180c, Lider geschwollen, Hose #4f5a35 |
 | `holger` | 1,62 m, 5,5 | schmal | Weste #6b6a45, Hemd #8fa0a8, Headset #1a1a22, Bändchen bunt |
 | `bjoern` | 1,83 m, 6 | schlank | Anzug #f2efe8, Hemd #2a2a34, Socken #3f7d5a und #d89c25, Haare #2d2018 |
 | `paar_1`, `paar_2` | 1,80 m und 1,68 m, 6 | schlank | Shirts #d34d32 mit weißem Pfeil, Hosen #2f3f5a |
@@ -2598,7 +2669,7 @@ Unterhosen und Fundstücke dürfen grell sein, sie sollen auffallen. Muster sind
 | Lilita One | Sprechblasen, Menüs, Hinweise. Hat Groß- und Kleinbuchstaben, GROSS Geschriebenes fällt auf |
 | Bungee | Neon und Schilder in der Welt, Einblendungen („FISTUS HATTE EINE IDEE", Mischungen, Bossnamen) |
 | Courier Prime Bold | Amtsdeutsch: Punkte, Tafeln, Urkunde |
-| Pacifico | nur die Kitsch-Zeile der Messer-Szene und Albrechts Tattoo „Mutti" |
+| Pacifico | nur Albrechts Tattoo „Mutti" |
 
 Alle vier stehen unter der SIL Open Font License und enthalten Umlaute, ß, „ ", × und € (geprüft). Das Heul-Emoji aus A.17 fehlt ihnen, es ist ein eigenes kleines Bild aus `quellen/logo.py`.
 
@@ -3195,6 +3266,7 @@ Alle aus Blender-Skripten, Vorgaben in Kapitel 21.
 | `gast_01` bis `gast_24` | Gäste aus dem Baukasten nach der Tabelle „Gäste" in Kapitel 21 | `figuren.py` |
 | `menge_1` bis `menge_6` | Figuren ohne Skelett für die dichte Menge, je vier Netze: `grund`, `fistus`, `lachen`, `muede` | `figuren.py` |
 | `menge_pruegel_1` bis `_3` | Paare ohne Skelett für die große Prügelei, je vier Netze `haltung_1` bis `_4` | `figuren.py` |
+| `film_messer`, `film_messer_kopf`, `_koerper`, `_hand_griff`, `_hand_halten`, `_hand_zeigen`, `_hand_offen`, `_kram`, `_kulisse` | feine Modelle nur für die Messer-Szene (Kapitel 16) | `film_messer.py` |
 | `krawatte` | Kette aus 12 Gliedern mit Maul und Augen | `figuren.py` |
 | `kleidung` | alle Teile aus L-ASO-12, vier Unterhosen, Hose und Rock zum Hinwerfen, Regenschirm, Partyhütchen, Verband | `requisiten.py` |
 | `requisiten` | alles, was in eine Hand oder auf einen Tisch passt, Liste unten | `requisiten.py` |
@@ -3483,7 +3555,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-MESSER-05 | Sie kommt mitten in der großen Prügelei, danach sticht die Taste sofort | T | 8 |
 | L-MESSER-06 | Vier Fehlgriffe in fester Reihenfolge, je Tastendruck einer oder nach 2,5 s von selbst. Gesamtdauer 23–32 s | T | 8 |
 | L-MESSER-07 | Bis zum Ende kommen die Sätze aus A.7 mit den Chancen aus Kapitel 17, zärtlich und nie spöttisch. Anspielungen auf Blut höchstens alle 120 s | T, S | 8 |
-| L-MESSER-08 | Die Zeile steht wörtlich im Bild, von 4 bis 11 s nach dem Einsatz des Refrains. Niemand singt sie | T, B | 8 |
+| L-MESSER-08 | Kein Liedtext im Bild, kein Gesang und keine Stimme im Refrain. Jede Einstellung hat mindestens 2,5-mal so viele Dreiecke wie Fistus und Messer im Spiel. Augen, Lider und Mund des Messers bewegen sich, sein Blick geht zu Fistus | T, B | 8 |
 | L-MESSER-09 | Blondie spricht nur im Trip, in Rosa, mit den Sätzen aus Kapitel 22 | T | 10 |
 
 ### Substanzen, Wahnsinn, Blackout
@@ -3519,7 +3591,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 |---|---|---|---|
 | L-DARST-01 | Gespielt wird in Ich-Sicht. Bilder aus Spiegel, Szene, Menü und Schlussparty zeigen den ganzen Fistus | B, S | 12 |
 | L-DARST-02 | Der Test aus Kapitel 17 besteht für jede Zeile in jeder Pegelstufe. Bei 90 % bleibt der Witz verständlich | T, S | 4 |
-| L-DARST-03 | Zu jedem Sprecher gibt es Stimmdateien ohne verständliches Wort, außer Winges „Alleweil!". Alle Dateien der Tabellen „Stimmen" und „Geräusche" in Kapitel 20 sind mindestens in der genannten Zahl da. Der Grundton von `brabbeln` liegt im Mittel höchstens 15 % neben der Tabelle. Eine gleichnamige Datei im Ordner `stimme` wird stattdessen gespielt | T, S | 5 |
+| L-DARST-03 | Zu jedem Satz der Liste in `sprecher.gd` gibt es eine Aufnahme in der Stimme der Figur. Alle Dateien der Tabellen „Stimmen" und „Geräusche" in Kapitel 20 sind mindestens in der genannten Zahl da. Der Grundton von `brabbeln` liegt im Mittel höchstens 15 % neben der Tabelle. Eine gleichnamige Datei im Ordner `stimme` wird stattdessen gespielt | T, S | 5 |
 | L-DARST-04 | Der Selbstlauf steuert nur über erzeugte Tasten- und Mausereignisse und kommt durch. Jede Aktion aus Kapitel 7 hat eine Taste | T | 1 |
 | L-DARST-05 | `--bogen=anzeigen` zeigt alle 15 Zustände aus Kapitel 19, darin jede Anzeige an ihrem Platz. Ein Test stellt jeden Zustand in 1920 × 1080, 1920 × 1440 und 2560 × 1080 her: Außer beim Zielpunkt überdecken sich keine gleichzeitig sichtbaren Rechtecke, kein Text ragt heraus, in Szenen steht nur, was Kapitel 19 dort erlaubt | T, B | 12 |
 | L-DARST-06 | Jede genannte Aktion hat eine Taste und wirkt. Springen gibt es nicht | T | 11 |

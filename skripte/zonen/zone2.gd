@@ -20,6 +20,8 @@ var shake: Benutzbar
 var hocker: Zerstoerbar
 var zapfhahn: Benutzbar
 var bong: Benutzbar
+## Steht rauchend in der Chill-Ecke
+var raucher: Gast
 var bierpong: Benutzbar
 var pong_becher: Array[Node3D] = []
 var spieler: Array[Gast] = []
@@ -171,6 +173,7 @@ func _stelle_personal() -> void:
 	konstantin = Konstantin.neuer()
 	konstantin.hof = Vector3(22.4, 0, -3.6)
 	konstantin = _wenn_da(platz(9.8, 6.6, 9, 6), konstantin)
+	raucher = _wenn_da(platz(12.7, 10.3, 9, 8), Raucher.neuer())
 	broesel = Broesel.new()
 	broesel.position = Vector3(11, 0, -10)
 	broesel.rotation.y = PI
@@ -477,7 +480,7 @@ func _ablauf(delta: float) -> void:
 		if not pruegelei.laeuft and not broesel.kampf_laeuft:
 			var ansage := Texte.zufall("ingo.durchsage")
 			Ton.spiele("mikro_knackt")
-			Ton.mach_leiser(Sprechblasen.dauer_fuer(ansage))
+			Ton.mach_leiser(maxf(Sprechblasen.dauer_fuer(ansage), Ton.satzdauer(ingo, ansage) + 0.3))
 			Ereignisse.sprechblase.emit(ingo, ansage, 0.0)
 	_eingeladen -= delta
 	if bierpong.aktiv and _eingeladen <= 0.0 and fistus_nah(bierpong.global_position, 3.0) and not spieler.is_empty() and is_instance_valid(spieler[0]) and not spieler[0].liegt:

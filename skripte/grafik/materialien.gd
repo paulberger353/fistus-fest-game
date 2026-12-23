@@ -30,6 +30,11 @@ static func _bauen(name_: String) -> Material:
 	match name_:
 		"Flecken":
 			return _shader("res://shader/flecken.gdshader")
+		"Matt", "Lack", "Gebraucht":
+			# Marias Wagen und die Fahrt: ohne Glanz, „Gebraucht" dazu mit Flecken, Kratzern und Rissen
+			var u := _shader("res://shader/gebraucht.gdshader")
+			u.set_shader_parameter("dreck", {"Matt": 0.0, "Lack": 0.42, "Gebraucht": 0.80}[name_])
+			return u
 		"Leuchten":
 			return _shader("res://shader/leuchten.gdshader")
 		"Glas":

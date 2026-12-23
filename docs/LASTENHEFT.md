@@ -278,12 +278,12 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 |---|---|---|---|
 | L-MESSER-01 | Fistus trägt das Messer von Anfang an bei sich, bemerkt es aber erst ab einem gewissen Punkt. Danach kann er es dauerhaft benutzen | Muss | Kernidee |
 | L-MESSER-02 | Die Entdeckung ist eine eigene Szene mit Musik und wirkt wie ein wunderschöner, romantischer Moment. Der Gag ist der Gegensatz zum Messer | Muss | Kernidee |
-| L-MESSER-03 | Ablauf: Mitten im Kampf wird alles langsam und still. Fistus merkt, dass er etwas in der Tasche hat (L-MESSER-06). Die Kamera zeigt ihn von außen und fährt langsam auf sein verliebtes Gesicht zu, Schnitt auf das glitzernde Messer in weichem rosa Licht, wieder näher auf sein Gesicht. Die Menge verschwimmt. Genau wenn das Messer erscheint, setzt der Refrain der Ballade ein. Dann reißt die Musik mit einem Kratzen ab: harter Schnitt zurück ins Chaos | Muss | Kernidee |
-| L-MESSER-04 | Vorbild ist die Machart des Memes [„Bruce Wayne Zoom-In"](https://knowyourmeme.com/memes/lego-bruce-wayne-zoom-in): Zoom auf ein schlagartig verliebtes Gesicht zu einer 80er-Powerballade. Das Meme soll klar erkennbar sein. Übernommen wird nur die Idee. Die Ballade ist eine eigene Komposition mit großem Synthesizer, hallendem Schlagzeug und dramatischem Refrain. Keine geschützten Songs, Melodien, Liedtexte, Filmbilder oder Figuren, auch nicht leicht abgewandelt. Einzige Ausnahme ist die Parodie-Zeile aus L-MESSER-08 | Muss | Kernidee |
+| L-MESSER-03 | Ablauf: Mitten im Kampf wird alles langsam und still. Fistus merkt, dass er etwas in der Tasche hat (L-MESSER-06). Die Kamera zeigt ihn von außen und fährt langsam auf sein verliebtes Gesicht zu, Schnitt auf das alte, fleckige Messer in warmem, trübem Kneipenlicht, wieder näher auf sein Gesicht. Die Menge verschwimmt. Genau wenn das Messer erscheint, setzt der Refrain der Ballade ein. Dann reißt die Musik mit einem Kratzen ab: harter Schnitt zurück ins Chaos | Muss | Kernidee |
+| L-MESSER-04 | Vorbild ist die Machart des Memes [„Bruce Wayne Zoom-In"](https://knowyourmeme.com/memes/lego-bruce-wayne-zoom-in): Zoom auf ein schlagartig verliebtes Gesicht zu einer 80er-Powerballade. Das Meme soll klar erkennbar sein. Übernommen wird nur die Idee. Die Ballade ist eine eigene Komposition mit großem Synthesizer, hallendem Schlagzeug und dramatischem Refrain. Keine geschützten Songs, Melodien, Liedtexte, Filmbilder oder Figuren, auch nicht leicht abgewandelt. | Muss | Kernidee |
 | L-MESSER-05 | Die Szene kommt im Club, mitten in einer Prügelei auf der vollen Tanzfläche und vor dem Security-Chef. Danach ist das Messer sofort nutzbar, schon im Rest der Prügelei | Muss | Ergänzung |
 | L-MESSER-06 | Der Spieler greift in der Szene selbst per Taste in die Tasche. Fistus zieht erst Schrott heraus: Pfandbon, benutztes Taschentuch, abgelaufenes Kondom, halbe Frikadelle. Dabei ist nur leise ein Synthesizer zu hören. Erst beim letzten Griff kommt das Messer, und genau dann setzt der Refrain voll ein. Fistus' Sätze aus A.7 laufen als Textblasen über dem Refrain. Dauer etwa 30 Sekunden | Muss | Ergänzung |
 | L-MESSER-07 | Fistus nennt das Messer „Blondie" und behandelt es bis zum Ende wie seine große Liebe. Ist es blutig, kommen selten dezente Anspielungen (A.7) | Muss | Kernidee |
-| L-MESSER-08 | Im Refrain steht in kitschiger Schrift eine eigene Parodie-Zeile im Bild: „Oh, I just found you in my pants tonight!" Sie spielt bewusst auf das Vorbild des Memes an, wird aber nicht gesungen, und die Melodie bleibt eigen | Muss | Ergänzung |
+| L-MESSER-08 | Im Refrain spielt nur die Melodie: kein Gesang, kein Gebrabbel, kein Liedtext im Bild. Die Szene ist ein Film und zwei- bis dreimal so detailreich wie das Spiel. Sie wirkt rustikal: matt, derb und schmutzig, nichts glänzt wie Plastik. Das Messer hat darin zeitweise Augen und einen Mund, beide bewegen sich, und es schaut Fistus an. Es bleibt dabei stumm | Muss | Ergänzung |
 | L-MESSER-09 | Das Messer spricht nur ein einziges Mal, auf dem Trip in Phase 3 des Endkampfs (L-BOSS-08), in rosa Textblasen. Ausgerechnet das Messer ist dabei völlig vernünftig, und die Krawatte rastet darüber aus | Muss | Ergänzung |
 
 ## 6. Substanzen und Wahnsinn
@@ -357,7 +357,7 @@ Bunte Pillen wirken jedes Mal rein zufällig: Superkraft, riesige Fäuste, Monds
 |---|---|---|---|
 | L-DARST-01 | First Person. Fistus ist in Spiegeln, Zwischenszenen, im Menü und auf der Schlussparty zu sehen | Muss | Kernidee |
 | L-DARST-02 | Sprache Deutsch, kein Dialekt. Mit steigendem Pegel wird sie verwaschener, ab und zu mit Einwürfen wie \*rülps\* oder \*würg\*. Der Witz bleibt immer verständlich. Nur die Antworten bei der Türprüfung werden bei hohem Pegel fast unlesbar | Muss | Kernidee |
-| L-DARST-03 | Sprüche als Textblasen, dazu Grunzen, Lallen und unverständliches Gebrabbel in der Stimme der Figur. Keine Sprachausgabe, nur Winges „Alleweil!" ist zu verstehen. Die Stimmgeräusche werden zuerst per Programm erzeugt, jede Datei lässt sich später ohne weitere Änderung durch eine Aufnahme ersetzen | Muss | Kernidee |
+| L-DARST-03 | Sprüche als Textblasen und verständlich gesprochen, jede Figur mit eigener Stimme: Männer natürlich tief, Frauen höher, die Türsteher tief, Spitzer tief, grummelig und rau. Dazu Grunzen, Stöhnen und Rülpsen. Fehlt zu einem Satz die Aufnahme, brabbelt die Figur. Alle Stimmen sind per Programm erzeugt und frei erfunden, jede Datei lässt sich ohne weitere Änderung ersetzen | Muss | Kernidee |
 | L-DARST-04 | Steuerung mit Maus und Tastatur | Muss | Ergänzung |
 | L-DARST-05 | Anzeigen: unten in der Mitte ein kleines Porträt von Fistus, das blutet, schielt und mit dem Wahnsinn verfällt. Links seine Leber als Lebensanzeige, sie wird immer schwärzer. Rechts ein Bierglas, das sich mit dem Pegel füllt und bei Blackout-Gefahr überschäumt. Für den Wahnsinn gibt es keine Leiste, man sieht ihn am Gesicht. Dazu kommen eine volle Blase bei Pinkeldrang und Dampf aus den Ohren des Porträts als Wut-Anzeige. Punkte und Kombi stehen oben rechts. Bei Bossen kommt oben in der Mitte eine Lebensleiste mit Namen dazu | Muss | Ergänzung |
 | L-DARST-06 | Aktionen des Spielers: gehen, rennen, schlagen, treten, ausweichen, zustechen, packen, Raserei auslösen, nehmen und benutzen (auch klauen, ausziehen, durchsuchen), konsumieren, werfen, pinkeln, beleidigen, schnorren, nach dem Lied fragen, Zigarette oder Joint wegschnippen, Finger in den Hals, tanzen (nur auf der Schlussparty). Springen gibt es nicht, bei Mondschwerkraft werden seine Schritte zu hohen Hüpfern | Muss | Ergänzung |
@@ -416,6 +416,7 @@ Vorlagen: [Bild 1](referenz/bild1_rot.png) (zugleich Titelbild des Spiels, für 
 | Spitzer | alter Mann um die 70, weiße Haare mit Geheimratsecken und kahler Stelle am Hinterkopf, kariertes Hemd, Hosenträger, braune Hose, Geschirrtuch über der Schulter |
 | Winge | Schnauzbart, rote Nase, Papiermütze, fleckige Schürze über gestreiftem Hemd |
 | Maurice | unauffälliges T-Shirt und Jeans, Hut mit Tarnmuster, komischer Blick, sehr komischer Gang |
+| Der Dauerraucher (Name offen) | dunkelhäutig, Strickmütze und Shirt in Rot, Gold, Grün und Schwarz, verfilzte Zöpfe, feuerrote, geschwollene Augen, Joint in der Hand |
 | Holger | klein, Headset, Klemmbrett, Weste mit vielen Taschen, beide Arme voller Bändchen |
 | Till | weißer Anzug, zwei verschiedene Socken, keine Schuhe |
 | Knutschendes Pärchen | gleiche T-Shirts mit Pfeilen aufeinander |
@@ -429,6 +430,7 @@ Vorlagen: [Bild 1](referenz/bild1_rot.png) (zugleich Titelbild des Spiels, für 
 Sie geben nur Punkte, zählen nicht als „verschiedene Schandtaten" und werden im Spiel nirgends erklärt:
 
 - **Maurice** taucht ab 60 % Pegel im Club auf und geht mit einem unmöglichen Gang um die Tanzfläche. Sein Name erscheint erst, wenn man ihn ansieht. Der erste Treffer und ein K. o. oder Tod geben Punkte, und die Musik wird kurz lauter.
+- **Der Dauerraucher** steht in der Chill-Ecke neben der Bong, raucht ohne Pause und bleibt dabei freundlich und entspannt. Seinen Joint kann man ihm abnehmen, dann hat er nichts mehr zu ziehen.
 - **Das „'s" abwerfen:** Eine Flasche an das lose Stück vom Clubschild, und es scheppert herunter.
 - **Stillstehen:** Wer 8 s reglos auf der Tanzfläche steht, den starren alle an.
 - **Punktlandung:** Landet der Pegel mit dem letzten Schluck genau auf 100 %, gibt es Konfetti.
@@ -477,7 +479,7 @@ Sie geben nur Punkte, zählen nicht als „verschiedene Schandtaten" und werden 
 ## 11. Nicht in Version 1 (L-ALLG-05)
 
 - Mehrspieler
-- Sprachausgabe
+- Sprachausgabe in anderen Sprachen als Deutsch
 - Dialekt
 - Inventar
 - Controller-Unterstützung
@@ -692,7 +694,6 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 - Fistus: „Du warst ... die ganze Zeit da?"
 - Fistus: „So glänzend. So spitz. So ... mein Typ."
 - Fistus: „Ich nenn dich Blondie."
-- Refrain im Bild: „Oh, I just found you in my pants tonight!"
 
 **Danach**
 - „Blondie, zeig dem Herrn mal, was du kannst."

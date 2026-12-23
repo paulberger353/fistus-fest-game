@@ -250,9 +250,6 @@ So glänzend. So spitz. So ... mein Typ.
 [messer.augen]
 Ich nenn dich Blondie.
 
-[messer.refrain]
-Oh, I just found you in my pants tonight!
-
 [fistus.blondie]
 Blondie, zeig dem Herrn mal, was du kannst.
 
@@ -1256,6 +1253,12 @@ Ansprechen
 
 [wort.anstellen]
 Anstellen
+
+[wort.einsteigen]
+Einsteigen
+
+[maria.name]
+Maria
 
 [wort.zustecken]
 Zustecken

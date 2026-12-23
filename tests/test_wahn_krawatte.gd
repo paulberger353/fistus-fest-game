@@ -173,5 +173,14 @@ func test_blase() -> void:
 	var ganz: Rect2 = a.anzeige.blasen.get_viewport_rect()
 	lauf.pruefe(b.visible and ganz.encloses(b.get_rect()), "Blase %s liegt im Bild %s" % [b.get_rect(), ganz])
 	lauf.pruefe(absf(b.get_rect().get_center().x - ganz.get_center().x) < 2.0, "Sie steht in der Mitte")
+	var unten := b.get_rect().end.y
+	# Vor einem Gast stehen Tasten neben dem Zielpunkt, dann weicht sie nach unten aus
+	var g := Gast.neu("meckerer")
+	g.steht_fest = true
+	g.position = Spiel.fistus.position + Spiel.fistus.vorn() * 1.4
+	a.add_child(g)
+	await Arena.warte(lauf, 0.4)
+	lauf.pruefe(a.anzeige.hilfen.ziel_sichtbar(), "Tasten neben dem Zielpunkt")
+	lauf.pruefe(b.get_rect().end.y > unten + 100.0, "Die Blase weicht aus: %.0f statt %.0f" % [b.get_rect().end.y, unten])
 	lauf.pruefe((b.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.is_equal_approx(Flaechen.ROT), "Sie ist rot")
 	await Arena.weg(a, lauf)

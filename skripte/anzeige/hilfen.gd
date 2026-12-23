@@ -13,6 +13,7 @@ const GELERNT := ["packen", "raserei"]
 
 var _punkt: Zielpunkt
 var _ziel: Tastenliste
+var _hat_ziel := false
 var _hand: Tastenliste
 var _uebersicht: Tastenliste
 var _aufgabe: PanelContainer
@@ -86,7 +87,13 @@ func _zeige_ziel(f: Fistus, z: Node3D, gegner: Kaempfer) -> void:
 		if Spiel.kann("packen") and not f.angriffe.gepackter:
 			zeilen.append([[_taste("packen")], Texte.text("steuerung.packen"), Flaechen.HELL])
 	_ziel.zeige(zeilen)
+	_hat_ziel = not zeilen.is_empty()
 	_ziel.position = (size / 2.0 + Vector2(58, -_ziel.size.y / 2.0 + 30)).round()
+
+
+## Stehen gerade Tasten neben dem Zielpunkt?
+func ziel_sichtbar() -> bool:
+	return _ziel.is_visible_in_tree() and _hat_ziel
 
 
 func _zeige_hand(f: Fistus, frei: bool) -> void:

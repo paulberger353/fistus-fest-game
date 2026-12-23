@@ -6,7 +6,7 @@ const MISCHUNGEN := ["rakete", "ruelpsbombe", "stammtisch", "wackelkontakt"]
 
 ## Zone, in der eine Szene von Fistus spielt, 0 für unbekannte Namen
 static func zone_fuer(szene: String) -> int:
-	if szene in ["kotzen", "filmriss"]:
+	if szene in ["kotzen", "filmriss", "maria"]:
 		return 1
 	for z: int in Aufwachort.ORTE:
 		if szene.trim_prefix("filmriss_") in Aufwachort.ORTE[z]:
@@ -18,6 +18,8 @@ static func starte_szene(szene: String) -> void:
 	Spiel.fistus.gehalten = false
 	if szene == "kotzen":
 		Spiel.fistus.rausch.beginne_kotzen(false)
+	elif szene == "maria":
+		Mariafahrt.new().starte(Spiel.zone)
 	elif szene.begins_with("filmriss"):
 		var f := Filmriss.new()
 		f.ort = szene.trim_prefix("filmriss").trim_prefix("_")

@@ -162,7 +162,7 @@ func _beobachte() -> void:
 		hinweis("wut", true)
 	if darf("getraenk"):
 		for g: Kaempfer in get_tree().get_nodes_in_group("figuren"):
-			if g.sache and not g.liegt and g.abstand(f) < 3.0:
+			if g.sache and g.sache.ist_getraenk() and not g.liegt and g.abstand(f) < 3.0:
 				hinweis("getraenk")
 				break
 	if Input.is_action_just_pressed("rennen"):

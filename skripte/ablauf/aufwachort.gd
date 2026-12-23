@@ -45,7 +45,8 @@ static func brennt(z: Zone, ort_: String) -> bool:
 
 static func lage(ort_: String) -> Vector3:
 	return {"dixi": Vector3(-17.5, 0, 5.2), "lastenrad": Vector3(-4, 0, 0.6), "discokugel": Vector3(0, 5.4, -3), "sofa": Vector3(13.6, 0, 8.4),
-		"plattenkoffer": Vector3(12.0, 0, 3.4), "portraet": Vector3(14, 1.7, 7.3), "basstrommel": Vector3(-5, 1, -18), "vorhang": Vector3(2.2, 4.6, -18.6)}[ort_]
+		"plattenkoffer": Vector3(12.0, 0, 3.4), "portraet": Vector3(14, 1.7, 7.3), "basstrommel": Vector3(-5, 1, -18), "vorhang": Vector3(2.2, 4.6, -18.6),
+		"muelleimer_vorplatz": Vector3(1.0, 0, -5.4), "muelleimer_imbiss": Vector3(15.4, 0, -3.4)}[ort_]
 
 
 static func neu(ort_: String, z: Zone) -> Aufwachort:
@@ -120,6 +121,31 @@ func _lastenrad(m: Vector3) -> void:
 		add_child(wer)
 		wer.position = m + Vector3(-0.7, 0, 0.6)
 	Ereignisse.sprechblase.emit(wer, Texte.text("malte.lastenrad"), 6.0)
+
+
+## Nach der Fahrt mit Maria sitzt er an den Mülleimer gelehnt. Steht nicht in ORTE, der Filmriss führt nie hierher.
+func _muelleimer(m: Vector3) -> void:
+	_figur("boden_sitzen")
+	_halter.position = m + Vector3(0.03, 0, 0.46)
+	_halter.rotation = Vector3(deg_to_rad(7), deg_to_rad(188), 0)
+	for s: Array in [["flasche_gruen", Vector3(0.62, 0.04, 0.75), 60.0], ["pizza", Vector3(-0.55, 0.02, 0.62), 0.0]]:
+		var n := Sache.hole_netz(s[0])
+		n.position = m + s[1]
+		if s[0] == "flasche_gruen":
+			n.rotation_degrees = Vector3(90, s[2], 0)
+		add_child(n)
+	boden = m + Vector3(0.1, 0.02, 1.3)
+	blick = PI
+	_auge(m + Vector3(1.5, 1.45, 3.0), m + Vector3(0, 0.55, 0.3))
+	_innen = Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.BACK, deg_to_rad(20)), m + Vector3(0.03, 0.86, 0.62))
+
+
+func _muelleimer_vorplatz(m: Vector3) -> void:
+	_muelleimer(m)
+
+
+func _muelleimer_imbiss(m: Vector3) -> void:
+	_muelleimer(m)
 
 
 func _discokugel(m: Vector3) -> void:

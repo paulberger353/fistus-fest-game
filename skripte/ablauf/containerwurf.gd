@@ -27,7 +27,7 @@ func _schritt(_delta: float) -> void:
 	if n != _nummer:
 		_nummer = n
 		_text.text = "%s: %s" % [_teile[n].wer, _teile[n].text]
-		Ton.stimme(Spiel.zone.sprecher.get(_teile[n].wer), "brabbeln")
+		Ton.rede(Spiel.zone.sprecher.get(_teile[n].wer), _teile[n].text)
 		if n == 1:
 			Ton.spiele("container_deckel")
 	if zeit >= dauer:

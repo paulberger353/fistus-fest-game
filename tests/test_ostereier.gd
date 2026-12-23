@@ -139,3 +139,30 @@ func test_winge() -> void:
 	Ereignisse.sprechblase.disconnect(hoere)
 	lauf.pruefe(not saetze.is_empty() and saetze.all(func(t: String) -> bool: return t in Texte.alle("winge")), "In der Nähe ruft er: %s" % [saetze])
 	await _weg(z)
+
+
+func test_dauerraucher() -> void:
+	var z := await _neu(2)
+	var r := z.raucher as Raucher
+	lauf.pruefe(r != null and r.kennung == "raucher", "Er steht im Club")
+	lauf.pruefe(Sprecher.fuer(r) == "raucher", "Er hat eine eigene Stimme")
+	lauf.pruefe(r.raucht(), "Er hält einen Joint")
+	var ort := r.global_position
+	var qualm := false
+	for i in 90:
+		await Arena.warte(lauf, 0.1)
+		qualm = qualm or r._qualm.emitting
+		if qualm:
+			break
+	lauf.pruefe(qualm, "Er zieht und bläst Rauch aus")
+	lauf.pruefe(r.global_position.distance_to(ort) < 0.5, "Er bleibt an seinem Platz")
+	lauf.pruefe(not r.kaempft, "Er kämpft nicht")
+	r.sache = null
+	r._bis_zum_zug = 0.1
+	r._qualm.emitting = false
+	await Arena.warte(lauf, 2.5)
+	lauf.pruefe(not r._qualm.emitting, "Ohne Joint kein Rauch")
+	r.nimm_treffer(Treffer.neu(Spiel.fistus, "schwer", 500.0))
+	await Arena.warte(lauf, 0.3)
+	lauf.pruefe(r.liegt, "Er lässt sich umhauen wie jeder Gast")
+	await _weg(z)

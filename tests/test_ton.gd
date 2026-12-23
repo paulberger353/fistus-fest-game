@@ -6,7 +6,7 @@ const STIMMEN := 353
 const SCHLEIFEN := {
 	"kabeltrommel_rollt": 2.0, "zapfhahn": 2.0, "schaum_laeuft": 2.0, "pinkeln_boden": 2.0, "pinkeln_metall": 2.0,
 	"pinkeln_wasser": 2.0, "pinkeln_figur": 2.0, "wut_kessel": 1.0, "box_knistert": 2.0, "feuer_lodert": 3.0,
-	"feuerloescher": 2.0, "neon_brummt": 2.0, "umgebung_vorplatz": 20.0, "umgebung_club": 20.0,
+	"feuerloescher": 2.0, "neon_brummt": 2.0, "motor_innen": 4.0, "umgebung_vorplatz": 20.0, "umgebung_club": 20.0,
 	"umgebung_klo": 20.0, "umgebung_backstage": 20.0, "stimme/menge_pruegelei_1": 10.0, "stimme/menge_gemurmel_1": 10.0,
 }
 

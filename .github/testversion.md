@@ -8,6 +8,8 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
 
+**Neu in 0.1.7:** Alle Figuren sprechen ihre Sätze jetzt verständlich, jede mit eigener Stimme. Geräusche sind weicher, nichts pfeift mehr schrill. Auf dem Vorplatz wartet Maria in einem weißen Auto, einmal je Anlauf darfst du einsteigen, der Rausch zeigt sich im Bild. Die Messer-Szene ist ein richtiger Film geworden, matt und rustikal. Im Club steht ein neuer Dauerraucher.
+
 **Neu in 0.1.6:** Bong, Zapfhahn und Shake lassen sich von unten bis oben anvisieren. Die Bong ist nach einem Zug 60 Sekunden leer.
 
 **Neu in 0.1.5:** Im Club kommt nach einer umgehauenen Security-Gruppe 20 Sekunden lang keine neue. Oben links steht, was bis zum Kampf gegen Albrecht noch fehlt: fünf verschiedene Schandtaten und genug Wahnsinn, dann die große Prügelei auf der Tanzfläche, dann er. Die Schandtaten bleiben auch nach einer Niederlage gezählt.
@@ -29,6 +31,6 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 5. Benimm dich im Club daneben, bis zwei dich packen: Landest du im Klo, und gelingt das Losreißen?
 6. Bier, Schnaps, Cannabis, Kokain, Pilze und Pillen: Ist jede Wirkung klar zu sehen und zu hören? Ist das Lallen bei 90 % noch lustig?
 7. Werd wahnsinnig: Sind die Erscheinungen unheimlich bis albern? Nervt die Krawatte, oder ist sie witzig? Wird Fistus mit jeder Stufe wilder, bleibt das Blut comichaft?
-8. Stimmen, Geräusche und Musik: Klingen sie gut? Ist der Techno draußen dumpf und drinnen laut?
+8. Stimmen, Geräusche und Musik: Passt jede Stimme zur Figur, ist jeder Satz zu verstehen, ist noch etwas zu schrill? Ist der Techno draußen dumpf und drinnen laut?
 9. Prügelei, Messer-Szene, Albrecht, Backstage, Detlef: Schaffbar und bis zur Endabrechnung spielbar? Bitte die Minuten je Zone notieren.
-10. Extras: Mit über 60 % Pegel im Club nach Maurice suchen, eine Flasche an das lose „'s" werfen, 8 Sekunden reglos auf der Tanzfläche stehen, genau 100 % Pegel treffen.
+10. Extras: Bei Maria einsteigen (Rausch gut zu erkennen, läuft der Film flüssig?). Mit über 60 % Pegel im Club nach Maurice suchen, eine Flasche an das lose „'s" werfen, 8 Sekunden reglos auf der Tanzfläche stehen, genau 100 % Pegel treffen.

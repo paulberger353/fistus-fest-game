@@ -7,6 +7,9 @@ const HOECHSTENS := 3
 var _fremde: Array[Dictionary] = []
 var _eigene: PanelContainer
 var _eigene_rest := 0.0
+## Neben dem Zielpunkt stehen Tasten, die Blase der Krawatte weicht nach unten aus
+var tasten_da := false
+
 var _krawatte: PanelContainer
 var _krawatte_rest := 0.0
 ## Noch folgende Teile laufender Gespräche: rest, wer, text, dauer
@@ -38,24 +41,27 @@ func _bei_blase(wer: Node3D, text: String, dauer: float) -> void:
 			sprecher = Spiel.zone.sprecher.get(teil.wer, wer)
 			if teil.wer == "Fistus":
 				sprecher = Spiel.fistus
-		var d := dauer if dauer > 0.0 else dauer_fuer(teil.text)
+		# Die Blase bleibt, bis der Satz zu Ende gesprochen ist
+		var gesprochen: float = Ton.satzdauer(sprecher, teil.text)
+		var d := maxf(dauer if dauer > 0.0 else dauer_fuer(teil.text), gesprochen + 0.3)
 		if wartet <= 0.0:
 			_zeige(sprecher, teil.text, d)
 		else:
 			_spaeter.append({"rest": wartet, "wer": sprecher, "text": teil.text, "dauer": d})
-		wartet += d * 0.85
+		wartet += maxf(d * 0.85, gesprochen + 0.1)
 
 
 func _zeige(wer: Node3D, text: String, dauer: float) -> void:
 	if not is_instance_valid(wer):
 		return
+	var satz := text
 	if wer is Fistus:
 		# Die Antworten bei der Türprüfung haben eine eigene Regel
 		if not wer.in_pruefung:
 			text = Lallen.lalle(text, Spiel.koerper.pegel)
 		Flaechen.fuelle(_eigene, text, 520)
 		_eigene_rest = dauer
-		Ton.rede(wer, text, dauer)
+		Ton.rede(wer, text, dauer, satz)
 		return
 	for b in _fremde:
 		if b.wer == wer:
@@ -111,7 +117,7 @@ func _process(delta: float) -> void:
 	_eigene.position = Vector2(size.x / 2.0 - 710.0 + (520.0 - _eigene.size.x), size.y - 225.0 - _eigene.size.y)
 	_krawatte_rest -= delta
 	_krawatte.visible = _krawatte_rest > 0.0
-	var tief := 310.0 if Spiel.kampf.laeuft() else 440.0
+	var tief := 310.0 if Spiel.kampf.laeuft() or tasten_da else 440.0
 	_krawatte.position = Vector2((size.x - _krawatte.size.x) / 2.0, size.y - tief - _krawatte.size.y)
 	var rand := [0, 0]
 	for b in _fremde:

@@ -19,6 +19,7 @@ var bier: Benutzbar
 var anstellen: Benutzbar
 var pruefung: Pruefung
 var kofferraum: Vorrat
+var maria_auto: MariaAuto
 var erwischt_zahl := 0
 
 var _tafel := 0
@@ -124,6 +125,8 @@ func _baue_vorplatz() -> void:
 	blech.position = Vector3(9, 0.9, 4.4)
 	add_child(blech)
 	_auto(Vector3(9.4, 0, 12.2), "auto_taxi", 90.0)
+	maria_auto = MariaAuto.neu(self, Vector3(1.0, 0, 5.8), 155.0)
+	add_child(maria_auto)
 	bau.tafel(Texte.alle("schild.parkplatz")[1], Vector3(12, 1.7, 15.82), 180, 0.2, Color("#f3efe9"), Color("#2a4a7a"), "blech", 4.4)
 	kofferraum = Vorrat.neu("kofferraum", Vector3(9, 0.8, 4.35))
 	kofferraum.immer_bier = true

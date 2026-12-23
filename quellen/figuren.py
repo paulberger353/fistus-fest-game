@@ -619,6 +619,7 @@ def stoff(b, art):
         'fest_rippen': lambda z, w, i, j: ton(b.p['fest'], 1.0 if j % 2 else .80),
         'karo_fest': lambda z, w, i, j: farbe(b.p['karo'][(i % 2) + (j % 2)]),
         'laengs_fest': lambda z, w, i, j: farbe(b.p['karo'][j % 2]),
+        'reifen': lambda z, w, i, j: farbe(b.p['karo'][i % len(b.p['karo'])]),
     }[art]
 
 
@@ -918,7 +919,7 @@ def gastkopf(b):
         blick = je('blick', (0, .001) if art != 'meckerer' else (v * .002, -.006))
         if 'iris' in ges:
             b.kugel((v * .048 + blick[0], ay - ar * .74, zz + blick[1]), ar * .56, ges['iris'], g, 8, 4, skal=(1, .5, 1))
-        b.kugel((v * .048, ay, zz), ar, '#f1ebe0', g, 8, 5)
+        b.kugel((v * .048, ay, zz), ar, ges.get('augapfel', '#f1ebe0'), g, 8, 5)
         b.kugel((v * .048 + blick[0], ay - ar * .84, zz + blick[1]), ar * (.34 if art == 'aengstlich' else .42), '#141014', g, 6, 4, skal=(1, .6, 1))
         zu = je('lid', {'meckerer': .02, 'schlaeger': .42, 'aengstlich': .80}[art])
         b.loft([((v * .048, ay + .001, zz + ar * zu), ar * 1.14, ar * 1.12, g), ((v * .048, ay + .002, zz + ar * (zu + .55)), ar * (1.0 - zu * .3), ar * (.98 - zu * .3), g), ((v * .048, ay + .006, zz + ar * 1.18), ar * .45, ar * .4, g)], lid, n=8)
@@ -1458,6 +1459,33 @@ def maurice_kopf(b, vorn, ar):
             b.kasten((v * .124, .012 + d, 1.872), (.012, .010, .010), '#1c1c18', g)
 
 
+def raucher_extra(b):
+    # Holzperlenkette
+    for i in range(-5, 6):
+        z, w = 1.405 - .075 * math.cos(math.radians(i * 16)), i * 7.5
+        b.punkt(z, w, .012, farbe(REGGAE[i % 3]), 6, .018)
+
+
+def raucher_kopf(b, vorn, ar):
+    """Dicke Strickmütze in Ringen, darunter verfilzte Zöpfe. Lider und Tränensäcke sind geschwollen."""
+    g = 'Head'
+    random.seed(4)
+    ringe = [(1.800, .119, .122, .010), (1.826, .126, .130, .014), (1.856, .138, .144, .024), (1.890, .142, .150, .036), (1.924, .130, .140, .048), (1.952, .100, .110, .056), (1.970, .050, .056, .060)]
+    for i in range(len(ringe) - 1):
+        (z0, x0, y0, m0), (z1, x1, y1, m1) = ringe[i], ringe[i + 1]
+        b.loft([((0, m0, z0), x0, y0, g), ((0, m1, z1), x1, y1, g)], ('#17171d', *REGGAE, '#17171d', REGGAE[0])[i], n=12)
+    for w in (*range(62, 180, 17), *range(-62, -180, -17)):
+        a = math.radians(w)
+        x, y, l = math.sin(a) * .114, .012 - math.cos(a) * .114, random.uniform(.24, .36)
+        d = random.uniform(.013, .017)
+        fuss = {g: .5, 'UpperChest': .5}
+        b.loft([((x, y, 1.812), d, d, g), ((x * 1.16, y * 1.14 + .004, 1.70), d * 1.1, d * 1.1, g), ((x * 1.22, y * 1.24 + .008, 1.815 - l * .72), d, d, fuss), ((x * 1.20, y * 1.26 + .008, 1.815 - l), d * .6, d * .6, fuss)], ton('#2a1a12', random.uniform(.8, 1.5)), n=5)
+    for v in (1, -1):
+        r = farbe('#7a2620')
+        b.loft([((v * .049, vorn - .004, 1.716), .022, .010, g, .4), ((v * .049, vorn - .010, 1.727), .031, .017, g, .4), ((v * .049, vorn - .002, 1.737), .028, .012, g, .4)], r, n=8)
+        b.loft([((v * .049, vorn - .010, 1.763), .031, .018, g, .4), ((v * .049, vorn - .008, 1.775), .032, .020, g, .4), ((v * .049, vorn + .004, 1.787), .024, .012, g, .4)], r, n=8)
+
+
 def winge_extra(b):
     weiss = farbe('#ded6c4')
     def g(q, z):
@@ -1645,8 +1673,12 @@ def N(name, wer, bau, haut, frisur, haar, oberteil, aermel, hose, **k):
     return dict(dict(nr=2, art='meckerer'), name=name, wer=wer, bau=bau, haut=haut, frisur=frisur, haar=haar, oberteil=oberteil, aermel=aermel, hose=hose, **k)
 
 
+REGGAE = ('#c8281e', '#e8b020', '#2f8a3a')
+
 # Farben sind fest, nichts hat Alpha 0
 NAMEN = (
+    N('raucher', 'm', 'dünn', '#2c1b14', 'glatze', '#1c120d', 'shirt', 'kurz', '#4f5a35', fest='#2f8a3a', muster='reifen', karo=(*REGGAE, '#1c1c1f'), ausschnitt='rund', locker=True, aermelweite=1.2, beinweite=1.2,
+      extra=raucher_extra, kopf_extra=raucher_kopf, bart='kinn', bartfarbe='#1c120d', braue='#120b08', nase=1.15, schuh='#8a6a42', gesicht=dict(auge={1: 1.22, -1: 1.22}, augapfel='#e8180c', lid={1: .30, -1: .22}, blick={1: (0, -.002), -1: (0, -.002)}, braue_w={1: -8, -1: -8}, braue_z={1: .022, -1: .022}, mund='laecheln')),
     N('spitzer', 'm', 'normal', '#dca488', 'alt', '#e4e0d8', 'hemd', 'hoch', '#5a4028', fest='#7a3a28', muster='karo_fest', karo=('#8f4630', '#6a3a26', '#3e2418'), aermelstreifen=('#8f4630', '#5a3022'),
       bauch=.52, buckel=.050, kragen='#8f4630', knopfleiste=True, guertel='#4a3420', nase=1.3, ohren=1.25, kopf_extra=spitzer_kopf, extra=spitzer_extra, brauenhoehe=.020, schuh='#3a2a20', gesicht=dict(lid={1: .15, -1: .15})),
     N('greta', 'f', 'normal', '#f0c4a4', 'zoepfe', '#e2c678', 'shirt', 'kurz', '#2f5f9a', fest='#e0b030', muster='fest', saum=.94, ausschnitt='rund', extra=greta_extra, kopf_extra=greta_kopf, schuh='#6b4a2e', braue='#c09a50', guertel='#24497a',

@@ -48,6 +48,8 @@ func _enter_tree() -> void:
 		AudioServer.add_bus_effect(bus, v)
 	musikfilter(0.0)
 	blechern(false)
+	for n: String in ["Geraeusche", "Umgebung", "Stimmen"]:
+		_daempfe_hoehen(n)
 	_baue_stimmbus("Mikrofon", 300.0, 3400.0, 0.25)
 	_baue_stimmbus("Megafon", 600.0, 2800.0, 0.55)
 	_verzeichne("res://ton/")
@@ -66,6 +68,20 @@ func _ready() -> void:
 		s.bus = "Musik"
 		add_child(s)
 		_spieler.append(s)
+
+
+## Nimmt schrillen Tönen die Spitze: Höhen leiser, darüber ganz weg
+func _daempfe_hoehen(name_: String) -> void:
+	var bus := AudioServer.get_bus_index(name_)
+	if AudioServer.get_bus_effect_count(bus) > 0:
+		return
+	var h := AudioEffectHighShelfFilter.new()
+	h.cutoff_hz = Werte.zahl("ton", "hoehen.ab_stimme" if name_ == "Stimmen" else "hoehen.ab")
+	h.gain = Werte.zahl("ton", "hoehen.staerke")
+	AudioServer.add_bus_effect(bus, h)
+	var t := AudioEffectLowPassFilter.new()
+	t.cutoff_hz = Werte.zahl("ton", "hoehen.ende")
+	AudioServer.add_bus_effect(bus, t)
 
 
 ## Ein Bus für verstärkte Stimmen: nur die Mitten, dazu Verzerrung
@@ -210,7 +226,10 @@ func redet(wer: Node) -> bool:
 func stimme(wer: Node, was: String) -> void:
 	var name_ := "%s_%s" % [stimme_von(wer), was]
 	if not _fassungen.has(name_):
-		return
+		# Der Dauerraucher hat keine eigenen Laute
+		name_ = "mann_tief_" + was
+		if stimme_von(wer) != "raucher" or not _fassungen.has(name_):
+			return
 	# Wer schreit, brabbelt nicht zugleich weiter
 	if _reden.has(wer):
 		_schweige(wer)
@@ -237,8 +256,13 @@ func _mund(wer: Node) -> Variant:
 	return wer.kopf() if wer.has_method("kopf") else wer.global_position + Vector3.UP * 1.6
 
 
-## Gebrabbel zu einer Sprechblase, so lang wie der Satz. Zeichen wie *rülps* lösen das passende Geräusch aus.
-func rede(wer: Node, text: String, dauer := 0.0) -> void:
+## Spricht den Satz einer Sprechblase. satz ist der Text ohne Lallen, nach ihm richtet sich die Aufnahme.
+## Ohne Aufnahme gibt es Gebrabbel, so lang wie der Satz. Zeichen wie *rülps* lösen das passende Geräusch aus.
+func rede(wer: Node, text: String, dauer := 0.0, satz := "") -> void:
+	var aufnahme := Sprecher.aufnahme(wer, satz if not satz.is_empty() else text)
+	if aufnahme:
+		_sprich(wer, aufnahme, text)
+		return
 	for z: Array in [["*rülps*", "ruelpsen"], ["*hicks*", "hicksen"], ["*würg*", "wuergen"]]:
 		if z[0] in text and _fassungen.has("%s_%s" % [stimme_von(wer), z[1]]):
 			stimme(wer, z[1])
@@ -260,6 +284,48 @@ func rede(wer: Node, text: String, dauer := 0.0) -> void:
 	_reden[wer] = {"rest": blase, "noetig": noetig, "spieler": null, "letzte": "", "hoehe": hoehe,
 		"db": Werte.zahl("ton", "rede.gross_db") if gross else 0.0, "wer": wer}
 	_rede_weiter(0.0)
+
+
+func _sprich(wer: Node, aufnahme: AudioStream, text: String) -> void:
+	_schweige(wer)
+	var gross := text.length() > 3 and text == text.to_upper() and text != text.to_lower()
+	var hoehe := satzhoehe(wer)
+	var s: Node = null
+	if not _stumm:
+		s = _spieler_fuer("rede", _mund(wer))
+		if s == null:
+			return
+		s.stream = aufnahme
+		s.bus = bus_fuer(wer)
+		s.volume_db = Werte.zahl("ton", "rede.gross_db") if gross else 0.0
+		s.pitch_scale = hoehe
+		s.play()
+	_reden[wer] = {"rest": aufnahme.get_length() / hoehe, "noetig": 0.0, "spieler": s, "letzte": "", "hoehe": hoehe, "db": 0.0, "wer": wer, "satz": true}
+
+
+## Ein Satz ohne Figur im Raum, etwa in einer Szene. Gibt zurück, ob es die Aufnahme gibt.
+func erzaehle(stimme_: String, satz: String, bus := "Stimmen") -> bool:
+	var a := Sprecher.hole(stimme_, satz)
+	if a and not _stumm:
+		var s: AudioStreamPlayer = _spieler_fuer("rede", null)
+		s.stream = a
+		s.bus = bus
+		s.play()
+	return a != null
+
+
+## Tempo und Tonhöhe, mit denen eine Figur ihre Aufnahmen spricht
+func satzhoehe(wer: Node) -> float:
+	var hoehe: float = Sprecher.hoehe(wer) * (wer.stimmhoehe if "stimmhoehe" in wer else 1.0)
+	if wer is Fistus and Spiel.koerper and Spiel.koerper.pegel >= Werte.zahl("ton", "rede.lahm_ab"):
+		hoehe *= Werte.zahl("ton", "rede.lahm_satz")
+	return hoehe
+
+
+## Länge der Aufnahme in Sekunden, 0 ohne Aufnahme
+func satzdauer(wer: Node, satz: String) -> float:
+	var a := Sprecher.aufnahme(wer, satz)
+	return a.get_length() / satzhoehe(wer) if a else 0.0
 
 
 ## Fassung, deren Länge am besten zu den noch nötigen Sekunden passt, nie zweimal dieselbe hintereinander
@@ -284,6 +350,8 @@ func _rede_weiter(delta: float) -> void:
 		if is_instance_valid(r.spieler) and r.spieler.playing:
 			if r.spieler is AudioStreamPlayer3D:
 				r.spieler.global_position = _mund(wer)
+			continue
+		if r.has("satz") and _stumm and r.rest > 0.0:
 			continue
 		if r.noetig < 0.3 or r.rest < Werte.zahl("ton", "rede.rest") and not r.letzte.is_empty():
 			_reden.erase(wer)

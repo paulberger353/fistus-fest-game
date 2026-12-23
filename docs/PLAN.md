@@ -30,7 +30,7 @@
 
 ## Nächster Schritt
 
-Version 0.1.6 enthält die Rückmeldungen und die vorgezogenen Meilensteine 3, 4 und 5. Sie wartet auf das nächste Testspiel. Danach kommt Meilenstein 2, die Grafikprobe. Rückmeldungen unter „Offene Punkte" kommen zuerst.
+Version 0.1.7 enthält die Rückmeldungen und die vorgezogenen Meilensteine 3, 4 und 5. Sie wartet auf das nächste Testspiel. Danach kommt Meilenstein 2, die Grafikprobe. Rückmeldungen unter „Offene Punkte" kommen zuerst.
 
 Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft. Der genaue Umfang steht in Kapitel 25. Fertige Teile bekommen ein Häkchen, der laufende einen Satz zum Rest.
 
@@ -72,7 +72,16 @@ Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.3, gespielt bis in 
 - [x] Im Club kam endlos Security: Schon das K. o. des Letzten rief die nächste Gruppe. Jetzt sind 20 s Atempause (0.1.5)
 - [x] Unklar, warum Albrecht nicht kämpft. Die Aufgabe oben links zeigt jetzt den Fortschritt bis zu ihm, eine Niederlage setzt die Schandtaten nicht zurück (0.1.5)
 - [x] Bong ließ sich kaum nehmen, der Zielpunkt saß am Fuß. Jetzt zählt die ganze Höhe, auch bei Zapfhahn und Shake (0.1.6)
-- [ ] Stimmen sind teils zu tief. Ersetzen durch erzeugte Sprecherstimmen, jede Figur mit eigener
+- [x] Stimmen ersetzen durch erzeugte Sprecherstimmen, jede Figur mit eigener: Männer natürlich tief, Spitzer tief, grummelig und rau, Türsteher tief, Frauen höher (0.1.7)
+- [x] Keine schrillen Geräusche mehr (0.1.7)
+- [x] Neue Figur im Club: Dauerraucher mit Strickmütze in Rot, Gold und Grün, feuerrote, geschwollene Augen (0.1.7)
+- [ ] Name für den Dauerraucher festlegen, bis dahin ohne Namensschild
+- [x] Extra auf dem Vorplatz: Maria sitzt in einem weißen Auto. Einsteigen, Schwarzbild, Filmsequenz der Fahrt in Ich- und Außensicht mit Radio, Aufwachen am Container. Einmal je Anlauf, ohne Wirkung auf den Spielstand (0.1.7)
+- [x] Messer-Szene 2- bis 3-mal so detailreich, ohne Schriftzug und Gesang, nur die Melodie. Das Messer hat Augen und Mund, die sich bewegen (0.1.7)
+- [x] Messer-Szene wirkte zu glänzend: jetzt matt und rustikal, altes fleckiges Messer mit Holzgriff, trübes warmes Licht, Filmkorn (0.1.7)
+- [x] Fahrt mit Maria: mehr Drogen, schäbiger Wagen, jedes Mittel verändert das Bild auf eigene Art (0.1.7)
+- [x] Rote Blase der Krawatte verdeckt die Tasten neben dem Punkt nicht mehr (0.1.7)
+- [ ] Neue Stimmen und Geräusche selbst anhören, jede Figur einmal
 - [ ] Figuren stecken manchmal ineinander, dazu kleine Unstimmigkeiten im Bild. Kommt mit der Ausarbeitung der Grafik
 - [ ] Backstage, Bühne und Endabrechnung noch einmal selbst durchspielen
 

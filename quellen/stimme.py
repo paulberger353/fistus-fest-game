@@ -357,9 +357,9 @@ def machen(wer, was, nr):
     if wer == 'menge':
         return menge(was, nr)
     if wer == 'krawatte':
-        return zischen(zufall(.8, 1.5), 7, 3500, 11000) if was == 'zischeln' else ab(rauschen(.9, 2500, 11000), 2.2) * huelle(int(.9 * SR), .01, .2) + zischen(.9, 9, 2500, 9000) * .5
+        return zischen(zufall(.8, 1.5), 7, 1700, 5500) if was == 'zischeln' else ab(rauschen(.9, 1300, 6000), 2.2) * huelle(int(.9 * SR), .01, .2) + zischen(.9, 9, 1400, 5000) * .5
     if wer == 'fluestern':
-        return zischen(3, 5.5, 900, 6500, .7)
+        return zischen(3, 5.5, 700, 4200, .7)
     return nachbearbeiten(wer, laut(wer, was, nr))
 
 

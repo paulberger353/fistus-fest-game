@@ -192,6 +192,7 @@ func _process(delta: float) -> void:
 		_boss_leiste.zeige(_boss.anteil() if _boss is Boss else _boss.leben / _boss.leben_max)
 	_zeige_mitte(delta)
 	hilfen.zeige(f)
+	blasen.tasten_da = hilfen.ziel_sichtbar()
 	if _fehler.text and _uhr > 10.0:
 		_fehler.text = ""
 

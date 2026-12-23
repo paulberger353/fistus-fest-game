@@ -21,7 +21,7 @@ const EINMALIG := ["gast_13", "gast_14"]
 ## Figuren mit Namen, bis sie eigene Modelle haben: Modell und Größe
 const PLATZHALTER := {"malte": ["gast_23", 1.84], "vivi": ["gast_09", 1.70], "konstantin": ["gast_05", 1.82]}
 ## Diese Figuren haben schon ein eigenes Modell: Modell und Größe
-const EIGENE := {"runa": ["greta", 1.68], "ralle": ["spitzer", 1.76], "maurice": ["maurice", 1.80]}
+const EIGENE := {"runa": ["greta", 1.68], "ralle": ["spitzer", 1.76], "maurice": ["maurice", 1.80], "raucher": ["raucher", 1.82]}
 const ALLTAG := ["stehen", "plaudern", "zuprosten", "telefon", "arme_verschraenkt", "tanzen_1", "anlehnen"]
 
 static var _karten: Array[String] = []

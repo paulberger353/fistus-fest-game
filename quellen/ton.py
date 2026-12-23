@@ -74,6 +74,24 @@ def gluck(d, je_sekunde, tief=250, hoch=900, kreisrund=False):
     return mische(d, *teile, kreis=kreisrund)
 
 
+def motor_innen(d=4.0):
+    """Schleife: Motor und Reifen im Wagen. Alle Töne passen genau in die Länge."""
+    n = int(round(d * SR))
+    t = np.arange(n) / SR
+    brumm = sum(np.sin(2 * np.pi * f * t + p + .5 * np.sin(2 * np.pi * .5 * t)) * g for f, g, p in ((36, .55, 0), (72, 1, 1), (108, .5, 2), (144, .30, .5), (216, .12, 1.7)))
+    return brumm * (1 + .12 * np.sin(2 * np.pi * .75 * t)) * .5 + kreis(d, 30, 260) * 1.6 + kreis(d, 260, 900) * .35
+
+
+def motor_start(d=2.2):
+    n = int(round(d * SR))
+    t = np.arange(n) / SR
+    leier = np.sin(2 * np.pi * 9 * t) ** 2 * (rauschen(d, 80, 700)[:n] * .5 + np.sin(2 * np.pi * 95 * t) * .5) * (t < .75)
+    f = 34 + 30 * np.clip((t - .75) / .3, 0, 1) - 24 * np.clip((t - 1.15) / .7, 0, 1)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    lauf = (np.sin(ph) + .8 * np.sin(2 * ph) + .4 * np.sin(3 * ph) + rauschen(d, 40, 300)[:n] * .6) * np.clip((t - .72) / .12, 0, 1)
+    return (leier * .7 + lauf * .6) * huelle(n, .01, .5)
+
+
 def knistern(d, je_sekunde, tief=1500, hoch=9000, kreisrund=False):
     teile = [(zufall(0, d), ab(rauschen(.012, tief, hoch), 400), zufall(.1, 1) ** 2) for _ in range(int(d * je_sekunde))]
     return mische(d, *teile, kreis=kreisrund)
@@ -149,13 +167,13 @@ def rasensprenger():
     t = zeit(5)
     stoss = (np.sin(2 * np.pi * 11 * t) > -.2) * 1.
     stoss = np.convolve(stoss, np.ones(200) / 200, 'same')
-    return rund((rauschen(5, 1500, 9000) * stoss + gluck(5, 30, 700, 1800) * .4) * (.55 + .45 * np.sin(2 * np.pi * t)) * np.interp(t, [0, .1, 4.3, 5], [0, 1, .8, 0]))
+    return rund((rauschen(5, 900, 5500) * stoss + gluck(5, 30, 700, 1800) * .4) * (.55 + .45 * np.sin(2 * np.pi * t)) * np.interp(t, [0, .1, 4.3, 5], [0, 1, .8, 0]))
 
 
 def luftballon():
     t = zeit(4)
     f = 700 * (1 + .25 * np.sin(2 * np.pi * 5.3 * t) + .15 * np.sin(2 * np.pi * 11.7 * t)) * np.interp(t, [0, 3, 4], [1, 1.2, .45])
-    return rund((rauschen(4, 2500, 9000) * .7 + schwingung(f, len(t), 'rechteck') * .25 * (.6 + .4 * np.sin(2 * np.pi * 23 * t))) * np.interp(t, [0, .05, 3.3, 4], [0, 1, .7, 0]))
+    return rund((rauschen(4, 1400, 5500) * .7 + schwingung(f, len(t), 'rechteck') * .25 * (.6 + .4 * np.sin(2 * np.pi * 23 * t))) * np.interp(t, [0, .05, 3.3, 4], [0, 1, .7, 0]))
 
 
 def umgebung_vorplatz():
@@ -200,19 +218,26 @@ LISTE = {
     'klatschen_klaps': (2, lambda i: rund(ab(rauschen(.15, 300, 2200), 55))),
     'lauch': (3, lambda i: rund(ab(rauschen(.25, 250, 2600), 40) + klang(.25, [310 + 25 * i, 540, 890], 38) * .7)),
     'lauch_bricht': (1, lambda i: rund(knistern(.25, 160, 700, 6000) + mische(.25, (.02, ab(rauschen(.08, 500, 4000), 60), 1)))),
-    'megafon_pfeifen': (1, lambda i: schwingung(2350 + 120 * np.sin(2 * np.pi * 2.3 * zeit(3)), 3 * SR, 'rechteck') * np.interp(zeit(3), [0, .3, 1, 3], [0, 1, .8, 0])),
+    'megafon_pfeifen': (1, lambda i: schwingung(1150 + 60 * np.sin(2 * np.pi * 2.3 * zeit(3)), 3 * SR, 'rechteck') * np.interp(zeit(3), [0, .3, 1, 3], [0, 1, .8, 0])),
     'kabeltrommel_flug': (1, lambda i: fahrt(.8, 400, 1100, .9) * welle(.8, 9, 1) * huelle(int(.8 * SR), .1, .2)),
     'kabeltrommel_rollt': (1, lambda i: kreis(2, 70, 420) * welle(2, 6, .8) + mische(2, *[(k / 3, klang(.2, [170, 290, 460], 26), .35) for k in range(6)], kreis=True)),
     'platte_flug': (2, lambda i: fahrt(.6, 900, 1500 + 300 * i, .7) * welle(.6, 28 + 5 * i, 1.2) * huelle(int(.6 * SR), .06, .2)),
     'platte_trifft': (3, lambda i: mische(.4, (0, ab(rauschen(.06, 900, 6000), 90), 1), (0, klang(.12, [640 + 60 * i, 1100, 2100], 40), .7), *[(.1 + .27 * (1 - .8 ** k), klang(.05, [520, 930], 70), .35 * .85 ** k) for k in range(9)])),
     'becher_klatscht': (2, lambda i: rund(mische(.3, (0, klang(.1, [420 + 50 * i, 780, 1500], 50), .6), (0, ab(rauschen(.3, 700, 6000), 26), .7), (.03, gluck(.27, 60, 700, 1700), .5)))),
     'blut_spritzt': (3, lambda i: rund(ab(rauschen(.2, 500, 4200), 32) + gluck(.2, 90, 500, 1500) * .6)),
-    'zahn_faellt': (1, lambda i: mische(.5, *[(t, klang(.05, [3100, 5200, 7100], 60), g) for t, g in ((0, 1), (.13, .6), (.22, .4), (.28, .25), (.32, .15))])),
+    'zahn_faellt': (1, lambda i: mische(.5, *[(t, klang(.05, [1500, 2600, 3500], 60), g) for t, g in ((0, 1), (.13, .6), (.22, .4), (.28, .25), (.32, .15))])),
     'ausrutschen': (2, lambda i: mische(.5, (0, gleiten(.16, 900 + 150 * i, 1700) * welle(.16, 45, 1) * huelle(int(.16 * SR), .01, .04), .6), (.12, fahrt(.38, 1500, 500, 1) * huelle(int(.38 * SR), .02, .25), .8))),
     'wand_kracht': (2, lambda i: saettigen(mische(1, (0, rumms(.6, 55 + 8 * i), 1.4), (0, ab(rauschen(.5, 100, 4500), 11), 1), (.15, splitter(.85, 26, (250, 1800), 24), .5)), 1.6)),
-    'glatze_blendet': (1, lambda i: sum(gleiten(.8, f, f * 1.35) for f in (1800, 2700, 3650, 5100)) * np.interp(zeit(.8), [0, .72, .8], [.05, 1, 0]) * welle(.8, 17, .4)),
+    'glatze_blendet': (1, lambda i: sum(gleiten(.8, f, f * 1.35) for f in (900, 1350, 1825, 2550)) * np.interp(zeit(.8), [0, .72, .8], [.05, 1, 0]) * welle(.8, 17, .4)),
     'stoff_reisst': (2, lambda i: rund(knistern(.6, 420, 1200 + 300 * i, 9000) + fahrt(.6, 1500, 3200, 1) * .5) * np.interp(zeit(.6), [0, .05, .5, .6], [0, 1, .9, 0])),
     'rasensprenger': (1, lambda i: rasensprenger()),
+    # Fahrt mit Maria: alles tief und weich
+    'autotuer': (2, lambda i: mische(.8, (0, ab(rauschen(.05, 300, 1800), 90), .25), (.05, rumms(.45, 62 + 6 * i), 1), (.05, ab(rauschen(.25, 60, 420), 16), .8), (.09, klang(.2, (180, 410), 30), .15))),
+    'pillen_klappern': (1, lambda i: mische(1.0, *[(.02 + .125 * k + zufall(-.02, .02), klang(.07, (zufall(700, 1100), zufall(1500, 2100)), 70), zufall(.4, 1)) for k in range(7)], *[(zufall(0, .85), ab(rauschen(.03, 400, 2400), 140), zufall(.2, .6)) for _ in range(26)])),
+    'tuete_raschelt': (1, lambda i: mische(1.1, *[(zufall(0, .95), ab(rauschen(zufall(.02, .09), 500, 3600), zufall(40, 110)), zufall(.2, 1) ** 2) for _ in range(46)], (0, rauschen(1.0, 400, 2200) * huelle(int(round(1.0 * SR)), .2, .4), .10))),
+    'motor_start': (1, lambda i: motor_start()),
+    'motor_innen': (1, lambda i: motor_innen()),
+    'radio_rauschen': (1, lambda i: mische(.9, (0, ab(rauschen(.02, 200, 1500), 200), .9), (.03, rauschen(.55, 300, 2600) * huelle(int(round(.55 * SR)), .02, .25) * .5, .8), (.1, gleiten(.35, 320, 520) * huelle(int(round(.35 * SR)), .05, .12), .16))),
     'regenschirm': (2, lambda i: mische(.3, (0, klang(.05, [1500, 2600], 80), .5), (.05, ab(rauschen(.25, 150, 1700 + 300 * i), 22), 1.2))),
     'luftballon': (1, lambda i: luftballon()),
     # Trinken und Drogen
@@ -220,9 +245,9 @@ LISTE = {
     'schluerfen': (1, lambda i: rund(rauschen(3, 500, 3200) * (.5 + .5 * np.sign(np.sin(2 * np.pi * np.cumsum(np.interp(zeit(3), [0, 2, 3], [24, 30, 14])) / SR))) * np.interp(zeit(3), [0, .2, 2.7, 3], [0, 1, 1, 0]) + gluck(3, 40, 250, 800))),
     'kronkorken': (1, lambda i: mische(.3, (0, ab(rauschen(.08, 1500, 9000), 60), 1), (.02, klang(.25, [2400, 3900, 6100], 30), .5), (.01, tropfen(700, .05), .5))),
     'flasche_ploppt': (1, lambda i: mische(.3, (.02, ab(gleiten(.09, 260, 620), 30), 1.2), (.02, ab(rauschen(.05, 500, 4000), 90), .4))),
-    'dose_zischt': (1, lambda i: mische(.3, (0, klang(.06, [1900, 3300], 70), .8), (.03, ab(rauschen(.27, 3000, 12000), 13), .9))),
+    'dose_zischt': (1, lambda i: mische(.3, (0, klang(.06, [1500, 2500], 70), .8), (.03, ab(rauschen(.27, 1600, 7000), 13), .9))),
     'zapfhahn': (1, lambda i: kreis(2, 400, 3500) * .6 + gluck(2, 45, 350, 900, True) * .6),
-    'schaum_laeuft': (1, lambda i: kreis(2, 3000, 11000) * .25 + knistern(2, 220, 2500, 11000, True) * .8),
+    'schaum_laeuft': (1, lambda i: kreis(2, 1500, 6500) * .25 + knistern(2, 220, 1300, 6500, True) * .8),
     'feuerzeug': (1, lambda i: mische(.5, (0, ab(rauschen(.08, 2500, 11000), 45), 1), (.1, ab(rauschen(.08, 2500, 11000), 45), .8), (.17, rauschen(.33, 200, 1400) * huelle(int(.33 * SR), .03, .2), .6))),
     'joint_ziehen': (1, lambda i: rund(rauschen(1.2, 1200, 5000) * np.interp(zeit(1.2), [0, .5, 1, 1.2], [0, 1, .8, 0]) * .5 + knistern(1.2, 60, 2500, 9000) * .8)),
     'bong': (1, lambda i: rund(gluck(2, 34, 130, 330) * np.interp(zeit(2), [0, .2, 1.6, 2], [0, 1, 1, 0]) * 1.2 + rauschen(2, 400, 2500) * .15 * np.interp(zeit(2), [0, .2, 1.6, 2], [0, 1, 1, 0]))),
@@ -248,32 +273,32 @@ LISTE = {
     'lastenrad_kippt': (1, lambda i: mische(1, (0, klang(.5, [420, 660, 1130, 1750], 9), .5), (.18, klang(.3, [130, 220, 370], 18), 1), (.2, ab(rauschen(.3, 100, 2500), 16), .7), *[(.35 + k * .055, klang(.06, [1650, 2500], 55), .3 * .9 ** k) for k in range(11)])),
     'buffet_kippt': (1, lambda i: buffet_kippt()),
     'dixi_kippt': (1, lambda i: dixi_kippt()),
-    'box_knistert': (1, lambda i: knistern(2, 45, 800, 9000, True) + (schwingung(50, 2 * SR, 'saege') * (np.abs(kreis(2, None, 6)) > .02) * .15)),
+    'box_knistert': (1, lambda i: knistern(2, 45, 700, 5000, True) + (schwingung(50, 2 * SR, 'saege') * (np.abs(kreis(2, None, 6)) > .02) * .15)),
     'turm_kracht': (1, lambda i: turm_kracht()),
     'feuer_zuendet': (1, lambda i: rund(fahrt(.6, 180, 700, 1.4) * np.interp(zeit(.6), [0, .15, .6], [0, 1, 0]) * 1.3 + knistern(.6, 60) * .4)),
     'feuer_lodert': (1, lambda i: kreis(3, 50, 420) * welle(3, 7 / 3, .4) * 1.4 + knistern(3, 26, 900, 8000, True) * .9),
-    'feuer_geloescht': (1, lambda i: ab(rauschen(1, 2000, 10000), 4) * huelle(SR, .02, .2)),
+    'feuer_geloescht': (1, lambda i: ab(rauschen(1, 1000, 6000), 4) * huelle(SR, .02, .2)),
     'feuerloescher': (1, lambda i: kreis(2, 700, 8000) + kreis(2, 120, 400) * .5),
-    'nebelmaschine': (1, lambda i: rauschen(2, 1500, 8000) * np.interp(zeit(2), [0, .15, 1.5, 2], [0, 1, .8, 0]) + rauschen(2, 100, 300) * .3 * np.interp(zeit(2), [0, .15, 1.5, 2], [0, 1, .8, 0])),
-    'pyro_zischt': (1, lambda i: fahrt(1, 1800, 5500, 1) * np.linspace(.1, 1, SR) * huelle(SR, .02, .01) + knistern(1, 70) * .5),
-    'pyro_fontaene': (1, lambda i: mische(3, (0, rumms(.5, 60), 1), (0, rauschen(3, 900, 10000) * np.interp(zeit(3), [0, .05, 2.2, 3], [0, 1, .7, 0]), .8), (0, knistern(3, 130, 1500, 11000) * np.interp(zeit(3), [0, 2.4, 3], [1, .8, 0]), .8))),
+    'nebelmaschine': (1, lambda i: rauschen(2, 800, 5000) * np.interp(zeit(2), [0, .15, 1.5, 2], [0, 1, .8, 0]) + rauschen(2, 100, 300) * .3 * np.interp(zeit(2), [0, .15, 1.5, 2], [0, 1, .8, 0])),
+    'pyro_zischt': (1, lambda i: fahrt(1, 1100, 3600, 1) * np.linspace(.1, 1, SR) * huelle(SR, .02, .01) + knistern(1, 70) * .5),
+    'pyro_fontaene': (1, lambda i: mische(3, (0, rumms(.5, 60), 1), (0, rauschen(3, 600, 6500) * np.interp(zeit(3), [0, .05, 2.2, 3], [0, 1, .7, 0]), .8), (0, knistern(3, 130, 1100, 6500) * np.interp(zeit(3), [0, 2.4, 3], [1, .8, 0]), .8))),
     'neon_brummt': (1, lambda i: sum(schwingung(100 * k, 2 * SR) / k ** .8 for k in range(1, 9)) * .3 + knistern(2, 5, 2000, 9000, True) * .3),
     'kombi_scheppern': (3, kombi),
     'becher_faellt': (2, lambda i: mische(.3, *[(t, klang(.07, [560 + 70 * i, 990, 1800], 48), g) for t, g in ((0, 1), (.1, .55), (.17, .35), (.22, .2))])),
     'streifenvorhang': (1, lambda i: mische(.6, *[(zufall(0, .5), ab(rauschen(.06, 300, 2600), 45), zufall(.3, 1)) for _ in range(16)])),
     # Wahnsinn
     'konfetti_platzt': (2, lambda i: mische(.5, (0, ab(gleiten(.08, 520 + 80 * i, 160), 30), 1.2), (0, ab(rauschen(.06, 500, 6000), 70), .8), (.05, knistern(.45, 150, 2500, 9000) * np.linspace(1, 0, int(.45 * SR)), .5))),
-    'ohrensausen': (1, lambda i: (schwingung(6100, 4 * SR) + .4 * schwingung(6113, 4 * SR)) * np.interp(zeit(4), [0, .05, 1, 4], [0, 1, .7, 0])),
+    'ohrensausen': (1, lambda i: (schwingung(1180, 4 * SR) + .4 * schwingung(1187, 4 * SR)) * np.interp(zeit(4), [0, .05, 1, 4], [0, 1, .7, 0])),
     # Szenen
     'klospuelung': (1, lambda i: klospuelung()),
     'griff_ton': (4, griff),
     'trommelwirbel_hall': (1, lambda i: mische(2.6, (0, m.hall(np.atleast_2d(np.pad(m.wirbel(2, .08, 1), (0, int(.6 * SR)))), .8, .35)[0], 1)) * huelle(int(2.6 * SR), .01, .15)),
-    'glitzern': (1, lambda i: mische(1.2, *[(k * .075, klang(.45, [f, f * 2.76], 11), .8 - k * .05) for k, f in enumerate((2093, 2637, 3136, 2349, 3520, 2794, 4186, 3136, 4699))])),
-    'gluehbirne_sirrt': (1, lambda i: sum(schwingung(f, 2 * SR) for f in (3100, 4650, 6200)) * (np.convolve((kreis(2, None, 14) > -.01) * 1., np.ones(300) / 300, 'same')) * huelle(2 * SR, .02, .15) + knistern(2, 18) * .8),
+    'glitzern': (1, lambda i: mische(1.2, *[(k * .075, klang(.45, [f, f * 2.76], 11), .8 - k * .05) for k, f in enumerate((1047, 1319, 1568, 1175, 1760, 1397, 2093, 1568, 2349))])),
+    'gluehbirne_sirrt': (1, lambda i: sum(schwingung(f, 2 * SR) for f in (980, 1470, 1960)) * (np.convolve((kreis(2, None, 14) > -.01) * 1., np.ones(300) / 300, 'same')) * huelle(2 * SR, .02, .15) + knistern(2, 18) * .8),
     'mikro_knackt': (1, lambda i: mische(.4, (0, rumms(.12, 75), 1), (.02, ab(rauschen(.06, 200, 3000), 60), .7), (.12, schwingung(1450, int(.28 * SR)) * huelle(int(.28 * SR), .05, .12), .3))),
     'basstrommel': (1, lambda i: saettigen(mische(.6, (0, rumms(.6, 46), 1.6), (0, ab(rauschen(.1, 300, 3500), 60), .5)), 2.4) * huelle(int(.6 * SR), .0005, .1)),
     'anschwellen': (1, lambda i: anschwellen()),
-    'neonbuchstabe_faellt': (3, lambda i: mische(.8, (0, knistern(.25, 90), .8), (.25, splitter(.55, 24, (1700, 5200), 28), .8), (.25, ab(rauschen(.2, 1500, 9000), 28), .8), (.25, klang(.3, [380 + 40 * i, 640], 20), .4))),
+    'neonbuchstabe_faellt': (3, lambda i: mische(.8, (0, knistern(.25, 90), .8), (.25, splitter(.55, 24, (1100, 3200), 28), .8), (.25, ab(rauschen(.2, 1000, 5500), 28), .8), (.25, klang(.3, [380 + 40 * i, 640], 20), .4))),
     'quetschflasche': (2, lambda i: rund(rauschen(.5, 250, 1600 + 400 * i) * welle(.5, 38 + 9 * i, 1.4) * np.interp(zeit(.5), [0, .08, .35, .5], [0, 1, .6, 0]) + gluck(.5, 40, 200, 600) * .4)),
     'nadel_knistern': (1, lambda i: mische(3, (0, rumms(.15, 85), .6), (.02, ab(rauschen(.08, 300, 4000), 50), .7), (.1, knistern(2.9, 32, 1000, 8000), .8), (.1, rauschen(2.9, 400, 5000) * huelle(int(2.9 * SR), .1, .05), .07))),
     'kamera_ausloeser': (1, lambda i: mische(.2, (0, ab(rauschen(.04, 1200, 8000), 110), 1), (.09, ab(rauschen(.05, 900, 6000), 90), .8), (0, klang(.06, [1900, 3100], 80), .4))),
@@ -288,10 +313,14 @@ LISTE = {
 }
 
 
+# Reine Töne wirken lauter als Geräusche, sie bekommen weniger Pegel
+LEISE = {'ohrensausen': .35, 'gluehbirne_sirrt': .4, 'glatze_blendet': .5, 'megafon_pfeifen': .45, 'glitzern': .6}
+
+
 def schreiben(pfad, x):
     """WAV, Mono, 16 Bit, Spitze −1 dB"""
     x = x - x.mean()
-    x = x / (np.abs(x).max() or 1) * 10 ** (-1 / 20)
+    x = x / (np.abs(x).max() or 1) * 10 ** (-1 / 20) * LEISE.get(os.path.basename(pfad)[:-4], 1)
     with wave.open(pfad, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((x * 32767).round().astype('<i2').tobytes())
