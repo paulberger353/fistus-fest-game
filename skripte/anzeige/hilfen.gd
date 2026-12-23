@@ -1,13 +1,13 @@
 class_name Hilfen
 extends Control
 ## Zielpunkt, Tasten zum Ziel, Tasten zur Sache in der Hand, Steuerungsübersicht und Aufgabe.
-## Dauerhaft stehen nur die Grundtasten da. Jede andere Taste erscheint genau dann, wenn sie gerade etwas bewirkt. F1 zeigt alle.
+## Dauerhaft steht da, was fast immer geht. Jede andere Taste erscheint genau dann, wenn sie gerade etwas bewirkt. F1 zeigt alle.
 
 const GRAU := Color(1, 1, 1, 0.42)
 const UEBERSICHT := [["bewegen", ["vor", "links", "zurueck", "rechts"]], ["umsehen", []], ["rennen", ["rennen"]], ["ausweichen", ["ausweichen"]],
 	["schlagen", ["schlagen"]], ["treten", ["treten"]], ["benutzen", ["benutzen"]], ["konsumieren", ["konsumieren"]], ["werfen", ["werfen"]],
-	["pinkeln", ["pinkeln"]], ["beleidigen", ["beleidigen"]], ["packen", ["packen"]], ["zustechen", ["zustechen"]], ["raserei", ["raserei"]]]
-const DAUERHAFT := ["bewegen", "umsehen", "rennen"]
+	["pinkeln", ["pinkeln"]], ["beleidigen", ["beleidigen"]], ["schnorren", ["schnorren"]], ["lied", ["lied"]], ["packen", ["packen"]], ["zustechen", ["zustechen"]], ["raserei", ["raserei"]]]
+const DAUERHAFT := ["bewegen", "umsehen", "rennen", "ausweichen", "schlagen", "treten", "pinkeln", "beleidigen"]
 ## Muss man lernen oder finden, vorher steht es nicht in der Übersicht
 const GELERNT := ["packen", "raserei"]
 
@@ -127,7 +127,7 @@ func _zeige_uebersicht(f: Fistus) -> void:
 				"konsumieren": geht = Spiel.hand != null and Spiel.hand.voll()
 				"werfen": geht = f.angriffe.gepackter != null or (Spiel.hand != null and not Spiel.hand.pflicht)
 				"raserei": geht = Spiel.koerper.wut >= 100.0
-			zeilen.append([p[1].map(_taste) if not p[1].is_empty() else [Texte.text("steuerung.maus")], Texte.text("steuerung." + p[0]), Flaechen.HELL if geht else GRAU])
+			zeilen.append([p[1].map(_taste) if not p[1].is_empty() else [Texte.text("steuerung.maus")], Texte.text(("aktion." if p[0] in ["schnorren", "lied"] else "steuerung.") + p[0]), Flaechen.HELL if geht else GRAU])
 	if alle:
 		zeilen.append([["Esc"], Texte.text("steuerung.pause"), Flaechen.HELL])
 	zeilen.append([["F1"], Texte.text("steuerung.ausblenden" if alle else "steuerung.zeigen"), Flaechen.HELL])

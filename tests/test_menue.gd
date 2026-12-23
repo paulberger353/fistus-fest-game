@@ -344,3 +344,19 @@ func test_tasten_im_passenden_moment() -> void:
 	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
 	Spiel.hand = null
 	await Zonenlauf.weg(z, lauf)
+
+
+## Rückmeldung 0.1.3: Plötzlich war der Mauszeiger da und Umsehen ging nicht mehr. Nur Pause und Menüs geben die Maus frei.
+func test_maus_nur_im_menue_frei() -> void:
+	var z := await Zonenlauf.neu(lauf, 1)
+	lauf.pruefe(Spiel.maus_soll() == Input.MOUSE_MODE_CAPTURED, "Im Spiel gefangen")
+	Spiel.pausiere()
+	lauf.pruefe(Spiel.maus_soll() == Input.MOUSE_MODE_VISIBLE, "Im Pausenmenü frei")
+	Spiel.pause.schliesse()
+	lauf.pruefe(Spiel.maus_soll() == Input.MOUSE_MODE_CAPTURED, "Danach wieder gefangen")
+	var n := Niederlage.new()
+	n.starte(z)
+	lauf.pruefe(Spiel.maus_soll() == Input.MOUSE_MODE_CAPTURED, "Auch in Szenen")
+	n.ende()
+	await Zonenlauf.weg(z, lauf)
+	lauf.pruefe(Spiel.maus_soll() == Input.MOUSE_MODE_VISIBLE, "Im Hauptmenü frei")

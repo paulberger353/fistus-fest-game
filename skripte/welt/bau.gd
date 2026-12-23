@@ -294,6 +294,22 @@ func tisch(kennung: String, ort: Vector3, groesse: Vector3, ton := Color("#6b463
 	return z
 
 
+## Klappbank aus dem Biergarten, 2,2 m lang, mit angeschlagenem Lack
+func bierbank(kennung: String, ort: Vector3, dreh := 0.0) -> Zerstoerbar:
+	var z := ding(kennung, ort, Vector3(2.2, 0.48, 0.27), int(Werte.zahl("welt", "tritte.tisch")))
+	z.rotation_degrees.y = dreh
+	var holz := Color("#c9822e")
+	z.mit(klotz(Vector3(0, 0.43, 0), Vector3(2.2, 0.05, 0.27), holz))
+	for p: Array in [[-0.72, 0.07, 0.24], [0.31, -0.08, 0.31], [0.93, 0.09, 0.13]]:
+		z.mit(klotz(Vector3(p[0], 0.478, p[1]), Vector3(p[2], 0.004, 0.07), holz.darkened(0.35)))
+	for x: float in [-0.78, 0.78]:
+		z.mit(klotz(Vector3(x, 0, 0), Vector3(0.05, 0.43, 0.05), Color("#3f5a46")))
+		z.mit(klotz(Vector3(x, 0, 0), Vector3(0.05, 0.03, 0.42), Color("#3f5a46")))
+		z.mit(klotz(Vector3(x, 0.38, 0), Vector3(0.05, 0.05, 0.25), Color("#3f5a46")))
+		z.mit(klotz(Vector3(x * 0.62, 0.22, 0), Vector3(0.36, 0.03, 0.03), Color("#3f5a46")))
+	return z
+
+
 func stapel(kennung: String, ort: Vector3, groesse: Vector3, ton := Color("#54432f")) -> Zerstoerbar:
 	var z := Kistenstapel.neu_stapel(kennung, groesse)
 	z.position = ort

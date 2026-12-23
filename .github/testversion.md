@@ -8,7 +8,9 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
 
-**Neu:** „Spitzer's Schuppen" als großes, schäbiges Haus, „Winge's Würstchen" mit Winge am Grill, lauter verschiedene Gäste, neue Namen und Figuren, neue Stimmen und Geräusche. Dazu drei große Pakete:
+**Neu in 0.1.4:** Die Maus bleibt im Spiel immer gefangen, Umsehen geht durchgehend. Den Mauszeiger gibt es nur noch im Menü und nach Esc. Ausweichen, Schlagen, Treten, Pinkeln und Beleidigen stehen dauerhaft in der Steuerung. Vor dem Imbiss steht eine Bierbank zum Umtreten.
+
+**Neu seit 0.1.3:** „Spitzer's Schuppen" als großes, schäbiges Haus, „Winge's Würstchen" mit Winge am Grill, lauter verschiedene Gäste, neue Namen und Figuren, neue Stimmen und Geräusche. Dazu drei große Pakete:
 
 - **Leute und Ärger:** Gäste sehen, petzen und rennen weg. Die Security wird schrittweise wütender und wirft dich ins Klo. Schnorren, Anmachen, nach dem Lied fragen, Punkte-Kombis.
 - **Unfug:** Zigaretten und Feuer, Mülleimer durchwühlen, Leute ausziehen, nasse Hose, Blut und Flecken.
@@ -16,7 +18,7 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bitte testen** (Räume und einige Figuren sind noch Platzhalter):
 
-1. Läuft es flüssig, auch im vollen Club und in der Prügelei? F3 blendet die Bildrate ein, bitte je Zone notieren.
+1. Kannst du dich durchgehend umsehen, auch im Club, nach Alt+Tab und nach Esc? Falls nicht: Was ist direkt davor passiert?
 2. Clubhaus, Schild und Imbisswagen: Gefallen sie, ist die Schrift gut lesbar?
 3. Schau beim Gehen, Schlagen, Trinken und Pinkeln an dir herunter: Siehst du genau, was Fistus tut? Kommt immer rechtzeitig die passende Taste? Zu lange warten: Hose nass, Gäste halten Abstand?
 4. Kommst du auf allen drei Wegen in den Club: Hawaiihemd und Türprüfung, Aufhetzen der Schlange, Kampf?

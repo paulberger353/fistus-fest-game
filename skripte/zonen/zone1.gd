@@ -141,6 +141,8 @@ func _baue_vorplatz() -> void:
 	var t := bau.stehtisch("imbisstisch", Vector3(14, 0, -7))
 	t.vorrat = Vorrat.neu("imbisstisch", Vector3(14, 1.1, -7)).platz(["rest"], Vector3(-0.2, 0, 0.1)).platz(["rest"], Vector3(0.05, 0, -0.2)).platz(["pommes"], Vector3(0.2, 0, 0.15))
 	add_child(t.vorrat)
+	# Zum Umtreten: Tisch und Bank für die Kundschaft
+	bau.bierbank("bierbank", Vector3(12.0, 0, -9.0), 78.0)
 	bau.fest.add_child(Muelleimer.neuer("muelleimer_imbiss", Vector3(15.4, 0, -3.4)))
 	add_child(Vorrat.neu("imbissboden", Vector3(14.6, 0.02, -3.0), false).platz(["bratwurst"], Vector3(0, 0, 0)).platz(["pizza"], Vector3(-0.5, 0, 0.35)))
 	bau.fest.add_child(Muelleimer.neuer("muelleimer_vorplatz", Vector3(1.0, 0, -5.4)))

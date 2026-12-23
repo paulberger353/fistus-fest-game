@@ -30,6 +30,7 @@ var _gespeichert := {}
 var _gesehen := []
 var _dauerhaft_hash := 0
 var _seit_schreiben := 0.0
+var _fokus_weg := false
 var _prueft_angriffe := false
 var _sieg_bild := -1
 var _stopp := 0.0
@@ -159,11 +160,14 @@ func lade_szene(name_: String) -> void:
 	await schirm.lade("res://szenen/%s.tscn" % SZENEN.get(name_, name_))
 	get_tree().paused = false
 	laedt = false
-	fange_maus()
+	fange_maus(true)
 	if laeuft():
 		_prueft_angriffe = true
 		Ereignisse.zone_betreten.emit(zone.nummer)
 		zone_fertig.emit(zone.nummer)
+	# Beim Laden zu einem anderen Fenster gewechselt: Dann wartet das Spiel, bis er zurück ist
+	if _fokus_weg:
+		_ohne_fokus()
 
 
 ## Vor dem Szenenwechsel, die alten Knoten sind danach weg
@@ -178,9 +182,19 @@ func vergiss_zone() -> void:
 
 
 ## Im Spiel gehört die Maus der Kamera, in Menüs ist sie frei.
-func fange_maus() -> void:
-	if DisplayServer.get_name() != "headless" and not Aufruf.nimmt_auf():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if laeuft() and pause == null else Input.MOUSE_MODE_VISIBLE
+## Mit neu wird sie losgelassen und noch einmal gefangen: Nach einem Fensterwechsel oder langem Laden meldet
+## Windows sie manchmal noch als gefangen, obwohl sie frei ist.
+func fange_maus(neu := false) -> void:
+	if DisplayServer.get_name() == "headless" or Aufruf.nimmt_auf():
+		return
+	if neu and maus_soll() == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Input.mouse_mode = maus_soll()
+
+
+## Nur das Pausenmenü und die Menüs ohne Zone zeigen den Mauszeiger, sonst kann Fistus sich immer umsehen.
+func maus_soll() -> Input.MouseMode:
+	return Input.MOUSE_MODE_CAPTURED if laeuft() and pause == null else Input.MOUSE_MODE_VISIBLE
 
 
 func pausiere() -> void:
@@ -197,10 +211,20 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _notification(was: int) -> void:
-	if was == NOTIFICATION_APPLICATION_FOCUS_OUT and not (Aufruf.hat("selbstlauf") or Aufruf.hat("messen") or Aufruf.nimmt_auf() or Aufruf.testlauf()):
-		pausiere()
+	if was == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_fokus_weg = true
+		_ohne_fokus()
+	elif was == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_fokus_weg = false
+		if not laedt:
+			fange_maus.call_deferred(true)
 	elif was == NOTIFICATION_WM_CLOSE_REQUEST:
 		_sichere_dauerhaft()
+
+
+func _ohne_fokus() -> void:
+	if not (Aufruf.hat("selbstlauf") or Aufruf.hat("messen") or Aufruf.nimmt_auf() or Aufruf.testlauf()):
+		pausiere()
 
 
 func ins_menue() -> void:
@@ -363,6 +387,9 @@ func _bei_wucht(bildstopp: float, _wackeln: float) -> void:
 func _process(delta: float) -> void:
 	var echt := delta / maxf(Engine.time_scale, 0.001)
 	_seit_schreiben += echt
+	# Egal, was sie freigegeben hat: Ohne gefangene Maus könnte er sich nicht mehr umsehen
+	if laeuft() and not laedt and not _fokus_weg and Input.mouse_mode != maus_soll():
+		fange_maus()
 	if not laeuft() or laedt:
 		return
 	if stand.dauerhaft.hash() != _dauerhaft_hash and _seit_schreiben >= 2.0 and not _gespeichert.is_empty():

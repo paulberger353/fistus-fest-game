@@ -30,7 +30,7 @@
 
 ## Nächster Schritt
 
-Version 0.1.3 enthält die ersten Rückmeldungen und die vorgezogenen Meilensteine 3, 4 und 5. Sie wartet auf das nächste Testspiel. Danach kommt Meilenstein 2, die Grafikprobe. Rückmeldungen unter „Offene Punkte" kommen zuerst.
+Version 0.1.4 enthält die Rückmeldungen und die vorgezogenen Meilensteine 3, 4 und 5. Sie wartet auf das nächste Testspiel. Danach kommt Meilenstein 2, die Grafikprobe. Rückmeldungen unter „Offene Punkte" kommen zuerst.
 
 Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft. Der genaue Umfang steht in Kapitel 25. Fertige Teile bekommen ein Häkchen, der laufende einen Satz zum Rest.
 
@@ -62,12 +62,20 @@ Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.0:
 - [x] Stimmen als natürliches Gebrabbel, genauere Geräusche, Schritte je nach Boden (0.1.3)
 - [x] Schon geplante Teile vorziehen: Meilensteine 3, 4 und 5 (0.1.3)
 - [x] Bildrate auch bei vielen Figuren: Bewegungen werden nur gerechnet, wo man sie sieht (0.1.3)
-- [ ] Bildrate auf dem Testrechner ablesen, Ziel 60 Bilder je Sekunde im Mittel
+- [x] Bildrate auf dem Testrechner, 1920 × 1080, Stufe Mittel, RTX 4060 Laptop: Vorplatz 272 im Schnitt, schwächste 1 % 154, Club etwa 200 bis 300. Luft für mehr Grafik
 - [ ] Club, Backstage und Bühne größer und mit mehr Einzelheiten, soweit nicht in den Meilensteinen 7 bis 10 geplant
+
+Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.3, gespielt bis in den Club:
+
+- [x] Plötzlich war der Mauszeiger da und Umsehen ging nicht mehr. Der Auslöser ist nicht sicher bekannt, die Maus wird jetzt in jedem Bild geprüft und wieder gefangen (0.1.4)
+- [x] Ausweichen, Schlagen, Treten, Pinkeln und Beleidigen stehen dauerhaft in der Steuerung (0.1.4)
+- [ ] Stimmen sind teils zu tief. Ersetzen durch erzeugte Sprecherstimmen, jede Figur mit eigener
+- [ ] Figuren stecken manchmal ineinander, dazu kleine Unstimmigkeiten im Bild. Kommt mit der Ausarbeitung der Grafik
+- [ ] Backstage, Bühne und Endabrechnung noch einmal selbst durchspielen
 
 Offene Entscheidungen und Prüfungen, 23.12.2026:
 
-- [ ] Bierbank: Kapitel 11 nennt sie als umkippbar, aber keinen Ort. Vorschlag: vor dem Imbiss
+- [x] Bierbank steht vor dem Imbiss (0.1.4)
 - [ ] Meilenstein 5: Musik und Töne anhören, Refrain mit dem Vorbild vergleichen, Suche bei Musipedia von Hand (Kapitel 20, `quellen/melodien.txt`)
 - [ ] Wer nach dem Lied gelacht hat: Kapitel 12 lässt ihn stehen, Kapitel 21 schickt ihn in die Menge. Gebaut ist Kapitel 12
 

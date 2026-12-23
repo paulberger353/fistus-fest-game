@@ -1745,7 +1745,7 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 | Losreißen | unten Mitte | 780, 750, 360 × 78 | oben Taste und „Losreißen!" in 28, darunter der Balken, 360 × 28 bei y 800. Die Krawatte schweigt so lange (Kapitel 12) |
 | Hinweis zum Benutzen | Mitte | rechts neben dem Zielpunkt | Taste und Wort, bei Zeugen das Auge. Vor einem Gegner Schlagen, Treten, Beleidigen, Packen |
 | Tasten zur Lage | unten Mitte | wächst nach oben | nur wenn es etwas bewirkt: Trinken und Werfen mit etwas in der Hand, Ausweichen im Kampf, Pinkeln ab 50 % Harndrang, Raserei bei voller Wut |
-| Grundtasten | unten rechts | wächst nach oben | dauerhaft nur Gehen, Umsehen, Rennen und F1. F1 zeigt alle Tasten und merkt sich das |
+| Grundtasten | unten rechts | wächst nach oben | dauerhaft, was fast immer geht: Gehen, Umsehen, Rennen, Ausweichen, Schlagen, Treten, Pinkeln, Beleidigen und F1. F1 zeigt alle Tasten und merkt sich das |
 | Aufgabe | oben links | 36, 36, 410 breit | was als Nächstes zu tun ist |
 | Fremde Sprechblasen | über dem Kopf | höchstens 460 × 130 | Schrift 26, höchstens vier Zeilen (Kapitel 17) |
 | Sprechblasen am Bildrand | links oder rechts, Mitte | 360 × 130 bei x 40 oder 1520, y 310, 450 und 590 | für Sprecher außerhalb des Bilds, von oben nach unten vergeben |
@@ -1788,7 +1788,7 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 
 ### Pausenmenü (L-MENU-04)
 
-Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert. „Zone neu starten" und „Aufgeben" fragen nach. Der aktuelle Wunsch der Krawatte steht daneben.
+Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert, beim Laden gleich danach. Nur dann ist der Mauszeiger zu sehen. Im laufenden Spiel prüft `Spiel` in jedem Bild, ob die Maus gefangen ist, und fängt sie sonst wieder ein. „Zone neu starten" und „Aufgeben" fragen nach. Der aktuelle Wunsch der Krawatte steht daneben.
 
 ### Einstellungen (L-MENU-05, L-MENU-07)
 
