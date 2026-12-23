@@ -36,7 +36,9 @@ func test_figuren() -> void:
 		lauf.pruefe(f.skelett.find_bone("RightHand") >= 0, "%s hat Knochen RightHand" % paar[0])
 		var dreiecke := 0
 		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
-			dreiecke += m.mesh.get_faces().size() / 3
+			# Von den Händen ist je Seite immer nur eine Haltung zu sehen
+			if m.visible:
+				dreiecke += m.mesh.get_faces().size() / 3
 		lauf.pruefe(dreiecke > 500 and dreiecke <= MAX_DREIECKE_JE_FIGUR, "%s hat %d Dreiecke" % [paar[0], dreiecke])
 		f.free()
 

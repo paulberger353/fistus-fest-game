@@ -190,6 +190,11 @@ func _backe() -> void:
 	netz.bake_navigation_mesh(false)
 
 
+## Ein Satz für den Spieler, oben links
+func aufgabe() -> String:
+	return Texte.text("aufgabe.zone%d" % nummer) if nummer > 1 else ""
+
+
 ## Was Fistus als Nächstes tun muss. Der Testspieler fragt das ab.
 ## Felder: name, ort (Vector3), tat (gehen, benutzen, schlagen, trinken, warten), ziel (Node3D, optional)
 func naechstes_ziel() -> Dictionary:

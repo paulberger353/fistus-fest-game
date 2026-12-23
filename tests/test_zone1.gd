@@ -171,7 +171,7 @@ func test_aufhetzen() -> void:
 	await Arena.warte(lauf, 1.2)
 	var s: Schlange = z.schlange
 	lauf.pruefe(s.gaeste().size() == 12, "Zwölf in der Schlange: %d" % s.gaeste().size())
-	lauf.pruefe(z.zaehle_gaeste() == 10 and z.sollzahl == int(Werte.zahl("zonen", "zone1.gaeste")) - 12, "Dazu die anderen: %d von %d" % [z.zaehle_gaeste(), z.sollzahl])
+	lauf.pruefe(z.zaehle_gaeste() == 14 and z.sollzahl == int(Werte.zahl("zonen", "zone1.gaeste")) - 12, "Dazu die anderen: %d von %d" % [z.zaehle_gaeste(), z.sollzahl])
 	s.provoziere(s.gaeste()[0])
 	s.provoziere(s.gaeste()[1])
 	lauf.pruefe(s.provokationen == 1, "Zu schnell hintereinander zählt nur einmal")
@@ -275,3 +275,17 @@ func test_tuersteher() -> void:
 	k.nimm_treffer(Treffer.neu(f, "leicht", 9999.0).ziele(k))
 	lauf.pruefe(k.liegt and s.liegt and Spiel.stand.merker.tuersteher_besiegt and not z.tuer.verschlossen, "Beide liegen, die Tür ist frei")
 	await _weg(z)
+
+
+## Straße, Park und Lieferhof gehören zur Karte: Man kommt vom Vorplatz überall hin, aber nicht hinaus.
+func test_viertel() -> void:
+	var z := await _neu()
+	await lauf.physics_frame
+	var karte := z.netz.get_navigation_map()
+	for ort: Vector3 in [Vector3(-30, 0, 22), Vector3(30, 0, 22), Vector3(3, 0, 26.5), Vector3(27, 0, 8), Vector3(27, 0, -9), Vector3(-25, 0, 8), Vector3(-29, 0, 10)]:
+		var weg := NavigationServer3D.map_get_path(karte, Vector3(0, 0, 4), ort, true)
+		lauf.pruefe(not weg.is_empty() and Vector2(weg[-1].x - ort.x, weg[-1].z - ort.z).length() < 0.8, "Weg nach %s" % ort)
+	for ort: Vector3 in [Vector3(-40, 0, 22), Vector3(40, 0, 22), Vector3(0, 0, 31), Vector3(37, 0, 0)]:
+		var weg := NavigationServer3D.map_get_path(karte, Vector3(0, 0, 4), ort, true)
+		lauf.pruefe(weg[-1].distance_to(ort) > 2.0, "Kein Weg hinaus nach %s" % ort)
+	await Zonenlauf.weg(z, lauf)

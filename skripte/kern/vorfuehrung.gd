@@ -3,6 +3,8 @@ extends Node
 ## Stellt nach dem Laden den Zustand aus den Startangaben her, spult vor und macht das Foto.
 
 const HAND := {"flasche": "flasche_gruen", "dose": "dose", "becher": "becher", "wurf": "flasche_gruen"}
+## Handlungen ohne Gegner: So sieht Fistus sich selbst dabei
+const HANDLUNG := {"pinkeln": "pinkeln", "trinken": "konsumieren", "greifen": "benutzen", "beleidigen": "beleidigen", "ausweichen": "ausweichen", "laufen": "vor"}
 const ANGRIFF := {"kopfnuss": "kopfnuss", "flasche": "flasche", "dose": "flasche", "becher": "flasche", "schwingen": "packen", "gepackten_werfen": "packen", "raserei": "raserei"}
 
 var ort := {}
@@ -35,11 +37,17 @@ func _ready() -> void:
 		Idee.neu(name_).starte(zone)
 		await _warte(maxf(dauer, 0.5))
 	elif not moment.is_empty():
-		await _greife_an(moment)
+		if HANDLUNG.has(moment):
+			await _handle(moment)
+		else:
+			await _greife_an(moment)
 		await _warte(dauer)
 	else:
 		await _warte(maxf(dauer, 0.6))
 	RenderingServer.render_loop_enabled = true
+	if not Aufruf.wert("neigung").is_empty() and is_instance_valid(Spiel.fistus):
+		Spiel.fistus.neigung = deg_to_rad(float(Aufruf.wert("neigung")))
+		await _warte(0.05)
 	if not Aufruf.wert("foto").is_empty():
 		get_tree().paused = true
 		Aufruf.fotografieren(zone)
@@ -142,6 +150,18 @@ func _greife_an(moment: String) -> void:
 			break
 		await get_tree().physics_frame
 	Ereignisse.treffer.disconnect(merke)
+
+
+## Drückt die Taste einer Handlung und hält sie bis zum Foto.
+func _handle(moment: String) -> void:
+	Spiel.frisch.clear()
+	Spiel.fistus.gehalten = false
+	if moment == "pinkeln":
+		Spiel.koerper.drang = 90.0
+	elif moment == "trinken" and Spiel.hand == null:
+		Spiel.hand = Sache.aus_netzname("flasche_gruen")
+	await _warte(0.3)
+	Testspieler.taste(HANDLUNG[moment], true)
 
 
 func _druecke(aktion: String) -> void:

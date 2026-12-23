@@ -117,14 +117,14 @@ func test_nachschub() -> void:
 			f.global_position = v.global_position + Vector3(0, 0.3 - v.position.y, 2.0)
 			f.rotation.y = 0.0
 			f.neigung = 0.0
-			f.kamera.force_update_transform()
+			f._process(0.0)
 			if v._im_bild():
 				v._process(0.1)
 				lauf.pruefe(v.stuecke().is_empty(), "%s: Solange er hinsieht, kommt nichts" % v.wo)
 			else:
 				lauf.pruefe(false, "%s ist nicht im Bild" % v.wo)
 			f.rotation.y = PI
-			f.kamera.force_update_transform()
+			f._process(0.0)
 			v._process(0.1)
 			lauf.pruefe(v.stuecke().size() == v.plaetze.size(), "%s: Ungesehen ist alles wieder da" % v.wo)
 		for d in z.find_children("*", "StaticBody3D", true, false):

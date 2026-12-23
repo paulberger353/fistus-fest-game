@@ -31,7 +31,7 @@ Fenster und Vollbild lassen sich nur mit Bildschirm testen: `mitbild --fixed-fps
 
 Musik, Töne und Bildvergleich brauchen Python mit NumPy und Pillow (`python3 -c "import numpy, PIL" || python3 -m pip install --break-system-packages numpy pillow`). Vergleich mit einer Vorlage: `python3 quellen/vergleich.py build/bild.png docs/referenz/bild1_rot.png build/vergleich.png titel`. Es endet mit Code 1, solange ein Messwert das Ziel verfehlt. Weitere Angaben hinter `--` stehen im Pflichtenheft, Kapitel 2. Musik neu erzeugen: `python3 quellen/musik.py musik`, nur die Noten prüfen: `python3 quellen/musik.py --pruefen`. Geräusche: `python3 quellen/ton.py ton`, Stimmen: `python3 quellen/stimme.py ton/stimme` (eine Minute). Namen dahinter erzeugen nur diese. Logo und Zeichen: `python3 quellen/logo.py bilder`.
 
-Windows-Build prüfen und packen. Modelle neu erzeugen: `~/werkzeug/blender/blender -b --python-exit-code 1 -P quellen/figuren.py -- modelle`, Gegenstände mit `quellen/requisiten.py -- modelle/requisiten.glb`
+Windows-Build prüfen und packen. Modelle neu erzeugen: `~/werkzeug/blender/blender -b --python-exit-code 1 -P quellen/figuren.py -- modelle`, Gegenstände mit `quellen/requisiten.py -- modelle/requisiten.glb`, Hände mit `quellen/haende.py -- modelle/haende.glb`, Häuser und Autos mit `quellen/strasse.py -- QUELLORDNER modelle/strasse.glb` (Quellen in [ASSETS.md](ASSETS.md)). Mauszeiger: `python3 quellen/zeiger.py bilder`. Handlungen aus der Ich-Sicht aufnehmen: `--ort=zone1_parkplatz --moment=laufen --neigung=-70`
 ```bash
 (Xvfb :7 -screen 0 1280x720x24 & echo $! > build/xvfb.pid) >/dev/null 2>&1
 inwine() { env -i HOME="$HOME" DISPLAY=:7 WINEDEBUG=-all WINEDLLOVERRIDES='mscoree,mshtml=' PATH=/opt/wine-stable/bin:/usr/bin:/bin "$@"; }

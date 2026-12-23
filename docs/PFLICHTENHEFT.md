@@ -524,10 +524,15 @@ Bei der Türprüfung hält die Maus das Gleichgewicht (Kapitel 14). Beim Rauswur
 
 ### Kamera
 
-- Augenhöhe 1,66 m, Sichtfeld 65° senkrecht (rund 97° waagerecht bei 16:9), Blick 80° nach oben und unten.
+- Augenhöhe 1,66 m, Sichtfeld 81° senkrecht (rund 113° waagerecht bei 16:9, entspricht 0,74-fachem Zoom gegenüber 65°), Blick 80° nach oben und unten.
 - Mausempfindlichkeit 0,0022 rad je Pixel mal Einstellung (0,2 bis 3,0, Standard 1,0).
 - Kopfwippen 1,5 cm beim Gehen, 3 cm beim Rennen. Schwanken nach Pegel: Rollwinkel bis ±4° bei 100 %, mit 0,25 Hz.
-- **Immer im Bild:** links unten die linke Hand mit der Sache darin, rechts unten die rechte Faust, beide angeschnitten neben den Anzeigen. Dafür gibt es die Haltung `faeuste_hoch`. Ein `AnimationTree` legt sie mit `AnimationNodeBlend2` über Stehen, Gehen und Rennen, dessen Filter lässt nur Schultern, Arme und Hände zu. Die Beine laufen dabei unverändert weiter (geprüft). Angriffe und Handlungen haben Vorrang.
+- **Immer im Bild:** beide Hände mit einzelnen Fingern (`modelle/haende.glb`: Faust, Griff, offen, locker, Mittelfinger), links mit der Sache darin.
+- **Ich-Sicht:** `IchSicht` (ein `SkeletonModifier3D`) führt Arme, Hände und Trittbein auf Bahnen im Kameraraum, damit jede Handlung im Bild liegt: Schläge, Tritt, Kopfnuss, Messer, Wurf, Greifen, Trinken, Beleidigen, Pinkeln. Regeln und Treffer hängen nicht davon ab, `Fistus.blick()` kommt aus Drehung und Neigung.
+- **Herunterschauen** zeigt den eigenen Körper: Hemd, Krawatte, Gürtel, Beine, Schuhe. Der Strahl beim Pinkeln folgt der Blickneigung.
+- **Taumeln:** Nur beim Gehen und Rennen pendelt die Hüfte, die Knie geben seitlich nach, der Oberkörper hält dagegen. Weg, Tempo und Zielrichtung bleiben unverändert (`kamera.taumeln_weite`, `kamera.taumeln_rollen`).
+- **Glätten:** Die Regeln rechnen mit 60 Hz, Kamera und Figuren gleiten dazwischen.
+- **Linksklick auf eine Sache** im gelben Ring nimmt sie, wenn niemand davorsteht und kein Kampf läuft.
 - Wer nach unten schaut, sieht Hemd, Krawatte und Beine. Den Kopf blendet die Ich-Kamera aus (Kapitel 21).
 
 ### Bewegung
@@ -1156,13 +1161,13 @@ Ein eigenes Skript wählt in Abständen eine passende Erscheinung aus. Nie in Sz
 
 ## 14. Zonen
 
-Koordinaten in Metern: x nach Osten, z nach Süden, Ursprung in der Mitte. In den Skizzen ist ein Zeichen 1 m breit und eine Zeile 2 m tief. Die Maße sind Startwerte und dürfen sich beim Bauen um bis zu 2 m verschieben, die Anordnung bleibt.
+Koordinaten in Metern: x nach Osten, z nach Süden, Ursprung in der Mitte. In den Skizzen ist ein Zeichen 1 m breit und eine Zeile 2 m tief. Die Maße sind Startwerte und dürfen sich beim Bauen um bis zu 2 m verschieben, die Anordnung bleibt. Beim Vorplatz zeigt die Skizze nur den Kern.
 
 **Überall gleich:** Türen 1,2 × 2,2 m, der Club-Eingang und die Backstage-Tür 2,2 × 3,2 m. Theke und Stehtische sind 1,1 m hoch, Tische 0,77 m, Sitze 0,45 m.
 
 | Zone | Szene | Titel | Spielzeit | Figuren |
 |---|---|---|---|---|
-| 1 Vorplatz | `szenen/zone1_draussen.tscn` | DRAUSSEN | 8–12 min | 26 |
+| 1 Vorplatz | `szenen/zone1_draussen.tscn` | DRAUSSEN | 8–12 min | 30 |
 | 2 Club | `szenen/zone2_club.tscn` | DRINNEN | 15–25 min | 28, Ingo auf der Bühne und 140 in der dichten Menge |
 | 3 Backstage | `szenen/zone3_backstage.tscn` | HINTEN | 6–10 min | 9 Roadies und Verstärkung, Holger, Björn, Pärchen |
 | 4 Bühne | `szenen/zone4_buehne.tscn`, nutzt den Club-Raum | OBEN | 5–8 min bis zum Ende der Schlussparty | Ingo, Trommler, 200 in der dichten Menge |
@@ -1206,7 +1211,8 @@ Koordinaten in Metern: x nach Osten, z nach Süden, Ursprung in der Mitte. In de
 | 12 | geparkte Autos | 15, 5 / 15, 9 / 9, 11 |
 | 13, 14 | Imbisswagen, Stehtisch mit Resten | 17, −7 und 14, −7 |
 
-- **Grenzen:** im Norden die 8 m hohe Clubwand, im Westen Zaun und Hauswand, im Osten eine Brandmauer, im Süden ein Bauzaun vor der Straße.
+- **Rundherum** (`skripte/zonen/viertel.gd`), begehbar von x −34 bis 34 und bis z 28: im Süden die Straße mit Bus, Autos und Häuserzeile, im Osten hinter der Brandmauer ein Park (Durchgang bei z 1), im Westen ein Lieferhof (Durchgang bei z 10,5). Park und Lieferhof haben auch ein Tor zur Straße. Sperren an beiden Straßenenden und die Häuser sind die Grenze. Vier Gäste stehen dort.
+- **Grenzen des Kerns:** im Norden die 8 m hohe Clubwand, im Westen Zaun und Hauswand, im Osten eine Brandmauer, im Süden ein Bauzaun mit zwei Lücken zur Straße.
 - **Figuren:** 12 in der Schlange, 6 am Parkplatz, 2 vor den Dixis, 2 am Imbiss, dazu Kante, Strich, Malte-Torben und der Schläfer. Neue Gäste kommen durch ein Törchen im Bauzaun im Südwesten. Es geht nur für Gäste auf.
 
 **Ablauf**
@@ -1214,7 +1220,7 @@ Koordinaten in Metern: x nach Osten, z nach Süden, Ursprung in der Mitte. In de
 | Schritt | Auslöser | Was passiert |
 |---|---|---|
 | Hinterhof | Ende der Eröffnungsszene | Fistus klettert aus dem Container (1,5 s). Pegel 0, kein Entzug, Tor verschlossen. Tafeln 1 bis 8 aus A.18 nacheinander, jede mindestens 1,5 s und bis die Aktion einmal gemacht ist. Was er vorher schon gemacht hat, zählt mit |
-| Pflicht-Bier | E am Bier, dann trinken | Nehmen geht erst ab Tafel 7. Bis es leer ist, gibt er es nicht her: kein Werfen, kein Tauschen. Er trinkt es auf ex in 4 s. Pegel steigt auf 40, Wahnsinn Stufe 1, die Krawatte spricht. Erst jetzt bricht das Tor nach zwei Tritten auf, daneben steht „{taste:treten} Eintreten". Vorher wackelt es nur |
+| Pflicht-Bier | E am Bier, dann trinken | Nehmen geht von Anfang an, dann springen die Tafeln zu 7. Bis es leer ist, gibt er es nicht her: kein Werfen, kein Tauschen. Er trinkt es auf ex in 4 s. Pegel steigt auf 40, Wahnsinn Stufe 1, die Krawatte spricht. Erst jetzt bricht das Tor nach zwei Tritten auf, daneben steht „{taste:treten} Eintreten". Auch E tritt zu. Vorher wackelt es nur und zeigt den Hinweis, dass erst das Bier dran ist |
 | Vorplatz | Tor offen | freies Spiel |
 | Tür | siehe unten | Zone 2 |
 
@@ -1710,7 +1716,7 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 | Bierglas (Pegel) | unten Mitte | 1066, 930, 90 × 130 | füllt sich mit #f3b23c und Schaum, bei 0 % ist es leer und wackelt. Über 100 % quillt Schaum 25 hoch über den Rand, daneben bei 1170, 890, 280 × 48 blinkt die Taste für den Finger in den Hals |
 | Blase | unten Mitte | 1172, 960, 90 × 100 | erscheint ab 50 % Harndrang, füllt sich, wird bei 100 % rot |
 | Dampf (Wut) | unten Mitte | 800, 820, 68 × 80 und 1052, 820, 68 × 80 | aus den Ohren des Porträts ab 50 %. Bei voller Wut pfeift es, die Taste steht daneben bei 1130, 826, 280 × 48, im Trip stattdessen im Mittelfeld |
-| Zielpunkt | Mitte | 957, 537, 6 × 6 | liegt vor allen anderen Anzeigen (Kapitel 7), bei der Türprüfung und auf der Schlussparty aus |
+| Zielpunkt | Mitte | 19 breit, als Ring 46 | heller Punkt, auf Benutzbarem ein gelber Ring, vor einem Gegner rot. Er liegt vor allen anderen Anzeigen (Kapitel 7), bei der Türprüfung und auf der Schlussparty aus |
 | Krawatte | unten Mitte | 870, 650, 180 × 230 | hinter dem Porträt, richtet sich bis auf 60 % der Bildhöhe auf. Im Kampf schaut nur die Spitze hervor: 900, 820, 120 × 60 (Kapitel 13) |
 | Blase der Krawatte | unten Mitte | 580, 494, 760 × 146, im Kampf 580, 624, 760 × 146 | Schrift 30, höchstens drei Zeilen, wächst von der Unterkante nach oben, ein Zipfel reicht bis zur Spitze. Im Trip Schrift 40, zwei Zeilen |
 | Blase von Blondie | unten Mitte | 1430, 730, 450 × 110 | nur im Trip, neben dem Messer in der rechten Hand, Schrift 26 (Kapitel 22) |
@@ -1726,7 +1732,10 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 | Glühbirne | oben Mitte | 900, 0, 120 × 280 | nur beim neuen Angriff, so lange sind Boss-Leiste und Hinweis zum Benutzen ausgeblendet (Kapitel 10) |
 | Türprüfung | unten Mitte | Antworten 510, 600, 900 × 180, Wasserwaage 780, 800, 360 × 40 | Antworten mit 1 bis 3 und Zeitbalken, die Frage schwebt über dem Türsteher und endet über y 580. Die Krawatte schweigt so lange, ihr Hinweis kommt vor der ersten Frage (Kapitel 14) |
 | Losreißen | unten Mitte | 780, 750, 360 × 78 | oben Taste und „Losreißen!" in 28, darunter der Balken, 360 × 28 bei y 800. Die Krawatte schweigt so lange (Kapitel 12) |
-| Hinweis zum Benutzen | am Gegenstand | höchstens 500 × 44 | wenn nötig das Auge, Taste und Wort in 26, 30 neben dem Gegenstand (Kapitel 7) |
+| Hinweis zum Benutzen | Mitte | rechts neben dem Zielpunkt | Taste und Wort, bei Zeugen das Auge. Vor einem Gegner Schlagen, Treten, Beleidigen, Packen |
+| Tasten zur Lage | unten Mitte | wächst nach oben | nur wenn es etwas bewirkt: Trinken und Werfen mit etwas in der Hand, Ausweichen im Kampf, Pinkeln ab 50 % Harndrang, Raserei bei voller Wut |
+| Grundtasten | unten rechts | wächst nach oben | dauerhaft nur Gehen, Umsehen, Rennen und F1. F1 zeigt alle Tasten und merkt sich das |
+| Aufgabe | oben links | 36, 36, 410 breit | was als Nächstes zu tun ist |
 | Fremde Sprechblasen | über dem Kopf | höchstens 460 × 130 | Schrift 26, höchstens vier Zeilen (Kapitel 17) |
 | Sprechblasen am Bildrand | links oder rechts, Mitte | 360 × 130 bei x 40 oder 1520, y 310, 450 und 590 | für Sprecher außerhalb des Bilds, von oben nach unten vergeben |
 | Karaoke-Zeile | unten Mitte | 410, 780, 1100 × 60 | nur auf der Schlussparty, ohne die übrigen Anzeigen. Fistus' Sätze hängen dort über seinem Kopf |

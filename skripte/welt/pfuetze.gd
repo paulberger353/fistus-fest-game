@@ -27,6 +27,9 @@ func _ready() -> void:
 	s.roughness = 0.1
 	z.material = s
 	mesh = z
+	# Sie breitet sich aus, statt fertig dazuliegen
+	scale = Vector3(0.12, 1, 0.12)
+	create_tween().tween_property(self, "scale", Vector3.ONE, 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
 
 func _physics_process(delta: float) -> void:

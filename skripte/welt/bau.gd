@@ -125,6 +125,39 @@ func netz(name_: String, ort: Vector3, dreh := 0.0, gross := 1.0) -> Node3D:
 	return n
 
 
+## Requisite mit Kollision in der Größe des Modells
+func moebel(name_: String, ort: Vector3, dreh := 0.0, gross := 1.0) -> StaticBody3D:
+	var n: MeshInstance3D = Sache.hole_netz(name_)
+	var b := koerper(n.mesh.get_aabb().size * gross)
+	b.position = ort
+	b.rotation_degrees.y = dreh
+	n.scale = Vector3.ONE * gross
+	b.add_child(n)
+	fest.add_child(b)
+	return b
+
+
+## Viele gleiche Requisiten ohne Kollision in einem Zeichenaufruf: [Ort, Drehung in Grad, Größe]
+func reihe(name_: String, liste: Array, schatten := true) -> MultiMeshInstance3D:
+	var vorlage: MeshInstance3D = Sache.hole_netz(name_)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = vorlage.mesh.duplicate()
+	for i in mm.mesh.get_surface_count():
+		mm.mesh.surface_set_material(i, vorlage.get_surface_override_material(i))
+	vorlage.free()
+	mm.instance_count = liste.size()
+	for i in liste.size():
+		var gross: float = liste[i][2] if liste[i].size() > 2 else 1.0
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, deg_to_rad(liste[i][1])).scaled(Vector3.ONE * gross), liste[i][0]))
+	var m := MultiMeshInstance3D.new()
+	m.multimesh = mm
+	if not schatten:
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	zone.add_child(m)
+	return m
+
+
 func schild(text: String, ort: Vector3, dreh := 0.0, gross := 0.3, ton := Color.WHITE, leuchtet := false) -> Label3D:
 	var l := Label3D.new()
 	l.text = text

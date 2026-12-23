@@ -21,8 +21,7 @@ var _mitte_unten: Label
 var _mitte_liste: Array[Dictionary] = []
 var _mitte_rest := 0.0
 var _tafel: PanelContainer
-var _punkt: ColorRect
-var _hinweis: PanelContainer
+var hilfen: Hilfen
 var _bogen: Bogen
 var _raserei: Label
 var _fehler: Label
@@ -55,10 +54,10 @@ func _ready() -> void:
 	_bogen = Bogen.new()
 	_bogen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_oben.add_child(_bogen)
-	_baue_balken("leben", 724, 950, 130, 110, Color("#b5524a"))
-	_baue_balken("pegel", 1066, 930, 90, 130, Flaechen.GELB)
-	_baue_balken("drang", 1172, 960, 90, 100, Color("#e8d23c"))
-	_baue_balken("wut", 800, 820, 68, 80, Color("#e8e8f0"))
+	_baue_balken("wut", 870, Color("#e8562c"))
+	_baue_balken("drang", 916, Color("#e8d23c"))
+	_baue_balken("pegel", 962, Flaechen.GELB)
+	_baue_balken("leben", 1008, Color("#c8443c"))
 	_punkte = _setze_text("", 44, "maschine", Flaechen.Anker.OBEN_RECHTS, 1560, 36, 320, 48, HORIZONTAL_ALIGNMENT_RIGHT)
 	_taten_text = _setze_text("", 22, "maschine", Flaechen.Anker.OBEN_RECHTS, 1240, 180, 640, 112, HORIZONTAL_ALIGNMENT_RIGHT)
 	_taten_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -81,14 +80,8 @@ func _ready() -> void:
 	Flaechen.setze(_tafel, Flaechen.Anker.OBEN_MITTE, 460, 40, 1000, 90)
 	_tafel.visible = false
 	_oben.add_child(_tafel)
-	_hinweis = Flaechen.blase(26, Color("#1a1020", 0.85), Flaechen.HELL)
-	_hinweis.visible = false
-	_oben.add_child(_hinweis)
-	_punkt = ColorRect.new()
-	_punkt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_punkt.color = Color(1, 1, 1, 0.85)
-	Flaechen.setze(_punkt, Flaechen.Anker.MITTE, 957, 537, 6, 6)
-	_oben.add_child(_punkt)
+	hilfen = Hilfen.new()
+	_oben.add_child(hilfen)
 	_fehler = _setze_text("", 20, "maschine", Flaechen.Anker.OBEN_LINKS, 40, 210, 540, 80, HORIZONTAL_ALIGNMENT_LEFT)
 	if OS.is_debug_build() and not Werte.fehler.is_empty():
 		_fehler.text = "\n".join(Werte.fehler.slice(0, 3))
@@ -115,10 +108,11 @@ func _setze_text(inhalt: String, gross: int, art: String, anker: Flaechen.Anker,
 	return l
 
 
-func _baue_balken(name_: String, x: float, y: float, b: float, h: float, farbe: Color) -> void:
+func _baue_balken(name_: String, y: float, farbe: Color) -> void:
 	var f := Fuellbalken.new()
 	f.farbe = farbe
-	Flaechen.setze(f, Flaechen.Anker.UNTEN_MITTE, x, y, b, h)
+	f.titel = Texte.text("anzeige." + name_)
+	Flaechen.setze(f, Flaechen.Anker.UNTEN_LINKS, 36, y, 330, 38)
 	_oben.add_child(f)
 	_balken[name_] = f
 
@@ -193,8 +187,7 @@ func _process(delta: float) -> void:
 	if _boss_feld.visible:
 		_boss_leiste.zeige(_boss.anteil() if _boss is Boss else _boss.leben / _boss.leben_max)
 	_zeige_mitte(delta)
-	_punkt.visible = not f.in_pruefung
-	_zeige_hinweis(f)
+	hilfen.zeige(f)
 	if _fehler.text and _uhr > 10.0:
 		_fehler.text = ""
 
@@ -210,22 +203,6 @@ func _zeige_mitte(delta: float) -> void:
 		_mitte_gross.text = m.gross
 		_mitte_unten.text = m.unten
 		_mitte_rest = m.dauer
-
-
-func _zeige_hinweis(f: Fistus) -> void:
-	var z := f.haende.ziel
-	_hinweis.visible = is_instance_valid(z) and z != null and not f.kamera.is_position_behind(z.griffpunkt())
-	if not _hinweis.visible:
-		return
-	var beobachtet := Spiel.zone.zeuge() != null
-	var text := Texte.tastenname_fuer("benutzen") + "  " + f.haende.wort
-	var gross := Flaechen.fuelle(_hinweis, ("(o)  " if beobachtet else "") + text, 500)
-	var ort := f.kamera.unproject_position(z.griffpunkt()) + Vector2(30, -gross.y / 2.0)
-	var flaeche := _oben.size
-	if ort.x + gross.x > flaeche.x - 20.0:
-		ort.x -= gross.x + 60.0
-	ort.y = clampf(ort.y, 300.0, flaeche.y - 470.0 if ort.x + gross.x > flaeche.x / 2.0 - 390.0 and ort.x < flaeche.x / 2.0 + 390.0 else flaeche.y - 60.0)
-	_hinweis.position = ort
 
 
 func _bildeffekte(delta: float, k: Koerper, f: Fistus) -> void:
@@ -244,9 +221,10 @@ func _gleite(name_: String, ziel: float, delta: float) -> void:
 	bild.set_shader_parameter(name_, move_toward(float(w) if w != null else 0.0, ziel, delta))
 
 
-## Senkrecht gefüllter Kasten mit Zahl
+## Waagerechter Balken mit Namen und Zahl
 class Fuellbalken extends Control:
 	var farbe := Color.WHITE
+	var titel := ""
 	var _wert := -1.0
 	var _text := ""
 
@@ -261,13 +239,13 @@ class Fuellbalken extends Control:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color("#1a1020", 0.75))
-		var h := size.y * _wert
-		draw_rect(Rect2(0, size.y - h, size.x, h), farbe)
-		draw_rect(Rect2(Vector2.ZERO, size), Flaechen.DUNKEL, false, 4.0)
+		draw_style_box(Flaechen.kasten(Color("#1a1020", 0.8), Flaechen.DUNKEL, 10, 4), Rect2(Vector2.ZERO, size))
+		if _wert > 0.0:
+			draw_style_box(Flaechen.kasten(farbe, farbe.lightened(0.25), 7, 2), Rect2(4, 4, maxf((size.x - 8.0) * _wert, 14.0), size.y - 8.0))
 		var s := Flaechen.schrift("blase")
-		draw_string_outline(s, Vector2(0, size.y / 2.0 + 10.0), _text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, 8, Flaechen.DUNKEL)
-		draw_string(s, Vector2(0, size.y / 2.0 + 10.0), _text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, Flaechen.HELL)
+		for p: Array in [[titel, HORIZONTAL_ALIGNMENT_LEFT], [_text, HORIZONTAL_ALIGNMENT_RIGHT]]:
+			draw_string_outline(s, Vector2(14, 27), p[0], p[1], size.x - 28.0, 24, 8, Flaechen.DUNKEL)
+			draw_string(s, Vector2(14, 27), p[0], p[1], size.x - 28.0, 24, Flaechen.HELL)
 
 
 class Kerbenleiste extends Control:

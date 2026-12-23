@@ -22,9 +22,15 @@
 - Status: offen, in Arbeit (mit Rest in einem Satz), gebaut (wartet auf das Testspiel), abgenommen.
 - `python3 quellen/abnahme.py` prüft, ob [Lastenheft](LASTENHEFT.md), Kapitel 24 und diese Tabelle zusammenpassen.
 
+## Commits
+
+- Ein Commit je fertigem, geprüftem Arbeitspaket, mit Tests, Doku und Plan. Eine Version ist ein Commit.
+- Nachbesserungen, Testfixes, Tippfehler und Planstand bekommen keinen eigenen Commit. Gepusht wird erst das fertige Paket.
+- Höchstens 50 in 24 Stunden, eher deutlich weniger.
+
 ## Nächster Schritt
 
-Meilenstein 1 ist als Version 0.1.0 gebaut und wartet auf das Testspiel. Danach kommt Meilenstein 2, die Grafikprobe. Rückmeldungen unter „Offene Punkte" kommen zuerst.
+Meilenstein 1 ist gebaut, Version 0.1.2 enthält die ersten Rückmeldungen und wartet auf das nächste Testspiel. Danach kommt Meilenstein 2, die Grafikprobe. Rückmeldungen unter „Offene Punkte" kommen zuerst.
 
 Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft. Der genaue Umfang steht in Kapitel 25. Fertige Teile bekommen ein Häkchen, der laufende einen Satz zum Rest.
 
@@ -41,9 +47,12 @@ Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft. Der genaue U
 Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.0:
 
 - [x] Umsehen mit der Maus ging nicht, der Punkt in der Bildmitte schluckte die Bewegung (0.1.1)
-- [ ] Beim Herunterschauen den eigenen Körper sehen, jede Handlung ist an der Figur sichtbar: schlagen, treten, pinkeln, trinken, greifen
-- [ ] Steuerung im Bild anzeigen, dazu an jedem Ding die passende Taste, auch am Holztor
-- [ ] Größerer Punkt in der Bildmitte, eigener Mauszeiger als Bierflasche im Menü
-- [ ] Karte größer und mit mehr Einzelheiten
+- [x] Beim Herunterschauen den eigenen Körper sehen, jede Handlung ist an der Figur sichtbar: schlagen, treten, pinkeln, trinken, greifen (0.1.2)
+- [x] Steuerung im Bild: dauerhaft nur Gehen, Umsehen, Rennen und F1, jede andere Taste erst, wenn sie etwas bewirkt, auch am Holztor (0.1.2)
+- [x] Größerer Punkt in der Bildmitte, eigener Mauszeiger als Bierflasche im Menü (0.1.2)
+- [x] Weiteres Sichtfeld, etwa 0,74-facher Zoom, Figuren gleiten zwischen den Rechenschritten (0.1.2)
+- [x] Leichtes Taumeln beim Gehen, nur Optik (0.1.2)
+- [x] Vorplatz größer und mit mehr Einzelheiten: Straße, Park, Lieferhof (0.1.2)
+- [ ] Club, Backstage und Bühne größer und mit mehr Einzelheiten, soweit nicht in den Meilensteinen 7 bis 10 geplant
 
 Hierher gehören fehlende Entscheidungen zum Spielinhalt und Rückmeldungen aus Testspielen, je eine Zeile mit Datum.

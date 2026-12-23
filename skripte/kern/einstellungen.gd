@@ -4,7 +4,7 @@ extends Node
 signal geaendert
 
 const STANDARD := {"musik": 0.8, "geraeusche": 0.8, "maus": 1.0, "rennen_umschalten": false, "grafikstufe": "mittel",
-	"aufloesung": "", "vollbild": true}
+	"aufloesung": "", "vollbild": true, "steuerung_zeigen": false}
 const AUFLOESUNGEN: Array[Vector2i] = [Vector2i(3840, 2160), Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1600, 900), Vector2i(1280, 720)]
 
 var werte := STANDARD.duplicate()

@@ -10,6 +10,7 @@ Hier steht jede Datei, die nicht selbst gemacht ist. Was in `modelle/`, `musik/`
 | `modelle/bewegung_1.glb` | Universal Animation Library 1, Quaternius | 18ff1a7215f4852b | CC0 1.0 | https://store.godotengine.org/asset/quaternius/universal-animation-library/ | 22.12.2026 |
 | `modelle/bewegung_2.glb` | Universal Animation Library 2, Quaternius | 73bbe9efb5e72c34 | CC0 1.0 | https://quaternius.com/packs/universalanimationlibrary2.html | 22.12.2026 |
 | `modelle/bewegung_3.glb` | KayKit Adventurers, Kay Lousberg | 672074b | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | 22.12.2026 |
+| `modelle/strasse.glb` | Häuser, Autos und Straßenteile von Quaternius, Kenney und Kay Lousberg, Einzelliste unten | siehe unten | CC0 1.0 | https://opengameart.org/users/quaternius | 23.12.2026 |
 | `schrift/LilitaOne-Regular.ttf` | Lilita One, Juan Montoreano | f5b641c45c69d772 | OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/lilitaone | 22.12.2026 |
 | `schrift/Bungee-Regular.ttf` | Bungee, The Bungee Project Authors | c4f5361ce120af3e | OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/bungee | 22.12.2026 |
 | `schrift/CourierPrime-Bold.ttf` | Courier Prime, The Courier Prime Project Authors | ff1f38786c849d1c | OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/courierprime | 22.12.2026 |
@@ -104,3 +105,14 @@ Hier steht jede Datei, die nicht selbst gemacht ist. Was in `modelle/`, `musik/`
 | `ton/menue_wahl.ogg` | Kenney, interfacesounds/click_001.ogg | 45df48c | CC0 1.0 | https://github.com/ETdoFresh/kenney.nl | 22.12.2026 |
 | `ton/menue_ok.ogg` | Kenney, interfacesounds/confirmation_001.ogg | 45df48c | CC0 1.0 | https://github.com/ETdoFresh/kenney.nl | 22.12.2026 |
 | `ton/menue_zurueck.ogg` | Kenney, interfacesounds/back_001.ogg | 45df48c | CC0 1.0 | https://github.com/ETdoFresh/kenney.nl | 22.12.2026 |
+
+## Quellen von `modelle/strasse.glb`
+
+`quellen/strasse.py` rechnet die Modelle auf Meter um und färbt sie ein. Der Quellordner braucht je Paket einen Unterordner mit den Namen aus dem Skript. Lizenztext: `modelle/LIZENZ_strasse.txt`. Geprüft am 23.12.2026, auf jeder Seite steht CC0.
+
+- Häuser: https://opengameart.org/content/lowpoly-buildings-pack, ZIP ff876502f53f6d4c
+- Laterne, Halteverbot: https://opengameart.org/content/lowpoly-modular-street-pack, ZIP 7eb99b2e16a083e1
+- Autos: https://opengameart.org/content/lowpoly-cars, ZIP 40b1f046227d1d7d
+- Bus, Fahrrad, Hütchen: https://opengameart.org/content/lowpoly-public-transport, ZIP 09155a7491c54e1a
+- Bank, Karton, Container, Hydrant, Müllsack: https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+- Müllwagen, Lieferwagen, Zäune, Bäume, Büsche, Palette, Betonsperre, Tonne, Blumenkasten, Warnlicht, Klimakasten, offener Karton: Kenney, https://github.com/shorepine/kenney, Commit 3694c68

@@ -7,9 +7,10 @@ const ROT := Color("#c2141c")
 const GELB := Color("#f3b23c")
 const PINK := Color("#ff3fae")
 
-enum Anker { OBEN_LINKS, OBEN_MITTE, OBEN_RECHTS, MITTE, UNTEN_MITTE, UNTEN_RECHTS, LINKS, RECHTS }
+enum Anker { UNTEN_LINKS, OBEN_LINKS, OBEN_MITTE, OBEN_RECHTS, MITTE, UNTEN_MITTE, UNTEN_RECHTS, LINKS, RECHTS }
 
 const PUNKT := {
+	Anker.UNTEN_LINKS: Vector2(0, 1),
 	Anker.OBEN_LINKS: Vector2(0, 0), Anker.OBEN_MITTE: Vector2(0.5, 0), Anker.OBEN_RECHTS: Vector2(1, 0),
 	Anker.MITTE: Vector2(0.5, 0.5), Anker.UNTEN_MITTE: Vector2(0.5, 1), Anker.UNTEN_RECHTS: Vector2(1, 1),
 	Anker.LINKS: Vector2(0, 0.5), Anker.RECHTS: Vector2(1, 0.5),

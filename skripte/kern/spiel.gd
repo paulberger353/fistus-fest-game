@@ -39,6 +39,9 @@ var _zeit_offen := 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	zufall.randomize()
+	if DisplayServer.get_name() != "headless":
+		Input.set_custom_mouse_cursor(load("res://bilder/zeiger.png"), Input.CURSOR_ARROW, Vector2(4, 4))
+		Input.set_custom_mouse_cursor(load("res://bilder/zeiger_schaum.png"), Input.CURSOR_POINTING_HAND, Vector2(4, 4))
 	if Aufruf.testlauf():
 		ordner = "user://test/"
 	elif Aufruf.hat("selbstlauf"):

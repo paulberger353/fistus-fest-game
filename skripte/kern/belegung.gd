@@ -9,7 +9,7 @@ const STANDARD := {
 	"antwort_1": KEY_1, "antwort_2": KEY_2, "antwort_3": KEY_3,
 }
 const ERSATZ := [KEY_B, KEY_N, KEY_M, KEY_J, KEY_L, KEY_U, KEY_I, KEY_O, KEY_P]
-const VERBOTEN := [KEY_F11, KEY_META, KEY_PRINT, KEY_ESCAPE, KEY_TAB, KEY_NONE]
+const VERBOTEN := [KEY_F1, KEY_F11, KEY_META, KEY_PRINT, KEY_ESCAPE, KEY_TAB, KEY_NONE]
 ## Diese Aktionen werden gehalten, das Mausrad geht dafür nicht
 const HALTEN := ["vor", "links", "zurueck", "rechts", "rennen", "ausweichen", "schlagen", "benutzen", "pinkeln"]
 const RAD := [-MOUSE_BUTTON_WHEEL_UP, -MOUSE_BUTTON_WHEEL_DOWN, -MOUSE_BUTTON_WHEEL_LEFT, -MOUSE_BUTTON_WHEEL_RIGHT]

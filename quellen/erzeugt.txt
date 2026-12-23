@@ -6,10 +6,13 @@ bilder/titel_drinnen.png logo.py
 bilder/titel_hinten.png logo.py
 bilder/titel_oben.png logo.py
 bilder/titelbild.png logo.py
+bilder/zeiger.png zeiger.py
+bilder/zeiger_schaum.png zeiger.py
 modelle/bewegung_4.glb figuren.py
 modelle/chef.glb figuren.py
 modelle/fistus.glb figuren.py
 modelle/gast.glb figuren.py
+modelle/haende.glb haende.py
 modelle/menge1.glb figuren.py
 modelle/menge2.glb figuren.py
 modelle/requisiten.glb requisiten.py

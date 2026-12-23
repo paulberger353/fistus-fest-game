@@ -20,6 +20,7 @@ static func gestalte(b: Button, gross := 34) -> void:
 	b.add_theme_stylebox_override("hover", Flaechen.kasten(Color("#4a1f5e"), Flaechen.PINK))
 	b.add_theme_stylebox_override("pressed", Flaechen.kasten(Color("#7a1f5e"), Flaechen.GELB))
 	b.add_theme_stylebox_override("focus", Flaechen.kasten(Color("#4a1f5e"), Flaechen.PINK))
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.mouse_entered.connect(b.grab_focus)
 	b.focus_entered.connect(func() -> void: Ton.spiele("menue_wahl", null, "trinken", "Geraeusche"))
 

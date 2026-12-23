@@ -10,6 +10,8 @@ const UEBERGANG := 0.12
 const CLIPTEMPO := {"gehen": 1.0, "stolzieren": 1.0, "laufen": 5.5, "rennen": 5.8, "torkeln": 0.8, "tragen": 0.6}
 
 ## Animationen aus der Modelldatei selbst, nur für die Probeszene
+var _ort_alt := Vector3.INF
+var _ort_neu := Vector3.INF
 var spieler: AnimationPlayer
 var skelett: Skeleton3D
 var liegt := false
@@ -31,6 +33,7 @@ var _oben_dauer := ""
 var _grund_an := ""
 var _griff := {}
 var _stand := false
+var _handnetze := {}
 
 
 static func neu(name_: String) -> Figur:
@@ -44,6 +47,8 @@ static func neu(name_: String) -> Figur:
 	for a: String in f.spieler.get_animation_list():
 		if a in ["ruhe", "drohen", "jubeln"]:
 			f.spieler.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+	if name_ == "fistus":
+		f._baue_haende()
 	return f
 
 
@@ -84,7 +89,29 @@ func treffer() -> void:
 	getroffen.emit()
 
 
+## Die Regeln rechnen 60-mal je Sekunde. Dazwischen gleitet das Aussehen von Ort zu Ort, sonst ruckeln
+## Figuren auf schnelleren Bildschirmen.
+func _physics_process(_delta: float) -> void:
+	var k := get_parent() as Kaempfer
+	if k:
+		_ort_alt = _ort_neu
+		_ort_neu = k.global_position
+
+
+func _gleite() -> void:
+	var k := get_parent() as Kaempfer
+	if k == null or not _ort_alt.is_finite():
+		return
+	var weg := _ort_alt - _ort_neu
+	if weg.length() > 0.6 or not k.global_position.is_equal_approx(_ort_neu):
+		weg = Vector3.ZERO
+	var versatz := k.global_basis.inverse() * (weg * (1.0 - Engine.get_physics_interpolation_fraction()))
+	position.x = versatz.x
+	position.z = versatz.z
+
+
 func _process(delta: float) -> void:
+	_gleite()
 	if unten == null or liegt:
 		return
 	_sperre -= delta
@@ -142,7 +169,7 @@ func _spiele_grund(clip: String) -> void:
 	elif oben.is_playing():
 		oben.stop(true)
 	var ganz := Bewegungen.clip(clip, teil)
-	if _grund_an != ganz or not unten.is_playing():
+	if _grund_an != ganz or (not unten.is_playing() and unten.get_animation(ganz).loop_mode != Animation.LOOP_NONE):
 		_grund_an = ganz
 		unten.play(ganz)
 
@@ -226,13 +253,10 @@ func stehe_auf() -> void:
 ## Legt ein Netz aus den Requisiten in eine Hand. Leerer Name räumt sie leer.
 ## griff: Höhe am Gegenstand, an der die Faust zupackt. kopfueber dreht ihn um, etwa Flaschen ohne Boden.
 func in_hand(netz: Node3D, seite := "Left", griff := 0.10, kopfueber := false) -> void:
-	if not _griff.has(seite):
-		var b := BoneAttachment3D.new()
-		b.bone_name = seite + "Hand"
-		skelett.add_child(b)
-		_griff[seite] = b
+	_halterung(seite)
 	for k: Node in _griff[seite].get_children():
-		k.queue_free()
+		if not k in _handnetze.get(seite, {}).values():
+			k.queue_free()
 	if netz:
 		_griff[seite].add_child(netz)
 		# Aufrecht in der Faust: oben ist die Daumenseite, in der Ruhehaltung also vorn (+z am Skelett)
@@ -246,6 +270,50 @@ func in_hand(netz: Node3D, seite := "Left", griff := 0.10, kopfueber := false) -
 		if kopfueber:
 			netz.rotate_object_local(Vector3.RIGHT, PI)
 		netz.translate_object_local(Vector3(0, -griff, 0))
+
+
+func _halterung(seite: String) -> BoneAttachment3D:
+	if not _griff.has(seite):
+		var b := BoneAttachment3D.new()
+		b.bone_name = seite + "Hand"
+		skelett.add_child(b)
+		_griff[seite] = b
+	return _griff[seite]
+
+
+## Lage der Handmodelle in der Grundhaltung mit ausgestreckten Armen, am Skelett gemessen
+static func handlage(seite: String) -> Basis:
+	return Basis(Vector3(0, 0, -1), Vector3.UP, Vector3.RIGHT) if seite == "Right" else Basis(Vector3(0, 0, 1), Vector3.UP, Vector3.LEFT)
+
+
+## Fistus hat einzeln gebaute Hände, je Haltung ein Netz (quellen/haende.py)
+func _baue_haende() -> void:
+	var alle: Node = load("res://modelle/haende.glb").instantiate()
+	for seite: String in ["Left", "Right"]:
+		_handnetze[seite] = {}
+		var ruhe := skelett.get_bone_global_rest(skelett.find_bone(seite + "Hand")).basis.orthonormalized()
+		for form: String in ["faust", "griff", "offen", "locker", "mittelfinger"]:
+			var m: MeshInstance3D = alle.find_child(form + ("_rechts" if seite == "Right" else "_links"), true, false).duplicate()
+			Materialien.anwenden(m)
+			m.basis = ruhe.inverse() * handlage(seite) * Basis.from_scale(Vector3.ONE * 1.2)
+			m.position = Vector3.ZERO
+			m.visible = form == "faust"
+			_halterung(seite).add_child(m)
+			_handnetze[seite][form] = m
+	alle.free()
+
+
+## faust, griff, offen, locker oder mittelfinger
+func handform(seite: String, form: String) -> void:
+	for f: String in _handnetze.get(seite, {}):
+		_handnetze[seite][f].visible = f == form
+
+
+func zeigt_handform(seite: String) -> String:
+	for f: String in _handnetze.get(seite, {}):
+		if _handnetze[seite][f].visible:
+			return f
+	return ""
 
 
 ## In der Ich-Sicht soll von jeder Sache genug aus der Faust ragen, auch von kleinen wie Becher oder Joint.
@@ -266,7 +334,7 @@ static func _griffhoehe(netz: Node3D, griff: float, kopfueber: bool) -> float:
 ## Netz der Sache in dieser Hand, sonst null
 func sache_in_hand(seite: String) -> Node3D:
 	for k: Node in _griff[seite].get_children() if _griff.has(seite) else []:
-		if not k.is_queued_for_deletion():
+		if not k.is_queued_for_deletion() and not k in _handnetze.get(seite, {}).values():
 			return k
 	return null
 

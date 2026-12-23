@@ -175,7 +175,8 @@ def koerper(b, p):
             else:
                 ringe += [((x(.27), 0, 1.45), r * 1.12, r * 1.15, {o: .5, u: .5}), ((x(.50), 0, 1.45), r * .98, r * 1.0, u)]
             b.loft(ringe, hemd, Z, Y)
-        hand(b, v, x(.52), 1.45, h, haut, p.get('hand', 'offen'), p.get('hand_gr', 1.0))
+        if p.get('hand') != 'eigene':
+            hand(b, v, x(.52), 1.45, h, haut, p.get('hand', 'offen'), p.get('hand_gr', 1.0))
         # Beine
         ob, un, fu = s + 'UpperLeg', s + 'LowerLeg', s + 'Foot'
         bx = v * .088
@@ -209,6 +210,16 @@ def kleidung(b, p):
     if p.get('guertel'):
         b.loft([((0, 0, .945), .166, .122 * p.get('bauch', 1), 'Hips'), ((0, 0, .985), .164, .121 * p.get('bauch', 1), 'Hips')], p['guertel'])
         b.kasten((0, -.124 * p.get('bauch', 1), .965), (.044, .012, .034), '#c9a13b', 'Hips')
+    if p.get('knoepfe'):
+        for i, z in enumerate((1.00, 1.10, 1.20, 1.30)):
+            b.kasten((-.034 + i * .004, -.116 if z > 1.05 else -.121, z), (.013, .008, .013), '#8d8478', 'Spine' if z < 1.18 else 'Chest')
+        b.kasten((-.095, -.118, 1.335), (.062, .010, .058), '#cfc7ba', 'UpperChest', rot=rot('z', 14), spitz=(1, .8))
+    if p.get('schnuersenkel'):
+        for s, v in (('Left', 1), ('Right', -1)):
+            for i in range(4):
+                b.kasten((v * .115, -.052 - i * .021, .083 - i * .010), (.056, .007, .007), '#d9d2c4', s + 'Foot', rot=rot('x', 24, 'y', (-1) ** i * 12))
+            for q in (1, -1):
+                b.kasten((v * .115 + q * .024, -.036, .094), (.040, .008, .006), '#d9d2c4', s + 'Foot', rot=rot('y', q * 28))
     if p.get('kapuze'):
         b.loft([((0, .050, 1.46), .100, .075, 'UpperChest'), ((0, .062, 1.54), .115, .075, 'UpperChest'), ((0, .055, 1.585), .090, .055, 'UpperChest')], p['kapuze'])
 
@@ -354,7 +365,7 @@ def figur(name, p, anims, fleck=None, statisch=None):
 
 
 HAUT = '#d9a07a'
-FISTUS = dict(haut='#dba583', kinnfarbe='#c08f73', nase='#d8665a', hemd='#ddd6cb', hose='#2e2c36', haar='#4a2f20', schuh='#231f26', kragen='#e6e0d6', krawatte='#c2141c', aermel='hoch', hand='faust', hand_gr=1.25,
+FISTUS = dict(haut='#dba583', kinnfarbe='#c08f73', nase='#d8665a', hemd='#ddd6cb', hose='#2e2c36', haar='#4a2f20', schuh='#231f26', kragen='#e6e0d6', krawatte='#c2141c', aermel='hoch', hand='eigene', knoepfe=True, schnuersenkel=True, guertel='#3a2418',
               auge='#e88f92', auge_r=.038, ringe='#6b4166', blick={1: (-.006, -.004), -1: (.010, .003)}, braue_w=-10, luecke=(2, 12, 14), pulver=True, stoppeln=True, joint=True, frisur='wild', saat=5,
               muster=(('#a8835c', '#b7966f'), 26, 1, .010), saum=.86)
 GAST = dict(haut=HAUT, hemd='#1f8c9a', hose='#8a7a4b', haar='#5a3a22', schuh='#e9e6df', aermel='kurz', kurze_hose=True, guertel='#4a2f1f', kragen='#1b7c8c', auge_r=.031, braue_w=-14, frisur='kurz',

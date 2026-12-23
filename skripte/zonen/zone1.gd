@@ -45,9 +45,9 @@ func _baue() -> void:
 	bau.boden(Vector2(4, -19), Vector2(8, -16), Color("#281c30"))
 	var haus := Color("#5a4668")
 	bau.wand(Vector2(-20, -16), Vector2(20, -16), 8.0, haus, [[6.0, 2.2, 3.2]])
-	bau.wand(Vector2(-20, -16), Vector2(-20, 16), 5.0, Color("#6a5a50"))
-	bau.wand(Vector2(20, -16), Vector2(20, 16), 7.0, Color("#6a4238"))
-	bau.wand(Vector2(-20, 16), Vector2(20, 16), 2.2, Color("#8a8a90"))
+	bau.wand(Vector2(-20, -16), Vector2(-20, 16), 5.0, Color("#6a5a50"), [[10.5, 4.6, 3.4]])
+	bau.wand(Vector2(20, -16), Vector2(20, 16), 7.0, Color("#6a4238"), [[1.0, 3.8, 3.6]])
+	Viertel.new(bau).baue()
 	bau.wand(Vector2(-20, -4), Vector2(-12, -4), 3.0, Color("#6a4a40"))
 	bau.wand(Vector2(-12, -16), Vector2(-12, -4), 3.0, Color("#6a4a40"), [[-5.0, 1.9, 3.0]])
 	bau.schild(Texte.alle("schild.eingang")[0], Vector3(6, 4.4, -15.75), 0, 0.9, Color("#ff3fae"), true)
@@ -82,7 +82,6 @@ func _baue_hinterhof() -> void:
 	add_child(tor)
 	bier = Benutzbar.neu(Texte.text("wort.nehmen"), Vector3(-15, 0, -7), _nimm_bier)
 	bier.hoehe = 0.1
-	bier.aktiv = false
 	bier.add_child(Sache.hole_netz("flasche_gruen"))
 	add_child(bier)
 	bau.licht(Vector3(-15, 1.2, -7), Color("#ffd070"), 1.2, 3.0)
@@ -109,10 +108,10 @@ func _baue_vorplatz() -> void:
 	add_child(Bau.klotz(Vector3(-4, 2.4, 14.0), Vector3(4.2, 0.1, 1.5), Color("#405060")))
 	bau.schild(Texte.alle("schild.bus")[1], Vector3(-4, 1.8, 14.5), 180, 0.12)
 	# Autos, das mit den Kästen Bier zuerst
-	_auto(Vector3(9, 0, 7), Color("#a04a30"), 0.0)
-	_auto(Vector3(15, 0, 5), Color("#30507a"), 0.0)
-	_auto(Vector3(15.6, 0, 10), Color("#5a5a60"), 0.0)
-	_auto(Vector3(9.4, 0, 12.2), Color("#d0c8b0"), 90.0)
+	_auto(Vector3(9, 0, 6.9), "auto_rot", 0.0)
+	_auto(Vector3(15, 0, 5), "auto_silber", 0.0)
+	_auto(Vector3(15.6, 0, 10), "auto_kombi", 180.0)
+	_auto(Vector3(9.4, 0, 12.2), "auto_taxi", 90.0)
 	bau.schild(Texte.alle("schild.parkplatz")[1], Vector3(12, 2.0, 15.7), 180, 0.2)
 	kofferraum = Vorrat.neu("kofferraum", Vector3(9, 0.8, 4.35))
 	kofferraum.immer_bier = true
@@ -144,13 +143,11 @@ func _baue_vorplatz() -> void:
 	bau.schild(Texte.alle("schild.schlange")[0], Vector3(-7.4, 1.7, -9.3), 0, 0.16)
 
 
-func _auto(ort: Vector3, farbe: Color, dreh: float) -> void:
-	var b := bau.kasten(ort, Vector3(1.8, 0.8, 4.4), farbe)
+## Der Kasten ist flacher als das Auto, damit man Flaschen vom Dach und aus dem Kofferraum sieht
+func _auto(ort: Vector3, modell: String, dreh: float) -> void:
+	var b := bau.sperre(ort, Vector3(2.0, 1.3, 4.1))
 	b.rotation_degrees.y = dreh
-	b.add_child(Bau.klotz(Vector3(0, 0.8, 0.3), Vector3(1.6, 0.6, 2.2), farbe.darkened(0.5)))
-	for x: float in [-0.85, 0.85]:
-		for z: float in [-1.4, 1.4]:
-			b.add_child(Bau.klotz(Vector3(x, -0.02, z), Vector3(0.24, 0.6, 0.6), Color("#181818")))
+	b.add_child(Sache.hole_netz(modell))
 
 
 func _baue_licht() -> void:
@@ -165,7 +162,7 @@ func _baue_licht() -> void:
 	bau.licht(Vector3(-15, 3.4, -9), Color("#ffb060"), 1.6, 8.0)
 	bau.licht(Vector3(15, 3.2, -7), Color("#ffdf90"), 2.6, 8.0)
 	for p: Vector3 in [Vector3(-7, 4.6, 12), Vector3(8, 4.6, 1.5), Vector3(-12, 4.6, 2)]:
-		add_child(Bau.klotz(Vector3(p.x, 0, p.z), Vector3(0.12, 4.6, 0.12), Color("#303038")))
+		bau.moebel("laterne", Vector3(p.x, 0, p.z))
 		bau.licht(p, Color("#ffd9a0"), 2.6, 11.0)
 
 
@@ -210,9 +207,10 @@ func _bevoelkere() -> void:
 	malte.hoerweite = Werte.zahl("figuren", "malte.hoerweite")
 	stelle_gast(platz(-4.6, 2.6, -4, 8), malte)
 	for p: Array in [[8, 3.2, 9, 5], [10.4, 3.4, 9, 5], [6.9, 6.2, 9, 5], [11.8, 5.6, 9, 4], [12.6, 8.0, 9, 6], [6.0, 9.4, 9, 12], [12, 12.6, 9, 8], [4.5, 7.0, 9, 5],
-			[-15.2, 3.4, -17, 3], [-14.6, 4.8, -17, 5], [13.2, -6.2, 16, -7], [13.4, -8.0, 16, -7], [-1.4, 11.0, -4, 14], [-9, 5, -4, 2]]:
+			[-15.2, 3.4, -17, 3], [-14.6, 4.8, -17, 5], [13.2, -6.2, 16, -7], [13.4, -8.0, 16, -7], [-1.4, 11.0, -4, 14], [-9, 5, -4, 2],
+			[-2.4, 26.6, 3, 20], [18.4, 26.8, 14, 22], [28.2, 8.2, 26, 4], [26.0, -6.6, 24, -8], [-25.0, 8.6, -28, 4], [-10.4, 17.4, -4, 20]]:
 		plaetze.append(platz(p[0], p[1], p[2], p[3]))
-	for i in [0, 1, 2, 3, 4, 5, 8, 9, 10, 11]:
+	for i in [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 14, 16, 18, 19]:
 		stelle_gast(plaetze[i])
 	sollzahl = int(Werte.zahl("zonen", "zone1.gaeste") - Werte.zahl("zonen", "zone1.schlange"))
 	anstellen = Benutzbar.neu(Texte.text("wort.anstellen"), Vector3(-8.6, 0, -6.6), _stelle_dich_an)
@@ -280,6 +278,10 @@ func _hinterhof(delta: float) -> void:
 	if Input.is_action_pressed("rennen") and Vector2(f.velocity.x, f.velocity.z).length() > 4.0:
 		_getan[3] = true
 	if Spiel.hand and Spiel.hand.pflicht:
+		# Wer das Bier schon hat, braucht die Tafeln davor nicht mehr
+		if _tafel < 7:
+			_tafel = 7
+			_tafel_zeit = 99.0
 		_getan[7] = true
 	if Spiel.stand.dauerhaft.pflichtbier:
 		_getan[7] = true
@@ -289,13 +291,21 @@ func _hinterhof(delta: float) -> void:
 		_tafel += 1
 		_tafel_zeit = 0.0
 		Ereignisse.tafel.emit(Texte.text("tafel.%d" % _tafel) if _tafel <= TAFELN else "")
-		if _tafel >= 7 and not _getan.get(7, false):
-			bier.aktiv = true
 		if _tafel > TAFELN:
 			var l := bau.schild(Texte.tastenname_fuer("treten") + "  " + Texte.text("wort.eintreten"), Vector3(-12.25, 2.0, -5), -90, 0.2, Color("#ffe08a"), true)
 			tor.zerstoert.connect(l.queue_free)
 	if tor.kaputt:
 		lage = Lage.VORPLATZ
+
+
+func aufgabe() -> String:
+	if lage == Lage.HINTERHOF:
+		if Spiel.stand.dauerhaft.pflichtbier:
+			return Texte.text("aufgabe.tor")
+		return Texte.text("aufgabe.trinken" if Spiel.hand and Spiel.hand.pflicht else "aufgabe.bier")
+	if tuer.offen or lage == Lage.OFFEN:
+		return Texte.text("aufgabe.hinein")
+	return Texte.text("aufgabe.anstellen" if hat_hemd() else "aufgabe.einlass")
 
 
 # --- Tür ------------------------------------------------------------------

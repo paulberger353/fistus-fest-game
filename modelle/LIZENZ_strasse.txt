@@ -1,0 +1,52 @@
+modelle/strasse.glb entstand mit quellen/strasse.py aus diesen Paketen, alle unter CC0 1.0 Universal
+(http://creativecommons.org/publicdomain/zero/1.0/):
+
+- Quaternius: LowPoly Buildings Pack, LowPoly Modular Street Pack, LowPoly Cars, LowPoly Public Transport
+- Kay Lousberg: KayKit City Builder Bits 1.0
+- Kenney: Retro Urban Kit, Car Kit, City Kit (Suburban), City Kit (Roads), Graveyard Kit, Survival Kit, Modular Buildings, Furniture Kit, Nature Kit
+
+===== Quaternius, License.txt aus dem Street Pack =====
+------------------------------------------------------
+Street Pack by Quaternius
+Consider supporting me on Patreon, even $1 helps me a lot!
+
+https://www.patreon.com/quaternius
+-------------------------------------------------------
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+===== KayKit, LICENSE.txt =====
+KayKit : City Builder Bits (1.0)
+
+	Created/distributed by Kay Lousberg (www.kaylousberg.com)
+	Creation date: 25/08/2023 12:00
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support me by crediting Kay Lousberg, www.kaylousberg.com (this is not mandatory)
+
+			------------------------------
+
+	This asset pack is here thanks to all the wonderful people who support KayKit on Patreon and those who buy our EXTRA or SOURCE packs on itch.io.
+
+	And a big, special thank you to my Super Supporters:
+
+	- Brian McBarron
+	- Silva
+
+
+
+			------------------------------
+
+
+	Patreon:  http://patreon.com/kaylousberg
+
+	Follow on Twitter for updates:
+	http://twitter.com/KayLousberg

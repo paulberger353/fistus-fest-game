@@ -55,6 +55,9 @@ func _physics_process(delta: float) -> void:
 
 func _schlagtaste(delta: float) -> void:
 	if Input.is_action_just_pressed("schlagen"):
+		if _nimmt_statt_schlag():
+			fistus.haende.ziel.benutze(fistus)
+			return
 		gehalten = 0.0
 	if gehalten < 0.0:
 		return
@@ -82,6 +85,23 @@ func _schlagtaste(delta: float) -> void:
 		schlage(a[0], a[1])
 	else:
 		schlage(leichter())
+
+
+## Zeigt der Punkt auf eine Sache und steht niemand davor, greift er mit der Schlagtaste zu.
+func _nimmt_statt_schlag() -> bool:
+	var z := fistus.haende.ziel
+	if not is_instance_valid(z) or z is Kaempfer or z is Holztor or gepackter or fistus.in_pruefung or Spiel.kampf.laeuft() or not fistus.ist_frei():
+		return false
+	return _figuren(2.4).all(func(k: Kaempfer) -> bool: return rad_to_deg(fistus.vorn().angle_to(k.global_position - fistus.global_position)) > 35.0)
+
+
+## Hält er die Schlagtaste zum schweren Schlag?
+func holt_aus() -> bool:
+	return _holt_aus
+
+
+func schwerer_name() -> String:
+	return _schwerer()[0]
 
 
 func brich_ausholen_ab() -> void:
@@ -123,6 +143,7 @@ func schlage(angriff: String, faktor := 1.0) -> void:
 	_hilf(Werte.zahl("kampf", angriff + ".reichweite"))
 	fistus.figur.spiele(clip, dauer, "" if angriff == "tritt" else "oben")
 	fistus.beginne(angriff, dauer, Figur.treffermoment(clip), _triff.bind(angriff, faktor), 0.6)
+	fistus.handlung.links = clip == "schlag_links"
 	Ton.stimme(fistus, "schlag")
 	zugeschlagen.emit(angriff)
 

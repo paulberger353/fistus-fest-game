@@ -16,6 +16,9 @@ var kamera: Camera3D
 var angriffe: Angriffe
 var haende: Haende
 var unfug: Unfug
+## Trägt Kamera und Körper. Gleitet zwischen den Rechenschritten, damit das Bild mit jeder Bildrate flüssig läuft.
+var sicht: Node3D
+var ich: IchSicht
 
 ## Laufende Handlung: name, dauer, zeit, moment, tat, tempo. Leer heißt keine.
 var handlung := {}
@@ -46,10 +49,13 @@ var _schub := Vector3.ZERO
 var _uhr := 0.0
 var _weg := 0.0
 var _wackeln := 0.0
+var _rollen := 0.0
 var _rennt := false
 var _boden_kippt := 0.0
 var _lenkung := 0.0
 var _sprueche := 5.0
+var _vorher := Vector3.INF
+var _hoehe := 1.66
 
 
 func _init() -> void:
@@ -69,14 +75,21 @@ func _ready() -> void:
 	add_child(form)
 	figur = Figur.spielfigur("fistus")
 	figur.position.z = 0.16
-	add_child(figur)
+	sicht = Node3D.new()
+	sicht.top_level = true
+	add_child(sicht)
+	sicht.global_transform = global_transform
+	sicht.add_child(figur)
 	figur.ohne_kopf(true)
 	figur.halte_oben("faeuste_hoch")
+	ich = IchSicht.new()
+	ich.fistus = self
+	figur.skelett.add_child(ich)
 	kamera = Camera3D.new()
 	kamera.near = 0.03
 	kamera.position.y = Werte.zahl("fistus", "kamera.hoehe")
 	kamera.fov = Werte.zahl("fistus", "kamera.sichtfeld")
-	add_child(kamera)
+	sicht.add_child(kamera)
 	kamera.make_current()
 	var licht := OmniLight3D.new()
 	licht.light_color = Color("#ffd9b8")
@@ -110,7 +123,7 @@ func augen() -> Vector3:
 
 
 func blick() -> Vector3:
-	return -kamera.global_basis.z
+	return global_basis * Basis(Vector3.RIGHT, neigung) * Vector3.FORWARD
 
 
 ## Waagerechte Blickrichtung
@@ -125,7 +138,7 @@ func mitte() -> Vector3:
 ## Steht der Knoten im Bild?
 func sieht(n: Node3D) -> bool:
 	var weg := n.global_position + Vector3.UP - augen()
-	return weg.length() < 0.1 or rad_to_deg(blick().angle_to(weg)) < 48.0
+	return weg.length() < 0.1 or rad_to_deg(blick().angle_to(weg)) < 64.0
 
 
 func angreifbar() -> bool:
@@ -176,6 +189,7 @@ func stuerze(dauer := 0.0) -> void:
 	boden_zeit = dauer if dauer > 0.0 else Werte.zahl("fistus", "leben.boden")
 	brich_ab()
 	angriffe.lass_los()
+	figur.spiele("umfallen_1", 0.45)
 	Ton.spiele("koerper_faellt", global_position, "koerper")
 
 
@@ -240,6 +254,7 @@ func drehe(waagerecht: float, senkrecht: float) -> void:
 	if boden_zeit > 0.0 or Spiel.szene != null:
 		return
 	rotation.y += waagerecht
+	ich.schwung = (ich.schwung + Vector2(waagerecht, -senkrecht) * 6.0).limit_length(2.2)
 	var grenze := deg_to_rad(Werte.zahl("fistus", "kamera.blick"))
 	neigung = clampf(neigung + senkrecht, -grenze, grenze)
 
@@ -250,7 +265,23 @@ func schaue_an(ort: Vector3) -> void:
 	neigung = atan2(weg.y, Vector2(weg.x, weg.z).length())
 
 
+## Zurückgelegter Weg, gibt den Takt der Schritte vor
+func weg() -> float:
+	return _weg
+
+
+## Bild und Rechnung sind getrennt: gerechnet wird 60-mal je Sekunde, gezeigt wird so oft, wie der Bildschirm es kann.
+func _process(delta: float) -> void:
+	var f := Engine.get_physics_interpolation_fraction()
+	var ort := global_position
+	if _vorher.distance_to(ort) < 1.0:
+		ort = _vorher.lerp(ort, f)
+	sicht.global_transform = Transform3D(global_basis, ort)
+	_kamera(delta)
+
+
 func _physics_process(delta: float) -> void:
+	_vorher = global_position
 	_uhr += delta
 	_zaehle_ab(delta)
 	koerper.schritt(delta, Spiel.kampf.laeuft())
@@ -260,7 +291,6 @@ func _physics_process(delta: float) -> void:
 		_steuere(delta)
 	_handle(delta)
 	_kampfspruch(delta)
-	_kamera(delta)
 	getroffen_zeit = maxf(getroffen_zeit - delta, 0.0)
 
 
@@ -298,6 +328,9 @@ func _steuere(delta: float) -> void:
 	_gehe(v, delta)
 	if figur:
 		var laeuft := Vector2(velocity.x, velocity.z).length()
+		if boden_zeit > 0.0:
+			figur.halte("umfallen_1")
+			laeuft = 0.0
 		figur.laufe(-laeuft if r.y > 0.3 else laeuft)
 
 
@@ -435,11 +468,15 @@ func _kamera(delta: float) -> void:
 	var hoehe := Werte.zahl("fistus", "kamera.hoehe") + wippen
 	if boden_zeit > 0.0:
 		hoehe = 0.35
-	kamera.position.y = lerpf(kamera.position.y, hoehe, minf(delta * 12.0, 1.0))
+	_hoehe = lerpf(_hoehe, hoehe, minf(delta * 12.0, 1.0))
 	var rollen := sin(_uhr * TAU * Werte.zahl("fistus", "kamera.schwanken_takt")) * Werte.zahl("fistus", "kamera.schwanken") * minf(koerper.pegel, 100.0) / 100.0
 	var kippt := Werte.zahl("fistus", "ausweichen.kippen") * _boden_kippt if ausweicht() else (25.0 if boden_zeit > 0.0 else 0.0)
-	var ziel := Vector3(neigung, 0, deg_to_rad(rollen + kippt + kippen_extra))
-	kamera.rotation = Vector3(ziel.x, 0, lerp_angle(kamera.rotation.z, ziel.z, minf(delta * 14.0, 1.0)))
+	_rollen = lerp_angle(_rollen, deg_to_rad(rollen + kippt + kippen_extra), minf(delta * 14.0, 1.0))
+	var zusatz := ich.kamera_drehung * (PI / 180.0)
+	# Der Kopf geht beim Taumeln ein Stück mit, das Ziel bleibt in der Bildmitte
+	zusatz.z -= deg_to_rad(Werte.zahl("fistus", "kamera.taumeln_rollen")) * ich.ausschlag
+	kamera.position = Vector3(ich.ausschlag * Werte.zahl("fistus", "kamera.taumeln_weite"), _hoehe, 0) + Basis(Vector3.RIGHT, neigung) * ich.kamera_versatz
+	kamera.rotation = Vector3(maxf(neigung + zusatz.x, deg_to_rad(-88.0)), zusatz.y, _rollen + zusatz.z)
 	kamera.h_offset = 0.0
 	kamera.v_offset = 0.0
 	if _wackeln > 0.0:

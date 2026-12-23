@@ -10,6 +10,11 @@ var fistus: Fistus
 var ziel: Node3D
 var wort := ""
 
+## Für die Ich-Sicht: was gerade geschluckt wird und wohin die Hand beim Nehmen geht
+var schluckt_art := ""
+var beidhaendig := false
+var griffziel := Vector3.INF
+
 var _zeigt := "?"
 var _such := 0.0
 
@@ -60,6 +65,7 @@ func _suche_ziel() -> void:
 func greife(dauer: float, tat: Callable, clip := "benutzen", tempo := 0.6) -> void:
 	if not fistus.ist_frei():
 		return
+	griffziel = ziel.griffpunkt() if is_instance_valid(ziel) else Vector3.INF
 	fistus.figur.spiele(clip, dauer + 0.15, "arme")
 	fistus.beginne("greifen", dauer, 1.0, tat, tempo)
 
@@ -123,6 +129,7 @@ func _schlucke(substanz: String, danach: Callable) -> void:
 	var dauer := Werte.zahl("substanzen", substanz + ".dauer")
 	fistus.figur.spiele("trinken", dauer, "arme")
 	var art := Werte.wort("substanzen", substanz + ".art")
+	schluckt_art = art
 	var klang := "gluckern"
 	match substanz:
 		"joint": klang = "joint_ziehen"

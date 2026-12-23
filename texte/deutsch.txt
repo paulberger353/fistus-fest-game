@@ -1225,6 +1225,9 @@ Zustecken
 [wort.eintreten]
 Eintreten
 
+[wort.tor_zu]
+Klemmt. Erst das Bier trinken
+
 [wort.ausziehen]
 Halten: Ausziehen
 
@@ -1233,6 +1236,125 @@ Hemd nehmen
 
 [wort.losreissen]
 Losreißen!
+
+; Kurze Wörter für die Steuerung im Bild
+[steuerung.linksklick]
+Linksklick
+
+[steuerung.rechtsklick]
+Rechtsklick
+
+[steuerung.maus]
+Maus
+
+[steuerung.bewegen]
+Gehen
+
+[steuerung.umsehen]
+Umsehen
+
+[steuerung.rennen]
+Rennen
+
+[steuerung.ausweichen]
+Ausweichen
+
+[steuerung.schlagen]
+Schlagen (halten: schwer)
+
+[steuerung.treten]
+Treten
+
+[steuerung.benutzen]
+Benutzen, nehmen
+
+[steuerung.konsumieren]
+Trinken, essen, rauchen
+
+[steuerung.werfen]
+Werfen
+
+[steuerung.pinkeln]
+Pinkeln (halten)
+
+[steuerung.beleidigen]
+Beleidigen
+
+[steuerung.packen]
+Packen
+
+[steuerung.zustechen]
+Zustechen
+
+[steuerung.raserei]
+Raserei
+
+[steuerung.pause]
+Pause
+
+[steuerung.ausblenden]
+Weniger zeigen
+
+[steuerung.zeigen]
+Alle Tasten
+
+[steuerung.trinken]
+Trinken
+
+[steuerung.essen]
+Essen
+
+[steuerung.nehmen]
+Reinziehen
+
+[steuerung.schwingen]
+Schwingen
+
+[steuerung.loslassen]
+Loslassen
+
+[anzeige.leben]
+Leben
+
+[anzeige.pegel]
+Pegel
+
+[anzeige.drang]
+Blase
+
+[anzeige.wut]
+Wut
+
+[anzeige.aufgabe]
+Ziel:
+
+; Was als Nächstes zu tun ist, oben links
+[aufgabe.bier]
+Schau auf das Bier am Boden und nimm es.
+
+[aufgabe.trinken]
+Trink das Bier.
+
+[aufgabe.tor]
+Tritt das Holztor ein.
+
+[aufgabe.einlass]
+Komm in den Club: Hawaiihemd besorgen, die Schlange aufhetzen oder die Türsteher umhauen.
+
+[aufgabe.anstellen]
+Stell dich hinten an der Schlange an.
+
+[aufgabe.hinein]
+Geh durch die Clubtür.
+
+[aufgabe.zone2]
+Ab auf die Tanzfläche. Nach hinten geht es an Brösel vorbei.
+
+[aufgabe.zone3]
+Finde Holger und komm auf die Bühne.
+
+[aufgabe.zone4]
+Hol Ingo von der Bühne.
 
 [menue.frage_neu]
 Dann ist alles weg. Wie gestern.

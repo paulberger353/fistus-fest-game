@@ -310,3 +310,37 @@ func test_maus_kommt_an() -> void:
 		var faengt := anzeige.find_children("*", "Control", true, false).filter(func(c: Control) -> bool: return c.mouse_filter == Control.MOUSE_FILTER_STOP)
 		lauf.pruefe(faengt.is_empty(), "Keine Anzeige fängt die Maus: %s" % [faengt])
 	await Zonenlauf.weg(z, lauf)
+
+
+## Dauerhaft stehen nur Grundtasten im Bild, der Rest erst, wenn er etwas bewirkt.
+func test_tasten_im_passenden_moment() -> void:
+	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
+	var z := await Zonenlauf.neu(lauf, 1)
+	var h := Hilfen.new()
+	z.add_child(h)
+	Spiel.hand = null
+	Spiel.koerper.drang = 0.0
+	Spiel.fistus.gehalten = false
+	h.zeige(Spiel.fistus)
+	lauf.pruefe(h._uebersicht._zeilen.size() == Hilfen.DAUERHAFT.size() + 1 and h._hand._zeilen.is_empty(), "Ohne Anlass nur die Grundtasten")
+	Spiel.hand = Sache.neu("flasche_gruen")
+	h.zeige(Spiel.fistus)
+	var worte := h._hand._zeilen.map(func(e: Array) -> String: return e[1])
+	lauf.pruefe(worte == [Texte.text("steuerung.trinken"), Texte.text("steuerung.werfen")], "Mit Bier: trinken und werfen, %s" % [worte])
+	Spiel.koerper.drang = 60.0
+	h.zeige(Spiel.fistus)
+	lauf.pruefe(h._hand._zeilen.size() == 3, "Mit voller Blase auch pinkeln")
+	var f := Spiel.fistus
+	var g := Gast.neu("mitlaeufer")
+	g.gesteuert = true
+	z.add_child(g)
+	g.global_position = f.global_position + f.vorn() * 1.3
+	h.zeige(f)
+	lauf.pruefe(h._ziel._zeilen.any(func(e: Array) -> bool: return e[1] == Texte.text("steuerung.treten")), "Vor einem Gast stehen Schlagen und Treten")
+	var ohne := h._uebersicht._zeilen.size()
+	Einstellungen.werte.steuerung_zeigen = true
+	h.zeige(f)
+	lauf.pruefe(h._uebersicht._zeilen.size() > ohne + 5, "F1 zeigt alle Tasten")
+	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
+	Spiel.hand = null
+	await Zonenlauf.weg(z, lauf)
