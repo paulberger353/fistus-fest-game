@@ -1,4 +1,4 @@
-"""Zeichnet Logo, Zonentitel, Heul- und Lach-Zeichen (Pflichtenheft, Kapitel 21). Braucht Pillow.
+"""Zeichnet Logo, Zonentitel, Heul- und Lach-Zeichen und kopiert das Titelbild (Pflichtenheft, Kapitel 21). Braucht Pillow.
 Aufruf: python3 quellen/logo.py bilder [name ...]      ohne Namen entstehen alle"""
 import math, os, random, sys
 from PIL import Image, ImageDraw
@@ -214,6 +214,8 @@ def machen(name):
         return schriftzug(LOGO, 2048, 4)
     if name in ('heulen', 'lachen'):
         return zeichen(name)
+    if name == 'titelbild':
+        return Image.open(os.path.join(os.path.dirname(__file__), '../docs/referenz/bild1_rot.png')).convert('RGB')
     text = TITEL[name.removeprefix('titel_')]
     z = random.Random(name)
     return schriftzug([(text, [z.uniform(.96, 1.16) for _ in text], 0, 0)], 1024, name)
@@ -224,7 +226,7 @@ if __name__ == '__main__':
     ordner = sys.argv[1]
     os.makedirs(ordner, exist_ok=True)
     dateien = []
-    for name in sys.argv[2:] or ['logo', *('titel_' + t for t in TITEL), 'heulen', 'lachen']:
+    for name in sys.argv[2:] or ['logo', *('titel_' + t for t in TITEL), 'heulen', 'lachen', 'titelbild']:
         datei = f'{ordner}/{name}.png'
         machen(name).save(datei, optimize=True)
         dateien.append(datei)

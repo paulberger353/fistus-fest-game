@@ -142,7 +142,7 @@ build/        Exporte, nicht in Git
 - **Zufall:** Alles läuft über `Spiel.zufall` (ein `RandomNumberGenerator`). Tests setzen den Startwert fest.
 - **Kollisionsebenen:** 1 Welt, 2 Fistus, 3 Figuren, 4 Gegenstände, 5 Auslöser. Liegende Figuren haben keine Kollision mit Fistus.
 - **Wege:** Figuren laufen mit `NavigationAgent3D` auf einem beim Bauen der Zone berechneten Netz. Das große Gedränge weicht aus, statt Wege zu suchen.
-- **Testspieler:** `-- --selbstlauf` spielt ohne Bedienung: Er läuft zum nächsten Ziel, trinkt, schlägt und weicht aus, mit vierfacher Zeit und verringertem Schaden. Er meldet „DURCHLAUF OK" oder die Stelle, an der es nicht weitergeht. Er prüft, ob das Spiel durchspielbar ist, nicht ob es Spaß macht.
+- **Testspieler:** `-- --selbstlauf` spielt ohne Bedienung: Er läuft zum nächsten Ziel, trinkt, schlägt und weicht aus, mit verringertem Schaden. Aufruf: `godot --headless --fixed-fps 60 --path . -- --selbstlauf --weg=hemd`. Mit `--fixed-fps 60` rechnet Godot ohne Bild so schnell, wie der Prozessor kann, und jeder Schritt bleibt gleich lang. Deshalb zählt die Spiellogik nur mit `delta`, nie mit der Systemuhr oder der Abspielzeit der Musik. Er meldet „DURCHLAUF OK" oder die Stelle, an der es nicht weitergeht. Er prüft, ob das Spiel durchspielbar ist, nicht ob es Spaß macht.
 
 ### Arbeitsregeln
 
@@ -2562,7 +2562,7 @@ Unterhosen und Fundstücke dürfen grell sein, sie sollen auffallen. Muster sind
 ### Logo und Schriften (L-GRAFIK-08, L-ZONE-13)
 
 - **Logo:** Buchstaben als eigene Vielecke in einem Python-Skript: eckig, leicht unterschiedlich groß, abgeschrägte Ecken, zwei bis vier kurze Risse je Buchstabe. Fläche #fadeb8, unten ein schmaler Schatten #b98f6b, dahinter ein dicker Rand #24082e, der alle Buchstaben verbindet. Die Zeilen sind um 5° gegen den Uhrzeigersinn gedreht. Buchstabenhöhen in Bild 1, bezogen auf den letzten der Zeile: FISTUS 1,33 · 1,08 · 1,12 · 1,05 · 0,97 · 1, FEST 1,27 · 1,13 · 1,11 · 1. Gebraucht werden A B D E F H I N O R S T U, damit gehen auch die Zonentitel.
-- **Ausgabe:** transparente PNG: `bilder/logo.png` in 2.048 Pixel Breite für Menü und Steam, `titel_draussen`, `titel_drinnen`, `titel_hinten` und `titel_oben` in 1.024 Pixel Breite, `heulen` und `lachen` in 256 × 256. Alle liegen schon in `bilder/`.
+- **Ausgabe:** transparente PNG: `bilder/logo.png` in 2.048 Pixel Breite für Menü und Steam, `titel_draussen`, `titel_drinnen`, `titel_hinten` und `titel_oben` in 1.024 Pixel Breite, `heulen` und `lachen` in 256 × 256. Alle liegen schon in `bilder/`, ebenso `titelbild.png`.
 - **Schrift in der Welt:** Neon, Schilder und Aufdrucke auf Kleidung sind `TextMesh` in Bungee mit Tiefe 0, das kostet 25 bis 35 Dreiecke je Buchstabe. Bei „INGOS FEST" ist jeder Buchstabe ein eigenes Netz, weil sie am Ende einzeln fallen, bei „ZAPPELBUNKER" das zweite P. Aufdrucke hängen am Brustknochen. Lange Texte auf Papier, Tafeln und Kartons sind `Label3D` in Courier Prime mit `shaded = true`, Kritzeleien in Lilita One.
 
 | Schrift | Wofür |
@@ -3213,7 +3213,7 @@ Alle aus Blender-Skripten, Vorgaben in Kapitel 21.
 | Was | Woher | Ergebnis |
 |---|---|---|
 | Logo, vier Zonentitel, Heul-Emoji, Lach-Zeichen | `quellen/logo.py`, Vielecke mit Pillow gezeichnet | `bilder/*.png` |
-| Titelbild beim Start | Kopie von `docs/referenz/bild1_rot.png` durch `quellen/logo.py`. Ersatz, falls das Bild nicht bleiben soll: Foto der Titelszene mit dem Logo | `bilder/titelbild.png` |
+| Titelbild beim Start | Kopie von `docs/referenz/bild1_rot.png` durch `quellen/logo.py`, liegt schon da. Die Nutzungsrechte an beiden Vorlagen sind geklärt, auch kommerziell | `bilder/titelbild.png` |
 | Programmsymbol | Fistus' Kopf in Stufe 4 ohne Joint aus dem Kontaktbogen, mit Pillow als ICO in 16, 32, 48, 64, 128 und 256 Pixeln. Eintragen als `application/icon` in `export_presets.cfg` und als `config/icon` in `project.godot` | `bilder/icon.ico`, `bilder/icon.png` |
 | Shop-Bilder, Screenshots, Film | `quellen/shop.py`, siehe Kapitel 5 | `docs/steam/`, Film in `build/steam/` |
 | Schilder, Plakate, Aufdrucke | Schrift in der Welt nach Kapitel 21, Plakate dazu aus Vielecken | in den Szenen |
@@ -3567,7 +3567,7 @@ Welche Anforderungen wann abgenommen werden, steht in Kapitel 24 und in [PLAN.md
 
 ### 1: Durchlauf mit Platzhaltern
 
-Vom Müllcontainer bis zur Statistik spielbar, zusammen 20–40 Minuten. Es zählt das Spielgefühl: klauen, saufen, prügeln. Gebaut wird in der Reihenfolge der Tabelle, danach läuft das Spiel jeweils weiter.
+Vom Müllcontainer bis zur Statistik spielbar, zusammen 20–40 Minuten. Es zählt das Spielgefühl: klauen, saufen, prügeln. Gebaut wird in der Reihenfolge aus [PLAN.md](PLAN.md), „Nächster Schritt", danach läuft das Spiel jeweils weiter.
 
 | Teil | In Meilenstein 1 |
 |---|---|

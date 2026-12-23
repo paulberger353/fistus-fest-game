@@ -45,11 +45,12 @@ func test_stimmen_klingen() -> void:
 func test_schleifen() -> void:
 	for name: String in SCHLEIFEN:
 		var s := _roh(name)
+		var d := s.data
 		lauf.pruefe(absf(s.get_length() - SCHLEIFEN[name]) < 0.01, "%s dauert %.0f s" % [name, SCHLEIFEN[name]])
-		var sprung := absf(_wert(s, 0) - _wert(s, s.data.size() / 2 - 1))
+		var sprung := absf(_wert(d, 0) - _wert(d, d.size() / 2 - 1))
 		var ueblich := 0.0  # größter Schritt zwischen zwei Werten in der ersten Sekunde
 		for i in 44099:
-			ueblich = maxf(ueblich, absf(_wert(s, i + 1) - _wert(s, i)))
+			ueblich = maxf(ueblich, absf(_wert(d, i + 1) - _wert(d, i)))
 		lauf.pruefe(sprung <= ueblich, "%s knackt nicht an der Naht (%.2f, sonst %.2f)" % [name, sprung, ueblich])
 
 
@@ -57,12 +58,13 @@ func _roh(name: String) -> AudioStreamWAV:
 	return AudioStreamWAV.load_from_file(ProjectSettings.globalize_path("res://ton/%s.wav" % name), {"compress/mode": 0})
 
 
-func _wert(s: AudioStreamWAV, i: int) -> float:
-	return s.data.decode_s16(i * 2) / 32768.0
+func _wert(d: PackedByteArray, i: int) -> float:
+	return d.decode_s16(i * 2) / 32768.0
 
 
 func _spitze(s: AudioStreamWAV) -> float:
 	var laut := 0.0
-	for i in range(0, s.data.size() / 2, 7):
-		laut = maxf(laut, absf(_wert(s, i)))
+	var d := s.data
+	for i in range(0, d.size() / 2, 7):
+		laut = maxf(laut, absf(_wert(d, i)))
 	return laut

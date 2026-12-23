@@ -19,7 +19,7 @@ for f in godot.zip vorlagen.tpz; do grep -q "$(sha512sum $f | cut -c1-128)" summ
 unzip -oq godot.zip && sudo ln -sf ~/werkzeug/Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
 unzip -ojq vorlagen.tpz templates/version.txt 'templates/windows_*_x86_64.exe' -d ~/.local/share/godot/export_templates/4.8.stable && tar -xJf blender.tar.xz -C blender --strip-components=1
 ```
-Im Projektordner: Import (nach jedem Klonen), Tests, Bild, Film (etwa 2 Minuten), Windows-Build
+Im Projektordner: Import (nach jedem Klonen, nach neuen Dateien und nach jedem neuen `class_name`), Tests (einzelne Dateien mit `-- test_ton` am Ende), Bild, Film (etwa 2 Minuten), Windows-Build
 ```bash
 godot --headless --path . --import && godot --headless --path . -s tests/start.gd
 mkdir -p build && touch build/.gdignore; mitbild() { xvfb-run -a -s '-screen 0 1920x1080x24' godot --path . --windowed --audio-driver Dummy "$@"; }
@@ -39,6 +39,8 @@ godot --headless --path . -s quellen/lizenz.gd -- build/LIZENZEN.txt && zip -9j 
 ```
 **Testversion veröffentlichen:** In `project.godot` (`config/version`) und `export_presets.cfg` (`file_version`, `product_version`) dieselbe neue Versionsnummer eintragen, dort mit angehängtem `.0`, und auf `main` pushen. GitHub baut daraus die Windows-Version und legt sie mit Altershinweis als Release ab ([Ablauf](../.github/workflows/testversion.yml), [Begleittext](../.github/testversion.md)). Meilenstein 1 ist Version 0.1.0, Korrekturen dazu 0.1.1, 0.1.2 und so weiter. Tags von Hand zu pushen ist nicht nötig, sie entstehen mit dem Release.
 ```bash
-gh api 'repos/paulberger353/fistus-fest-game/actions/runs?per_page=1' --jq '.workflow_runs[0] | .status, .conclusion'
+gh api "repos/paulberger353/fistus-fest-game/actions/runs?head_sha=$(git rev-parse HEAD)" --jq '.workflow_runs[0] | .status, .conclusion'
+gh api repos/paulberger353/fistus-fest-game/releases/latest --jq '.tag_name, .assets[].name'
 ```
+Ein Bau dauert etwa anderthalb Minuten. Kommt bei der ersten Abfrage nichts, ist er noch nicht gestartet oder `project.godot` wurde nicht geändert. Fertig ist die Version erst, wenn die zweite Abfrage ihre Nummer zeigt. Der Begleittext wird nur beim Anlegen übernommen, die Testliste muss also vorher drinstehen.
 Der Link bleibt immer gleich: [FistusFest.zip](https://github.com/paulberger353/fistus-fest-game/releases/latest/download/FistusFest.zip). Die EXE ist nicht signiert, Windows warnt beim ersten Start: „Weitere Informationen" → „Trotzdem ausführen".
