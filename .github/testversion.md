@@ -8,6 +8,8 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
 
+**Neu in 0.1.6:** Bong, Zapfhahn und Shake lassen sich von unten bis oben anvisieren. Die Bong ist nach einem Zug 60 Sekunden leer.
+
 **Neu in 0.1.5:** Im Club kommt nach einer umgehauenen Security-Gruppe 20 Sekunden lang keine neue. Oben links steht, was bis zum Kampf gegen Albrecht noch fehlt: fünf verschiedene Schandtaten und genug Wahnsinn, dann die große Prügelei auf der Tanzfläche, dann er. Die Schandtaten bleiben auch nach einer Niederlage gezählt.
 
 **Neu in 0.1.4:** Die Maus bleibt im Spiel immer gefangen, Umsehen geht durchgehend. Den Mauszeiger gibt es nur noch im Menü und nach Esc. Ausweichen, Schlagen, Treten, Pinkeln und Beleidigen stehen dauerhaft in der Steuerung. Vor dem Imbiss steht eine Bierbank zum Umtreten.

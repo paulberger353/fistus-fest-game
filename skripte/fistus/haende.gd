@@ -81,7 +81,7 @@ func _suche_ziel() -> void:
 	var auge := fistus.augen()
 	var blick := fistus.blick()
 	for n: Node3D in get_tree().get_nodes_in_group("benutzbar"):
-		var punkt: Vector3 = n.griffpunkt()
+		var punkt: Vector3 = n.blickpunkt(auge, blick) if n is Benutzbar else n.griffpunkt()
 		var weg := punkt - auge
 		# Gemessen wird auf dem Boden, sonst wäre Liegendes nie nah genug
 		if Vector2(weg.x, weg.z).length() > weite or absf(weg.y) > 2.2:

@@ -518,7 +518,7 @@ Bei der Türprüfung hält die Maus das Gleichgewicht (Kapitel 14). Beim Rauswur
 
 ### Zielen und Benutzen
 
-- Benutzbar ist, was höchstens 2,2 m entfernt und höchstens 20° neben der Bildmitte liegt. Bei mehreren Dingen gewinnt das mit dem kleinsten Winkel.
+- Benutzbar ist, was höchstens 2,2 m entfernt und höchstens 20° neben der Bildmitte liegt. Bei Hohem wie Bong, Zapfhahn und Shake zählt die ganze Höhe. Bei mehreren Dingen gewinnt das mit dem kleinsten Winkel.
 - Es bekommt einen hellen Rand, daneben steht kurz die Taste und was passiert („E Bier klauen"). Schaut gerade jemand hin, steht ein kleines Auge davor.
 - In der Bildmitte sitzt nur ein kleiner Punkt.
 

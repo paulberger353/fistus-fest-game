@@ -65,6 +65,7 @@ func _baue() -> void:
 	zapfhahn = Benutzbar.neu(Texte.text("wort.zapfen"), Vector3(-11, 1.15, -1.4), _zapfe)
 	zapfhahn.add_child(Bau.klotz(Vector3.ZERO, Vector3(0.12, 0.45, 0.3), Color("#d8c060")))
 	zapfhahn.konsum = "zapfhahn"
+	zapfhahn.ragt = 0.45
 	add_child(zapfhahn)
 	var fass := Benutzbar.neu(Texte.text("wort.zapfen"), Vector3(-10, 1.0, -10.3), func() -> void:
 		Spiel.fistus.haende.greife(Werte.zahl("welt", "klauen.tisch"), func() -> void:
@@ -79,6 +80,7 @@ func _baue() -> void:
 			_bong_neu = Werte.zahl("welt", "nachschub.bong")))
 	bong.add_child(Sache.hole_netz("bong"))
 	bong.konsum = "bong"
+	bong.ragt = 0.45
 	add_child(bong)
 	bierpong = Benutzbar.neu(Texte.text("wort.austrinken"), Vector3(-9, 0.85, -1.4), func() -> void:
 		Spiel.fistus.haende.trinke_direkt("bierpong", _nach_bierpong))
@@ -110,6 +112,7 @@ func _baue_hocker() -> void:
 			_sprich_broesel_an()))
 	shake.add_child(Sache.hole_netz("shake"))
 	shake.konsum = "shake"
+	shake.ragt = 0.25
 	add_child(shake)
 
 

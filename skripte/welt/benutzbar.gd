@@ -9,6 +9,8 @@ var wort := ""
 var aktiv := true
 ## Höhe des Punkts, auf den man schauen muss
 var hoehe := 0.0
+## So hoch ragt es von dort auf. Hinschauen zählt auf der ganzen Höhe, sonst gewinnt Kleinkram daneben.
+var ragt := 0.0
 ## Was man hier zu sich nimmt, Name aus substanzen.cfg. Leer heißt: nichts.
 var konsum := ""
 ## Netz, das im Entzug leuchtet, wenn es nicht darunter hängt
@@ -37,4 +39,12 @@ func benutze(_fistus: Node3D) -> void:
 
 
 func griffpunkt() -> Vector3:
-	return global_position + Vector3.UP * hoehe
+	return global_position + Vector3.UP * (hoehe + ragt / 2.0)
+
+
+## Die Stelle, die dem Blick am nächsten ist
+func blickpunkt(auge: Vector3, blick: Vector3) -> Vector3:
+	var unten := global_position + Vector3.UP * hoehe
+	if ragt <= 0.0:
+		return unten
+	return Geometry3D.get_closest_points_between_segments(auge, auge + blick * 4.0, unten, unten + Vector3.UP * ragt)[1]

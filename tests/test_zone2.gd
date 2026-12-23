@@ -257,3 +257,52 @@ func test_aufgabe() -> void:
 	z.broesel.nimm_treffer(_treffer(9999.0))
 	lauf.pruefe(z.broesel.liegt and z.aufgabe() == Texte.text("aufgabe.backstage"), z.aufgabe())
 	await Zonenlauf.weg(z, lauf)
+
+
+func _hoechster(n: Node3D) -> float:
+	var h := 0.0
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var k := m.global_transform * m.get_aabb()
+		h = maxf(h, k.end.y - n.global_position.y)
+	return h
+
+
+## Die Kamera folgt erst im nächsten Bild
+func _schaue(ort: Vector3) -> void:
+	Spiel.fistus.schaue_an(ort)
+	await Arena.warte(lauf, 0.05)
+	Spiel.fistus.haende._suche_ziel()
+
+
+## Hohe Sachen lassen sich von unten bis oben anvisieren, auch wenn Kleinkram danebenliegt.
+func test_hohe_sachen() -> void:
+	var z := await Zonenlauf.neu(lauf, 2)
+	var f := Spiel.fistus
+	for p: Array in [["bong", z.bong, 0, 12], ["zapfhahn", z.zapfhahn, 1, 6], ["shake", z.shake, 0, 12]]:
+		var n: Benutzbar = p[1]
+		var hoch := _hoechster(n)
+		lauf.pruefe(absf(n.ragt - hoch) < 0.12, "%s ragt %.2f m auf, eingetragen %.2f" % [p[0], hoch, n.ragt])
+		var daneben := []
+		for w: int in range(p[2], p[3]):
+			for h: float in [0.1, 0.5, 0.9]:
+				f.boden_zeit = 0.0
+				f.global_position = Vector3(n.global_position.x + sin(w * TAU / 12.0) * 1.4, 0.02, n.global_position.z + cos(w * TAU / 12.0) * 1.4)
+				# Erst aus Möbeln herausrücken, dann zielen
+				await Arena.warte(lauf, 0.05)
+				await _schaue(n.global_position + Vector3.UP * hoch * h)
+				if f.haende.ziel != n:
+					daneben.append([w * 30, h])
+		lauf.pruefe(daneben.is_empty(), "%s: aus jeder Richtung zu greifen, daneben: %s" % [p[0], daneben])
+	f.global_position = Vector3(10.4, 0.02, 9.0)
+	var tuetchen := false
+	for n: Node3D in lauf.get_nodes_in_group("benutzbar"):
+		if n != z.bong and not n is Kaempfer and n.global_position.distance_to(z.bong.global_position) < 1.2:
+			await _schaue(n.griffpunkt())
+			tuetchen = tuetchen or f.haende.ziel == n
+	lauf.pruefe(tuetchen, "Der Kleinkram daneben geht weiter")
+	await _schaue(z.bong.griffpunkt())
+	var pegel := Spiel.koerper.pegel
+	f.haende.ziel.benutze(f)
+	await Arena.warte(lauf, 2.8)
+	lauf.pruefe(Spiel.koerper.pegel > pegel and not z.bong.aktiv, "Die Bong wirkt: %.0f auf %.0f" % [pegel, Spiel.koerper.pegel])
+	await Zonenlauf.weg(z, lauf)
