@@ -1,0 +1,324 @@
+class_name Testspieler
+extends Node
+## Spielt ohne Bedienung durch, nur mit erzeugten Tasten- und Mausereignissen.
+## Die Zone nennt das nächste Ziel: name, tat und ort, ziel oder taste.
+## Er prüft, ob das Spiel durchspielbar ist, nicht ob es Spaß macht.
+
+const OHNE_ZIEL := 120.0
+const HOECHSTENS := 5400.0
+const NIEDERLAGEN := 6
+
+var _seit := 0.0
+var _ganz := 0.0
+var _gekannt := {}
+var _name := ""
+var _gedrueckt := {}
+var _tipp := {}
+var _pfad := PackedVector3Array()
+var _pfad_zeit := 0.0
+var _pfad_ziel := Vector3.INF
+var _steht := 0.0
+var _seitwaerts := 0.0
+var _seite := 1.0
+var _alt := Vector3.ZERO
+var _tipp_pause := 0.0
+var _niederlagen := 0
+var _zone_nr := 0
+var _fertig := false
+var _ausweich := 0.0
+
+
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func beginne() -> void:
+	Spiel.zufall.seed = int(Aufruf.wert("saat")) if not Aufruf.wert("saat").is_empty() else 11
+	seed(11)
+	Ereignisse.fistus_verliert.connect(func() -> void: _niederlagen += 1)
+	Spiel.zone_fertig.connect(func(n: int) -> void:
+		_melde("Zone %d" % n)
+		_gekannt.clear()
+		_seit = 0.0
+		_zone_nr = n
+		if Aufruf.wert("bis") == "zone%d" % n:
+			_ende("DURCHLAUF OK bis Zone %d (Weg %s, %d s)" % [n, Aufruf.wert("weg"), _ganz], 0))
+	if Aufruf.hat("laut"):
+		Ereignisse.sprechblase.connect(func(wer: Node, text: String, _d: float) -> void: _melde("    %s: %s" % [wer.name_text if wer is Kaempfer else "Fistus" if wer is Fistus else "?", text]))
+	var ab := Aufruf.wert("szene")
+	if ab.begins_with("zone"):
+		Spiel.setze_uebungsstand(int(ab.trim_prefix("zone")))
+		Spiel.speichere()
+		Spiel.lade_szene(ab)
+	else:
+		Spiel.neues_spiel()
+
+
+static func taste(aktion: String, an: bool) -> void:
+	for vorlage in InputMap.action_get_events(aktion):
+		var e: InputEvent = vorlage.duplicate()
+		e.set("pressed", an)
+		Input.parse_input_event(e)
+		return
+
+
+static func maus(pixel: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.relative = pixel
+	e.screen_relative = pixel
+	Input.parse_input_event(e)
+
+
+func _melde(text: String) -> void:
+	print("[%6.1f s] %s" % [_ganz, text])
+
+
+func _halte(aktion: String, an: bool) -> void:
+	if _gedrueckt.get(aktion, false) != an:
+		_gedrueckt[aktion] = an
+		taste(aktion, an)
+
+
+func _tippe(aktion: String, dauer := 0.06) -> void:
+	if _tipp.has(aktion) or _tipp_pause > 0.0:
+		return
+	_tipp[aktion] = dauer
+	_tipp_pause = dauer + 0.06
+	taste(aktion, true)
+
+
+func _lasse_los() -> void:
+	for a: String in _gedrueckt:
+		_halte(a, false)
+
+
+func _physics_process(delta: float) -> void:
+	if _fertig:
+		return
+	if not Spiel.laedt:
+		_ganz += delta
+		_seit += delta
+	_tipp_pause -= delta
+	_ausweich -= delta
+	for a: String in _tipp.keys():
+		_tipp[a] -= delta
+		if _tipp[a] <= 0.0:
+			_tipp.erase(a)
+			taste(a, false)
+	if Spiel.laedt:
+		_lasse_los()
+		return
+	if _seit > OHNE_ZIEL:
+		_ende("HÄNGT in Zone %d bei „%s“, Fistus steht bei %s" % [_zone_nr, _name, Spiel.fistus.global_position if Spiel.fistus else Vector3.ZERO], 1)
+		return
+	if _ganz > HOECHSTENS or _niederlagen >= NIEDERLAGEN:
+		_ende("ABGEBROCHEN nach %d s und %d Niederlagen" % [_ganz, _niederlagen], 1)
+		return
+	if Spiel.szene:
+		_lasse_los()
+		var z: Dictionary = Spiel.szene.naechstes_ziel()
+		if not z.is_empty():
+			_merke(z.name)
+			if z.has("taste"):
+				_tippe(z.taste)
+		return
+	if not Spiel.laeuft():
+		_lasse_los()
+		if _zone_nr == Spiel.ZONEN and get_tree().current_scene and get_tree().current_scene.name == "Menue":
+			_ende("DURCHLAUF OK (Weg %s, %d s Spielzeit, %d Niederlagen, %d Punkte)" % [Aufruf.wert("weg"), _ganz, _niederlagen, Spiel.stand.punkte], 0)
+		return
+	if get_tree().paused:
+		return
+	_spiele(delta)
+
+
+func _ende(text: String, code: int) -> void:
+	_fertig = true
+	_lasse_los()
+	print(text)
+	get_tree().quit(code)
+
+
+func _merke(name_: String) -> void:
+	_name = name_
+	if not _gekannt.has(name_):
+		_gekannt[name_] = true
+		_seit = 0.0
+		_melde(name_ + ("" if Spiel.fistus == null else "  (Leben %d, Pegel %d, Hand %s)" % [Spiel.koerper.leben, Spiel.koerper.pegel, Spiel.hand.art if Spiel.hand else "-"]))
+
+
+func _spiele(delta: float) -> void:
+	var f := Spiel.fistus
+	var ziel := Spiel.zone.naechstes_ziel()
+	if ziel.is_empty() or f == null or f.boden_zeit > 0.0:
+		_lasse_los()
+		return
+	_merke(ziel.name)
+	if ziel.tat == "pruefung":
+		_lasse_los()
+		_pruefung(ziel.pruefung)
+		return
+	if ziel.tat == "frei":
+		_lasse_los()
+		return
+	if _weiche_aus():
+		return
+	if not ziel.get("eilig", false):
+		var trinken := _trinken(ziel)
+		if trinken == "wartet":
+			return
+	match ziel.tat:
+		"umsehen": maus(Vector2(30, 0))
+		"warten": _lasse_los()
+		"taste": _tippe(ziel.taste)
+		"halten":
+			if ziel.has("ort") and not _gehe(ziel.ort, 0.8, delta):
+				return
+			_lasse_los()
+			_halte(ziel.taste, true)
+		"gehen":
+			if _gehe(ziel.ort, 0.5, delta):
+				_lasse_los()
+		"benutzen": _benutze(ziel.ziel, delta)
+		"schlagen": _kaempfe(ziel, "schlagen", delta)
+		"treten": _kaempfe(ziel, "treten", delta)
+		"beleidigen":
+			var n: Node3D = ziel.ziel
+			if _gehe(n.global_position, 3.0, delta):
+				_lasse_los()
+				if _schaue(_punkt(n)):
+					_tippe("beleidigen")
+
+
+## Weicht jedem aus, der gleich trifft
+func _weiche_aus() -> bool:
+	if _ausweich > 0.0:
+		return false
+	var f := Spiel.fistus
+	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+		if k is Gegner and k.soll_ausweichen() and k.abstand(f) < k.gefahr():
+			_ausweich = 0.45
+			_halte("vor", false)
+			_halte("rennen", false)
+			_halte("rechts", true)
+			_tipp_pause = 0.0
+			_tippe("ausweichen")
+			return true
+	return false
+
+
+## Volles Getränk in der Hand und Zeit dafür? Dann weg damit. Sonst Nachschub holen, wenn der Pegel fällt.
+func _trinken(ziel: Dictionary) -> String:
+	var f := Spiel.fistus
+	var k := Spiel.koerper
+	if f.handlung.get("name", "") == "konsumieren":
+		return "wartet"
+	if Spiel.hand and Spiel.hand.voll() and f.ist_frei() and (k.leben < 75.0 or k.pegel < 60.0 or Spiel.hand.pflicht):
+		_lasse_los()
+		_tippe("konsumieren")
+		return "wartet"
+	if Spiel.kampf.angreifer() == 0 and not ziel.get("boss", false) and (k.pegel < 35.0 or k.leben < 45.0) and Spiel.zone.nummer >= 1 and Spiel.stand.dauerhaft.pflichtbier:
+		var v := _naechstes_getraenk()
+		if v:
+			_benutze(v, get_physics_process_delta_time())
+			return "wartet"
+	return ""
+
+
+func _naechstes_getraenk() -> Node3D:
+	var f := Spiel.fistus
+	var bester: Node3D
+	var weit := 25.0
+	for n: Node3D in get_tree().get_nodes_in_group("benutzbar"):
+		if n is Vorrat.Stueck and n.sache.ist_getraenk() and n.sache.voll():
+			var d := n.global_position.distance_to(f.global_position)
+			if d < weit:
+				weit = d
+				bester = n
+	return bester
+
+
+func _punkt(n: Node3D) -> Vector3:
+	if n is Kaempfer:
+		return n.mitte()
+	return n.griffpunkt() if n.has_method("griffpunkt") else n.global_position + Vector3.UP * 0.8
+
+
+## Dreht den Blick mit der Maus. true, sobald er fast darauf zeigt.
+func _schaue(ort: Vector3, nur_waagerecht := false) -> bool:
+	var f := Spiel.fistus
+	var weg := ort - f.augen()
+	var links := angle_difference(f.rotation.y, atan2(-weg.x, -weg.z))
+	var hoch := 0.0 if nur_waagerecht else atan2(weg.y, Vector2(weg.x, weg.z).length()) - f.neigung
+	var je := Werte.zahl("fistus", "kamera.maus") * float(Einstellungen.werte.maus)
+	var grenze := deg_to_rad(12.0)
+	maus(Vector2(-clampf(links, -grenze, grenze) / je, -clampf(hoch, -grenze, grenze) / je))
+	return absf(links) < 0.12 and absf(hoch) < 0.16
+
+
+## Läuft über das Wegenetz. true, sobald er nah genug ist.
+func _gehe(ort: Vector3, nah: float, delta: float) -> bool:
+	var f := Spiel.fistus
+	var hier := f.global_position
+	if Vector2(ort.x - hier.x, ort.z - hier.z).length() <= nah and absf(ort.y - hier.y) < 1.8:
+		return true
+	_pfad_zeit -= delta
+	if _pfad_zeit <= 0.0 or _pfad_ziel.distance_to(ort) > 0.7:
+		_pfad_zeit = 0.5
+		_pfad_ziel = ort
+		_pfad = NavigationServer3D.map_get_path(f.get_world_3d().navigation_map, hier, ort, true)
+	while _pfad.size() > 0 and Vector2(_pfad[0].x - hier.x, _pfad[0].z - hier.z).length() < 0.4:
+		_pfad.remove_at(0)
+	var naechster := _pfad[0] if _pfad.size() > 0 else ort
+	var gerade := _schaue(Vector3(naechster.x, f.augen().y, naechster.z))
+	_halte("vor", gerade or absf(angle_difference(f.rotation.y, atan2(hier.x - naechster.x, hier.z - naechster.z))) < 0.7)
+	_halte("rennen", hier.distance_to(ort) > 3.5)
+	# Steht jemand im Weg, geht er zur Seite
+	_steht = _steht + delta if hier.distance_to(_alt) < 0.012 else maxf(_steht - delta * 2.0, 0.0)
+	_alt = hier
+	if _steht > 0.5:
+		_steht = 0.0
+		_seitwaerts = 0.6
+		_seite = -_seite
+	_seitwaerts -= delta
+	_halte("rechts", _seitwaerts > 0.0 and _seite > 0.0)
+	_halte("links", _seitwaerts > 0.0 and _seite < 0.0)
+	return false
+
+
+func _benutze(n: Node3D, delta: float) -> void:
+	var f := Spiel.fistus
+	var punkt := _punkt(n)
+	if not _gehe(Vector3(punkt.x, n.global_position.y, punkt.z), Werte.zahl("welt", "benutzen.reichweite") * 0.8, delta):
+		return
+	_lasse_los()
+	if _schaue(punkt) and f.haende.ziel == n and f.ist_frei():
+		_tippe("benutzen")
+	elif f.haende.ziel != n:
+		# Aus zu großer Nähe oder schräg ist manches nicht zu greifen
+		_steht += delta
+		if _steht > 1.0:
+			_steht = 0.0
+			_tippe(["vor", "rechts", "links", "zurueck"][randi() % 4], 0.15)
+
+
+func _kaempfe(ziel: Dictionary, taste_: String, delta: float) -> void:
+	var n: Node3D = ziel.ziel
+	var weite: float = ziel.get("weite", 1.25)
+	if not _gehe(n.global_position, weite, delta):
+		return
+	_lasse_los()
+	if _schaue(_punkt(n)) and Spiel.fistus.ist_frei():
+		_tippe(taste_)
+
+
+## Hält die Wasserwaage in der Mitte und antwortet richtig
+func _pruefung(p: Pruefung) -> void:
+	if not is_instance_valid(p):
+		return
+	var n := p.waage.neigung
+	if absf(n) > 0.4:
+		# maus nach rechts gibt negative Drehung
+		maus(Vector2(clampf(n / Werte.zahl("zonen", "pruefung.maus") * 0.25, -40.0, 40.0), 0))
+	if p.wartet_auf_antwort() and p._zeit > 1.0:
+		_tippe("antwort_%d" % (p.richtig + 1))

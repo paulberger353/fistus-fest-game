@@ -1,0 +1,555 @@
+extends Zone
+## Vorplatz: Hinterhof mit Pflicht-Bier, Schlange, drei Wege durch die Tür. Pflichtenheft, Kapitel 14.
+
+enum Lage { HINTERHOF, VORPLATZ, PRUEFUNG, FREI, KAMPF, OFFEN }
+
+const TUER := Vector3(6, 0, -16)
+const VOR_TUER := Vector3(6, 0, -10.6)
+const TAFELN := 8
+
+var lage := Lage.HINTERHOF
+var kante: Kante
+var strich: Strich
+var tuer: Tuer
+var tor: Holztor
+var schlange: Schlange
+var hawaii: Hawaiigast
+var malte: Gast
+var bier: Benutzbar
+var anstellen: Benutzbar
+var pruefung: Pruefung
+var kofferraum: Vorrat
+var erwischt_zahl := 0
+
+var _tafel := 0
+var _tafel_zeit := 0.0
+var _getan := {}
+var _gedreht := 0.0
+var _letzter_blick := 0.0
+var _schubs_pause := 0.0
+var _kommentar := 0.0
+var _neon: Label3D
+var _verlaesst := false
+var _dixi_pause := 5.0
+var _dixi: Zerstoerbar
+
+
+func _baue() -> void:
+	nummer = 1
+	start = Vector3(-17, 0.02, -9.0)
+	start_blick = 215.0
+	schritt = "schritt_asphalt"
+	ausgang = Vector3(-14, 0, 15.0)
+	umwelt = bau.umgebung(Color("#0d0a24"), Color("#8f95cc"), 1.0, 0.006)
+	bau.boden(Vector2(-20, -16), Vector2(20, 16), Color("#34343e"))
+	bau.boden(Vector2(4, -19), Vector2(8, -16), Color("#281c30"))
+	var haus := Color("#5a4668")
+	bau.wand(Vector2(-20, -16), Vector2(20, -16), 8.0, haus, [[6.0, 2.2, 3.2]])
+	bau.wand(Vector2(-20, -16), Vector2(-20, 16), 5.0, Color("#6a5a50"))
+	bau.wand(Vector2(20, -16), Vector2(20, 16), 7.0, Color("#6a4238"))
+	bau.wand(Vector2(-20, 16), Vector2(20, 16), 2.2, Color("#8a8a90"))
+	bau.wand(Vector2(-20, -4), Vector2(-12, -4), 3.0, Color("#6a4a40"))
+	bau.wand(Vector2(-12, -16), Vector2(-12, -4), 3.0, Color("#6a4a40"), [[-5.0, 1.9, 3.0]])
+	bau.schild(Texte.alle("schild.eingang")[0], Vector3(6, 4.4, -15.75), 0, 0.9, Color("#ff3fae"), true)
+	_neon = bau.schild("▼", Vector3(6, 3.5, -15.75), 0, 0.5, Color("#ff3030"), true)
+	bau.schild(Texte.alle("schild.eingang")[1], Vector3(9.2, 1.8, -15.8), 0, 0.12)
+	bau.flaeche(Vector2(4.6, -15.8), Vector2(7.4, -8), Color("#8a1a24"))
+	_baue_hinterhof()
+	_baue_vorplatz()
+	_baue_licht()
+	tuer = Tuer.neu(TUER, 2.2, 3.2)
+	tuer.verschlossen = true
+	tuer.geoeffnet.connect(func() -> void: _neon.modulate = Color("#40ff60"))
+	add_child(tuer)
+	Ton.schleife("umgebung_vorplatz", self)
+
+
+func _baue_hinterhof() -> void:
+	var c := Color("#3f6b4a")
+	bau.kasten(Vector3(-17, 0, -11.4), Vector3(2.4, 1.25, 1.5), c)
+	add_child(Bau.klotz(Vector3(-17, 1.25, -11.9), Vector3(2.4, 0.08, 0.6), c.darkened(0.3)))
+	bau.schild(Texte.alle("schild.hinterhof")[0], Vector3(-17, 0.8, -10.62), 0, 0.2)
+	bau.schild(Texte.alle("schild.hinterhof")[1], Vector3(-17, 0.5, -10.62), 0, 0.12, Color("#ffb0b0"))
+	bau.kasten(Vector3(-15, 0, -16), Vector3(1.2, 2.2, 0.5), Color("#4a4a55"))
+	bau.schild(Texte.alle("schild.hinterhof")[2], Vector3(-15, 2.5, -15.8), 0, 0.14)
+	bau.stapel("hof_kisten", Vector3(-13.2, 0, -14.6), Vector3(1.0, 1.2, 1.0))
+	bau.ding("hof_tonne", Vector3(-19.2, 0, -5.2), Vector3(0.6, 1.0, 0.6), 1, "muelleimer_kippt").mit(Bau.klotz(Vector3.ZERO, Vector3(0.6, 1.0, 0.6), Color("#3c4044")))
+	if Spiel.stand.dauerhaft.pflichtbier:
+		lage = Lage.VORPLATZ
+		return
+	tor = Holztor.neues()
+	tor.position = Vector3(-12, 0, -5)
+	add_child(tor)
+	bier = Benutzbar.neu(Texte.text("wort.nehmen"), Vector3(-15, 0, -7), _nimm_bier)
+	bier.hoehe = 0.1
+	bier.aktiv = false
+	bier.add_child(Sache.hole_netz("flasche_gruen"))
+	add_child(bier)
+	bau.licht(Vector3(-15, 1.2, -7), Color("#ffd070"), 1.2, 3.0)
+
+
+func _baue_vorplatz() -> void:
+	# Dixis
+	for i in 2:
+		var d := bau.ding("dixi_%d" % (i + 1), Vector3(-17.5, 0, 3.0 + i * 2.2), Vector3(1.2, 2.3, 1.2), int(Werte.zahl("welt", "tritte.box")), "dixi_kippt", "dixi")
+		d.mit(Bau.klotz(Vector3.ZERO, Vector3(1.2, 2.3, 1.2), Color("#2f7fb0")))
+		d.mit(Bau.klotz(Vector3(0.6, 0.1, 0), Vector3(0.05, 1.9, 0.8), Color("#d8e4ea")))
+		if i == 1:
+			_dixi = d
+	bau.schild(Texte.alle("schild.dixi")[0], Vector3(-16.85, 2.0, 5.2), 90, 0.1)
+	# Lastenrad und Klapptisch
+	var rad := bau.ding("lastenrad", Vector3(-4, 0, 0.6), Vector3(0.7, 1.1, 2.0), int(Werte.zahl("welt", "tritte.tisch")), "lastenrad_kippt")
+	rad.mit(Bau.klotz(Vector3(0, 0.3, -0.5), Vector3(0.7, 0.6, 0.9), Color("#4f8a4a")))
+	rad.mit(Bau.klotz(Vector3(0, 0.5, 0.5), Vector3(0.08, 0.6, 1.0), Color("#303030")))
+	bau.schild(Texte.alle("schild.lastenrad")[0], Vector3(-4, 1.4, -0.1), 180, 0.14)
+	bau.tisch("klapptisch", Vector3(-5.8, 0, 0.8), Vector3(1.4, 0.77, 0.7), Color("#d8d0b8"))
+	# Bushaltestelle
+	bau.kasten(Vector3(-4, 0, 14.6), Vector3(4.0, 2.4, 0.15), Color("#607080"))
+	bau.kasten(Vector3(-4, 0, 13.9), Vector3(2.6, 0.45, 0.5), Color("#8a6a40"))
+	add_child(Bau.klotz(Vector3(-4, 2.4, 14.0), Vector3(4.2, 0.1, 1.5), Color("#405060")))
+	bau.schild(Texte.alle("schild.bus")[1], Vector3(-4, 1.8, 14.5), 180, 0.12)
+	# Autos, das mit den Kästen Bier zuerst
+	_auto(Vector3(9, 0, 7), Color("#a04a30"), 0.0)
+	_auto(Vector3(15, 0, 5), Color("#30507a"), 0.0)
+	_auto(Vector3(15.6, 0, 10), Color("#5a5a60"), 0.0)
+	_auto(Vector3(9.4, 0, 12.2), Color("#d0c8b0"), 90.0)
+	bau.schild(Texte.alle("schild.parkplatz")[1], Vector3(12, 2.0, 15.7), 180, 0.2)
+	kofferraum = Vorrat.neu("kofferraum", Vector3(9, 0.8, 4.35))
+	kofferraum.immer_bier = true
+	for i in 4:
+		kofferraum.platz(["flasche_gruen", "flasche_braun"], Vector3(-0.6 + i * 0.25, 0, 0.05 * (i % 2)))
+	kofferraum.platz(["schnaps"], Vector3(0.45, 0, 0)).platz(["joint"], Vector3(0.65, 0, 0.05))
+	add_child(kofferraum)
+	add_child(Bau.klotz(Vector3(9, 0.68, 4.4), Vector3(1.6, 0.1, 0.7), Color("#2a2020")))
+	for i in 3:
+		var s := bau.ding("campingstuhl_%d" % (i + 1), Vector3(6.4, 0, 4.0 + i * 1.5), Vector3(0.6, 0.8, 0.6), 1, "metall_kippt")
+		s.mit(Bau.klotz(Vector3(0, 0.4, 0), Vector3(0.6, 0.06, 0.6), Color("#2f8a80")))
+		s.mit(Bau.klotz(Vector3(-0.28, 0.4, 0), Vector3(0.05, 0.5, 0.6), Color("#2f8a80")))
+	# Imbiss
+	bau.kasten(Vector3(17.6, 0, -7), Vector3(2.4, 2.7, 5.0), Color("#d8b050"))
+	add_child(Bau.klotz(Vector3(16.35, 1.1, -7), Vector3(0.12, 1.0, 3.0), Color("#fff0c0"), 0.8))
+	bau.schild(Texte.alle("schild.imbiss")[0], Vector3(16.3, 2.4, -7), -90, 0.3, Color("#c2141c"))
+	bau.schild(Texte.alle("schild.imbiss")[1], Vector3(16.25, 0.7, -7), -90, 0.1)
+	var t := bau.stehtisch("imbisstisch", Vector3(14, 0, -7))
+	t.vorrat = Vorrat.neu("imbisstisch", Vector3(14, 1.1, -7)).platz(["rest"], Vector3(-0.2, 0, 0.1)).platz(["rest"], Vector3(0.05, 0, -0.2)).platz(["pommes"], Vector3(0.2, 0, 0.15))
+	add_child(t.vorrat)
+	bau.ding("muelleimer_imbiss", Vector3(15.4, 0, -3.4), Vector3(0.5, 0.9, 0.5), 1, "muelleimer_kippt").mit(Bau.klotz(Vector3.ZERO, Vector3(0.5, 0.9, 0.5), Color("#4f5a58")))
+	add_child(Vorrat.neu("imbissboden", Vector3(14.6, 0.02, -3.0), false).platz(["bratwurst"], Vector3(0, 0, 0)).platz(["pizza"], Vector3(-0.5, 0, 0.35)))
+	bau.ding("muelleimer_vorplatz", Vector3(1.0, 0, -5.4), Vector3(0.5, 0.9, 0.5), 1, "muelleimer_kippt").mit(Bau.klotz(Vector3.ZERO, Vector3(0.5, 0.9, 0.5), Color("#4f5a58")))
+	# Absperrband, nur zum Ansehen
+	for z: float in [-14.0, -11.6, -9.4]:
+		for x in 5:
+			add_child(Bau.klotz(Vector3(-5.6 + x * 2.1, 0, z), Vector3(0.07, 1.0, 0.07), Color("#c8a040")))
+		add_child(Bau.klotz(Vector3(-1.4, 0.9, z), Vector3(8.4, 0.06, 0.02), Color("#c2141c")))
+	bau.schild(Texte.alle("schild.schlange")[0], Vector3(-7.4, 1.7, -9.3), 0, 0.16)
+
+
+func _auto(ort: Vector3, farbe: Color, dreh: float) -> void:
+	var b := bau.kasten(ort, Vector3(1.8, 0.8, 4.4), farbe)
+	b.rotation_degrees.y = dreh
+	b.add_child(Bau.klotz(Vector3(0, 0.8, 0.3), Vector3(1.6, 0.6, 2.2), farbe.darkened(0.5)))
+	for x: float in [-0.85, 0.85]:
+		for z: float in [-1.4, 1.4]:
+			b.add_child(Bau.klotz(Vector3(x, -0.02, z), Vector3(0.24, 0.6, 0.6), Color("#181818")))
+
+
+func _baue_licht() -> void:
+	var mond := DirectionalLight3D.new()
+	mond.rotation_degrees = Vector3(-55, 35, 0)
+	mond.light_color = Color("#9fb0ff")
+	mond.light_energy = 0.55
+	mond.shadow_enabled = true
+	mond.add_to_group("hauptlicht")
+	add_child(mond)
+	bau.licht(Vector3(6, 4.2, -13.5), Color("#ff4fb8"), 4.0, 9.0)
+	bau.licht(Vector3(-15, 3.4, -9), Color("#ffb060"), 1.6, 8.0)
+	bau.licht(Vector3(15, 3.2, -7), Color("#ffdf90"), 2.6, 8.0)
+	for p: Vector3 in [Vector3(-7, 4.6, 12), Vector3(8, 4.6, 1.5), Vector3(-12, 4.6, 2)]:
+		add_child(Bau.klotz(Vector3(p.x, 0, p.z), Vector3(0.12, 4.6, 0.12), Color("#303038")))
+		bau.licht(p, Color("#ffd9a0"), 2.6, 11.0)
+
+
+func _bevoelkere() -> void:
+	kante = Kante.new()
+	strich = Strich.new()
+	kante.partner = strich
+	strich.partner = kante
+	for p: Array in [[kante, Vector3(4, 0, -13)], [strich, Vector3(8, 0, -13)]]:
+		p[0].position = p[1]
+		p[0].posten = p[1]
+		p[0].rotation.y = PI
+		p[0].schaut = p[1] + Vector3(0, 0, 5)
+		sprecher[p[0].name_text] = p[0]
+		add_child(p[0])
+		p[0].besiegt.connect(_tuersteher_besiegt)
+	schlange = Schlange.new()
+	schlange.position = Vector3(-2, 0, -10)
+	for o: Vector2 in [Vector2(2.4, -12.8), Vector2(0.4, -12.8), Vector2(-1.6, -12.8), Vector2(-3.8, -12.8), Vector2(-4.4, -10.5), Vector2(-2.4, -10.5),
+			Vector2(-0.4, -10.5), Vector2(1.8, -10.5), Vector2(1.6, -8.2), Vector2(-1.2, -8.0), Vector2(-4.0, -7.6), Vector2(-7.0, -7.0)]:
+		schlange.plaetze.append(platz(o.x, o.y, 6, -14))
+	add_child(schlange)
+	schlange.schlaegerei.connect(_schlaegerei)
+	schlange.vorbei.connect(_schlaegerei_vorbei)
+	for i in 11:
+		var g := Gast.neu()
+		g.gib_etwas()
+		schlange.stelle_an(g, true)
+	hawaii = Hawaiigast.neuer()
+	hawaii.set_meta("schlange", true)
+	hawaii.hemd_weg.connect(func() -> void:
+		Spiel.stand.merke(Spiel.stand.kleidung, "hawaiihemd")
+		krawatte.hinweis("anstellen", true))
+	schlange.hawaii = hawaii
+	stelle_gast(schlange.plaetze[-1], hawaii)
+	malte = Gast.mit_namen("malte", "Malte-Torben", Werte.zahl("figuren", "malte.leben"), Color("#7fae5a"))
+	malte.stimme = "malte"
+	malte.kaempft = false
+	malte.redet = "malte.vortrag"
+	malte.redet_von = Werte.zahl("figuren", "malte.vortrag_von")
+	malte.redet_bis = Werte.zahl("figuren", "malte.vortrag_bis")
+	malte.hoerweite = Werte.zahl("figuren", "malte.hoerweite")
+	stelle_gast(platz(-4.6, 2.6, -4, 8), malte)
+	for p: Array in [[8, 3.2, 9, 5], [10.4, 3.4, 9, 5], [6.9, 6.2, 9, 5], [11.8, 5.6, 9, 4], [12.6, 8.0, 9, 6], [6.0, 9.4, 9, 12], [12, 12.6, 9, 8], [4.5, 7.0, 9, 5],
+			[-15.2, 3.4, -17, 3], [-14.6, 4.8, -17, 5], [13.2, -6.2, 16, -7], [13.4, -8.0, 16, -7], [-1.4, 11.0, -4, 14], [-9, 5, -4, 2]]:
+		plaetze.append(platz(p[0], p[1], p[2], p[3]))
+	for i in [0, 1, 2, 3, 4, 5, 8, 9, 10, 11]:
+		stelle_gast(plaetze[i])
+	sollzahl = int(Werte.zahl("zonen", "zone1.gaeste") - Werte.zahl("zonen", "zone1.schlange"))
+	anstellen = Benutzbar.neu(Texte.text("wort.anstellen"), Vector3(-8.6, 0, -6.6), _stelle_dich_an)
+	anstellen.hoehe = 1.1
+	add_child(anstellen)
+	Ereignisse.schandtat.connect(_bei_schandtat)
+	Spiel.koerper.ruelpst.connect(func() -> void: _pruefungsfehler())
+	Spiel.koerper.macht_in_die_hose.connect(func() -> void: _pruefungsfehler())
+	Ton.musik("techno")
+	Ton.musikfilter(420.0)
+	var f := Spiel.fistus
+	f.gehalten = true
+	get_tree().create_timer(Werte.zahl("zonen", "hinterhof.klettern"), false).timeout.connect(func() -> void:
+		if is_instance_valid(f):
+			f.gehalten = false
+			f.sagt(Texte.zufall("fistus.container")))
+
+
+func zaehle_gaeste() -> int:
+	return super() - get_tree().get_nodes_in_group("figuren").filter(func(k: Kaempfer) -> bool: return k.has_meta("schlange") and k.kennung.is_empty() and not k.liegt and not k.tut in [Gast.Tut.GEHT, Gast.Tut.FLIEHT]).size()
+
+
+func hat_hemd() -> bool:
+	return "hawaiihemd" in Spiel.stand.kleidung
+
+
+func hawaii_zurueck(h: Hawaiigast) -> void:
+	h.nimm_platz(schlange.plaetze[-1])
+
+
+func gegner_name() -> String:
+	return "tuersteher" if lage == Lage.KAMPF else ""
+
+
+func darf_lernen() -> bool:
+	return lage != Lage.PRUEFUNG and Spiel.stand.dauerhaft.pflichtbier
+
+
+# --- Hinterhof ------------------------------------------------------------
+
+func _nimm_bier() -> void:
+	Spiel.fistus.haende.greife(Werte.zahl("welt", "klauen.tisch"), func() -> void:
+		if not is_instance_valid(bier) or not bier.aktiv:
+			return
+		bier.aktiv = false
+		bier.visible = false
+		var s := Sache.neu("flasche_gruen")
+		s.pflicht = true
+		s.portionen = 1
+		Spiel.fistus.haende.nimm(s))
+
+
+func _hinterhof(delta: float) -> void:
+	var f := Spiel.fistus
+	_gedreht += absf(angle_difference(_letzter_blick, f.rotation.y))
+	_letzter_blick = f.rotation.y
+	if _gedreht > 0.4:
+		_getan[1] = true
+	for p: Array in [[2, "vor"], [2, "links"], [2, "rechts"], [2, "zurueck"], [4, "schlagen"], [5, "treten"], [6, "ausweichen"]]:
+		if Input.is_action_just_pressed(p[1]):
+			_getan[p[0]] = true
+	if Input.is_action_pressed("rennen") and Vector2(f.velocity.x, f.velocity.z).length() > 4.0:
+		_getan[3] = true
+	if Spiel.hand and Spiel.hand.pflicht:
+		_getan[7] = true
+	if Spiel.stand.dauerhaft.pflichtbier:
+		_getan[7] = true
+		_getan[8] = true
+	_tafel_zeit += delta
+	if _tafel == 0 or (_tafel <= TAFELN and _getan.get(_tafel, false) and _tafel_zeit >= Werte.zahl("zonen", "hinterhof.tafel")):
+		_tafel += 1
+		_tafel_zeit = 0.0
+		Ereignisse.tafel.emit(Texte.text("tafel.%d" % _tafel) if _tafel <= TAFELN else "")
+		if _tafel >= 7 and not _getan.get(7, false):
+			bier.aktiv = true
+		if _tafel > TAFELN:
+			var l := bau.schild(Texte.tastenname_fuer("treten") + "  " + Texte.text("wort.eintreten"), Vector3(-12.25, 2.0, -5), -90, 0.2, Color("#ffe08a"), true)
+			tor.zerstoert.connect(l.queue_free)
+	if tor.kaputt:
+		lage = Lage.VORPLATZ
+
+
+# --- Tür ------------------------------------------------------------------
+
+func _ablauf(delta: float) -> void:
+	var f := Spiel.fistus
+	if f == null or Spiel.szene != null or _verlaesst:
+		return
+	_schubs_pause -= delta
+	_kommentar -= delta
+	if lage == Lage.HINTERHOF:
+		_hinterhof(delta)
+		return
+	_hinweise(f)
+	_dixi_rede(delta)
+	if tuer.offen and f.global_position.z < TUER.z - 0.5 and absf(f.global_position.x - TUER.x) < 2.0:
+		_hinein()
+		return
+	if lage == Lage.VORPLATZ and _schubs_pause <= 0.0 and absf(f.global_position.x - TUER.x) < 3.0 and f.global_position.z < -12.4:
+		_schubse(f, "tuersteher.anstellen" if hat_hemd() else "tuersteher.weg")
+
+
+func _schubse(f: Fistus, texte: String) -> void:
+	_schubs_pause = 1.5
+	f.brich_ab()
+	f.stosse(Vector3(0, 0, 1) * Werte.zahl("zonen", "pruefung.wegschubsen") * 5.0)
+	kante.figur.spiele("schieben", 0.7)
+	Ton.spiele("schlag_leicht", f.global_position)
+	kante.sagt(Texte.zufall(texte))
+
+
+func _hinein() -> void:
+	_verlaesst = true
+	Spiel.stand.kleidung.erase("hawaiihemd")
+	Spiel.stand.merker["geschmuggelt"] = not Spiel.stand.merker.tuersteher_besiegt
+	Spiel.betrete(2)
+
+
+func _verfolgt() -> bool:
+	return Spiel.kampf.angreifer() > 0
+
+
+func _stelle_dich_an() -> void:
+	var f := Spiel.fistus
+	if lage != Lage.VORPLATZ or _verfolgt() or schlange.lage != Schlange.Lage.RUHIG or f.angriffe.gepackter:
+		return
+	f.global_position = VOR_TUER
+	f.velocity = Vector3.ZERO
+	f.schaue_an(Vector3(6, 1.7, -13))
+	if not hat_hemd():
+		_schubse(f, "tuersteher.weg")
+		return
+	f.sagt(Texte.text("fistus.anstellen"))
+	lage = Lage.PRUEFUNG
+	f.in_pruefung = true
+	Spiel.koerper.steht_still = true
+	pruefung = Pruefung.new()
+	if krawatte.darf("pruefung"):
+		krawatte.hinweis("pruefung", true)
+		pruefung.vorlauf = 2.2 + 0.05 * Texte.text("hinweis.pruefung").length()
+	pruefung.fertig.connect(_pruefung_vorbei)
+	add_child(pruefung)
+
+
+func maus_bewegt(waagerecht: float) -> void:
+	if pruefung:
+		# drehe liefert rad, die Waage rechnet 0,05° je Pixel
+		var pixel := waagerecht / Werte.zahl("fistus", "kamera.maus")
+		pruefung.waage.ziehe(pixel * Werte.zahl("zonen", "pruefung.maus"))
+
+
+func _pruefungsfehler() -> void:
+	if pruefung:
+		pruefung.zaehle_fehler()
+
+
+func _ende_der_pruefung() -> void:
+	if pruefung:
+		pruefung.queue_free()
+		pruefung = null
+	Spiel.fistus.in_pruefung = false
+	Spiel.koerper.steht_still = false
+
+
+func _pruefung_vorbei(bestanden: bool) -> void:
+	_ende_der_pruefung()
+	if lage != Lage.PRUEFUNG:
+		return
+	lage = Lage.VORPLATZ
+	if not bestanden:
+		erwischt()
+		return
+	lage = Lage.OFFEN
+	kante.sagt(Texte.zufall("tuersteher.bestanden"))
+	Spiel.fistus.sagt(Texte.text("fistus.bestanden"))
+	_gib_tuer_frei()
+
+
+func _gib_tuer_frei() -> void:
+	tuer.verschlossen = false
+	tuer.oeffne()
+
+
+## Einmal heißt Container, zweimal Kampf. Alle Wege zählen zusammen.
+func erwischt() -> void:
+	erwischt_zahl += 1
+	if erwischt_zahl >= 2:
+		beginne_kampf()
+	else:
+		await Containerwurf.new().starte(self)
+
+
+func setze_an_container() -> void:
+	var f := Spiel.fistus
+	f.global_position = start
+	f.velocity = Vector3.ZERO
+	f.rotation.y = deg_to_rad(start_blick)
+	f.neigung = 0.0
+
+
+# --- Aufhetzen ------------------------------------------------------------
+
+func _schlaegerei() -> void:
+	if lage != Lage.VORPLATZ:
+		return
+	lage = Lage.FREI
+	kante.posten = Vector3(-1, 0, -9.4)
+	strich.posten = Vector3(-3, 0, -11.6)
+	krawatte.sage(Texte.text("krawatte.lauf"), 0, true)
+	_gib_tuer_frei()
+
+
+func _schlaegerei_vorbei() -> void:
+	if lage != Lage.FREI or _verlaesst:
+		return
+	lage = Lage.VORPLATZ
+	kante.posten = Vector3(4, 0, -13)
+	strich.posten = Vector3(8, 0, -13)
+	tuer.schliesse()
+	tuer.verschlossen = true
+	_neon.modulate = Color("#ff3030")
+	if fistus_nah(TUER, Werte.zahl("zonen", "aufhetzen.erwischt")):
+		erwischt()
+
+
+# --- Kampf ----------------------------------------------------------------
+
+func beginne_kampf() -> void:
+	if lage == Lage.KAMPF:
+		return
+	_ende_der_pruefung()
+	lage = Lage.KAMPF
+	schlange.gesperrt = true
+	tuer.schliesse()
+	tuer.verschlossen = true
+	_neon.modulate = Color("#ff3030")
+	kante.beginne_kampf()
+	strich.beginne_kampf()
+	strich.sagt(Texte.zufall("tuersteher.streit"))
+	krawatte.hinweis("kante", true)
+	Ton.musik("techno_kampf")
+	Ton.musikfilter(20000.0)
+
+
+func _tuersteher_besiegt() -> void:
+	lage = Lage.OFFEN
+	Spiel.stand.merker["tuersteher_besiegt"] = true
+	Spiel.stand.dauerhaft.niederlagen.erase("tuersteher")
+	tuer.verschlossen = false
+	_neon.modulate = Color("#40ff60")
+	Ton.musik("techno")
+	Ton.musikfilter(420.0)
+
+
+func tuersteher_beleidigt() -> void:
+	if lage == Lage.PRUEFUNG:
+		pruefung.zaehle_fehler()
+	else:
+		kante.sagt(Texte.zufall("tuersteher.beleidigt"))
+
+
+func _bei_schandtat(art: String, ort: Vector3, opfer: Node) -> void:
+	if lage == Lage.PRUEFUNG and art == "beleidigen" and not opfer is Tuersteher:
+		pruefung.zaehle_fehler()
+	elif _kommentar <= 0.0 and lage == Lage.VORPLATZ and ort.distance_to(kante.global_position) < 12.0 and not opfer is Tuersteher:
+		_kommentar = 25.0
+		var alle := Texte.alle("tuersteher.schandtat")
+		kante.sagt(alle[1] if art == "pinkeln" else alle[0])
+
+
+# --- Drumherum ------------------------------------------------------------
+
+func _hinweise(f: Fistus) -> void:
+	if f.global_position.distance_to(kofferraum.global_position) < 8.0 and f.sieht(kofferraum):
+		krawatte.hinweis("kofferraum")
+	if not hat_hemd() and lage == Lage.VORPLATZ:
+		if fistus_nah(TUER, 6.0):
+			krawatte.hinweis("hemd")
+		if is_instance_valid(hawaii) and hawaii.hat_hemd and fistus_nah(hawaii.global_position, 5.0):
+			krawatte.hinweis("hawaiigast")
+
+
+func _dixi_rede(delta: float) -> void:
+	_dixi_pause -= delta
+	if _dixi_pause > 0.0 or not fistus_nah(_dixi.global_position, 7.0):
+		return
+	_dixi_pause = Spiel.zufall.randf_range(9.0, 15.0)
+	if not _dixi.has_node("Mann"):
+		var m := Node3D.new()
+		m.name = "Mann"
+		m.set_script(load("res://skripte/figuren/stimme.gd"))
+		m.stimme = "kabine"
+		_dixi.add_child(m)
+	Ereignisse.sprechblase.emit(_dixi.get_node("Mann"), Texte.zufall("dixi.liegt" if _dixi.kaputt else "dixi.mann"), 0.0)
+
+
+# --- Testspieler ----------------------------------------------------------
+
+func naechstes_ziel() -> Dictionary:
+	if lage == Lage.HINTERHOF:
+		return _ziel_hinterhof()
+	if tuer.offen:
+		return {"name": "durch die Tür", "tat": "gehen", "ort": Vector3(6, 0, -17.4)}
+	if lage == Lage.PRUEFUNG:
+		return {"name": "Prüfung Frage %d" % pruefung._nummer, "tat": "pruefung", "pruefung": pruefung}
+	if lage == Lage.KAMPF:
+		return {"name": "Kampf gegen Kante %d" % int(kante.leben / 50.0), "tat": "schlagen", "ziel": kante, "boss": true}
+	if lage == Lage.OFFEN:
+		return {"name": "Tür öffnen", "tat": "benutzen", "ziel": tuer}
+	match Aufruf.wert("weg"):
+		"kampf":
+			return {"name": "Kante hauen", "tat": "schlagen", "ziel": kante}
+		"aufhetzen":
+			var g := schlange.gaeste().filter(func(k: Gast) -> bool: return k != hawaii and not k.wuetend)
+			if schlange.lage != Schlange.Lage.RUHIG or g.is_empty():
+				return {"name": "Tür abwarten %d" % schlange.lage, "tat": "gehen", "ort": Vector3(6, 0, -10.5)}
+			return {"name": "Schlange ärgern %d" % schlange.provokationen, "tat": "beleidigen", "ziel": g[schlange.provokationen % g.size()]}
+	if hat_hemd():
+		if _verfolgt():
+			for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+				if k is Gast and k.wuetend:
+					return {"name": "Verfolger hauen", "tat": "schlagen", "ziel": k}
+		return {"name": "Anstellen", "tat": "benutzen", "ziel": anstellen}
+	if hawaii.liegt:
+		return {"name": "Hemd nehmen", "tat": "benutzen", "ziel": hawaii}
+	return {"name": "Hawaiigast hauen %d" % int(hawaii.leben / 10.0), "tat": "schlagen", "ziel": hawaii}
+
+
+func _ziel_hinterhof() -> Dictionary:
+	var name_ := "Tafel %d" % _tafel
+	match _tafel:
+		1: return {"name": name_, "tat": "umsehen"}
+		2: return {"name": name_, "tat": "taste", "taste": "vor"}
+		3: return {"name": name_, "tat": "gehen", "ort": Vector3(-14, 0, -12.5) if fmod(_tafel_zeit, 4.0) < 2.0 else Vector3(-18, 0, -6)}
+		4: return {"name": name_, "tat": "taste", "taste": "schlagen"}
+		5: return {"name": name_, "tat": "taste", "taste": "treten"}
+		6: return {"name": name_, "tat": "taste", "taste": "ausweichen"}
+		7: return {"name": name_, "tat": "benutzen", "ziel": bier}
+		8: return {"name": name_, "tat": "taste", "taste": "konsumieren"}
+	return {"name": "Tor eintreten", "tat": "treten", "ziel": tor}

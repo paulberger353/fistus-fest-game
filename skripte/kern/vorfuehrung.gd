@@ -1,0 +1,150 @@
+class_name Vorfuehrung
+extends Node
+## Stellt nach dem Laden den Zustand aus den Startangaben her, spult vor und macht das Foto.
+
+const HAND := {"flasche": "flasche_gruen", "dose": "dose", "becher": "becher", "wurf": "flasche_gruen"}
+const ANGRIFF := {"kopfnuss": "kopfnuss", "flasche": "flasche", "dose": "flasche", "becher": "flasche", "schwingen": "packen", "gepackten_werfen": "packen", "raserei": "raserei"}
+
+var ort := {}
+var boss := ""
+
+
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _ready() -> void:
+	await Spiel.zone_fertig
+	var zone := Spiel.zone
+	_setze_zustand()
+	if not boss.is_empty():
+		zone.starte_boss(boss.get_slice(":", 0), int(boss.get_slice(":", 1)) if ":" in boss else 1)
+	var moment := Aufruf.wert("moment")
+	if not ort.is_empty():
+		_stelle_kamera(zone)
+	var dauer := float(Aufruf.wert("zeit")) if not Aufruf.wert("zeit").is_empty() else 0.0
+	if Aufruf.nimmt_auf() and not Aufruf.film():
+		# Beim Vorspulen wird nichts gezeichnet, das spart ohne Grafikkarte Minuten
+		RenderingServer.render_loop_enabled = false
+	if moment.begins_with("idee_"):
+		await _warte(0.4)
+		var name_ := moment.trim_prefix("idee_")
+		Spiel.stand.dauerhaft.angriffe.erase(name_)
+		Spiel.stand.dauerhaft.angriffe.append(name_)
+		Ereignisse.angriff_gelernt.emit(name_)
+		Idee.neu(name_).starte(zone)
+		await _warte(maxf(dauer, 0.5))
+	elif not moment.is_empty():
+		await _greife_an(moment)
+		await _warte(dauer)
+	else:
+		await _warte(maxf(dauer, 0.6))
+	RenderingServer.render_loop_enabled = true
+	if not Aufruf.wert("foto").is_empty():
+		get_tree().paused = true
+		Aufruf.fotografieren(zone)
+	queue_free()
+
+
+func _warte(sekunden: float) -> void:
+	var bis := sekunden * Engine.physics_ticks_per_second
+	var n := 0
+	while n < bis:
+		await get_tree().physics_frame
+		n += 1
+
+
+func _setze_zustand() -> void:
+	var k := Spiel.koerper
+	for p: Array in [["leben", "leben"], ["pegel", "pegel"], ["drang", "drang"], ["wut", "wut"]]:
+		if not Aufruf.wert(p[0]).is_empty():
+			k.set(p[1], float(Aufruf.wert(p[0])))
+	if not Aufruf.wert("wut").is_empty() and not Spiel.kann("raserei"):
+		Spiel.stand.dauerhaft.angriffe.append("raserei")
+	if not Aufruf.wert("wahn").is_empty():
+		var stufe := clampi(int(Aufruf.wert("wahn")), 1, 4)
+		Spiel.stand.dauerhaft.wahnsinn = 0.0 if stufe == 1 else Werte.zahl("fistus", "wahnsinn.stufe_%d" % stufe)
+	var h := Aufruf.wert("hand")
+	if h.is_empty():
+		h = HAND.get(Aufruf.wert("moment"), "")
+	if not h.is_empty() and h != "leer":
+		var s := Sache.aus_netzname(h)
+		if s == null:
+			printerr("Unbekannte Angabe: --hand=" + h)
+			get_tree().quit(1)
+			return
+		Spiel.hand = s
+
+
+func _stelle_kamera(zone: Zone) -> void:
+	if ort.get("oben", false):
+		var c := Camera3D.new()
+		c.fov = ort.get("sichtfeld", 60.0)
+		zone.add_child(c)
+		c.look_at_from_position(ort.kamera, ort.blick, Vector3.FORWARD if absf(ort.kamera.x - ort.blick.x) + absf(ort.kamera.z - ort.blick.z) < 0.5 else Vector3.UP)
+		c.make_current()
+		zone.anzeige.visible = false
+		return
+	Spiel.fistus.global_position = ort.kamera
+	Spiel.fistus.schaue_an(ort.blick)
+
+
+## Stellt einen Gast 1,2 m vor Fistus oder nimmt den Boss und schlägt zu, bis der Treffer sitzt.
+func _greife_an(moment: String) -> void:
+	var f := Spiel.fistus
+	var zone := Spiel.zone
+	var name_: String = {"wurf": "leicht", "schwingen": "schwingen", "gepackten_werfen": "gepackten_werfen"}.get(moment, moment)
+	if ANGRIFF.has(moment) and not Spiel.kann(ANGRIFF[moment]):
+		Spiel.stand.dauerhaft.angriffe.append(ANGRIFF[moment])
+	Spiel.frisch.clear()
+	f.gehalten = false
+	var ziel: Kaempfer
+	if not boss.is_empty():
+		ziel = zone.sprecher.values().filter(func(k: Node) -> bool: return k is Kaempfer and k.ist_boss)[0]
+		f.global_position = ziel.global_position + ziel.global_basis * Vector3(0, 0, -1.2)
+	else:
+		if ort.is_empty() and zone.foto_platz != Vector3.INF:
+			f.global_position = zone.foto_platz
+			f.rotation.y = deg_to_rad(zone.foto_blick)
+		var g := Gast.neu("meckerer")
+		g.leben = 100.0
+		g.leben_max = 100.0
+		g.gesteuert = true
+		g.kaempft = false
+		g.haltung = "stehen"
+		g.position = f.global_position + f.vorn() * 1.2
+		g.rotation.y = f.rotation.y + PI
+		zone.add_child(g)
+		ziel = g
+	await _warte(0.35)
+	f.schaue_an(ziel.mitte() + Vector3.UP * 0.3)
+	var sitzt := [false]
+	var merke := func(_t: Treffer, _z: Node) -> void: sitzt[0] = true
+	Ereignisse.treffer.connect(merke)
+	match moment:
+		"wurf": f.haende.wirf()
+		"raserei":
+			Spiel.koerper.wut = 100.0
+			f.beginne_raserei()
+		"schwingen", "gepackten_werfen":
+			f.angriffe.packe()
+			await _warte(0.8)
+			if moment == "schwingen":
+				f.angriffe.schlage("schwingen")
+				sitzt[0] = true
+			else:
+				_druecke("werfen")
+				sitzt[0] = true
+			await _warte(0.4)
+		_: f.angriffe.schlage(name_)
+	for i in 240:
+		if sitzt[0]:
+			break
+		await get_tree().physics_frame
+	Ereignisse.treffer.disconnect(merke)
+
+
+func _druecke(aktion: String) -> void:
+	Testspieler.taste(aktion, true)
+	await _warte(0.05)
+	Testspieler.taste(aktion, false)

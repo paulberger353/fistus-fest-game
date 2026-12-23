@@ -108,3 +108,8 @@ func _schritt(_delta: float) -> void:
 
 func _ergebnis() -> void:
 	pass
+
+
+## Für den Testspieler: name und taste, leer heißt abwarten
+func naechstes_ziel() -> Dictionary:
+	return {}

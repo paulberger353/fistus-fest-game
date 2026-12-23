@@ -15,7 +15,7 @@ const SCHWERKRAFT := 9.8
 ## Nur Figuren mit Namen haben eine Kennung, sie steht im Spielstand
 var kennung := ""
 var name_text := ""
-## Stimme und Sprecher: „kante", „gast_m" und so weiter
+## Stimme und Sprecher: „kante", „mann_tief" und so weiter
 var stimme := ""
 var leben := 30.0
 var leben_max := 30.0

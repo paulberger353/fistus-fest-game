@@ -3,6 +3,9 @@ extends CharacterBody3D
 ## Die Spielfigur in der Ich-Sicht: laufen, umsehen, ausweichen, einstecken, Zustände.
 ## Schläge stehen in Angriffe, Hand und Benutzen in Haende, Pinkeln und Beleidigen in Unfug.
 
+## Er weicht gerade los, für Tricks gegen Bosse
+signal ausgewichen
+
 const STIMME := "fistus"
 
 var stimme := STIMME
@@ -132,7 +135,7 @@ func angreifbar() -> bool:
 func ist_unverwundbar() -> bool:
 	if boden_zeit > 0.0 or raserei_zeit > 0.0 or schutz_zeit > 0.0 or Spiel.szene != null or koerper.leben <= 0.0:
 		return true
-	return ausweicht() and Werte.zahl("fistus", "ausweichen.dauer") - ausweich_zeit >= Werte.zahl("fistus", "ausweichen.schutz_ab")
+	return ausweicht() and bremse >= 1.0 and Werte.zahl("fistus", "ausweichen.dauer") - ausweich_zeit >= Werte.zahl("fistus", "ausweichen.schutz_ab")
 
 
 func ausweicht() -> bool:
@@ -286,7 +289,7 @@ func _steuere(delta: float) -> void:
 		_weiche_aus(r)
 	var v := Vector3.ZERO
 	if ausweicht():
-		v = _ausweich_richtung * Werte.zahl("fistus", "ausweichen.weite") / Werte.zahl("fistus", "ausweichen.dauer")
+		v = _ausweich_richtung * Werte.zahl("fistus", "ausweichen.weite") / Werte.zahl("fistus", "ausweichen.dauer") * bremse
 	else:
 		v = global_basis * Vector3(r.x, 0, r.y) * _lauftempo(r)
 		v += _torkle(r)
@@ -336,6 +339,13 @@ func _weiche_aus(r: Vector2) -> void:
 	_boden_kippt = -signf(r.x) if absf(r.x) > 0.1 else 1.0
 	figur.spiele("ausweichen_rechts" if r.x > 0.0 else "ausweichen_links", ausweich_zeit)
 	Ton.spiele("schritt_beton", global_position, "koerper")
+	ausgewichen.emit()
+
+
+## Reißt sich los: Der Sprung zählt sofort, nichts hält ihn mehr.
+func befreie() -> void:
+	bremse = 1.0
+	schutz_zeit = maxf(schutz_zeit, Werte.zahl("fistus", "ausweichen.dauer") + 0.2)
 
 
 func _gehe(v: Vector3, delta: float) -> void:

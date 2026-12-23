@@ -4,6 +4,7 @@ extends Node
 signal zone_fertig(nummer: int)
 
 const ZONEN := 4
+const SZENEN := {"zone1": "zone1_draussen", "zone2": "zone2_club", "zone3": "zone3_backstage", "zone4": "zone4_buehne"}
 
 var zufall := RandomNumberGenerator.new()
 var stand := Spielstand.new()
@@ -57,6 +58,7 @@ func _exit_tree() -> void:
 	Sache.leeren()
 	Materialien.leeren()
 	Blut.leeren()
+	Bau.leeren()
 
 
 func _verbinde_koerper() -> void:
@@ -82,6 +84,18 @@ func neues_spiel() -> void:
 	_setze_stand(Spielstand.new())
 	kampf = Kampfleitung.new()
 	betrete(1)
+
+
+## Stand, als wäre Fistus bis zu dieser Zone gekommen, für Aufnahmen und den Testspieler
+func setze_uebungsstand(nummer: int) -> void:
+	_setze_stand(Spielstand.new())
+	stand.zone = nummer
+	koerper.zone = nummer
+	if nummer > 1:
+		stand.dauerhaft.pflichtbier = true
+		koerper.pegel = 40.0
+		for i in mini(nummer - 1, 3):
+			stand.dauerhaft.angriffe.append(["flasche", "kopfnuss", "packen"][i])
 
 
 ## Zone zum ersten Mal betreten: speichern, dann laden. Körperwerte und Hand bleiben.
@@ -125,7 +139,7 @@ func lade_szene(name_: String) -> void:
 	get_tree().paused = true
 	var schirm := Ladebildschirm.new()
 	get_tree().root.add_child.call_deferred(schirm)
-	await schirm.lade("res://szenen/%s.tscn" % name_)
+	await schirm.lade("res://szenen/%s.tscn" % SZENEN.get(name_, name_))
 	get_tree().paused = false
 	laedt = false
 	if laeuft():

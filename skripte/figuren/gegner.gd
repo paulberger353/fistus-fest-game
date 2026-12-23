@@ -167,6 +167,16 @@ func bei_erfolg(_name: String) -> void:
 	pass
 
 
+## Für den Testspieler: Jetzt wäre Ausweichen richtig
+func soll_ausweichen() -> bool:
+	return not angriff.is_empty() and ansage_rest < 0.16
+
+
+## Bis zu diesem Abstand trifft der laufende Angriff
+func gefahr() -> float:
+	return Werte.zahl_oder(angriff_datei, angriff + ".reichweite", 1.6) + 0.3
+
+
 func _abbrechen() -> void:
 	if angriff.is_empty():
 		return

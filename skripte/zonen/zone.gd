@@ -17,8 +17,21 @@ var schritt := "schritt_beton"
 var nasser_boden := false
 ## Name aus den Texten -> Figur, für Gespräche
 var sprecher := {}
+## Hier verschwinden Gäste, und hier kommen neue herein
+var ausgang := Vector3.ZERO
+## Plätze der Gäste: {ort, blick, haltung}
+var plaetze: Array[Dictionary] = []
+## So viele Gäste ohne Namen sollen da sein, 0 heißt kein Nachschub
+var sollzahl := 0
+var menge: Menge
+var bau: Bau
+var umwelt: Environment
 var krawatte: Krawatte
+## Freier Platz für Aufnahmen mit einem Gast davor
+var foto_platz := Vector3.INF
+var foto_blick := 0.0
 var anzeige: Anzeige
+var _nachschub := 5.0
 
 
 func _enter_tree() -> void:
@@ -34,11 +47,104 @@ func _ready() -> void:
 	netz = NavigationRegion3D.new()
 	netz.name = "Netz"
 	add_child(netz)
+	bau = Bau.new(self, netz)
 	_baue()
 	_backe()
 	_stelle_fistus_auf()
 	_bevoelkere()
+	if umwelt:
+		wende_grafik_an()
+		Einstellungen.geaendert.connect(wende_grafik_an)
 	fertig_gebaut.emit()
+
+
+func wende_grafik_an() -> void:
+	var stufe: String = Einstellungen.werte.grafikstufe
+	if Aufruf.nimmt_auf() or not Aufruf.wert("stufe").is_empty():
+		stufe = Grafikstufe.startwert()
+	Grafikstufe.anwenden(stufe, self, umwelt)
+	if not Aufruf.nimmt_auf():
+		get_viewport().scaling_3d_scale *= Einstellungen.bildfaktor()
+
+
+func _physics_process(delta: float) -> void:
+	if Spiel.fistus:
+		Spiel.fistus.in_menge = menge != null and menge.enthaelt(Spiel.fistus.global_position)
+	if sollzahl > 0:
+		_nachschub -= delta
+		if _nachschub <= 0.0:
+			_nachschub = Werte.zahl("figuren", "gast.nachschub")
+			if zaehle_gaeste() < sollzahl:
+				neuer_gast()
+	_ablauf(delta)
+
+
+## Bosskampf sofort beginnen, für Aufnahmen und Tests
+func starte_boss(_name: String, _phase: int) -> void:
+	pass
+
+
+## Eigene Regeln der Zone in jedem Schritt
+func _ablauf(_delta: float) -> void:
+	pass
+
+
+## Stehende Gäste ohne Namen
+func zaehle_gaeste() -> int:
+	return get_tree().get_nodes_in_group("figuren").filter(func(k: Kaempfer) -> bool:
+		return k is Gast and k.kennung.is_empty() and not k.liegt and not k.tut in [Gast.Tut.GEHT, Gast.Tut.FLIEHT]).size()
+
+
+func neuer_gast() -> Gast:
+	var p := freier_platz()
+	if p.is_empty():
+		return null
+	var g := Gast.neu()
+	g.position = ausgang
+	g.gib_etwas()
+	add_child(g)
+	g.nimm_platz(p)
+	return g
+
+
+## Gast gleich an seinem Platz, für den Anfang
+func stelle_gast(p: Dictionary, g: Gast = null) -> Gast:
+	if g == null:
+		g = Gast.neu()
+		g.gib_etwas()
+	g.position = p.ort
+	g.platz = p
+	p["wer"] = g
+	if p.has("haltung"):
+		g.haltung = p.haltung
+	var weg: Vector3 = p.blick - p.ort
+	g.rotation.y = atan2(-weg.x, -weg.z)
+	if not g.name_text.is_empty():
+		sprecher[g.name_text] = g
+	add_child(g)
+	return g
+
+
+func freier_platz() -> Dictionary:
+	var frei := plaetze.filter(func(p: Dictionary) -> bool: return not is_instance_valid(p.get("wer")))
+	return frei[Spiel.zufall.randi() % frei.size()] if not frei.is_empty() else {}
+
+
+func platz(x: float, z: float, bx: float, bz: float, haltung := "") -> Dictionary:
+	var p := {"ort": Vector3(x, 0, z), "blick": Vector3(bx, 0, bz)}
+	if not haltung.is_empty():
+		p.haltung = haltung
+	return p
+
+
+## Ging diese Figur mit Namen in einer früheren Zone schon zu Boden?
+func war_schon_dran(kennung: String) -> bool:
+	return kennung in Spiel.stand.verletzt or kennung in Spiel.stand.tot
+
+
+func fistus_nah(ort: Vector3, weite: float) -> bool:
+	var f := Spiel.fistus
+	return f != null and Vector2(f.global_position.x - ort.x, f.global_position.z - ort.z).length() < weite
 
 
 func _stelle_fistus_auf() -> void:

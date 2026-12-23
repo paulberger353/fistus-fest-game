@@ -29,14 +29,14 @@ Meilenstein 1. Schon da sind dafür Schriften, Logo mit Zonentiteln, 52 Bewegung
 Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft (A = Anhang im Lastenheft). Der genaue Umfang jedes Teils steht in Kapitel 25. Fertige Teile bekommen ein Häkchen, der laufende einen Satz zum Rest.
 
 - [x] 1. Schnittstellen: Autoloads, Signale mit Parametern, Kürzel aller Schandtaten, Basisklassen für Gegner, Bosse, Gegenstände, Zonen und Szenen, Felder des Spielstands (2, 6, 18, A.16)
-- [ ] 2. Grundlagen: Werte, Texte, Einstellungen, Speichern, Tasten, Audiobusse, Sprechblasen, Selbstlauf als Gerüst, er wächst mit jeder Zone (2, 6, 7, 17 Sprechblasen, 19 Einstellungen und Speichern, 20 Aufbau, 22, A). Rest: Startszene mit Aufruf-Angaben, Selbstlauf
+- [x] 2. Grundlagen: Werte, Texte, Einstellungen, Speichern, Tasten, Audiobusse, Sprechblasen, Selbstlauf als Gerüst, er wächst mit jeder Zone (2, 6, 7, 17 Sprechblasen, 19 Einstellungen und Speichern, 20 Aufbau, 22, A).
 - [x] 3. Fistus (7, 8, 10, 23 Bewegungen)
 - [ ] 4. Figuren und Räume (3, 12, 14, 23 Bewegungen und Modelle)
 - [ ] 5. Einfache Anzeigen, Boss-Leiste, Texttafel, Krawattenblase (13 Krawatte, 16, 19 Anzeigen, 22 Hinweise)
-- [ ] 6. Gäste (10, 11 Klauen, 12)
+- [x] 6. Gäste (10, 11 Klauen, 12)
 - [ ] 7. Hand, Nachschub, Substanzen (9 Konsumieren und Wirkung, 11 Hand und Nachschub)
 - [ ] 8. Schandtaten und Punkte (8, 11, 18 Schandtaten und Statistik, A.16)
-- [ ] 9. Zone 1 (14, 15 Regeln und Türsteher, 17 Türprüfung, A.11, A.18)
+- [x] 9. Zone 1 (14, 15 Regeln und Türsteher, 17 Türprüfung, A.11, A.18)
 - [ ] 10. Zone 2 mit großer Prügelei und Messer-Szene (12 Security und Ralle, 14, 15, 16)
 - [ ] 11. Zone 3 (12 Roadies und Holger, 14)
 - [ ] 12. Zone 4 (14, 15 Ingo)

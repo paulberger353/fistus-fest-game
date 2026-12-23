@@ -104,7 +104,7 @@ Export-Vorlage „Windows" in `export_presets.cfg`: `x86_64`, `embed_pck=true` (
 project.godot, export_presets.cfg
 werte/        alle Zahlen zum Einstellen, .cfg (Kapitel 6)
 texte/        deutsch.txt, alle sichtbaren Texte (Kapitel 6)
-szenen/       Zonen, Menü, Zwischenszenen (.tscn); bisher nur probe.tscn
+szenen/       Zonen, Menü, Startszene (.tscn)
 skripte/      Spiellogik (.gd), je Thema ein Unterordner
   kern/       Ablauf, Werte, Texte, Speichern, Einstellungen, Ereignisse
   fistus/     Bewegung, Körperwerte, Hand, Angriffe, Substanzen, Lallen
@@ -131,7 +131,7 @@ docs/         Dokumente, ASSETS.md listet fremde Dateien, steam/ enthält Bilder
 build/        Exporte, nicht in Git
 ```
 
-- **Probeszene:** `szenen/probe.tscn` ist die vorläufige Startszene. Sie zeigt Raum, Licht, Menge, Figuren, Schlag und Ton als Vorlage für die echten Zonen. Sobald das Spiel ein Menü hat, wird sie ersetzt.
+- **Startszene:** `szenen/start.tscn` liest die Angaben beim Start und öffnet das Menü, eine Zone oder den Testspieler. Die Probeszene mit Raum, Licht, Menge und Figuren bleibt als Vorlage und für Messungen: `-- --szene=probe`.
 - Regeln: Dateinamen klein, ohne Umlaute und Leerzeichen. Zahlen zum Einstellen stehen in `werte/`, Texte in `texte/`, nichts davon im Code.
 
 ### Aufbau des Programms

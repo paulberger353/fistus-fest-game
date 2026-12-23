@@ -49,6 +49,17 @@ static func neu(art_: String, voll := true) -> Sache:
 	return s
 
 
+## Aus dem Namen des Netzes, etwa flasche_gruen_zacken. null, wenn es das nicht gibt.
+static func aus_netzname(name_: String) -> Sache:
+	var schlaege_ := 1 if name_.ends_with("_ohne_boden") else (2 if name_.ends_with("_zacken") else 0)
+	var art_ := name_.trim_suffix("_ohne_boden").trim_suffix("_zacken")
+	if not ARTEN.has(art_):
+		return null
+	var s := neu(art_, schlaege_ == 0)
+	s.schlaege = schlaege_
+	return s
+
+
 func klasse() -> String:
 	return ARTEN[art].klasse
 
