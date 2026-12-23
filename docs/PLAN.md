@@ -38,7 +38,7 @@ Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft (A = Anhang i
 - [x] 8. Schandtaten und Punkte (8, 11, 18 Schandtaten und Statistik, A.16)
 - [x] 9. Zone 1 (14, 15 Regeln und Türsteher, 17 Türprüfung, A.11, A.18)
 - [x] 10. Zone 2 mit großer Prügelei und Messer-Szene (12 Security und Ralle, 14, 15, 16)
-- [ ] 11. Zone 3 (12 Roadies und Holger, 14)
+- [x] 11. Zone 3 (12 Roadies und Holger, 14)
 - [ ] 12. Zone 4 (14, 15 Ingo)
 - [ ] 13. Übrige Szenen und Ende (16, 18 Endabrechnung, A.5, A.13)
 - [ ] 14. Menü, Ladebildschirm, Musik und Geräusche an ihren Stellen (19, 20 Musikstücke und Geräusche)

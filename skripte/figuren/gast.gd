@@ -218,13 +218,7 @@ func flieh() -> void:
 # --- Sehen und Reagieren --------------------------------------------------
 
 func sieht_fistus() -> bool:
-	var f := Spiel.fistus
-	if f == null or liegt or fliegt or gepackt or blind_zeit > 0.0 or betaeubt_zeit > 0.0:
-		return false
-	if abstand(f) > Werte.zahl("figuren", "sicht.weite") or winkel_zu(f.global_position) > Werte.zahl("figuren", "sicht.winkel"):
-		return false
-	var frage := PhysicsRayQueryParameters3D.create(kopf() + Vector3.DOWN * 0.25, f.global_position + Vector3.UP * 1.4, EBENE_WELT)
-	return get_world_3d().direct_space_state.intersect_ray(frage).is_empty()
+	return hat_im_blick()
 
 
 func _satz() -> String:

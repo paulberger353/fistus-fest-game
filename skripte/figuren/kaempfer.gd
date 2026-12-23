@@ -361,6 +361,19 @@ func sieht_fistus() -> bool:
 	return false
 
 
+## Freie Sicht auf Fistus im Blickfeld, egal ob das jemanden kümmert
+func hat_im_blick() -> bool:
+	var f := Spiel.fistus
+	if f == null or liegt or fliegt or gepackt or blind_zeit > 0.0 or betaeubt_zeit > 0.0:
+		return false
+	return abstand(f) <= Werte.zahl("figuren", "sicht.weite") and winkel_zu(f.global_position) <= Werte.zahl("figuren", "sicht.winkel") and freie_bahn(f)
+
+
+func freie_bahn(zu: Node3D) -> bool:
+	var frage := PhysicsRayQueryParameters3D.create(kopf() + Vector3.DOWN * 0.25, zu.global_position + Vector3.UP * 1.4, EBENE_WELT)
+	return get_world_3d().direct_space_state.intersect_ray(frage).is_empty()
+
+
 func hoert_ruelpser(_ort: Vector3) -> void:
 	pass
 

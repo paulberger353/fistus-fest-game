@@ -199,6 +199,11 @@ func hat_kennung_zerstoert(kennung: String) -> bool:
 	return kennung in Spiel.stand.zerstoert
 
 
+## Kommt der Testspieler dort ohne Umweg hin?
+func erreichbar(_n: Node3D) -> bool:
+	return true
+
+
 ## Gegen wen eine Niederlage zählt, leer heißt: gegen niemand Besonderen
 func gegner_name() -> String:
 	return ""

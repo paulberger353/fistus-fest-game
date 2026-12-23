@@ -1,0 +1,314 @@
+extends Zone
+## Backstage: Flur, VIP-Raum, Ingos Garderobe und Lager. Holger flieht zweimal. Pflichtenheft, Kapitel 14.
+
+const HOEHE := 3.5
+const WAND := Color("#4a4550")
+const GARDEROBE := Rect2(11, 1.5, 6, 6)
+const LAGER := Rect2(24, -4, 10, 8)
+const HINTERTUER := Vector3(29, 0, -5.4)
+
+enum Schritt { ANKUNFT, FLUR, TUER, GARDEROBE, LAGER, TREPPE }
+
+var schritt_nr := Schritt.ANKUNFT
+var holger: Holger
+var vip: Tuer
+var garderobe: Tuer
+var lager: Tuer
+var treppe: Benutzbar
+var flur_leute: Array[Roadie] = []
+var garderobe_leute: Array[Roadie] = []
+var lager_leute: Array[Roadie] = []
+
+var _verstaerkung := -1.0
+var _ruft := 0.0
+var _zeit := 0.0
+var _verlaesst := false
+
+
+func _baue() -> void:
+	nummer = 3
+	start = Vector3(1.0, 0.02, 0)
+	start_blick = -90.0
+	ausgang = HINTERTUER
+	foto_platz = Vector3(20.5, 0.02, 0)
+	foto_blick = 90.0
+	umwelt = bau.umgebung(Color("#0c0a10"), Color("#b0a090"), 0.8, 0.01)
+	_raeume()
+	_flur()
+	_vip()
+	_garderobe()
+	_lager()
+	Ton.schleife("umgebung_backstage" if Ton.gibt_es("umgebung_backstage") else "umgebung_club", self)
+
+
+func _raeume() -> void:
+	bau.boden(Vector2(-0.3, -1.5), Vector2(24, 1.5), Color("#55505a"))
+	bau.boden(Vector2(4, -8.5), Vector2(12, -1.5), Color("#4a2430"))
+	bau.boden(Vector2(11, 1.5), Vector2(17, 7.5), Color("#40304a"))
+	bau.boden(Vector2(24, -4), Vector2(34, 4), Color("#4c4a48"))
+	bau.boden(Vector2(27, -7), Vector2(31, -4), Color("#2a2828"))
+	bau.wand(Vector2(-0.3, -1.5), Vector2(24, -1.5), HOEHE, WAND, [[8.0, 1.2, 2.2]])
+	bau.wand(Vector2(-0.3, 1.5), Vector2(24, 1.5), HOEHE, WAND, [[14.0, 1.2, 2.2]])
+	bau.wand(Vector2(-0.3, -1.5), Vector2(-0.3, 1.5), HOEHE, WAND)
+	bau.wand(Vector2(24, -4), Vector2(24, 4), HOEHE, WAND, [[0.0, 1.6, 2.4]])
+	for r: Rect2 in [Rect2(4, -8.5, 8, 7), Rect2(11, 1.5, 6, 6)]:
+		var ton := Color("#5a2a3a") if r.position.y < 0.0 else Color("#5a4a68")
+		bau.wand(r.position, Vector2(r.position.x, r.end.y), HOEHE, ton)
+		bau.wand(Vector2(r.end.x, r.position.y), r.end, HOEHE, ton)
+		var z := r.position.y if r.position.y < 0.0 else r.end.y
+		bau.wand(Vector2(r.position.x, z), Vector2(r.end.x, z), HOEHE, ton)
+	bau.wand(Vector2(24, -4), Vector2(34, -4), HOEHE, WAND, [[29.0, 1.4, 2.3]])
+	bau.wand(Vector2(24, 4), Vector2(34, 4), HOEHE, WAND)
+	bau.wand(Vector2(34, -4), Vector2(34, 4), HOEHE, WAND)
+	for w: Array in [[Vector2(27, -7), Vector2(31, -7)], [Vector2(27, -7), Vector2(27, -4)], [Vector2(31, -7), Vector2(31, -4)]]:
+		bau.wand(w[0], w[1], HOEHE, Color("#1c1a1a"))
+	for d: Array in [[Vector3(12, HOEHE, 0), Vector3(24.6, 0.2, 3.3)], [Vector3(8, HOEHE, -5), Vector3(8.3, 0.2, 7)], [Vector3(14, HOEHE, 4.5), Vector3(6.3, 0.2, 6)], [Vector3(29, HOEHE, -1.5), Vector3(10.3, 0.2, 11.3)]]:
+		add_child(Bau.klotz(d[0], d[1], Color("#26222a")))
+	vip = Tuer.neu(Vector3(8, 0, -1.5), 1.2, 2.2, 0, Color("#7a2f3a"))
+	garderobe = Tuer.neu(Vector3(14, 0, 1.5), 1.2, 2.2, 0, Color("#8a6a2a"))
+	lager = Tuer.neu(Vector3(24, 0, 0), 1.6, 2.4, 90, Color("#4a5a50"))
+	lager.verschlossen = true
+	for t: Tuer in [vip, garderobe, lager]:
+		add_child(t)
+	# Durch die Hintertür kommen nur Roadies
+	var k := Bau.koerper(Vector3(1.6, 2.4, 0.3))
+	k.collision_layer = Kaempfer.EBENE_FIGUREN
+	k.position = Vector3(29, 0, -4)
+	add_child(k)
+
+
+func _flur() -> void:
+	bau.stapel("flurkisten_1", Vector3(4, 0, -0.75), Vector3(1.4, 1.7, 1.3))
+	bau.stapel("flurkisten_2", Vector3(12, 0, -0.75), Vector3(1.2, 1.7, 1.3))
+	bau.stapel("flurkisten_3", Vector3(18, 0, 0.75), Vector3(1.4, 1.7, 1.3))
+	_kasten(Vector3(1.6, 0, 1.1))
+	for x: float in [2.5, 9.5, 16.0, 22.0]:
+		add_child(Bau.klotz(Vector3(x, 3.35, 0), Vector3(1.2, 0.08, 0.2), Color("#fff0c8"), 2.0))
+		bau.licht(Vector3(x, 3.0, 0), Color("#ffe0b0"), 2.0, 6.5)
+	bau.schild(Texte.alle("schild.flur")[0], Vector3(4, 2.3, -1.32), 0, 0.14)
+	bau.schild(Texte.alle("schild.flur")[1], Vector3(18, 2.3, 1.32), 180, 0.14)
+	bau.schild(Texte.alle("schild.flur")[2], Vector3(23.8, 2.8, 0), -90, 0.25, Color("#ffe08a"))
+
+
+## Bierkasten, aus dem immer etwas nachkommt
+func _kasten(ort: Vector3) -> void:
+	bau.sperre(ort, Vector3(0.4, 0.3, 0.3))
+	bau.netz("bierkasten", ort)
+	var v := Vorrat.neu("kasten", ort + Vector3.UP * 0.12)
+	for i in 4:
+		v.platz(["flasche_braun"], Vector3(-0.12 + (i % 2) * 0.24, 0, -0.07 + (i / 2) * 0.14))
+	v.immer_bier = true
+	add_child(v)
+
+
+func _vip() -> void:
+	bau.sperre(Vector3(8, 0, -7.7), Vector3(2.2, 0.8, 0.9))
+	bau.netz("sofa", Vector3(8, 0, -7.7))
+	var t := bau.tisch("bjoerntisch", Vector3(8, 0, -5.8), Vector3(1.8, 0.5, 0.9), Color("#6a4630"))
+	t.vorrat = Vorrat.neu("bjoern", Vector3(8, 0.5, -5.8))
+	var arten := []
+	for a: Array in [["tuetchen", 4], ["pille", 4], ["pilz", 3], ["joint", 2], ["schnaps", 2]]:
+		for i in a[1]:
+			arten.append(a[0])
+	for i in arten.size():
+		t.vorrat.platz([arten[i]], Vector3(-0.72 + (i % 5) * 0.36, 0, -0.28 + (i / 5) * 0.28))
+	add_child(t.vorrat)
+	bau.netz("lampe", Vector3(11, 0, -7.6), 0, 2.2)
+	bau.schild(Texte.alle("schild.vip")[0], Vector3(8, 2.6, -1.32), 0, 0.12, Color("#ffe08a"))
+	bau.kasten(Vector3(4.6, 0.8, -5), Vector3(0.08, 1.2, 1.6), Color("#f0f0ea"))
+	bau.schild(Texte.alle("schild.vip")[1], Vector3(4.68, 1.4, -5), 90, 0.12, Color("#303040"))
+	bau.licht(Vector3(8, 2.8, -5), Color("#ff9a7a"), 2.4, 7.0)
+
+
+func _garderobe() -> void:
+	bau.kasten(Vector3(16.6, 0, 4.5), Vector3(0.5, 0.8, 2.2), Color("#6a4a5a"))
+	add_child(Bau.klotz(Vector3(16.82, 0.95, 4.5), Vector3(0.04, 1.2, 2.0), Color("#c8e0f0"), 0.0, 0.1))
+	for i in 5:
+		add_child(Bau.klotz(Vector3(16.78, 2.2, 3.7 + i * 0.4), Vector3(0.08, 0.08, 0.08), Color("#fff0c0"), 3.0))
+	add_child(Bau.klotz(Vector3(14, 0.4, 7.32), Vector3(2.0, 3.0, 0.06), Color("#c9a040")))
+	add_child(Bau.klotz(Vector3(14, 0.5, 7.28), Vector3(1.8, 2.8, 0.04), Color("#ff3fae"), 0.3))
+	bau.schild(Texte.alle("schild.ingo")[0], Vector3(14, 2.45, 1.32), 180, 0.12, Color("#ffe08a"))
+	bau.schild(Texte.alle("schild.ingo")[2], Vector3(16.75, 1.7, 4.5), -90, 0.1, Color("#c03050"))
+	bau.stapel("shirtkisten", Vector3(11.9, 0, 6.6), Vector3(1.2, 1.4, 1.0), Color("#8a7048"))
+	bau.schild(Texte.alle("schild.ingo")[1], Vector3(11.9, 0.9, 6.08), 180, 0.07, Color("#302820"))
+	bau.licht(Vector3(14, 2.9, 4.5), Color("#ffb0d8"), 2.6, 7.0)
+
+
+func _lager() -> void:
+	bau.stapel("lagerkisten_1", Vector3(27, 0, 1.4), Vector3(2.4, 1.6, 0.9))
+	bau.stapel("lagerkisten_2", Vector3(30.6, 0, 1.4), Vector3(2.0, 1.6, 0.9))
+	bau.stapel("lagerkisten_3", Vector3(27.2, 0, -1.6), Vector3(2.2, 1.6, 0.9))
+	_kasten(Vector3(24.7, 0, 3.5))
+	_kasten(Vector3(33.3, 0, -3.4))
+	bau.schild(Texte.text("schild.lager"), Vector3(25.6, 2.4, -3.82), 0, 0.16)
+	for i in 3:
+		bau.kasten(Vector3(33.0 + i * 0.3, 0, 0), Vector3(0.3, 0.25 * (i + 1), 1.8), Color("#6a6258"))
+	add_child(Bau.klotz(Vector3(33.82, 0.75, 0), Vector3(0.06, 2.2, 1.6), Color("#1a1022")))
+	bau.schild(Texte.alle("schild.flur")[2], Vector3(33.75, 3.1, 0), -90, 0.25, Color("#ffe08a"), true)
+	treppe = Benutzbar.neu(Texte.text("wort.oeffnen"), Vector3(33.4, 1.2, 0), func() -> void:
+		if not _verlaesst:
+			_verlaesst = true
+			Spiel.betrete(4))
+	treppe.aktiv = false
+	add_child(treppe)
+	bau.licht(Vector3(27, 3.0, 0), Color("#d8e8ff"), 2.4, 7.5)
+	bau.licht(Vector3(32, 3.0, 0), Color("#d8e8ff"), 2.2, 7.0)
+
+
+func _bevoelkere() -> void:
+	holger = Holger.neuer()
+	holger.position = Vector3(11.0, 0, 0.5)
+	holger.rotation.y = PI / 2.0
+	holger.ecken = [Vector3(25, 0, -3.2), Vector3(33, 0, -3.0), Vector3(32.6, 0, 3.2), Vector3(25.6, 0, 3.2)]
+	sprecher["Holger"] = holger
+	holger.entkommen.connect(_holger_da)
+	holger.liegt_endlich.connect(_holger_liegt)
+	add_child(holger)
+	for z: float in [-0.7, 0.8]:
+		flur_leute.append(_roadie(Vector3(9.2, 0, z), 90))
+	for p: Vector3 in [Vector3(12.4, 0, 3.2), Vector3(15.4, 0, 5.8)]:
+		garderobe_leute.append(_roadie(p, 0))
+	for p: Vector3 in [Vector3(29, 0, 0), Vector3(31.6, 0, -2.2), Vector3(28.6, 0, 3.0)]:
+		lager_leute.append(_roadie(p, 90))
+	Ton.musikfilter(0.0)
+	Ton.musik("jazz")
+
+
+func _roadie(ort: Vector3, dreh: float) -> Roadie:
+	var r := Roadie.neu(ort)
+	r.wachsam = false
+	r.rotation_degrees.y = dreh
+	add_child(r)
+	return r
+
+
+# --- Ablauf ---------------------------------------------------------------
+
+func _alle_erledigt(leute: Array[Roadie]) -> bool:
+	return leute.all(func(r: Variant) -> bool: return not is_instance_valid(r) or not r.im_dienst())
+
+
+func _hetze(leute: Array[Roadie]) -> void:
+	for r in leute:
+		r.werde_wuetend()
+
+
+func _ablauf(delta: float) -> void:
+	var f := Spiel.fistus
+	if f == null or _verlaesst:
+		return
+	_zeit += delta
+	if _zeit >= 2.0 and _zeit - delta < 2.0 and Spiel.stand.dauerhaft.niederlagen.is_empty():
+		krawatte.sage(Texte.text("krawatte.zone_3"), 1)
+	match schritt_nr:
+		Schritt.ANKUNFT:
+			if holger.abstand(f) < 9.0 and holger.freie_bahn(f) or holger.leben < holger.leben_max:
+				schritt_nr = Schritt.FLUR
+				holger.sagt(Texte.text("holger.frage"))
+				_hetze(flur_leute)
+		Schritt.FLUR:
+			if _alle_erledigt(flur_leute) or holger.abstand(f) < Werte.zahl("figuren", "holger.flucht") or holger.leben < holger.leben_max:
+				schritt_nr = Schritt.TUER
+				garderobe.oeffne()
+				holger.fliehe([Vector3(14, 0, 0.6), Vector3(14, 0, 2.4), Vector3(14, 0, 6.2)], "garderobe")
+		Schritt.TUER:
+			if holger.lage == Holger.Lage.GARDEROBE and _im_raum(GARDEROBE):
+				schritt_nr = Schritt.GARDEROBE
+				_hetze(garderobe_leute)
+				_verstaerkung = Werte.zahl("zonen", "zone3.garderobe_verstaerkung")
+		Schritt.GARDEROBE:
+			_kampf_garderobe(delta)
+		Schritt.LAGER:
+			_kampf_lager(delta)
+
+
+func _im_raum(r: Rect2) -> bool:
+	var f := Spiel.fistus
+	return r.has_point(Vector2(f.global_position.x, f.global_position.z))
+
+
+func _kampf_garderobe(delta: float) -> void:
+	if _verstaerkung > 0.0:
+		_verstaerkung -= delta
+		if _verstaerkung <= 0.0:
+			for i in 2:
+				garderobe_leute.append(_roadie(Vector3(20.5 + i, 0, -0.4), 90))
+			_hetze(garderobe_leute)
+	var genug := holger.verlust >= Werte.zahl("figuren", "holger.mindestens") or holger.leben <= Werte.zahl("figuren", "holger.mindestens")
+	if genug or (_verstaerkung <= 0.0 and _alle_erledigt(garderobe_leute)):
+		schritt_nr = Schritt.LAGER
+		lager.verschlossen = false
+		lager.oeffne()
+		_ruft = Werte.zahl("figuren", "holger.ruft")
+		holger.fliehe([Vector3(14, 0, 2.4), Vector3(14, 0, 0.4), Vector3(23, 0, 0), Vector3(25.2, 0, 0), Vector3(32, 0, -2.6)], "lager")
+
+
+func _kampf_lager(delta: float) -> void:
+	if holger.lage != Holger.Lage.LAGER or not _im_raum(LAGER):
+		return
+	_hetze(lager_leute.filter(func(r: Roadie) -> bool: return r.im_dienst() and not r.wuetend))
+	_ruft -= delta
+	if _ruft > 0.0:
+		return
+	_ruft = Werte.zahl("figuren", "holger.ruft")
+	var da := lager_leute.filter(func(r: Roadie) -> bool: return r.im_dienst()).size()
+	var neue := mini(2, int(Werte.zahl("figuren", "holger.roadies")) - da)
+	if neue <= 0:
+		return
+	holger.sagt(Texte.zufall("holger.ruft"))
+	for i in neue:
+		var r := _roadie(HINTERTUER + Vector3(i * 0.9 - 0.45, 0, 0), 180)
+		lager_leute.append(r)
+		r.werde_wuetend()
+
+
+func _holger_da(wohin: String) -> void:
+	if wohin == "garderobe" and not _im_raum(GARDEROBE) and not fistus_nah(garderobe.global_position, 1.2):
+		garderobe.schliesse()
+
+
+func _holger_liegt() -> void:
+	schritt_nr = Schritt.TREPPE
+	treppe.aktiv = true
+	for r: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+		if r is Roadie:
+			r.mach_feierabend()
+
+
+# --- Testspieler ----------------------------------------------------------
+
+## Im VIP-Raum nur bei offener Tür, im Lager erst ab dessen Schritt
+func erreichbar(n: Node3D) -> bool:
+	var o := n.global_position
+	return (o.z > -2.0 or o.x > 20.0 or vip.offen) and (o.x < 24.0 or lager.offen)
+
+
+func naechstes_ziel() -> Dictionary:
+	var f := Spiel.fistus
+	var naechster: Roadie = null
+	for r: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+		if r is Roadie and r.wuetend and not r.liegt and r.abstand(f) < 9.0 and r.freie_bahn(f) and (naechster == null or r.abstand(f) < naechster.abstand(f)):
+			naechster = r
+	# Im Lager zählt Holger, die Roadies hören ohnehin erst mit ihm auf
+	var jagt := schritt_nr == Schritt.LAGER and holger.lage == Holger.Lage.LAGER
+	if naechster and (not jagt or naechster.abstand(f) < 1.5 and holger.abstand(f) > 2.0):
+		return {"name": "Roadie %d" % Spiel.stand.statistik.get("ko", 0), "tat": "schlagen", "ziel": naechster}
+	match schritt_nr:
+		Schritt.ANKUNFT, Schritt.FLUR:
+			return {"name": "Zu Holger", "tat": "gehen", "ort": Vector3(10, 0, 0.4)}
+		Schritt.TUER:
+			if holger.lage == Holger.Lage.FLIEHT:
+				return {"name": "Holger rennt", "tat": "warten"}
+			if not garderobe.offen:
+				return {"name": "Garderobe öffnen", "tat": "benutzen", "ziel": garderobe}
+			return {"name": "In die Garderobe", "tat": "gehen", "ort": Vector3(14, 0, 4)}
+		Schritt.GARDEROBE:
+			if holger.lage == Holger.Lage.GARDEROBE:
+				return {"name": "Holger %d" % int(holger.leben / 20.0), "tat": "schlagen", "ziel": holger}
+		Schritt.LAGER:
+			if holger.lage == Holger.Lage.LAGER:
+				return {"name": "Holger im Lager %d" % int(holger.leben / 10.0), "tat": "schlagen" if holger.betaeubt_zeit > 0.0 else "treten", "ziel": holger}
+			return {"name": "Ins Lager", "tat": "gehen", "ort": Vector3(25.5, 0, 0)}
+		Schritt.TREPPE:
+			return {"name": "Zur Bühne", "tat": "benutzen", "ziel": treppe}
+	return {"name": "Abwarten", "tat": "warten"}

@@ -1,0 +1,166 @@
+class_name Roadie
+extends Gegner
+## Roadie im Backstage: Kabeltrommel aus der Ferne, Mikrofonständer aus der Nähe, nach drei Angriffen Pause.
+
+## Raucht nur noch: besiegt oder Holger liegt
+var feierabend := false
+## Greift an, sobald er Fistus sieht
+var wachsam := true
+var raucht := 0.0
+## Lag schon einmal am Boden
+var besiegt := false
+
+var _seit_pause := 0
+
+
+static func neu(ort: Vector3) -> Roadie:
+	var r := Roadie.new()
+	r.position = ort
+	r.name_text = "Roadie"
+	r.stimme = "mann_tief"
+	r.leben = Werte.zahl("figuren", "roadie.leben")
+	r.leben_max = r.leben
+	r.angriffe = ["roadie_staender", "roadie_trommel"]
+	r.ruf = "roadie.kampf"
+	r.gibt_auf = false
+	return r
+
+
+func _ready() -> void:
+	super()
+	figur = Figur.spielfigur("chef", Color("#3a3228"))
+	figur.scale = Vector3.ONE * 0.98
+	figur.grundhaltung = "arme_verschraenkt"
+	add_child(figur)
+	figur.in_hand(Sache.hole_netz("mikrofonstaender"), "Right")
+
+
+func _hoehe() -> float:
+	return 1.85
+
+
+func _verhalten(delta: float) -> void:
+	if raucht > 0.0:
+		raucht -= delta
+		stehe()
+		figur.halte("telefon")
+		if raucht <= 0.0:
+			figur.in_hand(null, "Left")
+		return
+	if feierabend:
+		stehe()
+		figur.halte("telefon")
+		return
+	if wuetend:
+		kaempfe(delta)
+	elif wachsam and hat_im_blick():
+		werde_wuetend()
+
+
+func werde_wuetend() -> void:
+	if wuetend or liegt or feierabend:
+		return
+	super()
+	if Spiel.zufall.randf() < 0.5:
+		sagt(Texte.zufall("roadie.kampf"))
+	Spiel.zone.krawatte.hinweis("roadie")
+
+
+func waehle_angriff(weit: float) -> String:
+	if weit >= Werte.zahl("figuren", "roadie.trommel_ab") and freie_bahn(Spiel.fistus):
+		return "roadie_trommel"
+	return "roadie_staender"
+
+
+func clip_fuer(name_: String) -> String:
+	return "werfen" if name_ == "roadie_trommel" else "staender"
+
+
+func beginne(name_: String, clip := "") -> void:
+	super(name_, clip)
+	if name_ == "roadie_trommel" and Spiel.zufall.randf() < 0.5:
+		sagt(Texte.text("roadie.trommel"))
+
+
+func triff(name_: String) -> void:
+	if name_ == "roadie_trommel":
+		_wirf_trommel()
+	else:
+		Ton.spiele("staender", global_position)
+		super(name_)
+	_seit_pause += 1
+	if _seit_pause >= int(Werte.zahl("figuren", "roadie.pause_nach")):
+		_mache_pause()
+
+
+func _wirf_trommel() -> void:
+	var t := baue_treffer("roadie_trommel")
+	t.schwer = true
+	t.betaeubt = 1.2
+	var von := global_position + Vector3.UP * 1.3 - global_basis.z * 0.6
+	var weg := Spiel.fistus.global_position + Vector3.UP * 0.6 - von
+	var tempo_ := Werte.zahl("figuren", "roadie_trommel.tempo")
+	var dauer := Vector2(weg.x, weg.z).length() / tempo_
+	var flug := Vector3(weg.x, 0, weg.z).normalized() * tempo_
+	flug.y = weg.y / maxf(dauer, 0.1) + 2.0 * dauer
+	var g := Geschoss.neu(t, Sache.hole_netz("kabeltrommel"), von, flug)
+	g.rollt = true
+	g.radius = 0.3
+	g.weite = Werte.zahl("figuren", "roadie_trommel.reichweite")
+	Spiel.zone.add_child(g)
+	Ton.spiele("kabeltrommel_flug", von)
+	g.gelandet.connect(func(ort: Vector3) -> void: Ton.spiele("kabeltrommel_aufprall", ort))
+
+
+func _mache_pause() -> void:
+	_seit_pause = 0
+	raucht = Werte.zahl("figuren", "roadie.pause")
+	oeffne(raucht)
+	_leitung().laesst_ab(self)
+	figur.in_hand(Sache.hole_netz("joint"), "Left")
+	sagt(Texte.zufall("roadie.pause"))
+	Spiel.zone.krawatte.hinweis("pause")
+
+
+## Holger liegt, keiner hat mehr Lust
+func mach_feierabend() -> void:
+	beruhige_dich()
+	feierabend = true
+
+
+func beruhige_dich() -> void:
+	super()
+	raucht = 0.0
+
+
+func _bei_treffer(t: Treffer) -> void:
+	if t.taeter == Spiel.fistus:
+		werde_wuetend()
+
+
+func _bei_fall(t: Treffer) -> void:
+	super(t)
+	besiegt = true
+	feierabend = true
+	raucht = 0.0
+
+
+func beleidigt() -> void:
+	werde_wuetend()
+
+
+func angepinkelt() -> void:
+	werde_wuetend()
+
+
+func beklaut(_was: String) -> void:
+	werde_wuetend()
+
+
+## Kämpft noch oder würde es tun
+func im_dienst() -> bool:
+	return not liegt and not feierabend
+
+
+func soll_ausweichen() -> bool:
+	return angriff == "roadie_staender" and super()

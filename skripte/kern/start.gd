@@ -3,7 +3,7 @@ extends Node
 ## Die Angaben stehen im Pflichtenheft, Kapitel 2.
 
 const ZONEN := {"zone1": 1, "zone2": 2, "zone3": 3, "zone4": 4}
-const BOSS_ZONE := {"tuersteher": 1, "huckepack": 2, "broesel": 3, "ingo": 4}
+const BOSS_ZONE := {"tuersteher": 1, "huckepack": 2, "broesel": 2, "ingo": 4}
 
 
 func _ready() -> void:

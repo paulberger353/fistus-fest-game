@@ -230,7 +230,7 @@ func _naechstes_getraenk() -> Node3D:
 	var bester: Node3D
 	var weit := 25.0
 	for n: Node3D in get_tree().get_nodes_in_group("benutzbar"):
-		if n is Vorrat.Stueck and n.sache.ist_getraenk() and n.sache.voll():
+		if n is Vorrat.Stueck and n.sache.ist_getraenk() and n.sache.voll() and Spiel.zone.erreichbar(n):
 			var d := n.global_position.distance_to(f.global_position)
 			if d < weit:
 				weit = d
