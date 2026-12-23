@@ -1,0 +1,1593 @@
+; Alle sichtbaren Texte. Jede Zeile unter einer Überschrift ist eine Variante,
+; " / " trennt die Teile eines Dialogs, {taste:...} zeigt die eingestellte Taste.
+
+; Nur diese Namen gelten vor einem Doppelpunkt als Sprecher
+[sprecher]
+Kante
+Strich
+Krawatte
+Blondie
+Fistus
+Brösel
+Ingo
+Gast
+
+[beleidigung.jeder]
+Halt die Fresse, du aufgeplatzte Mülltüte!
+Was glotzt du so, du Arschgeige?
+Verpiss dich, du Vollpfosten!
+Du bist so überflüssig wie 'n Sandkasten in der Sahara.
+Dein Gesicht sieht aus wie'n Knie mit Meinung.
+Komm her, du Sackgesicht, ich mach dir 'n neues!
+Dich haben se doch beim Pfandautomaten nicht zurückgenommen.
+Du hast das Charisma von 'nem nassen Lappen. Und der Lappen ist beleidigt.
+Ich hab schon Kotze gesehen, die sympathischer war. Meine.
+Geh weg, du Kackvogel, du nimmst mir die Luft zum Saufen.
+Digga, wer hat dich denn ausgeschissen?
+Halt dein Maul, bevor ich reinscheiße!
+Du wandelnder Dünnschiss!
+Minus tausend Aura, du Klobürste!
+Fick dich ins Knie, du Arschkrampe!
+Alter, du bist der Klumpen, der nach'm Spülen wieder hochkommt.
+Du bist so lost, dich findet nich mal dein eigener Furz.
+Ich piss dir in' Schuh, du NPC!
+Deine Fresse is so cringe, da scheißt sich der Spiegel ein.
+Friss Scheiße, Bruder! Aber gib mir vorher dein Bier.
+
+[beleidigung.kampf]
+FRESSE!
+Da haste, du Wichser!
+Kack ab!
+Sheesh, der saß!
+Zähne sind eh überbewertet!
+GG, du Lappen!
+Heul leiser, du Pissnelke!
+Schlaf gut, Scheißhaufen!
+
+[beleidigung.outfit]
+Dein Hemd sieht aus wie vollgekotzt. Und ich kenn mich aus.
+Haste das aus'm Altkleidercontainer? Da war ich zuerst!
+Schicke Hose. Gab's die auch in deiner Größe?
+Digga, hat das Outfit 'n Hund ausgekotzt oder ausgeschissen? Ich frag für'n Kumpel.
+
+[beleidigung.tanz]
+Du tanzt wie'n Einkaufswagen mit kaputtem Rad.
+Is das Tanzen oder haste 'ne Wespe im Arsch?
+So hab ich mal 'nen Stromschlag gekriegt.
+Du tanzt, als würdste grad versuchen, nich einzukacken.
+
+[beleidigung.mund]
+Dein Atem riecht, als hättste 'n Dixi-Klo geknutscht.
+Mach den Mund zu, da verwest was.
+Boah. Nochmal hauchen, dann spar ich mir den Schnaps.
+Haste Scheiße gefrühstückt, oder redest du immer so?
+
+[beleidigung.bier]
+Radler? Haste auch Windeln an?
+Alkoholfrei?! Dafür gehste in' Knast, du Wichser.
+Bier mit Strohhalm. Ich ruf die Polizei. Ich! Die Polizei!
+Hugo?! Kipp dir doch gleich 'n Klostein ins Glas, du Eumel.
+
+[beleidigung.musik]
+Zu so was scheißen bei mir die Tauben.
+Das is kein Lied, das is 'n Druckerfehler.
+Klingt wie Durchfall auf 'ner Blechtrommel.
+
+[beleidigung.koerper]
+Fettsack, du verdeckst die Discokugel!
+Du Lauch, stell dich quer, dann seh ich dich.
+Geile Glatze. Kann man da drauf Bier abstellen?
+Deine Nase war auch zuerst da, oder?
+Fettsack, dein Arsch hat 'ne eigene Postleitzahl!
+Du Spargel, wenn du pisst, fällste um.
+
+[fistus.schnorren]
+Haste mal ne Kippe?
+Haste mal'n Schluck? Ich trink auch nur alles.
+Haste mal zwei Euro? Is für'n Kumpel. Ich bin der Kumpel.
+Trinkste das noch? Trinkste das noch? Trinkste das NOCH?
+Bruder, lass mal ziehen. Nur einmal. Pro Lunge.
+
+[fistus.schnorren_absage]
+Dann erstick dran, du geiziger Sack!
+Hoffentlich is dein Klopapier heut einlagig.
+Ich merk mir dein Gesicht! ... Welches von den beiden?
+Dann schieb's dir quer in' Arsch, du Geizhals!
+Ehrenlos, Digga. Komplett ehrenlos.
+
+[fistus.anmachen]
+Ich hab 'n Wasserbett zuhause. Also, seit heute Nacht.
+Haste mal Feuer? Mir brennt nämlich seit Tagen der Pimmel.
+Glaubste an Liebe auf den ersten Blick, oder soll ich nochmal reinkotzen? Reinkommen!
+Zu mir oder zu dir? Bei mir is halt kein Zuhause.
+Ich bin 'n guter Liebhaber. Hat meine Hand gesagt.
+
+[gast.anmachen]
+Dir hängt da Kotze im Bart.
+Ich bin verheiratet. Ab jetzt.
+Du redest seit fünf Minuten mit einem Pappaufsteller.
+Hahahaha. Nein.
+
+[fistus.lied]
+Kennste das Lied? Das geht so: DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!
+Whitegirl Music, Mann! DÖDÖDÖDÖ DÖÖÖ! Das kennt doch jeder!
+Ich weiß nich, wie's heißt. Ich weiß nur, dass es geil is.
+
+[gast.lied]
+Brauchst du einen Arzt?
+HAHAHA! Leute, kommt mal her, der macht's nochmal!
+Das ist kein Lied, das ist ein Hilferuf.
+
+[gast.lied_kennt]
+WARTE. DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ? ALTER! ICH LIEBE DAS!
+
+[fistus.unschuldig]
+Der is so hingefallen. Dreimal.
+Ich war das nich. Und wenn, dann war's Notwehr. Und wenn nich, dann war's lustig.
+Das is nich mein Blut. Also alles gut.
+
+[fistus.unschuldig_messer]
+Das Messer? Das gehört dem Rücken da.
+
+[fistus.unschuldig_feuer]
+Das hat hier schon vorher gebrannt.
+
+[fistus.unschuldig_pinkeln]
+Das is keine Pisse, das is Kunst.
+
+[fistus.bier]
+Warme Plörre. Nochmal.
+Schmeckt wie Fußbad. Geil.
+Boah, is das widerlich. Haste noch eins?
+Das hat schon mal einer getrunken.
+Pfui. *gluck* Pfui. *gluck* Pfui. *rülps*
+
+[fistus.kippe]
+Da is 'ne Kippe drin. Extra Aroma.
+
+[fistus.entzug]
+Ich seh alles so klar. Ekelhaft.
+Meine Hände! Die machen Techno!
+Is das ... mein Gewissen? Mach das weg!
+Wasser?! Willste mich umbringen?
+
+[fistus.pinkeln]
+Aaaah. Besser als Sex. Glaub ich.
+Achtung, warmer Regen!
+Kreuzen? Will wer kreuzen?
+Was glotzt du so? Noch nie 'n Künstler gesehen?
+
+[fistus.kotzen]
+Da war ja Mais drin. Ich hab gar keinen gegessen.
+So. Jetzt is wieder Platz.
+Wer hat 'n das hier hingekotzt? Sau.
+
+[niederlage]
+Der hat angefangen.
+Ich wollt eh grad gehen.
+Der Boden hat mich angegriffen.
+Ich hab ihn gewinnen lassen. Aus Mitleid.
+Meine Schnürsenkel waren besoffen.
+Das war nur die Generalprobe.
+Ich musste eh kacken.
+
+[filmriss]
+Du hast jemandem einen Heiratsantrag gemacht. Er hat Ja gesagt.
+Du hast 40 Minuten mit einem Feuerlöscher gestritten. Er hat gewonnen.
+Du schuldest einem gewissen Ronny jetzt eine Ziege.
+Du hast eine Rede gehalten. Es gab Tränen. Und Verletzte.
+Du bist jetzt offiziell der Trauzeuge von irgendwem.
+Du hast versucht, ein Bier zu adoptieren.
+Jemand hat dir die Haare gemacht. Niemand weiß, warum.
+
+[fistus.philosoph]
+Wenn man 'n Bier umdreht ... is es leer. Denk mal drüber nach.
+Eigentlich sind wir alle nur Haut mit Durst.
+Is 'ne Pfütze nich auch nur 'n See, der aufgegeben hat?
+Zeit is relativ. Pfand nich.
+Der Klügere kippt nach.
+
+[krawatte.hallo]
+Hallo Fistus. Endlich hörst du zu.
+
+[krawatte.lob_1]
+Wunderschön. Hau nochmal.
+Siehst du? Gewalt ist auch nur Tanzen mit Kontakt.
+Fein gemacht. Keiner hat's gesehen. Schade eigentlich.
+
+[krawatte.hetze_1]
+Der hat dich komisch angeguckt. Nein, nicht der. Alle.
+Du bist nicht betrunken. Die Welt ist zu nüchtern.
+Eine Flasche ist nur ein Hammer, der noch nichts erlebt hat.
+Das war peinlich. Sauf was. Hau wen.
+Du wirkst so ruhig. Bist du krank?
+Weißt du, was hier fehlt? Ärger.
+
+[krawatte.lob_2]
+Eigentum ist, was man anderen noch nicht weggenommen hat.
+
+[krawatte.hetze_2]
+Da drüben lacht einer. Über dich. Vielleicht. Bestimmt.
+Schon wieder nüchtern geguckt. Lass das.
+
+[krawatte.lob_3]
+Mehr. MEHR. Das war ja fast Benehmen!
+
+[krawatte.hetze_3]
+Reiß was ab. Egal was. Egal wem.
+Sechzig Sekunden Anstand! Willst du mich umbringen?
+
+[krawatte.lob_4]
+WIR SIND NICHT IRRE. DIE ANDEREN SIND NUR ZU WENIGE.
+ICH TRAGE JETZT DICH, FISTUS.
+
+[krawatte.hetze_4]
+HAU DAS LICHT. ES GUCKT.
+ICH WILL EIN HEMD AUS HEMDEN.
+
+[krawatte.eifersucht]
+Ach. Jetzt redest du nur noch mit IHR.
+Ich hänge seit Jahren an dir. Wörtlich.
+Die ist doch nur auf eine Sache scharf.
+Mich hast du nie abgeleckt.
+Entscheide dich: die oder ich. ... Fistus? FISTUS?
+Wer hat dir den Kotzfleck verdeckt? ICH. Nicht SIE.
+Sie ist kalt, Fistus. Fass sie an. Eiskalt.
+Kein Knoten, keine Tiefe. Nur Schneide.
+
+[krawatte.tuscheln]
+Fistuuus ...
+Er hat's gehört ...
+Hinter dir ... nein, andere Seite ...
+Dein Hosenstall ...
+
+[messer.gesicht]
+Du warst ... die ganze Zeit da?
+
+[messer.klinge]
+So glänzend. So spitz. So ... mein Typ.
+
+[messer.augen]
+Ich nenn dich Blondie.
+
+[messer.refrain]
+Oh, I just found you in my pants tonight!
+
+[fistus.blondie]
+Blondie, zeig dem Herrn mal, was du kannst.
+
+[fistus.blondie_getroffen]
+Finger weg! Die is vergeben!
+
+[fistus.blondie_blutig]
+Oh. Blondie hat ihre Tage. Will wer 'ne Schokolade spenden?
+Alles gut, Blondie. Wir bleiben heut auf'm Sofa. Nach dem Typen da.
+Hat hier jemand 'ne Wärmflasche? Is für mein Messer.
+
+[spiegel.1]
+Na, du Hübscher? Bisschen müde?
+
+[spiegel.2]
+Du siehst fantastisch aus. Der Zahn stand dir eh nicht.
+
+[spiegel.3]
+Diese Augen! Rot ist deine Farbe.
+
+[spiegel.4]
+PERFEKT. ÄNDERE NICHTS. BLINZEL NIE WIEDER.
+
+[gegenstand.becken]
+Zielen kannst du auch nicht.
+Ich hab Abitur, weißt du.
+
+[gegenstand.muelleimer]
+Du schon wieder. Wir sind doch keine Pension.
+
+[gegenstand.zapfhahn]
+Mit Zunge? Beim ersten Date?
+
+[gegenstand.bierflasche]
+Ich hatte Pläne für heute Abend.
+
+[gegenstand.boxen]
+Du hörst mir nie zu.
+
+[gast.meckerer]
+Ey, das war meins!
+Hast du sie noch alle?
+Boah, riechst du das?
+Wer hat DEN reingelassen?
+
+[gast.schlaeger]
+Jetzt gibt's auf die Fresse!
+Halt mal kurz mein Bier. NICHT DU!
+Endlich passiert hier was!
+
+[gast.aengstlich]
+Nicht ins Gesicht, ich hab morgen Passbilder!
+SECURITYYY!
+Nimm alles! Auch die Jacke! Die ist geliehen!
+
+[gast.angepinkelt]
+Ist das ... warm?
+Das war weiß! DAS WAR WEISS!
+
+[gast.schnorren_nein]
+Kauf dir selber was.
+Seh ich aus wie 'n Kiosk?
+Nee. Ich kenn dich nich, und das soll so bleiben.
+Für dich? Nicht mal 'ne Kippe von unten.
+
+[gast.schnorren_ja]
+Boah, nimm und geh weg.
+Da. Aber dann bist du ruhig.
+
+[schlange.raunen]
+Hinten drängelt einer!
+Wer war das?!
+Hat der grad ...?
+
+[schlange.schlaegerei]
+DU WARST DAS! / NEIN, DU!
+
+[dixi.mann]
+BESETZT, DU ARSCHGEIGE!
+Hier ist kein Papier! HAT JEMAND PAPIER?
+
+[dixi.liegt]
+Oh nein. Nein, nein, nein. ES IST ÜBERALL.
+WER WAR DAS?! ICH HAB 'NE BESCHREIBUNG! ES WAR DUNKEL!
+
+[dixi.wartende]
+Der sitzt da seit Dienstag drin.
+
+[bierpong.einladung]
+Ey, Bock auf Bierpong? Regeln sind easy.
+Kannst du werfen?
+
+[bierpong.danach]
+Man wirft da eigentlich den Ball rein.
+Hat der grad den Ball mitgetrunken?
+
+[kopfstand.redet]
+*gluck* Nich schubsen! *gluck*
+
+[kopfstand.faellt]
+Ich war bei ACHTUNDVIERZIG!
+
+[kabine]
+BESETZT!
+IMMER NOCH BESETZT!
+
+[paerchen]
+*schmatz*
+Nicht aufhören. Da kotzt nur einer.
+
+[trommler]
+Ich werd nach Stunden bezahlt.
+
+[party.zugabe]
+ZUGABE!
+
+[party.muede]
+Kennt der nur EIN Lied?!
+Och nö.
+
+[malte.vortrag]
+Weißt du, wie lange so ein Plastikbecher verrottet? Hunderte Jahre! Du schaffst das in einer Nacht.
+Hafermilch ist gar keine Milch. Das macht sie so ehrlich.
+Mein Lastenrad heißt Gudrun. Gudrun hat mehr CO2 gespart als du Gehirnzellen.
+Unterschreib hier! Gegen Becher! Und gegen dich!
+Die Buttons sind aus Kork. Der Kork hat zugestimmt.
+
+[malte.lauch]
+Dieser Lauch ist regional!
+
+[malte.kampf]
+Das war jetzt NICHT achtsam!
+
+[malte.schlag]
+Ich lehne Gewalt ab! *schlägt mit Lauch zu*
+
+[malte.gewalt]
+Oh Gott. Ich hab zugeschlagen. Mit einem LEBENSMITTEL.
+Gewalt ist auch nur ein Plastikbecher der Seele!
+Wir atmen jetzt beide. Ein. Und ... hörst du mir überhaupt zu?
+
+[malte.boden]
+Der Lauch ... war ... bio ...
+
+[malte.lastenrad]
+... und DANN, Fistus, hab ich die Hafermilch selbst gepresst. Mit den Füßen.
+
+[runa.parole]
+ICH KLEBE HIER FREIWILLIG!
+KANN MICH MAL JEMAND AM RÜCKEN KRATZEN?
+DIESE BAR IST BESETZT! VON MIR! WEIL ICH NICHT WEGKOMME!
+WIR SIND VIELE! HEUTE BIN ICH ALLEIN, ABER SONST SIND WIR VIELE!
+DER KLEBER WAR SOGAR VEGAN!
+KEIN BIER FÜR NIEMAND! AUSSER FÜR MICH, ICH HAB DURST!
+
+[runa.kampf]
+KOMM HER! ICH KANN HIER NICHT WEG!
+FINGER WEG! ICH BIN TEIL DER EINRICHTUNG!
+
+[runa.megafon]
+AUTSCH! DAS IST EIN LEIHGERÄT!
+
+[runa.boden]
+Ich ... klebe ... weiter ...
+
+[ralle.meckert]
+Hinter der Theke bin nur ich!
+Der Zapfhahn ist kein Schnuller!
+
+[ralle.erwischt]
+EY! LEUTE, DER ZAPFT SCHWARZ!
+Haut ihn um, die nächste Runde geht auf mich!
+
+[ralle.lappen]
+Der Lappen ist von gestern! VON GESTERN!
+
+[ralle.boden]
+Letzte ... Runde ...
+
+[konstantin.prahlt]
+Weißt du, wer mein Vater ist?!
+Papa hat dreihundert Quadratmeter. Nur Garage.
+Das Hemd ist aus Mailand! Ich bin aus Bielefeld, aber das HEMD!
+
+[konstantin.gin]
+Das ist ein Zwölf-Euro-Gin!
+
+[konstantin.anwalt]
+Mein Anwalt hört das! Autsch! Auch das!
+
+[vivi.filmt]
+Leute, der ist komplett echt!
+Mach das nochmal, da war mein Finger drauf!
+Fünftausend Zuschauer! Schlag bitte mehr links!
+Schreibt mal: Hose oder keine Hose?
+Leute, der riecht auch so!
+
+[vivi.handy]
+Mein Handy! ... Oh, die Zahlen! LASS ES LIEGEN!
+
+[vivi.boden]
+Nicht vergessen ... Glocke ... aktivieren ...
+
+[bjoern.redet]
+Wir sind quasi Carsharing, nur für Socken.
+Ich hab 'ne Vision. Oder das ist das Koks.
+Lass uns das mal bilateral einnehmen.
+Emotional sind wir längst Marktführer.
+Socken sind das neue Öl.
+
+[bjoern.getroffen]
+Ah! Direktes Feedback. Mag ich.
+Das nehm ich mit ins Meeting.
+
+[bjoern.boden]
+Von hier unten sieht man ganz andere Zielgruppen.
+
+[holger.frage]
+WO IST DEIN BÄNDCHEN?
+
+[holger.ruft]
+OHNE BÄNDCHEN KEIN SCHLAGEN!
+ICH BRAUCHE HIER MEHR LEUTE! MIT BÄNDCHEN!
+
+[holger.flucht]
+DAS KLÄRT MEIN PERSONAL!
+WO STEHST DU AUF MEINER LISTE?!
+Nicht ins Klemmbrett! Da ist der Schichtplan drin!
+
+[holger.boden]
+Ohne ... Bändchen ... ist das ... illegal ...
+
+[roadie.trommel]
+Vorsicht, schwer! *wirft Kabeltrommel*
+
+[roadie.pause]
+Pause. Fünf Minuten. Hau mich nachher weiter.
+Ey, Fünf-Minuten-Pause, hab ich gesagt!
+
+[roadie.kampf]
+Dafür bin ich nicht versichert.
+Kein Bändchen? Dann gibt's Kabel.
+
+[tuersteher.streit]
+Strich: Der kommt hier nicht rein! / Kante: Wer? / Strich: DER! / Kante: Ach, der.
+
+[tuersteher.ups]
+Kante: Ups. / Strich: Ups?! Das war mein Auge! / Kante: Du hast doch zwei.
+Strich: Das war MEIN KOPF! / Kante: Du standst im Weg. / Strich: Ich HING an seinem BEIN!
+
+[huckepack.links]
+LINKS! Nein, dein anderes Links!
+
+[tuersteher.container]
+Kante: Recycling. / Strich: Restmüll, du Idiot!
+
+[tuer.frage_1]
+Was getrunken?
+
+; Die richtige Antwort steht zuerst
+[tuer.antwort_1]
+Nur Wasser.
+Ja, bitte.
+Was haste denn da?
+
+[tuer.frage_2]
+Kennst du den Typen, der hier Hausverbot hat?
+
+; Die richtige Antwort steht zuerst
+[tuer.antwort_2]
+Nie gesehen.
+Ja, geiler Typ.
+Ich BIN der ... nich.
+
+[tuer.frage_3]
+Wie heißt du?
+
+; Die richtige Antwort steht zuerst
+[tuer.antwort_3]
+Thomas.
+Hawaii.
+Wie heißt DU denn?
+
+[tuer.frage_4]
+Welcher Tag ist heute?
+
+; Die richtige Antwort steht zuerst
+[tuer.antwort_4]
+Samstag.
+Prost.
+Noch?
+
+[tuer.frage_5]
+Warum schwankst du?
+
+; Die richtige Antwort steht zuerst
+[tuer.antwort_5]
+Rücken.
+Ihr schwankt!
+Erdbeben. Nur bei mir.
+
+[tuersteher.weg]
+Kante: Nein.
+Strich: Hausverbot, du Containerkind!
+Kante: Du warst heute schon mal drin. / Strich: Und dann schon mal draußen!
+
+[tuersteher.schandtat]
+Nicht unser Bereich. Wir sind Tür.
+Kante: Da pinkelt einer. / Strich: An die Tür? / Kante: Nein. / Strich: Na also.
+
+[tuersteher.anstellen]
+Strich: Hinten anstellen! Auch mit Blumen!
+
+[tuersteher.petzen]
+Aha.
+
+[tuersteher.beleidigt]
+Strich: Sag das nochmal! / Kante: Bitte nicht.
+Strich: SELBER! / Kante: Gut gekontert.
+
+[tuersteher.warnung]
+Kante: Moment mal. / Strich: GANZ großer Moment mal!
+Strich: Noch so 'n Ding, und du fliegst! / Kante: Weit.
+
+[tuersteher.bestanden]
+Kante: Schönen Abend, Thomas. / Strich: Heut heißen aber auch alle Thomas!
+
+[tuersteher.laestern]
+Schienbein! SCHIENBEIN!
+Halt still, der Große ist langsam!
+Dein Hemd hat mehr Flecken als mein Führungszeugnis!
+Ich bin klein, aber ich bin FIES!
+
+[tuersteher.kante]
+Steh still, bitte.
+Jetzt aber.
+Das war nicht ich. Das war meine Hand.
+
+[huckepack.einmarsch]
+Strich: DA IST ER! HÜH! / Kante: Ich bin kein Pferd. / Strich: HÜH, HAB ICH GESAGT!
+
+[broesel.brav]
+Süß. Komm wieder, wenn du groß bist.
+
+[broesel.phase_1]
+Ich trag dich raus. Wie letztes Mal. Und das Mal davor.
+
+[broesel.phase_2]
+Erst mein Shake. Schoko-Banane.
+
+[broesel.shake_weg]
+Das ... das war der gute!
+
+[broesel.phase_3]
+MUTTI HAT GESAGT, ICH SOLL MICH NICHT ÄRGERN LASSEN!
+
+[broesel.boden]
+Bärchen ... müde ...
+
+[security.meckern]
+Freundchen. Ich hab dich gesehen.
+Das war die letzte Warnung. Für heute.
+Ich zähl bis drei. Weiter kann ich nicht.
+
+[security.rauswurf]
+So. Einmal Kopf waschen.
+Schön stillhalten, gleich wird's nass.
+
+[security.schlagstock]
+Jetzt wird geklopft!
+Feierabend, du Flitzpiepe!
+
+[security.loeschen]
+Wer hat HIER GEKOKELT?!
+
+[security.abgehaengt]
+Wo ist der Sack hin?
+
+[security.einmarsch]
+ALLE MANN! AUCH DIE MIT RÜCKEN!
+
+[broesel.shake_vorher]
+Süß. Du hast meinen Shake. ... DU HAST MEINEN SHAKE.
+
+[broesel.schlussgag]
+So. Raus. Wie letztes Mal. Und das Mal davor.
+
+[ingo.eroeffnung]
+Leute, der Typ hier will sich ein LIED wünschen! Bei INGO! Ingo spielt keine Lieder. Ingo spielt KUNST.
+
+[ingo.durchsage]
+Ingo sieht euch. Ingo fühlt euch. Ingo verkauft auch T-Shirts.
+Dieser Übergang hat Ingo drei Jahre Therapie gekostet.
+Ingo spielt jetzt denselben Ton. Aber anders.
+Wer jetzt aufs Klo geht, hasst Kunst.
+Ingo hört kein Klatschen. Ingo hört nur Neid.
+Ingo grüßt Ingo.
+
+[ingo.beworfen]
+Ingo wurde beworfen. Ingo nennt das Konfetti.
+
+[ingo.platte]
+Das ist Vinyl! Das ist ORIGINAL! *wirft*
+
+[ingo.phase_2]
+Auf Ibiza nannten sie Ingo den Staubsauger!
+
+[ingo.riesenkopf]
+INGO IST ÜBERALL. INGO IST BASS.
+INGO HAT DICH NICHT AUF DER LISTE. INGO IST DIE LISTE.
+DEIN LIED HAT DREI TÖNE. INGO BRAUCHT NUR EINEN.
+INGO RIECHT DICH BIS HIER OBEN.
+TANZ, DU MÜLLTONNE! TANZ FÜR INGO!
+
+[ingo.boden]
+Ingo ... war nie ... auf Ibiza. Ingo war ... auf Usedom.
+
+[ingo.ansage]
+Da ist der mit dem Lied. BUHT, LEUTE! INGO SAGT, IHR SOLLT BUHEN!
+
+[ingo.pose]
+Ingo posiert. Bitte warten.
+Nicht ins Gesicht! Das Gesicht ist das LOGO!
+
+[ingo.selbst_getroffen]
+Ingo wurde von sich selbst getroffen!
+
+[ingo.kokain]
+Ingo ist jetzt SCHNELLER als sein eigener Beat!
+
+[ingo.schnaps]
+Ingo schwankt nicht. Das ist der Rhythmus.
+
+[ingo.pilze]
+Mama? Was machst du denn im Lautsprecher?
+
+[ingo.pult_leer]
+Wo ist Ingos Frühstück?!
+
+[ingo.turm]
+DIE WAREN GEMIETET!
+
+[ingo.trip]
+Dann eben ALLES. Ingo teilt nicht. Ingo VERNEBELT.
+
+[angriff.flasche]
+FLASCHENPOST
+
+[angriff.kopfnuss]
+DENKANSTOSS
+
+[angriff.packen]
+NÄCHSTENHIEBE
+
+[angriff.raserei]
+VÖLLIG NORMALES VERHALTEN
+
+[angriff.idee]
+FISTUS HATTE EINE IDEE
+
+[wunsch.1]
+Frag fünf Leute nach unserem Lied.
+
+[wunsch.2]
+Trink das ganze Bierpong leer.
+
+[wunsch.3]
+Piss in die Garderobe.
+
+[wunsch.4]
+Nimm dem Polohemd seinen Gin weg.
+
+[wunsch.5]
+Kipp einen Mülleimer mitten auf die Tanzfläche.
+
+[wunsch.6]
+Bedien dich selbst an der Bar. Trinkgeld gibst du mit der Faust.
+
+[wunsch.7]
+Trink was mit Kippe drin.
+
+[wunsch.8]
+Klau jemandem die Hose. Er darf sie nicht freiwillig hergeben.
+
+[wunsch.9]
+Hau der mit der Lampe das Handy weg.
+
+[wunsch.10]
+Zünd das Sofa an. Nur ein bisschen.
+
+[schandtat.klauen]
+Eigentumsumverteilung
+
+[schandtat.klauen_heimlich]
+Diskrete Eigentumsumverteilung
+
+[schandtat.reissen]
+Fahrlässige Getränkeübernahme
+
+[schandtat.reste]
+Resteverwertung
+
+[schandtat.schnorren]
+Bettelei ohne Gewerbeschein
+
+[schandtat.lied]
+Ruhestörung
+
+[schandtat.beleidigen]
+Unsachliche Kritik
+
+[schandtat.anmachen]
+Erfolgloser Annäherungsversuch
+
+[schandtat.pinkeln]
+Öffentliches Urinieren
+
+[schandtat.anpinkeln]
+Unerbetene Bewässerung Dritter
+
+[schandtat.hose]
+Selbstversorgung
+
+[schandtat.klo]
+Bestimmungsgemäßer Gebrauch
+
+[schandtat.kotzen]
+Rückgabe ohne Pfand
+
+[schandtat.ko]
+Körperverletzung mit Anlauf
+
+[schandtat.tot_flasche]
+Unsachgemäße Altglasentsorgung
+
+[schandtat.tot_messer]
+Unsachgemäßer Gebrauch von Besteck
+
+[schandtat.rasensprenger]
+Gartenbewässerung
+
+[schandtat.luftballon]
+Unangemeldeter Flugbetrieb
+
+[schandtat.auslacher]
+Späte Genugtuung
+
+[schandtat.ausziehen]
+Entwendung eines Beinkleids
+
+[schandtat.zerstoeren]
+Sachbeschädigung
+
+[schandtat.buffet]
+Verstoß gegen die Lebensmittelhygiene
+
+[schandtat.dixi]
+Verlegung einer Sanitäreinheit
+
+[schandtat.handy]
+Störung des Sendebetriebs
+
+[schandtat.schlange]
+Förderung des Kontaktsports
+
+[schandtat.feuer]
+Unangemeldetes Lagerfeuer
+
+[schandtat.bierpong]
+Sportliche Höchstleistung
+
+[schandtat.mischung]
+Eigenmächtige Laborarbeit
+
+[schandtat.blackout]
+Unentschuldigtes Fehlen
+
+[schandtat.wunsch]
+Weisung des Vorgesetzten ausgeführt
+
+[schandtat.boss]
+Platzverweis erteilt
+
+[rang.1]
+Praktikant der Asozialität
+
+[rang.2]
+Ordnungswidrigkeit auf zwei Beinen
+
+[rang.3]
+Kreismeister im Danebenbenehmen
+
+[rang.4]
+Staatlich geprüfter Vollassi
+
+[rang.5]
+Endgegner der Zivilisation
+
+[rang.schwerpunkt]
+mit Schwerpunkt
+
+[schwerpunkt.langfingerei]
+Langfingerei
+
+[schwerpunkt.fremdtrinken]
+Fremdtrinken
+
+[schwerpunkt.schnorren]
+Schnorren
+
+[schwerpunkt.rumschreien]
+Rumschreien
+
+[schwerpunkt.rumpoebeln]
+Rumpöbeln
+
+[schwerpunkt.wildpinkeln]
+Wildpinkeln
+
+[schwerpunkt.zuhauen]
+Zuhauen
+
+[schwerpunkt.textilraub]
+Textilraub
+
+[schwerpunkt.randale]
+Randale
+
+[schwerpunkt.brandschutz]
+Brandschutzverstöße
+
+[schwerpunkt.dauerkotzen]
+Dauerkotzen
+
+[schwerpunkt.messerkunde]
+Messerkunde
+
+[schwerpunkt.hobbychemie]
+Hobbychemie
+
+[schwerpunkt.keiner]
+Rumstehen
+
+[statistik.punkte]
+Punkte
+
+[statistik.liter]
+Liter Bier
+
+[statistik.schnaps]
+Schnäpse
+
+[statistik.drogen]
+Andere Substanzen
+
+[statistik.bepinkelt]
+Bepinkelte Gäste
+
+[statistik.ko]
+K.-o.-Schläge
+
+[statistik.tot]
+Dauerschläfer
+
+[statistik.kotzen]
+Kotz-Szenen
+
+[statistik.filmrisse]
+Filmrisse
+
+[statistik.klamotten]
+Geklaute Klamotten
+
+[statistik.braende]
+Brände
+
+[statistik.auslacher]
+Auslacher
+
+[statistik.geraecht]
+Davon gerächt
+
+[statistik.nuechtern]
+Nüchterne Minuten
+
+[statistik.spielzeit]
+Spielzeit
+
+[foto.kommentar]
+Wer hat den eingeladen??
+Das war mein Bruder 😭
+Er hat danach noch gewunken.
+Ist das Pisse? Leute, IST DAS PISSE?
+10/10, würde wieder verprügelt werden
+Ich war dabei. Ich wünschte, ich wäre es nicht.
+Der Typ hat meine Hose an.
+Bester Abend ever. Hab zwei Zähne weniger.
+Hab das ausgedruckt. Hängt jetzt überm Klo.
+Bitte nicht markieren. Meine Mutter ist hier angemeldet.
+Der hat mir die Hand geschüttelt. Danach. DANACH.
+Ich hab ihm meine Nummer gegeben. War ein Versehen.
+
+[tafel.1]
+Umsehen durch Bewegen der Maus. Hinsehen ist freiwillig.
+
+[tafel.2]
+Zur Fortbewegung {taste:vor}, {taste:links}, {taste:zurueck}, {taste:rechts} betätigen.
+
+[tafel.3]
+Beschleunigte Fortbewegung: {taste:rennen} gedrückt halten.
+
+[tafel.4]
+Zuschlagen: {taste:schlagen}. Längeres Halten erhöht den Sachschaden.
+
+[tafel.5]
+Treten: {taste:treten}. Das Ziel ist vorher nicht zu befragen.
+
+[tafel.6]
+Ausweichen: {taste:ausweichen}. Blocken ist nicht vorgesehen.
+
+[tafel.7]
+Aufnehmen fremden Eigentums: {taste:benutzen}.
+
+[tafel.8]
+Verzehr: {taste:konsumieren}.
+
+; Kofferraum im Blick, unter 8 m
+[hinweis.kofferraum]
+Da steht Bier. Es gehört jemandem. Also dir. {taste:benutzen}.
+
+; Gast mit Getränk unter 3 m
+[hinweis.getraenk]
+Der hält dein Bier. Nimm es ihm weg. {taste:benutzen}.
+
+; Dritter Gast unter 3 m
+[hinweis.schnorren]
+Frag ihn nach 'ner Kippe. {taste:schnorren}. Er sagt nein. Das ist der Spaß daran.
+
+; 60 s nach dem Pflicht-Bier
+[hinweis.beleidigen]
+Sag ihm, was du denkst. {taste:beleidigen}. Denk vorher bloß nicht nach.
+
+; Warteschlange unter 6 m
+[hinweis.lied]
+Vielleicht kennt einer unser Lied. {taste:lied}. Vielleicht lachen sie auch. Dann merk dir die Gesichter.
+
+; Harndrang ab 50 %
+[hinweis.pinkeln]
+Du musst mal. {taste:pinkeln} halten. Wohin, ist Geschmackssache.
+
+; Leeres Gefäß in der Hand
+[hinweis.leer]
+Leer? Dann ist sie jetzt ein Argument. {taste:werfen}.
+
+; Mülleimer unter 3 m
+[hinweis.muelleimer]
+Da drin liegt Abendessen. {taste:benutzen}.
+
+; Tür ohne Hawaiihemd unter 6 m
+[hinweis.hemd]
+Die kennen dein Hemd. Also brauchst du ein anderes. Ganz hinten in der Schlange steht eins.
+
+; Gast im Hawaiihemd unter 5 m
+[hinweis.hawaiigast]
+Blumen. Grässlich. Perfekt. Hau ihn um und nimm es ihm weg.
+
+; Hawaiihemd angezogen
+[hinweis.anstellen]
+Und jetzt stell dich hinten an. Ja, wirklich. Nur dieses eine Mal. {taste:benutzen}.
+
+; Beginn der Türprüfung
+[hinweis.pruefung]
+Grade stehen. Wasser sagen. Nicht rülpsen. Du schaffst nichts davon.
+
+; Erste Provokation in der Schlange
+[hinweis.provokation]
+Noch zwei Gemeinheiten, und die prügeln sich von allein. Dann ist die Tür frei.
+
+; Erste Figur am Boden
+[hinweis.liegt]
+Der braucht seine Hose gerade nicht. {taste:benutzen} halten.
+
+; Schlafender unter 3 m
+[hinweis.schlafend]
+Der schläft. Seine Taschen auch. {taste:benutzen}.
+
+; Erste Zigarette oder erster Joint im Mund
+[hinweis.glut]
+Glut im Mund, Müll überall. {taste:schnippen}. Nur so ein Gedanke.
+
+; Erster Entzug
+[hinweis.entzug]
+Fistus? Ich seh alles so scharf. MACH DAS WEG! Trink was. Irgendwas.
+
+; Erstes Überschäumen
+[hinweis.ueberschaeumen]
+Zu viel! Finger in den Hals, {taste:hals}! Oder gute Nacht.
+
+; Kampf mit Kante und Strich
+[hinweis.kante]
+Weich aus, wenn seine Faust leuchtet. {taste:ausweichen}. Der Kleine fängt das schon auf.
+
+; Kampf mit dem Huckepack-Duo
+[hinweis.huckepack]
+Lass sie rennen. Geh erst weg, wenn du ihren Atem riechst.
+
+; Zapfhahn oder Theke unter 3 m
+[hinweis.zapfhahn]
+Der Hahn läuft auch ohne Wirt. {taste:benutzen}. Warte, bis er wegguckt. Oder nicht.
+
+; Bierpong unter 4 m
+[hinweis.bierpong]
+Zwanzig volle Becher, und keiner trinkt. Eine Schande. {taste:benutzen}.
+
+; Vivi unter 8 m
+[hinweis.vivi]
+Die filmt dich. Winken wäre nett. Weghauen ist netter.
+
+; Shake unter 5 m
+[hinweis.shake]
+Ohne den Shake ist er nur ein dicker Mann ohne Shake. {taste:benutzen}.
+
+; Erster Roadie fragt nach dem Bändchen
+[hinweis.roadie]
+Ein Bändchen? Gibt's hier nur mit Prügel. Fang an.
+
+; Packen gelernt
+[hinweis.packen]
+Pack ihn, {taste:packen}. Wirf ihn, {taste:werfen}. Oder benutz ihn. Er hat ja sonst nichts vor.
+
+; Erste Raucherpause eines Roadies
+[hinweis.pause]
+Er macht Pause. Du nicht.
+
+; Ingos Pult unter 4 m
+[hinweis.pult]
+Seine ganze Apotheke. Nimm sie ihm weg, bevor er sie nimmt. {taste:benutzen}.
+
+; Lautsprecherturm unter 3 m
+[hinweis.turm]
+Der Turm wackelt schon beim Hinsehen. Tritt ihn. Mehrmals. {taste:treten}.
+
+; Wut zum ersten Mal voll
+[hinweis.wut]
+Es ist so weit. {taste:raserei}. Lass alles raus. ALLES.
+
+; Umschalt fünfmal in 4 s
+[hinweis.einrastfunktion]
+Fünfmal Umschalt? Jetzt will Windows was von dir. Stell das Rennen in den Einstellungen um.
+
+[krawatte.lauf]
+LAUF!
+
+[krawatte.zone_2]
+Riechst du das? Schweiß, Nebel und Kündigungen. Wir sind zuhause.
+
+[krawatte.zone_3]
+Hinter der Bühne. Hier ist alles umsonst. Vor allem die Zähne der anderen.
+
+[krawatte.zone_4]
+Da steht er. Der Mann ohne Musikgeschmack. Nimm ihm das Pult weg.
+
+[krawatte.niederlage]
+Das war Absicht, oder? Sag, dass das Absicht war.
+Du hast ihn mit dem Gesicht geschlagen. Mehrfach.
+Nochmal. Diesmal mit weniger Hinfallen.
+Ich hab schon bessere Krawattenständer gesehen.
+
+[krawatte.brav]
+Er hat dich GETÄTSCHELT. Geh und tu was Unverzeihliches.
+Süß. Er fand dich SÜSS. Ich kotz gleich Seide.
+Du bist ihm nicht irre genug. Das kann man trinken.
+
+[krawatte.pruegelei]
+Hörst du das? Alle hauen alle. Fistus, das ist unser Lied. Fast.
+
+[krawatte.mitleid]
+Oh. Sogar der Getränkelieferant hat dich aufgegeben.
+Aus Mitleid. Trink es trotzdem. Trink es GERADE deshalb.
+
+[trip.1]
+Blondie: Fistus. Ich bin ein Messer. Trink mal ein Wasser. / Krawatte: SIE SPRICHT?! SEIT WANN SPRICHT SIE?!
+
+[trip.2]
+Blondie: Das ist eine Nebelmaschine. Mach mal ein Fenster auf. / Krawatte: FENSTER SIND FÜR LEUTE MIT ZUKUNFT!
+
+[trip.3]
+Blondie: Hast du heute schon was Richtiges gegessen? / Krawatte: ER HATTE EINE FRIKADELLE! EINE HALBE!
+
+[trip.4]
+Blondie: Da schreit dich eine Krawatte an. Das ist nicht normal. / Krawatte: ICH SCHREIE NICHT! ICH BETONE!
+
+[trip.5]
+Blondie: Du könntest auch nach Hause gehen. Ausschlafen. Jemanden anrufen. / Krawatte: HÖR NICHT HIN! SIE WILL DICH GESUND MACHEN!
+
+[trip.6]
+Blondie: Und leg mich bitte weg, bevor sich jemand wehtut. / Krawatte: JA! LEG SIE WEG! ... MOMENT. WIR SIND UNS EINIG?!
+
+[fistus.container]
+Fünf Sterne. Gerne wieder.
+Wer hat mich denn hier weggeschmissen?
+
+[fistus.klauen]
+Gefunden. In deiner Hand.
+Das trinkst du nich mehr. Ich seh das.
+
+[fistus.nichts]
+Nur Quittungen.
+
+[fistus.ausziehen]
+Die nehm ich mit. Für später.
+Luftig, ne?
+
+[fistus.essen]
+Da war schon einer dran. Vorkoster. Nobel.
+Schmeckt nach Schuh. Guter Schuh.
+
+[fistus.shake]
+Schoko-Banane. Ich werd grad gesund. EKELHAFT.
+
+[fistus.bierpong]
+Gewonnen.
+
+[fistus.filmriss]
+Wo bin ich, und wem gehört das?
+
+[fistus.umarmung]
+Komm her, du Arsch!
+Ich hab dich lieb, du Pfeife!
+
+[fistus.anstellen]
+Ich stell mich an. ICH. Stell mich AN.
+
+[fistus.bestanden]
+Wasser. Haha. WASSER.
+
+[wort.nehmen]
+Nehmen
+
+[wort.klauen]
+Klauen
+
+[wort.reissen]
+Aus der Hand reißen
+
+[wort.fangen]
+Fangen
+
+[wort.durchsuchen]
+Durchsuchen
+
+[wort.zapfen]
+Zapfen
+
+[wort.austrinken]
+Austrinken
+
+[wort.ansprechen]
+Ansprechen
+
+[wort.anstellen]
+Anstellen
+
+[wort.zustecken]
+Zustecken
+
+[wort.oeffnen]
+Öffnen
+
+[wort.eintreten]
+Eintreten
+
+[wort.ausziehen]
+Halten: Ausziehen
+
+[wort.hemd]
+Hemd nehmen
+
+[wort.losreissen]
+Losreißen!
+
+[menue.frage_neu]
+Dann ist alles weg. Wie gestern.
+
+[menue.frage_zone]
+Alles seit der letzten Tür ist dann nie passiert. Kennst du ja.
+
+[menue.frage_aufgeben]
+Jetzt schon? Gespeichert ist nur bis zur letzten Tür.
+
+[menue.frage_tasten]
+Alle Tasten wieder wie frisch ausgepackt?
+
+[menue.taste_druecken]
+Taste drücken ...
+
+[menue.ja]
+Weg damit
+
+[menue.nein]
+Lieber nicht
+
+[laden]
+Wird nachgeschenkt ...
+Bitte achten Sie auf Ihre Getränke. Fistus tut es auch.
+Der Boden klebt aus Sicherheitsgründen.
+Hygienehinweis: Nein.
+Ihr Abend ist uns wichtig. Bitte halten Sie Ihr Glas gerade.
+Das Personal wird gerade beleidigt.
+Der Veranstalter haftet für nichts. Schon gar nicht für Fistus.
+Im Notfall: hinlegen, liegen bleiben, vorher Taschen leeren.
+Der Mann im Dixi-Klo ist Stammgast.
+Wasser ist aus.
+
+[marke.bier_1]
+Hopfenunglück
+
+[marke.bier_2]
+Alte Plörre
+
+[marke.dose]
+Blechbüffel
+
+[marke.schnaps]
+Klarer Fall
+
+[marke.gin]
+Erbe No. 5
+
+[schild.hinterhof]
+NUR RESTMÜLL
+UND FISTUS
+NUR RAUS. NIE REIN.
+
+[schild.eingang]
+ZAPPELBUNKER
+HAUSREGELN: 1. Keine Flaschen. 2. Keine Waffen. 3. Kein Fistus.
+
+[schild.schlange]
+AB HIER NOCH 2 STUNDEN
+BITTE DRÄNGELN
+
+[schild.parkplatz]
+MEIN ANDERES AUTO IST AUCH SCHROTT
+PARKEN NUR FÜR GÄSTE. KOTZEN NUR FÜR MITGLIEDER.
+
+[schild.dixi]
+KLO-MOBIL. WIR MACHEN IHR GESCHÄFT.
+
+[schild.bus]
+Mo
+DJ IBIZA INGO. EINE NACHT. SEIN LEBEN. EUER GELD.
+Hier wartete Ronny.
+
+[schild.lastenrad]
+DEIN BECHER HASST DICH
+
+[schild.imbiss]
+ZUR FETTEN GABEL
+Currywurst 4,50. Currywurst vom Boden 2,00. Pommes 3,00. Pommes, kalt 3,50. Gabel 1,00 Pfand.
+
+[schild.garderobe]
+Bin gleich wieder da (seit Donnerstag)
+FÜR GARDEROBE KEINE HAFTUNG. FÜR ALLES ANDERE AUCH NICHT.
+
+[schild.buehne]
+INGOS FEST
+INGO LINKS
+INGO RECHTS
+
+[schild.tuer]
+NUR MIT BÄNDCHEN
+
+[schild.bar]
+Bier 4,–. Gutes Bier: aus. Gin 12,–. Gin mit Haltung 16,–. Wasser nur unter Protest.
+
+[schild.spiele]
+HEUTE TURNIER. GESTERN AUCH.
+NICHT ANFASSEN. ES FASST ZURÜCK.
+
+[schild.chill]
+Bitte nicht wecken. Geht auch gar nicht.
+
+[schild.klos]
+HÄNDE WASCHEN WÄRE MAL WAS NEUES
+Wer das liest, pinkelt daneben.
+Ronny schuldet mir auch was.
+
+[schild.raucherhof]
+RAUCHEN ERLAUBT. ATMEN AUF EIGENE GEFAHR.
+
+[schild.podest]
+CONTENT
+
+[schild.flur]
+INGO. NICHT STAPELN.
+EGAL (KABEL)
+BÜHNE
+
+[schild.vip]
+WER FRAGT, IST KEINER
+SOCKEN × APP = MILLIARDEN
+
+[schild.ingo]
+INGO (EINZELKABINE)
+INGO-SHIRTS, 2.000 STÜCK, UNVERKAUFT
+Du bist Ingo.
+
+[schild.lager]
+SCHICHTPLAN: ALLE. IMMER.
+
+[schild.zone4]
+1. Ingo 2. Ingo (Remix) 3. Ingo (lang)
+NUR WASSER EINFÜLLEN!!!
+NICHT TRETEN
+
+[menue.warnung]
+Dieses Spiel enthält flackerndes Licht, das epileptische Anfälle auslösen kann, dazu Drogen, Gewalt und Blut. Ab 18.
+
+[menue.warnung_klein]
+Bitte nichts davon nachmachen. Fistus geht es nicht gut.
+
+[menue.verstanden]
+Verstanden
+
+[menue.weiter]
+Weitersaufen
+
+[menue.neu]
+Neu anfangen
+
+[menue.einstellungen]
+Einstellungen
+
+[menue.beenden]
+Nach Hause gehen
+
+[menue.zone_neu]
+Zone neu starten
+
+[menue.aufgeben]
+Aufgeben
+
+[menue.ueberspringen]
+Überspringen
+
+[menue.zurueck]
+Zurück
+
+[menue.alt]
+Alter Spielstand passt nicht mehr. Neu anfangen.
+
+[menue.musik]
+Musik
+
+[menue.geraeusche]
+Geräusche
+
+[menue.maus]
+Mausempfindlichkeit
+
+[menue.rennen]
+Rennen
+
+[menue.halten]
+halten
+
+[menue.umschalten]
+umschalten
+
+[menue.tasten]
+Tastenbelegung
+
+[menue.grafik]
+Grafikstufe
+
+[menue.aufloesung]
+Auflösung
+
+[menue.vollbild]
+Vollbild
+
+[menue.an]
+an
+
+[menue.aus]
+aus
+
+[menue.standard]
+Standardbelegung wiederherstellen
+
+[menue.getauscht]
+Getauscht mit {name}
+
+[menue.gehoert_nicht]
+Die gehört nicht dir
+
+[menue.stufe_niedrig]
+Niedrig
+
+[menue.stufe_mittel]
+Mittel
+
+[menue.stufe_hoch]
+Hoch
+
+[szene.ueberspringen]
+{taste:ausweichen} halten: überspringen
+
+[szene.zustechen]
+{taste:zustechen} Zustechen
+
+[szene.tasche]
+{taste:benutzen} In die Tasche greifen
+
+[szene.doedoe]
+DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!
+
+[zone.1]
+DRAUSSEN
+
+[zone.2]
+DRINNEN
+
+[zone.3]
+HINTEN
+
+[zone.4]
+OBEN
+
+[boss.huckepack]
+Kante und Strich
+
+[boss.tuersteher]
+Kante und Strich
+
+[boss.broesel]
+Brösel
+
+[boss.ingo]
+DJ Ibiza Ingo
+
+[aktion.vor]
+Vorwärts
+
+[aktion.links]
+Nach links
+
+[aktion.zurueck]
+Rückwärts
+
+[aktion.rechts]
+Nach rechts
+
+[aktion.rennen]
+Rennen
+
+[aktion.ausweichen]
+Ausweichen
+
+[aktion.schlagen]
+Schlagen
+
+[aktion.konsumieren]
+Konsumieren
+
+[aktion.benutzen]
+Benutzen
+
+[aktion.treten]
+Treten
+
+[aktion.zustechen]
+Zustechen
+
+[aktion.packen]
+Packen
+
+[aktion.werfen]
+Werfen
+
+[aktion.raserei]
+Raserei
+
+[aktion.pinkeln]
+Pinkeln
+
+[aktion.beleidigen]
+Beleidigen
+
+[aktion.schnorren]
+Schnorren
+
+[aktion.lied]
+Nach dem Lied fragen
+
+[aktion.schnippen]
+Wegschnippen
+
+[aktion.hals]
+Finger in den Hals
+
+[aktion.antwort_1]
+Antwort 1
+
+[aktion.antwort_2]
+Antwort 2
+
+[aktion.antwort_3]
+Antwort 3
+
+; Links der Name in Godot, rechts der im Spiel
+[tasten]
+Shift=Umschalttaste
+Space=Leertaste
+Ctrl=Strg
+Alt=Alt
+Enter=Eingabe
+Kp Enter=Eingabe
+Backspace=Rücktaste
+Delete=Entf
+Insert=Einfg
+Home=Pos1
+End=Ende
+PageUp=Bild auf
+PageDown=Bild ab
+CapsLock=Feststelltaste
+Up=Pfeil hoch
+Down=Pfeil runter
+Left=Pfeil links
+Right=Pfeil rechts
+Maus 1=linke Maustaste
+Maus 2=rechte Maustaste
+Maus 3=mittlere Maustaste
+Maus 4=Mausrad hoch
+Maus 5=Mausrad runter
+Maus 8=vierte Maustaste
+Maus 9=fünfte Maustaste

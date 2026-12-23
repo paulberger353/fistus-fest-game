@@ -20,6 +20,11 @@ static func hat(name_: String) -> bool:
 	return "--" + name_ in OS.get_cmdline_user_args()
 
 
+## Die Tests aus tests/start.gd laufen. Sie benutzen eigene Spielstände und Einstellungen.
+static func testlauf() -> bool:
+	return "tests/start.gd" in OS.get_cmdline_args() or "res://tests/start.gd" in OS.get_cmdline_args()
+
+
 static func film() -> bool:
 	return OS.has_feature("movie")
 

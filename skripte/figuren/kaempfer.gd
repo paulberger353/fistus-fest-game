@@ -1,0 +1,427 @@
+class_name Kaempfer
+extends CharacterBody3D
+## Gemeinsames aller Figuren außer Fistus: Leben, Treffer, Taumeln, Fliegen, Liegen, Laufen.
+## Was eine Figur sonst tut, steht in _verhalten.
+
+signal umgefallen(tot_: bool)
+
+const EBENE_WELT := 1
+const EBENE_FISTUS := 2
+const EBENE_FIGUREN := 4
+const EBENE_SACHEN := 8
+const EBENE_AUSLOESER := 16
+const SCHWERKRAFT := 9.8
+
+## Nur Figuren mit Namen haben eine Kennung, sie steht im Spielstand
+var kennung := ""
+var name_text := ""
+## Stimme und Sprecher: „kante", „gast_m" und so weiter
+var stimme := ""
+var leben := 30.0
+var leben_max := 30.0
+var figur: Figur
+var agent: NavigationAgent3D
+
+var ist_boss := false
+var unverwundbar := false
+## Geht immer nur K. o., nie tot
+var nur_ko := false
+## Lässt sich nicht packen
+var nicht_packbar := false
+## Bleibt bis zum Zonenende liegen
+var bleibt_liegen := false
+
+var liegt := false
+var tot := false
+var durchsucht := false
+var gepackt := false
+## In der Luft nach einem K. o. oder Wurf
+var fliegt := false
+var taumel_zeit := 0.0
+var betaeubt_zeit := 0.0
+var offen_zeit := 0.0
+var offen_faktor := 0.0
+var blind_zeit := 0.0
+var tempo := 1.4
+var liege_zeit := 0.0
+var steht_auf := false
+## Name des letzten Angriffs, der getroffen hat
+var letzter_angriff := ""
+## Was die Figur in der Hand hält, Beute für Fistus
+var sache: Sache
+
+var _taumelschutz := 0.0
+var _betaeubungsschutz := 0.0
+var _flug := Vector3.ZERO
+var _laufziel := Vector3.INF
+var _lauftempo := 0.0
+var _schub := Vector3.ZERO
+var _wurf: Treffer
+var _wurf_opfer := []
+
+
+func _init() -> void:
+	collision_layer = EBENE_FIGUREN
+	collision_mask = EBENE_WELT
+
+
+func _ready() -> void:
+	add_to_group("figuren")
+	add_to_group("benutzbar")
+	var form := CollisionShape3D.new()
+	var kapsel := CapsuleShape3D.new()
+	kapsel.radius = _radius()
+	kapsel.height = _hoehe()
+	form.shape = kapsel
+	form.position.y = kapsel.height / 2.0
+	form.name = "Form"
+	add_child(form)
+	agent = NavigationAgent3D.new()
+	agent.path_desired_distance = 0.4
+	agent.target_desired_distance = 0.3
+	add_child(agent)
+
+
+func _radius() -> float:
+	return 0.32
+
+
+func _hoehe() -> float:
+	return 1.8
+
+
+## Mitte des Oberkörpers, Ziel für Schläge und Blicke
+func mitte() -> Vector3:
+	return global_position + Vector3.UP * _hoehe() * 0.6
+
+
+func kopf() -> Vector3:
+	return global_position + Vector3.UP * (_hoehe() + 0.1)
+
+
+func ist_offen() -> bool:
+	return not liegt and (offen_zeit > 0.0 or betaeubt_zeit > 0.0 or blind_zeit > 0.0)
+
+
+func kann_handeln() -> bool:
+	return not (liegt or fliegt or gepackt or steht_auf) and taumel_zeit <= 0.0 and betaeubt_zeit <= 0.0
+
+
+func oeffne(dauer: float, faktor := 0.0) -> void:
+	offen_zeit = maxf(offen_zeit, dauer)
+	offen_faktor = faktor
+
+
+## Gibt true zurück, wenn der Treffer zählt.
+func nimm_treffer(t: Treffer) -> bool:
+	if liegt or unverwundbar or fliegt:
+		return false
+	var schaden := t.schaden * _schadensfaktor(t)
+	leben = maxf(leben - schaden, 0.0)
+	letzter_angriff = t.angriff
+	Ereignisse.treffer.emit(t, self)
+	_bei_treffer(t)
+	if liegt:
+		return true
+	if leben <= 0.0 and _darf_fallen(t):
+		falle(t)
+		return true
+	_taumle(t)
+	return true
+
+
+func _schadensfaktor(t: Treffer) -> float:
+	var f := 1.0
+	if ist_offen():
+		f = offen_faktor if offen_faktor > 0.0 and offen_zeit > 0.0 else Werte.zahl("kampf", "gegner.offen_faktor")
+	if t.taeter is Kaempfer:
+		f *= Werte.zahl("kampf", "gegner.untereinander")
+	return f
+
+
+func _taumle(t: Treffer) -> void:
+	if t.rueckstoss > 0.0:
+		_schub = t.richtung * t.rueckstoss * 5.0
+	if t.betaeubt > 0.0:
+		betaeube(t.betaeubt)
+	if t.taumeln > 0.0 and _taumelschutz <= 0.0:
+		taumel_zeit = t.taumeln
+		_taumelschutz = t.taumeln + Werte.zahl("kampf", "gegner.taumelschutz")
+		_abbrechen()
+	if figur:
+		figur.spiele("treffer_brust" if Spiel.zufall.randf() < 0.5 else "treffer_kopf", maxf(t.taumeln, 0.35))
+
+
+func betaeube(dauer: float) -> void:
+	betaeubt_zeit = maxf(betaeubt_zeit, dauer)
+	_abbrechen()
+
+
+func falle(t: Treffer) -> void:
+	liegt = true
+	tot = t.toetet and not nur_ko and not ist_boss
+	leben = 0.0
+	_abbrechen()
+	stehe()
+	collision_layer = 0
+	fliegt = true
+	var weite := maxf(t.rueckstoss, Spiel.zufall.randf_range(1.0, 3.0))
+	# Wurfbahn: Die Weite ergibt sich aus waagerechtem Tempo mal Flugzeit
+	var hoch := clampf(1.2 + weite * 0.45, 1.5, 5.0)
+	_flug = t.richtung * weite / (2.0 * hoch / SCHWERKRAFT) + Vector3.UP * hoch
+	liege_zeit = Werte.spanne("kampf", "ko.liegezeit")
+	if figur:
+		figur.falle(weite)
+	var durch_fistus := t.taeter == Spiel.fistus and t.taeter != null
+	if not kennung.is_empty():
+		Spiel.merke_opfer(kennung, tot)
+	Ereignisse.liegt.emit(self, tot, durch_fistus)
+	umgefallen.emit(tot)
+	_bei_fall(t)
+
+
+## Läuft einen Schritt weiter auf ein Ziel zu. In jedem Bild neu aufrufen.
+func laufe_zu(ziel: Vector3, tempo_: float) -> bool:
+	var weg := ziel - global_position
+	weg.y = 0
+	if weg.length() < 0.35:
+		stehe()
+		return true
+	if _laufziel.distance_to(ziel) > 0.5:
+		_laufziel = ziel
+		agent.target_position = ziel
+	_lauftempo = tempo_
+	return false
+
+
+func stehe() -> void:
+	_laufziel = Vector3.INF
+	_lauftempo = 0.0
+
+
+func schaue_zu(ziel: Vector3, delta := 1.0) -> void:
+	var weg := ziel - global_position
+	if Vector2(weg.x, weg.z).length() < 0.05:
+		return
+	rotation.y = rotate_toward(rotation.y, atan2(-weg.x, -weg.z), delta * 9.0)
+
+
+## Winkel in Grad zwischen Blickrichtung und Ziel
+func winkel_zu(ziel: Vector3) -> float:
+	var weg := ziel - global_position
+	return absf(rad_to_deg(Vector2(-global_basis.z.x, -global_basis.z.z).angle_to(Vector2(weg.x, weg.z))))
+
+
+func abstand(zu: Node3D) -> float:
+	var weg := zu.global_position - global_position
+	return Vector2(weg.x, weg.z).length()
+
+
+func sagt(text: String, dauer := 0.0) -> void:
+	Ereignisse.sprechblase.emit(self, text, dauer)
+
+
+func _physics_process(delta: float) -> void:
+	_taumelschutz -= delta
+	_betaeubungsschutz -= delta
+	if fliegt:
+		_fliege(delta)
+		return
+	if liegt:
+		_liege(delta)
+		return
+	if gepackt:
+		return
+	offen_zeit = maxf(offen_zeit - delta, 0.0)
+	blind_zeit = maxf(blind_zeit - delta, 0.0)
+	var war_benommen := betaeubt_zeit > 0.0
+	betaeubt_zeit = maxf(betaeubt_zeit - delta, 0.0)
+	taumel_zeit = maxf(taumel_zeit - delta, 0.0)
+	_lauftempo = 0.0
+	if kann_handeln():
+		_verhalten(delta)
+	elif war_benommen and figur and taumel_zeit <= 0.0:
+		figur.halte("benommen")
+	_bewege(delta)
+
+
+func _bewege(delta: float) -> void:
+	var v := Vector3.ZERO
+	if _lauftempo > 0.0 and _laufziel != Vector3.INF:
+		var naechster := agent.get_next_path_position()
+		var weg := naechster - global_position
+		weg.y = 0
+		if weg.length() < 0.05:
+			weg = _laufziel - global_position
+			weg.y = 0
+		v = weg.normalized() * _lauftempo * tempo_faktor()
+		if weg.length() > 0.05:
+			schaue_zu(global_position + weg, delta)
+	velocity = Vector3(v.x + _schub.x, velocity.y - SCHWERKRAFT * delta, v.z + _schub.z)
+	_schub = _schub.move_toward(Vector3.ZERO, delta * maxf(_schub.length() * 5.0, 2.0))
+	if is_on_floor() and velocity.y < 0.0:
+		velocity.y = -0.5
+	move_and_slide()
+	if figur and kann_handeln():
+		figur.laufe(Vector2(v.x, v.z).length())
+
+
+## Cannabis bremst alle Gegner
+func tempo_faktor() -> float:
+	return Spiel.gegnertempo()
+
+
+func _fliege(delta: float) -> void:
+	_flug.y -= SCHWERKRAFT * delta * Spiel.flugschwere()
+	if _wurf:
+		_reisse_um()
+	var stoss := move_and_collide(_flug * delta)
+	if stoss:
+		if stoss.get_normal().y > 0.6:
+			fliegt = false
+			_gelandet()
+		else:
+			_flug = Vector3(0, minf(_flug.y, 0.0), 0)
+	elif global_position.y < -20.0:
+		fliegt = false
+		_wurf = null
+
+
+func _gelandet() -> void:
+	Ton.spiele("koerper_faellt", global_position)
+	if _wurf:
+		var t := _wurf
+		_wurf = null
+		nimm_treffer(t)
+
+
+## Fistus hat ihn gepackt: kein eigenes Handeln, keine Kollision
+func werde_gepackt() -> void:
+	gepackt = true
+	collision_layer = 0
+	_abbrechen()
+	stehe()
+	if figur:
+		figur.spiele("treffer_brust", 0.5)
+
+
+func werde_losgelassen(ort: Vector3) -> void:
+	gepackt = false
+	collision_layer = EBENE_FIGUREN
+	global_position = ort
+	taumel_zeit = maxf(taumel_zeit, 0.6)
+
+
+## Fliegt so viele Meter und reißt mit, wer im Weg steht. Der Schaden kommt bei der Landung.
+func werde_geworfen(t: Treffer, weite: float) -> void:
+	_wurf = t
+	_wurf_opfer = []
+	fliegt = true
+	var hoch := 3.5
+	_flug = t.richtung * weite / (2.0 * hoch / SCHWERKRAFT) + Vector3.UP * hoch
+	if figur:
+		figur.spiele("purzeln", 0.8)
+
+
+func _reisse_um() -> void:
+	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+		if k == self or k.liegt or k in _wurf_opfer or k.global_position.distance_to(global_position) > 1.3:
+			continue
+		_wurf_opfer.append(k)
+		var t := Treffer.neu(_wurf.taeter, _wurf.angriff, _wurf.schaden)
+		t.taumeln = _wurf.taumeln
+		t.rueckstoss = _wurf.rueckstoss
+		t.schwer = true
+		t.blut = _wurf.blut
+		t.richtung = _wurf.richtung
+		k.nimm_treffer(t)
+
+
+## Auf einer Pfütze ausgerutscht
+func rutsche_aus() -> void:
+	if liegt or fliegt or gepackt or unverwundbar:
+		return
+	Ton.spiele("ausrutschen", global_position)
+	if ist_boss:
+		taumel_zeit = Werte.zahl("fistus", "drang.rutschen_boss")
+		_abbrechen()
+		return
+	betaeube(Werte.zahl("fistus", "drang.rutschen_liegt"))
+	if figur:
+		figur.spiele("purzeln", Werte.zahl("fistus", "drang.rutschen_liegt"))
+
+
+## Sieht diese Figur Fistus gerade? Nur wer Augen für ihn hat, überschreibt das.
+func sieht_fistus() -> bool:
+	return false
+
+
+func hoert_ruelpser(_ort: Vector3) -> void:
+	pass
+
+
+func _liege(delta: float) -> void:
+	if tot or bleibt_liegen:
+		return
+	liege_zeit -= delta
+	if liege_zeit <= 0.0 and not steht_auf:
+		steht_auf = true
+		if figur:
+			figur.stehe_auf()
+	if steht_auf and liege_zeit < -Werte.zahl("kampf", "ko.aufstehen"):
+		liegt = false
+		steht_auf = false
+		_aufgestanden()
+
+
+## Eigenes Verhalten in jedem Schritt, nur solange die Figur handeln kann
+func _verhalten(_delta: float) -> void:
+	pass
+
+
+## Laufenden Angriff oder Handlung beenden
+func _abbrechen() -> void:
+	pass
+
+
+func _bei_treffer(_t: Treffer) -> void:
+	pass
+
+
+func _darf_fallen(_t: Treffer) -> bool:
+	return true
+
+
+func _bei_fall(_t: Treffer) -> void:
+	pass
+
+
+func _aufgestanden() -> void:
+	pass
+
+
+## Reaktionen auf Fistus
+func beklaut(_was: String) -> void:
+	pass
+
+
+func beleidigt() -> void:
+	pass
+
+
+func angepinkelt() -> void:
+	pass
+
+
+## Benutzen mit E, siehe Benutzbar. Leer heißt: gerade nicht benutzbar.
+func hinweis(_fistus: Node3D) -> String:
+	return ""
+
+
+func benutze(_fistus: Node3D) -> void:
+	pass
+
+
+## Punkt, auf den man schauen muss
+func griffpunkt() -> Vector3:
+	return global_position + Vector3.UP * (0.3 if liegt else 1.2)

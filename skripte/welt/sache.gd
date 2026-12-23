@@ -1,0 +1,103 @@
+class_name Sache
+extends RefCounted
+## Was Fistus oder ein Gast in der Hand hält oder was irgendwo herumliegt.
+
+## Klasse bestimmt Schlag und Wurf, substanz steht in werte/substanzen.cfg
+const ARTEN := {
+	"flasche_gruen": {"klasse": "flasche", "substanz": "bier"},
+	"flasche_braun": {"klasse": "flasche", "substanz": "bier"},
+	"flasche_radler": {"klasse": "flasche", "substanz": "radler"},
+	"flasche_alkoholfrei": {"klasse": "flasche", "substanz": "alkoholfrei"},
+	"schnaps": {"klasse": "flasche", "substanz": "schnaps"},
+	"gin": {"klasse": "flasche", "substanz": "gin"},
+	"einmachglas": {"klasse": "flasche", "substanz": "hanfschnaps"},
+	"dose": {"klasse": "dose", "substanz": "bier"},
+	"becher": {"klasse": "becher", "substanz": "bier"},
+	"hugo": {"klasse": "becher", "substanz": "hugo"},
+	"rest": {"klasse": "becher", "substanz": "reste"},
+	"joint": {"klasse": "anderes", "substanz": "joint"},
+	"tuetchen": {"klasse": "anderes", "substanz": "kokain"},
+	"pilz": {"klasse": "anderes", "substanz": "pilz"},
+	"pille": {"klasse": "anderes", "substanz": "pille"},
+	"pizza": {"klasse": "anderes", "substanz": "pizza"},
+	"doener": {"klasse": "anderes", "substanz": "doener"},
+	"pommes": {"klasse": "anderes", "substanz": "pommes"},
+	"bratwurst": {"klasse": "anderes", "substanz": "bratwurst"},
+	"shake": {"klasse": "anderes", "substanz": "shake"},
+}
+
+static var _netze := {}
+
+var art := ""
+var portionen := 1
+## Treffer mit der Flasche: 1 ohne Boden, 2 Zackenrand, 3 zerfallen
+var schlaege := 0
+var kippe := false
+## Das Pflicht-Bier im Hinterhof gibt Fistus nicht her
+var pflicht := false
+
+
+static func neu(art_: String, voll := true) -> Sache:
+	var s := Sache.new()
+	s.art = art_
+	if not ARTEN.has(art_):
+		push_error("Unbekannte Sache: " + art_)
+		s.art = "flasche_gruen"
+	s.portionen = int(Werte.zahl("substanzen", s.substanz() + ".portionen")) if voll else 0
+	if art_ == "rest":
+		s.kippe = Spiel.zufall.randf() < 0.5
+	return s
+
+
+func klasse() -> String:
+	return ARTEN[art].klasse
+
+
+## Name in substanzen.cfg, auch wenn schon leer
+func substanz() -> String:
+	return "pflichtbier" if pflicht else ARTEN[art].substanz
+
+
+func voll() -> bool:
+	return portionen > 0 and schlaege == 0
+
+
+func ist_getraenk() -> bool:
+	return klasse() in ["flasche", "dose", "becher"]
+
+
+## Nach dem letzten Schluck: Gefäße bleiben, alles andere ist weg
+func bleibt_leer() -> bool:
+	return ist_getraenk()
+
+
+func netzname() -> String:
+	var n := "becher" if art == "rest" else art
+	if klasse() == "flasche" and schlaege > 0:
+		return n + ("_ohne_boden" if schlaege == 1 else "_zacken")
+	return n
+
+
+func netz() -> Node3D:
+	return hole_netz(netzname())
+
+
+## Kopie eines Netzes aus modelle/requisiten.glb
+static func hole_netz(name_: String) -> Node3D:
+	if _netze.is_empty():
+		var szene: Node = load("res://modelle/requisiten.glb").instantiate()
+		for k: Node in szene.get_children():
+			if k is MeshInstance3D:
+				_netze[String(k.name)] = k.mesh
+		szene.free()
+	var m := MeshInstance3D.new()
+	if not _netze.has(name_):
+		push_error("Requisite fehlt: " + name_)
+		return m
+	m.mesh = _netze[name_]
+	Materialien.anwenden(m)
+	return m
+
+
+static func leeren() -> void:
+	_netze.clear()

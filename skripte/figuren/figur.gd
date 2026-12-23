@@ -1,12 +1,35 @@
 class_name Figur
 extends Node3D
-## Lädt eine Figur, setzt die Materialien und spielt Animationen ab.
+## Lädt eine Figur, setzt die Materialien und spielt Bewegungen ab.
+## Zwei AnimationPlayer teilen sich den Körper: „unten" die Beine oder alles, „oben" Arme oder Oberkörper.
 
 signal getroffen
 
+const UEBERGANG := 0.12
+## Lauftempo in m/s, für das der Clip gebaut ist (an den Füßen gemessen)
+const CLIPTEMPO := {"gehen": 1.0, "stolzieren": 1.0, "laufen": 5.5, "rennen": 5.8, "torkeln": 0.8, "tragen": 0.6}
+
+## Animationen aus der Modelldatei selbst, nur für die Probeszene
 var spieler: AnimationPlayer
 var skelett: Skeleton3D
 var liegt := false
+var unten: AnimationPlayer
+var oben: AnimationPlayer
+var grundhaltung := "stehen"
+## Gangart statt gehen, laufen und rennen, etwa „stolzieren"
+var gangart := ""
+var schild: Label3D
+
+var _halte := ""
+var _halte_rest := 0.0
+var _sperre := 0.0
+var _oben_clip := ""
+var _oben_teil := ""
+var _oben_rest := 0.0
+var _oben_dauer := ""
+var _grund_an := ""
+var _griff := {}
+var _stand := false
 
 
 static func neu(name_: String) -> Figur:
@@ -23,9 +46,203 @@ static func neu(name_: String) -> Figur:
 	return f
 
 
+## Figur mit der gemeinsamen Bibliothek. Das Modell schaut danach nach -z wie alles andere im Spiel.
+static func spielfigur(name_: String, tonung := Color.WHITE, schildtext := "") -> Figur:
+	var f := neu(name_)
+	f.get_child(0).rotation.y = PI
+	var huefte := f.skelett.get_bone_global_rest(f.skelett.find_bone("Hips")).origin.y
+	f.skelett.motion_scale = huefte / 0.95
+	for n: String in ["unten", "oben"]:
+		var p := AnimationPlayer.new()
+		p.name = n
+		f.skelett.get_parent().add_child(p)
+		p.root_node = NodePath("..")
+		p.add_animation_library("", Bewegungen.bibliothek())
+		p.playback_default_blend_time = UEBERGANG
+		f.set(n, p)
+	if tonung != Color.WHITE:
+		for m: MeshInstance3D in f.skelett.find_children("*", "MeshInstance3D", true, false):
+			m.set_instance_shader_parameter("toenung", tonung)
+	if not schildtext.is_empty():
+		f.schild = Label3D.new()
+		f.schild.text = schildtext
+		f.schild.font_size = 48
+		f.schild.pixel_size = 0.0035
+		f.schild.outline_size = 14
+		f.schild.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		f.schild.position.y = 2.12
+		f.add_child(f.schild)
+	return f
+
+
 func treffer() -> void:
 	if liegt:
 		return
 	liegt = true
 	spieler.play("umfallen")
 	getroffen.emit()
+
+
+func _process(delta: float) -> void:
+	if unten == null or liegt:
+		return
+	_sperre -= delta
+	_halte_rest -= delta
+	if _oben_rest > 0.0:
+		_oben_rest -= delta
+		if _oben_rest <= 0.0:
+			_oben_teil = ""
+			_oben_clip = ""
+			oben.stop(true)
+			_grund_an = ""
+
+
+## Dauerhafte Haltung für Arme oder Oberkörper, etwa die Deckung. Leer hebt sie auf.
+func halte_oben(clip: String, teil := "arme") -> void:
+	if _oben_dauer == clip + teil:
+		return
+	_oben_dauer = "" if clip.is_empty() else clip + teil
+	if _oben_rest <= 0.0:
+		_grund_an = ""
+	set_meta("oben_clip", clip)
+	set_meta("oben_teil", teil)
+
+
+## Haltung für den Moment, in jedem Schritt neu aufrufen
+func halte(clip: String) -> void:
+	_halte = clip
+	_halte_rest = 0.2
+
+
+## Laufbewegung passend zum Tempo. Rückwärts mit negativem Wert.
+func laufe(tempo: float) -> void:
+	if unten == null or liegt or _sperre > 0.0:
+		return
+	var clip := grundhaltung
+	var schnell := absf(tempo)
+	if schnell > 0.15:
+		clip = gangart if not gangart.is_empty() else ("gehen" if schnell <= 1.8 else ("laufen" if schnell <= 4.5 else "rennen"))
+	elif _halte_rest > 0.0:
+		clip = _halte
+	_spiele_grund(clip)
+	unten.speed_scale = tempo / (CLIPTEMPO.get(clip, 1.0) * skelett.motion_scale) if schnell > 0.15 else 1.0
+
+
+func _spiele_grund(clip: String) -> void:
+	var teil := ""
+	if _oben_rest > 0.0:
+		teil = "ohne_" + _oben_teil
+	elif not _oben_dauer.is_empty():
+		teil = "ohne_" + str(get_meta("oben_teil"))
+		var name_ := Bewegungen.clip(get_meta("oben_clip"), get_meta("oben_teil"))
+		if oben.current_animation != name_:
+			oben.speed_scale = 1.0
+			oben.play(name_)
+	elif oben.is_playing():
+		oben.stop(true)
+	var ganz := Bewegungen.clip(clip, teil)
+	if _grund_an != ganz or not unten.is_playing():
+		_grund_an = ganz
+		unten.play(ganz)
+
+
+## Einmalige Bewegung in der angegebenen Dauer. teil „" bewegt alles, „oben" lässt die Beine laufen.
+func spiele(clip: String, dauer := 0.0, teil := "", ab := 0.0) -> void:
+	if unten == null or liegt:
+		return
+	var lang := Bewegungen.laenge(clip)
+	if dauer <= 0.0:
+		dauer = lang * (1.0 - ab)
+	var p := unten if teil.is_empty() else oben
+	var name_ := Bewegungen.clip(clip, teil)
+	if teil.is_empty():
+		_sperre = dauer
+		_oben_rest = 0.0
+		oben.stop(true)
+		_grund_an = name_
+	else:
+		_oben_teil = teil
+		_oben_clip = clip
+		_oben_rest = dauer
+		_grund_an = ""
+	p.speed_scale = 1.0
+	p.play(name_, UEBERGANG, lang * (1.0 - ab) / dauer)
+	p.seek(lang * ab, true)
+
+
+## Bis zum Treffermoment eines Clips ausholen, gestreckt auf die Ansage
+func hole_aus(clip: String, dauer: float, teil := "") -> void:
+	var anteil := treffermoment(clip)
+	spiele(clip, dauer / anteil, teil)
+
+
+## Nach dem Treffer den Rest in normalem Tempo
+func schlage_durch(clip: String, teil := "") -> void:
+	spiele(clip, 0.0, teil, treffermoment(clip))
+
+
+static func treffermoment(clip: String) -> float:
+	return Werte.zahl_oder("kampf", "treffermoment." + clip, 0.4)
+
+
+func loese() -> void:
+	_sperre = 0.0
+	_oben_rest = 0.0
+	_oben_teil = ""
+	_grund_an = ""
+
+
+## Umfallen. Weiter als 1,5 m purzelt die Figur, am Ende liegt sie auf dem Rücken oder der Seite.
+func falle(weite: float) -> void:
+	if unten == null or liegt:
+		return
+	loese()
+	oben.stop(true)
+	liegt = true
+	if schild:
+		schild.position.y = 0.7
+	unten.speed_scale = 1.0
+	if weite > 1.5:
+		unten.play(Bewegungen.clip("purzeln"), UEBERGANG, 1.4)
+		unten.queue(Bewegungen.clip("umfallen_1"))
+	else:
+		unten.play(Bewegungen.clip("umfallen_1"), UEBERGANG, 2.0)
+
+
+## Sofort hinlegen, für Figuren, die beim Laden schon am Boden sind
+func lege_hin() -> void:
+	falle(0.0)
+	unten.seek(Bewegungen.laenge("umfallen_1"), true)
+
+
+func stehe_auf() -> void:
+	liegt = false
+	if schild:
+		schild.position.y = 2.12
+	spiele("aufstehen_1", Werte.zahl("kampf", "ko.aufstehen"))
+
+
+## Legt ein Netz aus den Requisiten in eine Hand. Leerer Name räumt sie leer.
+func in_hand(netz: Node3D, seite := "Left") -> void:
+	if not _griff.has(seite):
+		var b := BoneAttachment3D.new()
+		b.bone_name = seite + "Hand"
+		skelett.add_child(b)
+		_griff[seite] = b
+	for k: Node in _griff[seite].get_children():
+		k.queue_free()
+	if netz:
+		_griff[seite].add_child(netz)
+		netz.position = Vector3(0.0, 0.13, 0.03)
+		netz.rotation_degrees = Vector3(90, 0, 0)
+		netz.translate_object_local(Vector3(0, -0.10, 0))
+
+
+func handort(seite := "Left") -> Vector3:
+	return (skelett.global_transform * skelett.get_bone_global_pose(skelett.find_bone(seite + "Hand"))).origin
+
+
+## In der Ich-Sicht ist der Kopf unsichtbar
+func ohne_kopf(ja: bool) -> void:
+	for n: String in ["Head", "Neck"]:
+		skelett.set_bone_pose_scale(skelett.find_bone(n), Vector3.ONE * (0.001 if ja else 1.0))

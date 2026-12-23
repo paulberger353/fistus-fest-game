@@ -1,0 +1,18 @@
+class_name Niederlage
+extends Zwischenszene
+## Texttafel nach einer Niederlage mit einer Ausrede.
+
+
+func _spiele() -> void:
+	kennung = "niederlage_%d" % Spiel.stand.zone
+	Ton.musik("")
+	Ton.spiele("container_aufprall")
+	schwarz(1.0)
+	var l := Flaechen.text(Texte.zufall("niederlage"), 56, "blase")
+	Flaechen.setze(l, Flaechen.Anker.MITTE, 260, 380, 1400, 300)
+	flaeche.add_child(l)
+
+
+func _schritt(_delta: float) -> void:
+	if zeit >= Werte.zahl("szenen", "dauer.niederlage"):
+		ende()

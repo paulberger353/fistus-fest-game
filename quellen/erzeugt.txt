@@ -6,6 +6,7 @@ bilder/titel_drinnen.png logo.py
 bilder/titel_hinten.png logo.py
 bilder/titel_oben.png logo.py
 bilder/titelbild.png logo.py
+modelle/bewegung_4.glb figuren.py
 modelle/chef.glb figuren.py
 modelle/fistus.glb figuren.py
 modelle/gast.glb figuren.py

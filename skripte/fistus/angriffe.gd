@@ -1,0 +1,357 @@
+class_name Angriffe
+extends Node
+## Alle Schläge, Würfe und das Packen. Zahlen aus kampf.cfg, Stärke aus Koerper.
+
+signal zugeschlagen(angriff: String)
+
+const CLIPS := {"leicht": "schlag_rechts", "schwer": "haken", "kopfnuss": "kopfnuss", "tritt": "tritt", "flasche": "hieb_links",
+	"splitter": "hieb_links", "dose": "hieb_links", "becher": "hieb_links", "messer": "stich", "schwingen": "schwinger", "gepackten_werfen": "schwinger"}
+
+var fistus: Fistus
+var gepackter: Kaempfer
+## Sekunden, die die Schlagtaste schon gehalten wird, unter 0 heißt nicht
+var gehalten := -1.0
+var schwuenge := 0
+var messer_zeit := 0.0
+
+var _links := false
+var _packzeit := 0.0
+var _holt_aus := false
+var _klinge: Node3D
+
+
+func _physics_process(delta: float) -> void:
+	if fistus == null:
+		return
+	if messer_zeit > 0.0:
+		messer_zeit -= delta
+		if messer_zeit <= 0.0:
+			fistus.figur.in_hand(null, "Right")
+	_halte_gepackten(delta)
+	if Spiel.szene != null or not fistus.kann_steuern():
+		gehalten = -1.0
+		_holt_aus = false
+		return
+	_schlagtaste(delta)
+	if not fistus.ist_frei():
+		return
+	if Input.is_action_just_pressed("treten"):
+		schlage("tritt")
+	elif Input.is_action_just_pressed("zustechen") and Spiel.stand.dauerhaft.messer:
+		schlage("messer")
+	elif Input.is_action_just_pressed("packen") and Spiel.kann("packen") and not fistus.in_pruefung:
+		if gepackter:
+			lass_los()
+		else:
+			packe()
+	elif Input.is_action_just_pressed("werfen"):
+		if gepackter:
+			_wirf_gepackten()
+		else:
+			fistus.haende.wirf()
+	elif Input.is_action_just_pressed("raserei") and Spiel.kann("raserei") and Spiel.koerper.wut >= 100.0:
+		fistus.beginne_raserei()
+
+
+func _schlagtaste(delta: float) -> void:
+	if Input.is_action_just_pressed("schlagen"):
+		gehalten = 0.0
+	if gehalten < 0.0:
+		return
+	if Input.is_action_pressed("schlagen"):
+		gehalten += delta
+		if gehalten > 0.12 and not _holt_aus and fistus.ist_frei() and gepackter == null:
+			_holt_aus = true
+			var clip: String = CLIPS[_schwerer()[0]]
+			var bis := Figur.treffermoment(clip) - Werte.zahl("kampf", "allgemein.vorlauf")
+			fistus.figur.spiele(clip, Bewegungen.laenge(clip) * 20.0, "oben", bis)
+		return
+	var schwer := gehalten >= Werte.zahl("kampf", "schwer.ausholen")
+	if not fistus.ist_frei():
+		# Taste während eines Schlags: kurz merken, dann folgt der nächste
+		if fistus.handlung.is_empty() or fistus.handlung.zeit < fistus.handlung.dauer * 0.5:
+			gehalten = -1.0
+			_holt_aus = false
+		return
+	gehalten = -1.0
+	_holt_aus = false
+	if gepackter:
+		schlage("schwingen")
+	elif schwer:
+		var a := _schwerer()
+		schlage(a[0], a[1])
+	else:
+		schlage(leichter())
+
+
+func brich_ausholen_ab() -> void:
+	gehalten = -1.0
+	if _holt_aus:
+		_holt_aus = false
+		fistus.figur.loese()
+
+
+## Angriff mit der Sache in der Hand, sonst mit der Faust
+func leichter() -> String:
+	var s := Spiel.hand
+	if s == null or not Spiel.kann("flasche") or not s.ist_getraenk():
+		return "leicht"
+	if s.klasse() == "flasche":
+		return "splitter" if s.schlaege > 0 else "flasche"
+	return s.klasse()
+
+
+## Schwerer Angriff und sein Schadensfaktor
+func _schwerer() -> Array:
+	var a := leichter()
+	if a != "leicht":
+		return [a, Werte.zahl("kampf", "allgemein.schwer_faktor")]
+	return ["kopfnuss" if Spiel.hand == null and Spiel.kann("kopfnuss") else "schwer", 1.0]
+
+
+func schlage(angriff: String, faktor := 1.0) -> void:
+	var clip: String = CLIPS[angriff]
+	if angriff == "leicht" and Spiel.hand == null:
+		_links = not _links
+		clip = "schlag_links" if _links else "schlag_rechts"
+	if angriff == "messer":
+		if messer_zeit <= 0.0:
+			fistus.figur.in_hand(Sache.hole_netz("messer"), "Right")
+			Ton.spiele("messer_ziehen", fistus.global_position)
+		messer_zeit = Werte.zahl("kampf", "messer.weg_nach")
+	var dauer := Werte.zahl("kampf", angriff + ".dauer") / Spiel.koerper.tempo()
+	_hilf(Werte.zahl("kampf", angriff + ".reichweite"))
+	fistus.figur.spiele(clip, dauer, "" if angriff == "tritt" else "oben")
+	fistus.beginne(angriff, dauer, Figur.treffermoment(clip), _triff.bind(angriff, faktor), 0.6)
+	Ton.stimme(fistus, "schlag")
+	zugeschlagen.emit(angriff)
+
+
+## Dreht Fistus bis zu 15° zum nächsten Ziel
+func _hilf(weite: float) -> void:
+	var grenze := Werte.zahl("kampf", "allgemein.hilfe")
+	var bester := grenze + 15.0
+	var dreh := 0.0
+	for k: Kaempfer in _figuren(weite + 0.7):
+		var weg := k.global_position - fistus.global_position
+		var winkel := rad_to_deg(fistus.vorn().signed_angle_to(Vector3(weg.x, 0, weg.z).normalized(), Vector3.UP))
+		if absf(winkel) < bester:
+			bester = absf(winkel)
+			dreh = clampf(winkel, -grenze, grenze)
+	if dreh != 0.0:
+		create_tween().tween_property(fistus, "rotation:y", fistus.rotation.y + deg_to_rad(dreh), 0.08)
+
+
+func _figuren(weite: float) -> Array:
+	return get_tree().get_nodes_in_group("figuren").filter(func(k: Kaempfer) -> bool:
+		return not k.liegt and k != gepackter and k.global_position.distance_to(fistus.global_position) <= weite)
+
+
+func baue_treffer(angriff: String, faktor := 1.0) -> Treffer:
+	var t := Treffer.neu(fistus, angriff, Werte.zahl("kampf", angriff + ".schaden") * Spiel.koerper.staerke() * faktor)
+	t.taumeln = Werte.zahl("kampf", angriff + ".taumeln")
+	t.rueckstoss = Werte.zahl("kampf", angriff + ".rueckstoss")
+	t.betaeubt = Werte.zahl("kampf", angriff + ".betaeubt")
+	t.blut = int(Werte.zahl("kampf", angriff + ".blut"))
+	t.schwer = angriff in ["schwer", "kopfnuss", "tritt", "flasche", "schwingen", "gepackten_werfen"]
+	t.toetet = angriff in ["messer", "splitter"]
+	return t
+
+
+## Name in den Freischaltungen, zu dem ein Angriff gehört
+static func gehoert_zu(angriff: String) -> String:
+	match angriff:
+		"flasche", "splitter", "dose", "becher": return "flasche"
+		"schwingen", "gepackten_werfen": return "packen"
+	return angriff
+
+
+func _triff(angriff: String, faktor: float) -> void:
+	var weite := Werte.zahl("kampf", angriff + ".reichweite")
+	var ziele := suche(weite, 180.0 if angriff == "schwingen" else 0.0)
+	var hoechstens := 99 if angriff == "schwingen" else (2 if angriff == "schwer" else 1)
+	var getroffen := 0
+	for z: Node3D in ziele:
+		if getroffen >= hoechstens:
+			break
+		if treffe(z, angriff, faktor):
+			getroffen += 1
+	if angriff == "schwingen":
+		schwuenge += 1
+		if gepackter and schwuenge >= int(Werte.zahl("kampf", "schwingen.schwuenge")):
+			var k := gepackter
+			lass_los()
+			var t := baue_treffer("schwingen")
+			t.schaden = 999.0
+			k.nimm_treffer(t.ziele(k))
+	elif getroffen > 0:
+		fistus.haende.hat_getroffen(angriff)
+
+
+## Ein Ziel treffen, samt Wut, Wucht und Zuschlag für den ersten Treffer
+func treffe(z: Node3D, angriff: String, faktor := 1.0) -> bool:
+	var t := baue_treffer(angriff, faktor).ziele(z)
+	if z is Kaempfer:
+		var getroffen := treffe_mit(z, t)
+		if getroffen and angriff == "becher" and Spiel.hand and Spiel.hand.voll():
+			z.blind_zeit = Werte.zahl("kampf", "becher.blind")
+		return getroffen
+	return z.nimm_treffer(t)
+
+
+## Fertigen Treffer bei einer Figur landen, auch aus der Ferne
+func treffe_mit(z: Kaempfer, t: Treffer) -> bool:
+	var gruppe := gehoert_zu(t.angriff)
+	var neu := Spiel.frisch.has(gruppe)
+	if neu:
+		t.schaden *= Werte.zahl("kampf", "allgemein.erster_faktor")
+		t.rueckstoss = Werte.zahl("kampf", "allgemein.erster_flug")
+	if not z.nimm_treffer(t):
+		return false
+	if neu:
+		Spiel.frisch.erase(gruppe)
+	Spiel.koerper.erhoehe_wut(Werte.zahl("fistus", "wut.treffer"))
+	_wucht(t, z)
+	return true
+
+
+func _wucht(t: Treffer, z: Kaempfer) -> void:
+	var art := "leicht"
+	if z.liegt:
+		art = "ko"
+	elif t.toetet:
+		art = "klinge"
+	elif t.schwer:
+		art = "schwer"
+	Ereignisse.wucht.emit(Werte.zahl("kampf", "wucht.stopp_" + art), Werte.zahl("kampf", "wucht.wackeln_" + art))
+	Blut.spritze(z, t)
+	var klang := "schlag_schwer" if t.schwer else "schlag_leicht"
+	match t.angriff:
+		"kopfnuss": klang = "kopfnuss"
+		"tritt": klang = "tritt"
+		"flasche": klang = "glas_splittert"
+		"splitter", "messer": klang = "stich"
+	Ton.spiele(klang, z.global_position)
+
+
+## Alle Treffbaren im Weg des Schlags, nächste zuerst. Mit Winkel statt gerader Linie für Schwung.
+func suche(weite: float, winkel := 0.0) -> Array:
+	var gefunden := []
+	var raum := fistus.get_world_3d().direct_space_state
+	var frage := PhysicsShapeQueryParameters3D.new()
+	var r := Werte.zahl("kampf", "allgemein.radius")
+	frage.collision_mask = Kaempfer.EBENE_FIGUREN | Kaempfer.EBENE_WELT
+	frage.exclude = [fistus.get_rid()]
+	if winkel > 0.0:
+		var kugel := SphereShape3D.new()
+		kugel.radius = weite
+		frage.shape = kugel
+		frage.transform = Transform3D(Basis(), fistus.mitte())
+	else:
+		var richtung := fistus.blick()
+		if Spiel.koerper.hat("schnaps"):
+			var ab := Werte.zahl("substanzen", "wirkung_schnaps.abweichung")
+			richtung = richtung.rotated(Vector3.UP, deg_to_rad(Spiel.zufall.randf_range(-ab, ab)))
+		richtung.y = clampf(richtung.y, -0.6, 0.35)
+		richtung = richtung.normalized()
+		var kapsel := CapsuleShape3D.new()
+		kapsel.radius = r
+		kapsel.height = weite + 2.0 * r
+		frage.shape = kapsel
+		var quer := richtung.cross(Vector3.UP).normalized()
+		frage.transform = Transform3D(Basis(quer, richtung, quer.cross(richtung)), fistus.global_position + Vector3.UP * 1.35 + richtung * weite / 2.0)
+	for treffer in raum.intersect_shape(frage, 32):
+		var z: Node = treffer.collider
+		while z and not z.has_method("nimm_treffer"):
+			z = z.get_parent()
+		if z == null or z in gefunden or z == fistus or z == gepackter or (z is Kaempfer and z.liegt):
+			continue
+		if winkel > 0.0:
+			var weg: Vector3 = z.global_position - fistus.global_position
+			if rad_to_deg(fistus.vorn().angle_to(Vector3(weg.x, 0, weg.z))) > winkel / 2.0:
+				continue
+		if z is Kaempfer and _verdeckt(raum, z):
+			continue
+		gefunden.append(z)
+	var ort := fistus.global_position
+	# Figuren zuerst, sonst fängt der Stehtisch neben dem Gast den Schlag
+	gefunden.sort_custom(func(a: Node3D, b: Node3D) -> bool:
+		if (a is Kaempfer) != (b is Kaempfer):
+			return a is Kaempfer
+		return a.global_position.distance_squared_to(ort) < b.global_position.distance_squared_to(ort))
+	return gefunden
+
+
+func _verdeckt(raum: PhysicsDirectSpaceState3D, z: Kaempfer) -> bool:
+	return not raum.intersect_ray(PhysicsRayQueryParameters3D.create(fistus.mitte(), z.mitte(), Kaempfer.EBENE_WELT)).is_empty()
+
+
+## Schläge in der Raserei, ringsum
+func wirble() -> void:
+	for z: Node3D in suche(Werte.zahl("kampf", "raserei.reichweite"), 360.0):
+		treffe(z, "raserei")
+
+
+# --- Packen ---------------------------------------------------------------
+
+func packe() -> void:
+	var bester: Kaempfer = null
+	var weite := Werte.zahl("kampf", "packen.reichweite")
+	for k: Kaempfer in _figuren(weite):
+		if k.nicht_packbar or k.unverwundbar or k.fliegt:
+			continue
+		var weg := k.global_position - fistus.global_position
+		if rad_to_deg(fistus.vorn().angle_to(Vector3(weg.x, 0, weg.z))) > 45.0:
+			continue
+		if bester == null or weg.length() < bester.global_position.distance_to(fistus.global_position):
+			bester = k
+	if bester == null:
+		return
+	fistus.haende.lege_ab()
+	gepackter = bester
+	schwuenge = 0
+	_packzeit = Werte.zahl("kampf", "packen.haelt")
+	bester.werde_gepackt()
+	Ton.spiele("nehmen", fistus.global_position)
+
+
+func _halte_gepackten(delta: float) -> void:
+	if gepackter == null:
+		return
+	if not is_instance_valid(gepackter) or gepackter.liegt:
+		gepackter = null
+		return
+	_packzeit -= delta
+	var ort := fistus.global_position + fistus.vorn() * 0.85 + Vector3.UP * 0.25
+	if fistus.handlung.get("name", "") == "schwingen":
+		var w: float = lerpf(1.6, -1.6, fistus.handlung.zeit / fistus.handlung.dauer)
+		ort = fistus.global_position + fistus.vorn().rotated(Vector3.UP, w) * 1.3 + Vector3.UP * 0.3
+	gepackter.global_position = ort
+	gepackter.rotation.y = fistus.rotation.y
+	if _packzeit <= 0.0 and fistus.handlung.is_empty():
+		lass_los()
+
+
+func lass_los() -> void:
+	if gepackter and is_instance_valid(gepackter):
+		var ort := fistus.global_position + fistus.vorn() * 0.9
+		if fistus.test_move(fistus.global_transform, fistus.vorn() * 0.7):
+			ort = fistus.global_position
+		gepackter.werde_losgelassen(ort)
+	gepackter = null
+
+
+func _wirf_gepackten() -> void:
+	var dauer := Werte.zahl("kampf", "gepackten_werfen.dauer") / Spiel.koerper.tempo()
+	fistus.figur.spiele("schwinger", dauer, "oben")
+	fistus.beginne("gepackten_werfen", dauer, Figur.treffermoment("schwinger"), func() -> void:
+		if gepackter == null:
+			return
+		var k := gepackter
+		lass_los()
+		var t := baue_treffer("gepackten_werfen")
+		t.richtung = fistus.vorn()
+		if Spiel.frisch.has("packen"):
+			t.schaden *= Werte.zahl("kampf", "allgemein.erster_faktor")
+			Spiel.frisch.erase("packen")
+		k.werde_geworfen(t, Werte.zahl("kampf", "gepackten_werfen.reichweite")), 0.6)

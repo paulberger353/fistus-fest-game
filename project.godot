@@ -8,6 +8,15 @@ run/main_scene="res://szenen/probe.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/show_image=false
 
+[autoload]
+
+Werte="*res://skripte/kern/werte.gd"
+Texte="*res://skripte/kern/texte.gd"
+Ereignisse="*res://skripte/kern/ereignisse.gd"
+Ton="*res://skripte/kern/ton.gd"
+Einstellungen="*res://skripte/kern/einstellungen.gd"
+Spiel="*res://skripte/kern/spiel.gd"
+
 [display]
 
 window/size/viewport_width=1920
@@ -15,6 +24,11 @@ window/size/viewport_height=1080
 window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[navigation]
+
+3d/default_cell_size=0.1
+3d/default_cell_height=0.1
 
 [physics]
 

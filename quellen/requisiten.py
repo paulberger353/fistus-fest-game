@@ -134,5 +134,105 @@ b.objekt('lampe')
 b = dreh([(0, .19), (.05, .205), (.10, .19), (.27, .195), (.29, .205), (.33, .205), (.35, .195), (.52, .19), (.57, .205), (.60, .19)], '#8c93a3', 14)
 b.objekt('fass')
 
+# Einfache Körper als Platzhalter bis zur endgültigen Grafik
+flasche('flasche_radler', '#8a6a1c', '#c9a63a')
+flasche('flasche_alkoholfrei', '#2a4f8a', '#3a6a9a')
+flasche('gin', '#3a8a9c', '#bfe6ea', .27, .046)
+b = dreh([(.004, .044), (.09, .044)], '#8a9a3a', 10)
+dreh([(0, .048), (.12, .048), (.135, .038), (.15, .038)], '#cfe0c0', 10, 'Glas', b)
+b.objekt('einmachglas')
+
+for name, glas, h, r in (('flasche_gruen', '#1f6b2c', .30, .042), ('flasche_braun', '#6b3510', .30, .042), ('flasche_radler', '#8a6a1c', .30, .042), ('flasche_alkoholfrei', '#2a4f8a', .30, .042),
+                         ('schnaps', '#e0c89a', .31, .050), ('gin', '#3a8a9c', .27, .046), ('einmachglas', '#cfe0c0', .15, .048)):
+    # ohne Boden: untere Kante gezackt. Zacken: nur noch der Hals mit einem Kranz aus Spitzen
+    b = dreh([(h * .20, r), (h * .56, r), (h * .70, r * .42), (h * .93, r * .36), (h, r * .46)], glas, 10, 'Glas', unten=False)
+    for i in range(8):
+        w = i * math.tau / 8
+        b.zacke((math.cos(w) * r * .92, math.sin(w) * r * .92, h * .21), (0, 0, -1), r * .34, h * (.10 if i % 2 else .16), glas, n=3, mat='Glas')
+    b.objekt(name + '_ohne_boden')
+    b = dreh([(h * .66, r * .60), (h * .72, r * .42), (h * .93, r * .36), (h, r * .46)], glas, 10, 'Glas', unten=False)
+    for i in range(6):
+        w = i * math.tau / 6
+        b.zacke((math.cos(w) * r * .52, math.sin(w) * r * .52, h * .67), (math.cos(w) * .3, math.sin(w) * .3, -1), r * .30, h * (.12 if i % 2 else .22), glas, n=3, mat='Glas')
+    b.objekt(name + '_zacken')
+
+b = dreh([(0, .034), (.006, .034), (.01, .006), (.07, .006), (.09, .036), (.15, .032)], '#dff0e8', 10, 'Glas', oben=False)
+dreh([(.092, .034), (.13, .030)], '#e8d87a', 10, b=b)
+b.kasten((.012, 0, .145), (.03, .02, .02), '#3f9a4a')
+b.objekt('hugo')
+
+b = dreh([(0, .004), (.075, .008), (.085, .005)], '#efe8d8', 6)
+b.kasten((0, 0, .088), (.008, .008, .008), '#ff6a1c', mat='Leuchten')
+b.objekt('joint')
+b = Bau()
+b.kasten((0, 0, .03), (.05, .012, .06), '#dfe8f0', spitz=(.8, .3), mat='Glas')
+b.kasten((0, 0, .015), (.04, .010, .026), '#f7f6f2')
+b.objekt('tuetchen')
+b = dreh([(0, .010), (.04, .008)], '#e8d9bd', 7)
+dreh([(.035, .030), (.045, .032), (.070, .018), (.080, .004)], '#7a3d1e', 8, b=b)
+b.objekt('pilz')
+b = Bau()
+b.kugel((0, 0, .008), .014, '#d77fc4', None, 8, 5, skal=(1, 1, .55))
+b.objekt('pille')
+
+b = Bau()
+b.loft([((0, 0, 0), .11, .13, None), ((0, 0, .02), .10, .12, None)], '#d9a441', n=3)
+for x, y in ((.02, .03), (-.03, -.02), (.0, -.05)):
+    b.kasten((x, y, .024), (.03, .03, .01), '#b3261e')
+b.objekt('pizza')
+b = Bau()
+b.kasten((0, 0, .05), (.15, .07, .10), '#d8b078', spitz=(1, .7), ch=.2)
+b.kasten((0, 0, .105), (.13, .04, .03), '#7a4a24')
+b.kasten((.02, .01, .118), (.07, .03, .02), '#6cb04a')
+b.objekt('doener')
+b = Bau()
+b.kasten((0, 0, .02), (.15, .09, .04), '#f2efe8', spitz=(1.15, 1.2))
+for i in range(10):
+    b.kasten((-.06 + i * .013, (i % 3 - 1) * .02, .05), (.011, .07, .011), '#e8c04a', rot=Matrix.Rotation(i * .7, 3, 'Z'))
+b.objekt('pommes')
+b = Bau()
+b.kasten((0, 0, .02), (.18, .035, .035), '#8a4a24', ch=.3)
+b.kasten((.02, 0, .038), (.05, .03, .003), '#3a2a22')
+b.objekt('bratwurst')
+b = dreh([(0, .045), (.23, .060)], '#8a5a3a', 12)
+dreh([(.23, .062), (.26, .058)], '#f2d24a', 12, b=b)
+b.kasten((.01, 0, .27), (.008, .008, .09), '#ff5fa0')
+b.objekt('shake')
+
+b = Bau()
+b.kasten((0, 0, .02), (.40, .30, .04), '#b3201c')
+for v in (1, -1):
+    b.kasten((0, v * .14, .14), (.40, .02, .24), '#c42a22')
+    b.kasten((v * .19, 0, .14), (.02, .30, .24), '#c42a22')
+for i in range(20):
+    dreh([(.05, .026), (.22, .026), (.27, .012), (.30, .012)], '#1f6b2c' if i % 3 else '#6b3510', 6, b=b, m=(-.145 + (i % 5) * .072, -.10 + (i // 5) * .067, 0))
+b.objekt('bierkasten')
+
+b = Bau()
+b.kasten((0, 0, .06), (.024, .030, .12), '#d9b07a')
+b.kasten((0, 0, .21), (.003, .045, .19), '#e8eef4', spitz=(1, .15), mat='Spiegel')
+b.objekt('messer')
+b = dreh([(0, .15), (.02, .15), (.03, .014), (1.40, .012), (1.41, .022), (1.56, .034), (1.60, .020)], '#4a4d58', 8)
+b.objekt('mikrofonstaender')
+b = dreh([(0, .15), (.004, .15)], '#1a1a20', 16)
+dreh([(.004, .05), (.006, .05)], '#ff3fae', 12, b=b)
+b.objekt('schallplatte')
+b = dreh([(0, .010), (.02, .034), (.055, .042), (.085, .022)], '#ffe27a', 10, 'Leuchten')
+dreh([(.085, .022), (.12, .020)], '#9aa0a8', 10, b=b)
+b.objekt('gluehbirne')
+
+b = dreh([(0, .18), (.03, .18), (.031, .10), (.19, .10), (.191, .18), (.22, .18)], '#d98a1c', 12)
+b.objekt('kabeltrommel')
+b = dreh([(0, .020), (.12, .020), (.13, .024), (.55, .022)], '#17171c', 8)
+b.objekt('schlagstock')
+b = dreh([(0, .035), (.30, .030)], '#f2f0e0', 8)
+dreh([(.30, .030), (.70, .050)], '#a8c86a', 8, b=b)
+dreh([(.70, .050), (1.40, .080)], '#3f8a3a', 5, b=b)
+b.objekt('lauch')
+b = Bau()
+b.kasten((0, 0, .08), (.08, .010, .16), '#17171c')
+b.kasten((0, -.006, .08), (.07, .002, .14), '#7ad0ff', mat='Leuchten')
+b.objekt('handy')
+
 exportieren(ZIEL)
 print('REQUISITEN', len(bpy.data.objects))

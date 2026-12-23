@@ -5,8 +5,10 @@ uniform float saum = 0.35;
 uniform float kante = 0.45;
 uniform vec3 links : source_color = vec3(1.0, 0.31, 0.75);
 uniform vec3 rechts : source_color = vec3(1.0, 0.72, 0.42);
+// Umfärben von Platzhalterfiguren
+instance uniform vec4 toenung : source_color = vec4(1.0);
 void fragment() {
-	ALBEDO = COLOR.rgb;
+	ALBEDO = COLOR.rgb * toenung.rgb;
 	ROUGHNESS = 0.72;
 	SPECULAR = 0.35;
 	RIM = saum;

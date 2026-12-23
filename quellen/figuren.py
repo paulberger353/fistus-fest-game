@@ -7,6 +7,7 @@ from bau import *
 
 ZIEL = sys.argv[sys.argv.index('--') + 1]
 BPS = 30
+NUR_BEWEGUNG = '--bewegung' in sys.argv  # nur modelle/bewegung_4.glb neu schreiben
 
 
 def rot(*teile):
@@ -243,6 +244,37 @@ def animationen():
     return a
 
 
+# Deckung in der Ich-Sicht: Fäuste vor den Schultern, unten links und rechts im Bild
+FAEUSTE = dict(LeftUpperArm=rot('y', 20, 'z', -16), LeftLowerArm=rot('z', -106, 'y', -8), RightUpperArm=rot('y', -42, 'z', 17), RightLowerArm=rot('z', 107, 'y', -25))
+
+
+def eigene():
+    """Selbst gebaute Clips für alle Figuren (Pflichtenheft, Kapitel 23), Name -> (Schleife, Posen)."""
+    a = {}
+    wippe = dict(FAEUSTE, LeftUpperArm=rot('y', 22, 'z', -18), RightUpperArm=rot('y', -44, 'z', 19), Chest=rot('x', -2))
+    a['faeuste_hoch'] = (True, [(0, FAEUSTE), (30, wippe), (60, FAEUSTE)])
+    mund = dict(FAEUSTE, LeftUpperArm=rot('y', -26, 'z', -29), LeftLowerArm=rot('z', -134, 'y', 49))
+    kipp = dict(mund, Head=rot('x', -20), Neck=rot('x', -4), LeftHand=rot('x', -25))
+    a['trinken'] = (False, [(0, FAEUSTE), (10, mund), (14, kipp), (36, kipp), (48, FAEUSTE)])
+    a['kopfnuss'] = (False, [(0, FAEUSTE), (10, dict(FAEUSTE, Spine=rot('x', -8), Chest=rot('x', -8), Head=rot('x', -30))), (12, dict(FAEUSTE, Spine=rot('x', -8), Chest=rot('x', -8), Head=rot('x', -30))),
+                             (14, dict(FAEUSTE, Spine=rot('x', 20), Chest=rot('x', 16), Head=rot('x', 28))), (17, dict(FAEUSTE, Spine=rot('x', 20), Chest=rot('x', 16), Head=rot('x', 24))), (26, FAEUSTE)])
+    links = dict(FAEUSTE, Spine=rot('z', -18, 'x', 8), Chest=rot('z', -18), LeftUpperArm=rot('y', 4, 'z', -72), LeftLowerArm=rot('z', -20), RightUpperArm=rot('y', -20, 'z', -30), RightLowerArm=rot('z', 60), Head=rot('z', 24))
+    rechts = dict(FAEUSTE, Spine=rot('z', 18, 'x', 8), Chest=rot('z', 18), RightUpperArm=rot('y', -4, 'z', 72), RightLowerArm=rot('z', 20), LeftUpperArm=rot('y', 20, 'z', 30), LeftLowerArm=rot('z', -60), Head=rot('z', -24))
+    beide = dict(FAEUSTE, Spine=rot('x', 22), Chest=rot('x', 10), LeftUpperArm=rot('y', 8, 'z', -66), RightUpperArm=rot('y', -8, 'z', 66), LeftLowerArm=rot('z', -30), RightLowerArm=rot('z', 30), Head=rot('x', -12))
+    a['raserei'] = (True, [(0, FAEUSTE), (5, rechts), (10, links), (15, links), (20, rechts), (25, beide), (30, FAEUSTE)])
+    return a
+
+
+def bibliothek(datei):
+    """Schreibt die eigenen Clips auf das Skelett von Fistus, ohne Netz."""
+    leeren()
+    sk = skelett('fistus_skelett', 1)
+    clips = {n + ('_loop' if schleife else ''): (schleife, k) for n, (schleife, k) in eigene().items()}
+    animieren(sk, clips, clips)
+    exportieren(os.path.join(ZIEL, datei), True)
+    print('BEWEGUNG', len(clips))
+
+
 def pose(ob, p):
     for pb in ob.pose.bones:
         pb.rotation_mode = 'QUATERNION'
@@ -254,9 +286,9 @@ def pose(ob, p):
         pb.location = M.inverted() @ Vector(p.get('_hips', (0, 0, 0))) if pb.name == 'Hips' else (0, 0, 0)
 
 
-def animieren(ob, auswahl):
+def animieren(ob, auswahl, clips=None):
     ob.animation_data_create()
-    for name, (schleife, keys) in animationen().items():
+    for name, (schleife, keys) in (clips or animationen()).items():
         if name not in auswahl:
             continue
         akt = bpy.data.actions.new(name)
@@ -333,6 +365,9 @@ MENGE2 = dict(MENGE, frisur='lang', haar='#5a2230', kurze_hose=True, hose='#2630
 
 if __name__ == '__main__':
     os.makedirs(ZIEL, exist_ok=True)
+    bibliothek('bewegung_4.glb')
+    if NUR_BEWEGUNG:
+        sys.exit()
     figur('fistus', FISTUS, ('ruhe', 'schlag', 'titelpose'))
     figur('gast', GAST, ('ruhe', 'umfallen'))
     figur('chef', CHEF, ('drohen',))

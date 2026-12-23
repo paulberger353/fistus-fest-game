@@ -1,0 +1,110 @@
+class_name Zwischenszene
+extends Node
+## Eine Szene mit schwarzen Balken. Das Spiel steht so lange, Fistus ist unverwundbar.
+## Unterklassen schreiben ihren Ablauf in _spiele und ihr Ergebnis in _ergebnis,
+## das Ergebnis tritt auch beim Überspringen ein.
+
+signal fertig
+
+const HALTEN := 0.6
+
+var kennung := ""
+var zeit := 0.0
+var beendet := false
+var balken := true
+## Hier kommen Texte und Bilder der Szene hinein
+var flaeche: Control
+
+var _taste_frei := false
+var _gehalten := 0.0
+var _schwarz: ColorRect
+var _hinweis: Label
+
+
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+## Hängt die Szene ein, spielt sie und wartet bis zum Ende.
+func starte(eltern: Node) -> void:
+	eltern.add_child(self)
+	Spiel.szene_beginnt(self)
+	if Spiel.fistus and Spiel.fistus.raserei_zeit > 0.0:
+		Spiel.fistus.raserei_zeit = 0.0
+		Spiel.fistus.figur.halte_oben("faeuste_hoch")
+	_baue_flaeche()
+	_spiele()
+	if darf_ueberspringen():
+		_hinweis = Flaechen.text(Texte.text("szene.ueberspringen"), 26, "blase")
+		Flaechen.setze(_hinweis, Flaechen.Anker.UNTEN_RECHTS, 1440, 1000, 440, 50)
+		flaeche.add_child(_hinweis)
+	if not beendet:
+		await fertig
+	queue_free()
+
+
+func _baue_flaeche() -> void:
+	var c := CanvasLayer.new()
+	c.layer = 8
+	add_child(c)
+	flaeche = Control.new()
+	flaeche.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flaeche.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(flaeche)
+	_schwarz = ColorRect.new()
+	_schwarz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_schwarz.color = Color(0, 0, 0, 0)
+	flaeche.add_child(_schwarz)
+	if balken:
+		for oben: bool in [true, false]:
+			var r := ColorRect.new()
+			r.color = Color.BLACK
+			r.anchor_right = 1.0
+			r.anchor_top = 0.0 if oben else 0.88
+			r.anchor_bottom = 0.12 if oben else 1.0
+			flaeche.add_child(r)
+
+
+## 0 zeigt das Spiel, 1 ist ganz schwarz
+func schwarz(wert: float) -> void:
+	_schwarz.color.a = wert
+
+
+func darf_ueberspringen() -> bool:
+	return Spiel.gesehen(kennung)
+
+
+func _process(delta: float) -> void:
+	if beendet:
+		return
+	zeit += delta
+	if not Input.is_action_pressed("ausweichen"):
+		_taste_frei = true
+		_gehalten = 0.0
+	elif _taste_frei and darf_ueberspringen():
+		_gehalten += delta
+		if _gehalten >= HALTEN:
+			ende()
+			return
+	_schritt(delta)
+
+
+func ende() -> void:
+	if beendet:
+		return
+	beendet = true
+	_ergebnis()
+	Spiel.szene_endet(self)
+	fertig.emit()
+
+
+func _spiele() -> void:
+	pass
+
+
+func _schritt(_delta: float) -> void:
+	pass
+
+
+func _ergebnis() -> void:
+	pass

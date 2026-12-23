@@ -1,0 +1,178 @@
+extends Node
+## Alle Einstellungen aus dem Menü. Änderungen gelten sofort, gespeichert wird beim Verlassen.
+
+signal geaendert
+
+const STANDARD := {"musik": 0.8, "geraeusche": 0.8, "maus": 1.0, "rennen_umschalten": false, "grafikstufe": "mittel",
+	"aufloesung": "", "vollbild": true}
+const AUFLOESUNGEN: Array[Vector2i] = [Vector2i(3840, 2160), Vector2i(2560, 1440), Vector2i(1920, 1080), Vector2i(1600, 900), Vector2i(1280, 720)]
+
+var werte := STANDARD.duplicate()
+var tasten := Belegung.STANDARD.duplicate()
+var datei := "user://einstellungen.cfg"
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if Aufruf.testlauf():
+		datei = "user://test/einstellungen.cfg"
+	lade()
+	wende_an()
+
+
+func lade() -> void:
+	werte = STANDARD.duplicate()
+	tasten = Belegung.STANDARD.duplicate()
+	if not FileAccess.file_exists(datei):
+		return
+	var c := ConfigFile.new()
+	if c.load(datei) != OK or not c.has_section("einstellungen"):
+		DirAccess.rename_absolute(datei, datei.get_basename() + ".alt")
+		return
+	var heil := true
+	for n: String in STANDARD:
+		var w: Variant = c.get_value("einstellungen", n, STANDARD[n])
+		if gueltig(n, w):
+			werte[n] = w
+		else:
+			heil = false
+	var gelesen := {}
+	if c.has_section("tasten"):
+		for a in c.get_section_keys("tasten"):
+			gelesen[a] = c.get_value("tasten", a)
+	tasten = Belegung.repariere(gelesen)
+	if not heil:
+		DirAccess.copy_absolute(datei, datei.get_basename() + ".alt")
+
+
+static func gueltig(name_: String, w: Variant) -> bool:
+	if typeof(w) != typeof(STANDARD[name_]):
+		return false
+	match name_:
+		"musik", "geraeusche":
+			return w >= 0.0 and w <= 1.0
+		"maus":
+			return w >= 0.2 and w <= 3.0
+		"grafikstufe":
+			return w in ["niedrig", "mittel", "hoch"]
+		"aufloesung":
+			return w == "" or lies_aufloesung(w) in AUFLOESUNGEN or lies_aufloesung(w).y > 0
+	return true
+
+
+func speichere() -> void:
+	var c := ConfigFile.new()
+	for n: String in werte:
+		c.set_value("einstellungen", n, werte[n])
+	for a: String in tasten:
+		c.set_value("tasten", a, tasten[a])
+	Speicher.schreibe(datei, c.encode_to_text())
+
+
+func setze(name_: String, wert: Variant) -> void:
+	if gueltig(name_, wert):
+		werte[name_] = wert
+		wende_an()
+
+
+## Siehe Belegung.setze
+func setze_taste(aktion: String, code: int) -> String:
+	var ergebnis := Belegung.setze(tasten, aktion, code)
+	_wende_tasten_an()
+	return ergebnis
+
+
+func standard_tasten() -> void:
+	tasten = Belegung.STANDARD.duplicate()
+	_wende_tasten_an()
+
+
+func wende_an() -> void:
+	_wende_tasten_an()
+	Ton.setze_regler(werte.musik, werte.geraeusche)
+	if DisplayServer.get_name() != "headless" and not Aufruf.nimmt_auf() and not Aufruf.testlauf():
+		_wende_bild_an()
+	geaendert.emit()
+
+
+func _wende_tasten_an() -> void:
+	for a: String in tasten:
+		if InputMap.has_action(a):
+			InputMap.action_erase_events(a)
+		else:
+			InputMap.add_action(a, 0.5)
+		InputMap.action_add_event(a, Belegung.als_ereignis(tasten[a]))
+	if not InputMap.has_action("pause"):
+		InputMap.add_action("pause")
+		InputMap.action_add_event("pause", Belegung.als_ereignis(KEY_ESCAPE))
+
+
+func _wende_bild_an() -> void:
+	var fenster := get_window()
+	var soll := Window.MODE_FULLSCREEN if werte.vollbild else Window.MODE_WINDOWED
+	if fenster.mode != soll:
+		fenster.mode = soll
+	if not werte.vollbild:
+		fenster.size = aufloesung()
+		fenster.move_to_center()
+
+
+func monitor() -> Vector2i:
+	return DisplayServer.screen_get_size(get_window().current_screen) if DisplayServer.get_name() != "headless" else Vector2i(1920, 1080)
+
+
+## Gewählte Auflösung, nie größer als der Monitor
+func aufloesung() -> Vector2i:
+	return begrenze(lies_aufloesung(werte.aufloesung), monitor())
+
+
+## Faktor für das 3D-Bild ohne den Wert der Grafikstufe
+func bildfaktor() -> float:
+	return skalierung(aufloesung().y, monitor().y, 1.0) if werte.vollbild else 1.0
+
+
+static func lies_aufloesung(text: String) -> Vector2i:
+	var t := text.split("x")
+	return Vector2i(t[0].to_int(), t[1].to_int()) if t.size() == 2 else Vector2i.ZERO
+
+
+static func begrenze(wahl: Vector2i, monitor_: Vector2i) -> Vector2i:
+	return monitor_ if wahl.x <= 0 or wahl.y <= 0 or wahl.x > monitor_.x or wahl.y > monitor_.y else wahl
+
+
+static func auswahl(monitor_: Vector2i) -> Array[Vector2i]:
+	var liste: Array[Vector2i] = [monitor_]
+	for a in AUFLOESUNGEN:
+		if a.x <= monitor_.x and a.y <= monitor_.y and a != monitor_:
+			liste.append(a)
+	return liste
+
+
+static func skalierung(hoehe: int, monitorhoehe: int, stufe: float) -> float:
+	return clampf(float(hoehe) / float(monitorhoehe) * stufe, 0.25, 1.0)
+
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F11 and not Aufruf.nimmt_auf():
+		setze("vollbild", not werte.vollbild)
+		speichere()
+
+
+## Name der eingestellten Taste, wie er in Texten steht
+func taste_text(aktion: String) -> String:
+	if aktion == "pause":
+		return "Esc"
+	return code_text(tasten.get(aktion, 0))
+
+
+func code_text(code: int) -> String:
+	if code < 0:
+		return Texte.tastenname("Maus %d" % -code)
+	var taste := code as Key
+	if DisplayServer.get_name() != "headless":
+		var beschriftung := DisplayServer.keyboard_get_label_from_physical(taste)
+		if beschriftung != KEY_NONE:
+			taste = beschriftung
+	elif taste == KEY_Y:
+		taste = KEY_Z
+	return Texte.tastenname(OS.get_keycode_string(taste))

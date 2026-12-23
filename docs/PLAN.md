@@ -3,7 +3,7 @@
 | Nr. | Ergebnis | Anforderungen (L-…) | Status |
 |---|---|---|---|
 | 0 | Grundgerüst mit Probeszene, Tests und Windows-Build, Version 0.0.1 | – | fertig |
-| 1 | Alle vier Zonen von Anfang bis Ende spielbar, Platzhalter-Grafik | ALLG 1, 4 · START 2, 3 · ZONE 1–6, 8–11 · GEGN 4 · KLAU 1–6 · WERT 1–7 · KAMPF 1, 2, 4–9, 12–14 · SUBST 1 · DARST 4 · MENU 5, 7 · TECH 6 | in Arbeit, Teil 1 läuft |
+| 1 | Alle vier Zonen von Anfang bis Ende spielbar, Platzhalter-Grafik | ALLG 1, 4 · START 2, 3 · ZONE 1–6, 8–11 · GEGN 4 · KLAU 1–6 · WERT 1–7 · KAMPF 1, 2, 4–9, 12–14 · SUBST 1 · DARST 4 · MENU 5, 7 · TECH 6 | in Arbeit, Teile 1 und 3 fertig |
 | 2 | Grafikprobe: Fistus, ein Gast, ein Stück Club neben den Vorlagen. **Danach Freigabe der Grafik** | GRAFIK 1–3 | offen |
 | 3 | Klauen, Gäste, Schandtaten und Punkte vollständig | STORY 4 · CLUB 9 · GAST 1, 7, 8 · GEGN 1, 5 · KLAU 7 · ASO 1, 2, 4, 5, 7–10, 13 · PUNKT 3 · KAMPF 10, 11 · HUMOR 2, 5, 6 | offen |
 | 4 | Rausch, Wahnsinn, Krawatte, Lallen | KRAW 1–4 · ASO 3 · SUBST 2–9 · WAHN 1–7 · BLACK 5, 6 · KAMPF 3 · DARST 2 | offen |
@@ -28,9 +28,9 @@ Meilenstein 1. Schon da sind dafür Schriften, Logo mit Zonentiteln, 52 Bewegung
 
 Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft (A = Anhang im Lastenheft). Der genaue Umfang jedes Teils steht in Kapitel 25. Fertige Teile bekommen ein Häkchen, der laufende einen Satz zum Rest.
 
-- [ ] 1. Schnittstellen: Autoloads, Signale mit Parametern, Kürzel aller Schandtaten, Basisklassen für Gegner, Bosse, Gegenstände, Zonen und Szenen, Felder des Spielstands (2, 6, 18, A.16)
-- [ ] 2. Grundlagen: Werte, Texte, Einstellungen, Speichern, Tasten, Audiobusse, Sprechblasen, Selbstlauf als Gerüst, er wächst mit jeder Zone (2, 6, 7, 17 Sprechblasen, 19 Einstellungen und Speichern, 20 Aufbau, 22, A)
-- [ ] 3. Fistus (7, 8, 10, 23 Bewegungen)
+- [x] 1. Schnittstellen: Autoloads, Signale mit Parametern, Kürzel aller Schandtaten, Basisklassen für Gegner, Bosse, Gegenstände, Zonen und Szenen, Felder des Spielstands (2, 6, 18, A.16)
+- [ ] 2. Grundlagen: Werte, Texte, Einstellungen, Speichern, Tasten, Audiobusse, Sprechblasen, Selbstlauf als Gerüst, er wächst mit jeder Zone (2, 6, 7, 17 Sprechblasen, 19 Einstellungen und Speichern, 20 Aufbau, 22, A). Rest: Startszene mit Aufruf-Angaben, Selbstlauf
+- [x] 3. Fistus (7, 8, 10, 23 Bewegungen)
 - [ ] 4. Figuren und Räume (3, 12, 14, 23 Bewegungen und Modelle)
 - [ ] 5. Einfache Anzeigen, Boss-Leiste, Texttafel, Krawattenblase (13 Krawatte, 16, 19 Anzeigen, 22 Hinweise)
 - [ ] 6. Gäste (10, 11 Klauen, 12)

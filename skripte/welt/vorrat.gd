@@ -1,0 +1,117 @@
+class_name Vorrat
+extends Node3D
+## Ort mit Nachschub: Jedes Stück hat seinen Platz und kommt nach einer Weile ungesehen wieder.
+
+signal genommen(art: String)
+
+## Sekunden, bis ein Stück wiederkommt
+var dauer := 45.0
+var aktiv := true
+## Hier geht das Bier nie aus
+var immer_bier := false
+## Wer etwas nimmt, klaut. Am Boden liegt nur Abfall.
+var klauen := true
+var plaetze: Array[Dictionary] = []
+
+
+static func neu(name_wert: String, ort: Vector3, klauen_ := true) -> Vorrat:
+	var v := Vorrat.new()
+	v.dauer = Werte.zahl("welt", "nachschub." + name_wert)
+	v.position = ort
+	v.klauen = klauen_
+	return v
+
+
+## Platz für ein Stück. Bei mehreren Arten wird jedes Mal neu gewählt, chance unter 1 lässt ihn öfter leer.
+func platz(arten: Array, ort: Vector3, chance := 1.0) -> Vorrat:
+	plaetze.append({"arten": arten, "ort": ort, "chance": chance, "rest": 0.0, "stueck": null})
+	return self
+
+
+func _ready() -> void:
+	for p in plaetze:
+		_fuelle(p)
+
+
+func _fuelle(p: Dictionary) -> void:
+	p.rest = 0.0
+	if p.chance < 1.0 and Spiel.zufall.randf() >= p.chance:
+		p.rest = dauer
+		return
+	var s := Stueck.new()
+	s.sache = Sache.neu(p.arten[Spiel.zufall.randi() % p.arten.size()])
+	s.vorrat = self
+	s.position = p.ort
+	p.stueck = s
+	add_child(s)
+
+
+func entnimm(s: Stueck) -> void:
+	for p in plaetze:
+		if p.stueck == s:
+			p.stueck = null
+			p.rest = dauer
+	s.queue_free()
+	genommen.emit(s.sache.art)
+
+
+func stuecke() -> Array:
+	return plaetze.filter(func(p: Dictionary) -> bool: return p.stueck != null).map(func(p: Dictionary) -> Stueck: return p.stueck)
+
+
+func hat_bier() -> bool:
+	return stuecke().any(func(s: Stueck) -> bool: return s.sache.substanz() == "bier")
+
+
+func _process(delta: float) -> void:
+	if not aktiv:
+		return
+	var gesehen := _im_bild()
+	if immer_bier and not gesehen and not hat_bier():
+		for p in plaetze:
+			if p.stueck == null and Sache.ARTEN[p.arten[0]].substanz == "bier":
+				_fuelle(p)
+				break
+	for p in plaetze:
+		if p.stueck == null:
+			p.rest -= delta
+			if p.rest <= 0.0 and not gesehen:
+				_fuelle(p)
+
+
+func _im_bild() -> bool:
+	var f := Spiel.fistus
+	return f != null and f.global_position.distance_to(global_position) < 40.0 and f.sieht(self)
+
+
+## Der Tisch ist umgekippt: Alles darauf ist weg, nichts kommt nach.
+func zerstoere() -> void:
+	aktiv = false
+	for s: Stueck in stuecke():
+		s.queue_free()
+	for p in plaetze:
+		p.stueck = null
+
+
+class Stueck extends Node3D:
+	var sache: Sache
+	var vorrat: Vorrat
+
+	func _ready() -> void:
+		add_to_group("benutzbar")
+		add_child(sache.netz())
+
+	func hinweis(_fistus: Node3D) -> String:
+		return Texte.text("wort.klauen" if vorrat.klauen else "wort.nehmen")
+
+	func benutze(f: Node3D) -> void:
+		f.haende.greife(Werte.zahl("welt", "klauen.tisch"), func() -> void:
+			if not is_instance_valid(self) or is_queued_for_deletion():
+				return
+			vorrat.entnimm(self)
+			f.haende.nimm(sache)
+			if vorrat.klauen:
+				f.haende.melde_diebstahl(global_position))
+
+	func griffpunkt() -> Vector3:
+		return global_position + Vector3.UP * 0.08
