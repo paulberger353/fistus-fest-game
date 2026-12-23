@@ -331,7 +331,7 @@ func test_tasten_im_passenden_moment() -> void:
 	h.zeige(Spiel.fistus)
 	lauf.pruefe(h._hand._zeilen.size() == 3, "Mit voller Blase auch pinkeln")
 	var f := Spiel.fistus
-	var g := Gast.neu("mitlaeufer")
+	var g := Gast.neu("meckerer")
 	g.gesteuert = true
 	z.add_child(g)
 	g.global_position = f.global_position + f.vorn() * 1.3

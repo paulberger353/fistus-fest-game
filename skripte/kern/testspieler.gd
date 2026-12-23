@@ -18,6 +18,8 @@ var _pfad := PackedVector3Array()
 var _pfad_zeit := 0.0
 var _pfad_ziel := Vector3.INF
 var _steht := 0.0
+## So oft kam er hintereinander nicht von der Stelle
+var _fest := 0
 var _seitwaerts := 0.0
 var _seite := 1.0
 var _alt := Vector3.ZERO
@@ -142,7 +144,11 @@ func _lage() -> String:
 	var f := Spiel.fistus
 	if f == null or not is_instance_valid(_greift):
 		return ""
-	return ", greift nach %s bei %s, im Blick %s, Handlung %s, Boden %.1f" % [_greift.sache.art if _greift is Vorrat.Stueck else str(_greift), _greift.global_position, f.haende.ziel, f.handlung.get("name", "-"), f.boden_zeit]
+	var nah := []
+	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+		if k.abstand(f) < 2.5:
+			nah.append("%s %s%s" % [k.kennung if not k.kennung.is_empty() else k.get_script().get_global_name(), k.global_position.snapped(Vector3.ONE * 0.1), " wütend" if k is Gegner and k.wuetend else ""])
+	return ", greift nach %s bei %s, im Blick %s, Handlung %s, Boden %.1f, neben ihm %s" % [_greift.sache.art if _greift is Vorrat.Stueck else str(_greift), _greift.global_position, f.haende.ziel, f.handlung.get("name", "-"), f.boden_zeit, nah]
 
 
 func _ende(text: String, code: int) -> void:
@@ -162,6 +168,10 @@ func _merke(name_: String) -> void:
 
 func _spiele(delta: float) -> void:
 	var f := Spiel.fistus
+	if Spiel.zone.rauswurf:
+		_lasse_los()
+		_tippe("ausweichen")
+		return
 	var ziel := Spiel.zone.naechstes_ziel()
 	if ziel.is_empty() or f == null or f.boden_zeit > 0.0:
 		_lasse_los()
@@ -173,6 +183,11 @@ func _spiele(delta: float) -> void:
 		return
 	if ziel.tat == "frei":
 		_lasse_los()
+		return
+	# Schaumalarm: Finger in den Hals, sonst reißt der Film
+	if Spiel.koerper.schaeumt:
+		_lasse_los()
+		_tippe("hals")
 		return
 	if _weiche_aus():
 		return
@@ -241,7 +256,7 @@ func _trinken(ziel: Dictionary) -> String:
 			_tippe("konsumieren")
 		return "wartet"
 	# Steht der Gegner schon vor ihm, kommt er an kein Getränk vorbei
-	if ziel.tat == "schlagen" and k.leben >= 30.0 and f.global_position.distance_to(ziel.ziel.global_position) < 2.5:
+	if ziel.tat == "schlagen" and k.leben >= 30.0 and k.pegel >= 8.0 and f.global_position.distance_to(ziel.ziel.global_position) < 2.5:
 		return ""
 	var not_ := k.pegel < 20.0 or k.leben < 30.0
 	if (not_ or Spiel.kampf.angreifer() == 0 and not ziel.get("boss", false)) and (k.pegel < 35.0 or k.leben < 45.0) and Spiel.zone.nummer >= 1 and Spiel.stand.dauerhaft.pflichtbier:
@@ -295,6 +310,15 @@ func _gehe(ort: Vector3, nah: float, delta: float) -> bool:
 	var hier := f.global_position
 	if Vector2(ort.x - hier.x, ort.z - hier.z).length() <= nah and absf(ort.y - hier.y) < 1.8:
 		return true
+	# Eingekeilt zwischen Kisten und Leuten: Der Nächste muss weg
+	if _fest > 5:
+		for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+			if not k.liegt and k.abstand(f) < 1.2:
+				_lasse_los()
+				if _schaue(_punkt(k)) and f.ist_frei():
+					_tippe("schlagen")
+				return false
+		_fest = 0
 	_pfad_zeit -= delta
 	if _pfad_zeit <= 0.0 or _pfad_ziel.distance_to(ort) > 0.7:
 		_pfad_zeit = 0.5
@@ -308,9 +332,12 @@ func _gehe(ort: Vector3, nah: float, delta: float) -> bool:
 	_halte("rennen", hier.distance_to(ort) > 3.5)
 	# Steht jemand im Weg, geht er zur Seite
 	_steht = _steht + delta if hier.distance_to(_alt) < 0.012 else maxf(_steht - delta * 2.0, 0.0)
+	if hier.distance_to(_alt) > 0.012:
+		_fest = 0 if _steht <= 0.0 else _fest
 	_alt = hier
 	if _steht > 0.5:
 		_steht = 0.0
+		_fest += 1
 		_seitwaerts = 0.6
 		_seite = -_seite
 	_seitwaerts -= delta

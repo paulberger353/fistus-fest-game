@@ -12,7 +12,12 @@ var _netze: Array[MultiMesh] = []
 var _orte: Array[Vector3] = []
 var _ziele: Array[Vector3] = []
 var _rest := 0.0
+var _blick_alt := Vector3.INF
 var _z := RandomNumberGenerator.new()
+## Gerade gegen echte Gäste getauscht, und wer vor Fistus zur Seite tritt: Nummer -> Ort
+var _weg := {}
+var _versatz := {}
+var _hemden: Array[int] = []
 
 
 static func neu(anzahl: int, flaechen_: Array[Rect2], blick_: Vector3) -> Menge:
@@ -60,7 +65,8 @@ func _ready() -> void:
 		vorlage.free()
 		mm.instance_count = (_orte.size() + 1 - art) / 2
 		for i in mm.instance_count:
-			var h := HEMDEN[_z.randi() % HEMDEN.size()].srgb_to_linear()
+			_hemden.append(_z.randi() % HEMDEN.size())
+			var h := HEMDEN[_hemden[-1]].srgb_to_linear()
 			mm.set_instance_color(i, Color.WHITE)
 			mm.set_instance_custom_data(i, Color(h.r, h.g, h.b, _z.randf()))
 		var mi := MultiMeshInstance3D.new()
@@ -77,9 +83,60 @@ func _ready() -> void:
 
 func _stelle(anteil: float) -> void:
 	for i in _orte.size():
-		var p := _orte[i].lerp(_ziele[i], anteil)
-		var weg := blick - p
-		_netze[i % 2].set_instance_transform(i / 2, Transform3D(Basis(Vector3.UP, atan2(weg.x, weg.z) + sin(i * 2.4) * 0.35), p + Vector3.UP * hoehe))
+		if not _weg.has(i):
+			_setze(i, _orte[i].lerp(_ziele[i], anteil))
+
+
+func _setze(i: int, p: Vector3) -> void:
+	var weg := blick - p
+	_netze[i % 2].set_instance_transform(i / 2, Transform3D(Basis(Vector3.UP, atan2(weg.x, weg.z) + dreh(i)), p + Vector3.UP * hoehe))
+
+
+# --- Für den Tausch gegen echte Gäste -------------------------------------
+
+func anzahl() -> int:
+	return _orte.size()
+
+
+func ort(i: int) -> Vector3:
+	return _orte[i]
+
+
+func dreh(i: int) -> float:
+	return sin(i * 2.4) * 0.35
+
+
+## Nummer der Hemdfarbe in HEMDEN
+func hemd(i: int) -> int:
+	return _hemden[i / 2 + (0 if i % 2 == 0 else _netze[0].instance_count)]
+
+
+func laeuft_gerade() -> bool:
+	return _rest > 0.0
+
+
+func verstecke(i: int) -> void:
+	_weg[i] = true
+	_netze[i % 2].set_instance_transform(i / 2, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), _orte[i] + Vector3.DOWN * 5.0))
+
+
+func zeige(i: int) -> void:
+	_weg.erase(i)
+	if not laeuft_gerade():
+		_setze(i, _orte[i])
+
+
+## Nummer -> Ort, alle anderen gehen zurück an ihren Platz
+func schiebe(neu_: Dictionary) -> void:
+	if laeuft_gerade():
+		_versatz.clear()
+		return
+	for i: int in _versatz:
+		if not neu_.has(i) and not _weg.has(i):
+			_setze(i, _orte[i])
+	for i: int in neu_:
+		_setze(i, neu_[i])
+	_versatz = neu_
 
 
 ## Alle laufen in andere Flächen
@@ -105,6 +162,24 @@ func _process(delta: float) -> void:
 	_stelle(clampf(1.0 - _rest / float(get_meta("dauer")), 0.0, 1.0))
 	if _rest <= 0.0:
 		_orte = _ziele.duplicate()
+
+
+## Alle drehen sich zu einem Ort um und nach der Dauer wieder zurück
+func starre(ort: Vector3, dauer: float) -> void:
+	if _blick_alt.is_finite():
+		return
+	_blick_alt = blick
+	var t := create_tween()
+	t.tween_method(_schaue, _blick_alt, ort, 0.5)
+	t.tween_interval(dauer)
+	t.tween_method(_schaue, ort, _blick_alt, 0.5)
+	t.tween_callback(func() -> void: _blick_alt = Vector3.INF)
+
+
+func _schaue(ort: Vector3) -> void:
+	blick = ort
+	if _rest <= 0.0:
+		_stelle(1.0)
 
 
 func enthaelt(ort: Vector3) -> bool:

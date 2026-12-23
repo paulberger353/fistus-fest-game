@@ -11,7 +11,7 @@ var _leuchten: OmniLight3D
 func _init() -> void:
 	super()
 	kennung = "kante"
-	name_text = "Kante"
+	name_text = "Jannik"
 	stimme = "kante"
 	angriffe = ["kante_schwinger"]
 

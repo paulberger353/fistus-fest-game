@@ -13,6 +13,8 @@ var fragen: Array[int] = []
 var richtig := 0
 ## Zeit bis zur ersten Frage, so lange redet die Krawatte
 var vorlauf := 1.0
+## Hat jemand gepetzt, kommt eine Frage dazu
+var zusatz := 0
 
 var _nummer := -1
 var _zeit := 0.0
@@ -32,7 +34,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	while fragen.size() < int(Werte.zahl("zonen", "pruefung.fragen")):
+	while fragen.size() < int(Werte.zahl("zonen", "pruefung.fragen")) + zusatz:
 		var n := Spiel.zufall.randi_range(1, 5)
 		if not n in fragen:
 			fragen.append(n)
@@ -114,7 +116,7 @@ func _stelle(nummer: int) -> void:
 	_zeit = 0.0
 	_beantwortet = false
 	var f := fragen[nummer]
-	var wer: Node3D = Spiel.zone.sprecher.get("Kante" if nummer % 2 == 0 else "Strich")
+	var wer: Node3D = Spiel.zone.sprecher.get("Jannik" if nummer % 2 == 0 else "Kai")
 	Ereignisse.sprechblase.emit(wer, Texte.text("tuer.frage_%d" % f), 4.0)
 	_frage.text = Texte.text("tuer.frage_%d" % f)
 	_frage.visible = true
@@ -156,7 +158,7 @@ func zaehle_fehler() -> void:
 	if fehler >= int(Werte.zahl("zonen", "pruefung.fehler")):
 		_beende(false)
 	else:
-		Ereignisse.sprechblase.emit(Spiel.zone.sprecher.get("Kante"), Texte.zufall("tuersteher.warnung"), 0.0)
+		Ereignisse.sprechblase.emit(Spiel.zone.sprecher.get("Jannik"), Texte.zufall("tuersteher.warnung"), 0.0)
 
 
 func wartet_auf_antwort() -> bool:

@@ -144,6 +144,7 @@ func schlage(angriff: String, faktor := 1.0) -> void:
 	fistus.figur.spiele(clip, dauer, "" if angriff == "tritt" else "oben")
 	fistus.beginne(angriff, dauer, Figur.treffermoment(clip), _triff.bind(angriff, faktor), 0.6)
 	fistus.handlung.links = clip == "schlag_links"
+	Ton.spiele("wischen", fistus.global_position)
 	Ton.stimme(fistus, "schlag")
 	zugeschlagen.emit(angriff)
 
@@ -176,6 +177,7 @@ func baue_treffer(angriff: String, faktor := 1.0) -> Treffer:
 	t.blut = int(Werte.zahl("kampf", angriff + ".blut"))
 	t.schwer = angriff in ["schwer", "kopfnuss", "tritt", "flasche", "schwingen", "gepackten_werfen"]
 	t.toetet = angriff in ["messer", "splitter"]
+	fistus.rausch.verstaerke(t)
 	return t
 
 
@@ -189,8 +191,12 @@ static func gehoert_zu(angriff: String) -> String:
 
 func _triff(angriff: String, faktor: float) -> void:
 	var weite := Werte.zahl("kampf", angriff + ".reichweite")
-	var ziele := suche(weite, 180.0 if angriff == "schwingen" else 0.0)
-	var hoechstens := 99 if angriff == "schwingen" else (2 if angriff == "schwer" else 1)
+	fistus.rausch.nach_schlag()
+	var riesig := Spiel.koerper.hat_pille("faeuste") and angriff in ["leicht", "schwer"]
+	if riesig:
+		weite += Werte.zahl("substanzen", "pille_faeuste.reichweite")
+	var ziele := suche(weite, 180.0 if angriff == "schwingen" else (120.0 if riesig else 0.0))
+	var hoechstens := 99 if angriff == "schwingen" or riesig else (2 if angriff == "schwer" else 1)
 	var getroffen := 0
 	for z: Node3D in ziele:
 		if getroffen >= hoechstens:
@@ -233,6 +239,7 @@ func treffe_mit(z: Kaempfer, t: Treffer) -> bool:
 		Spiel.frisch.erase(gruppe)
 	Spiel.koerper.erhoehe_wut(Werte.zahl("fistus", "wut.treffer"))
 	_wucht(t, z)
+	fistus.rausch.schleudere(z, t)
 	return true
 
 
@@ -260,7 +267,7 @@ func suche(weite: float, winkel := 0.0) -> Array:
 	var gefunden := []
 	var raum := fistus.get_world_3d().direct_space_state
 	var frage := PhysicsShapeQueryParameters3D.new()
-	var r := Werte.zahl("kampf", "allgemein.radius")
+	var r := Werte.zahl("kampf", "allgemein.radius") + (0.3 if Spiel.koerper.hat_pille("koepfe") else 0.0)
 	frage.collision_mask = Kaempfer.EBENE_FIGUREN | Kaempfer.EBENE_WELT
 	frage.exclude = [fistus.get_rid()]
 	if winkel > 0.0:

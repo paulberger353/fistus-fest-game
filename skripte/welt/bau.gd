@@ -3,8 +3,14 @@ extends RefCounted
 ## Baukasten für Räume aus Kästen, Schildern, Lichtern und Requisiten.
 ## Festes kommt unter das Wegenetz, damit alle Figuren darum herum laufen.
 
+## Schilder: Punkte je Schriftgröße, Umriss und Zeilenbreite als Vielfaches der Schriftgröße
+const PUNKTE := 128
+const UMRISS := 0.156
+const ZEILE := 14.0625
+
 static var _farben := {}
 static var _wuerfel: BoxMesh
+static var _schriften := {}
 
 var zone: Node3D
 var fest: Node3D
@@ -18,6 +24,7 @@ func _init(zone_: Node3D, fest_: Node3D) -> void:
 static func leeren() -> void:
 	_farben.clear()
 	_wuerfel = null
+	_schriften.clear()
 
 
 static func farbe(ton: Color, leuchten := 0.0, rau := 0.8) -> StandardMaterial3D:
@@ -158,21 +165,58 @@ func reihe(name_: String, liste: Array, schatten := true) -> MultiMeshInstance3D
 	return m
 
 
-func schild(text: String, ort: Vector3, dreh := 0.0, gross := 0.3, ton := Color.WHITE, leuchtet := false) -> Label3D:
+## Schrift für die Welt als Abstandsfeld: nah in jeder Größe scharf, fern bleibt die Kante weich und ruhig.
+## Ohne Mipmaps, denn darin laufen benachbarte Zeichen ineinander und hinterlassen Striche neben dem Text.
+static func weltschrift(name_: String) -> FontFile:
+	if not _schriften.has(name_):
+		var f := FontFile.new()
+		f.data = Flaechen.schrift(name_).data
+		f.multichannel_signed_distance_field = true
+		f.msdf_size = 64
+		f.msdf_pixel_range = 16
+		_schriften[name_] = f
+	return _schriften[name_]
+
+
+## Text in der Welt. gross ist die Schriftgröße in Metern, umriss ein Anteil davon.
+static func beschriftung(text: String, gross: float, ton := Color.WHITE, leuchtet := false, schrift := "titel", umriss := UMRISS) -> Label3D:
 	var l := Label3D.new()
 	l.text = text
-	l.font = Flaechen.schrift("titel")
-	l.font_size = 64
-	l.pixel_size = gross / 64.0
-	l.outline_size = 10
+	l.font = weltschrift(schrift)
+	l.font_size = PUNKTE
+	l.pixel_size = gross / PUNKTE
+	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	# Dunkle Schrift braucht keinen schwarzen Umriss, er würde die Buchstaben nur zusetzen
+	l.outline_size = roundi(umriss * PUNKTE) if ton.get_luminance() > 0.2 else 0
 	l.modulate = ton
 	l.shaded = not leuchtet
-	l.width = 900.0
+	l.width = ZEILE * PUNKTE
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+func schild(text: String, ort: Vector3, dreh := 0.0, gross := 0.3, ton := Color.WHITE, leuchtet := false) -> Label3D:
+	var l := beschriftung(text, gross, ton, leuchtet)
 	l.position = ort
 	l.rotation_degrees.y = dreh
 	zone.add_child(l)
 	return l
+
+
+## Schild mit eigener Tafel dahinter. art: blech, pappe oder papier. breite begrenzt die Zeile in Metern.
+## Jeder Satz bekommt eine eigene Zeile.
+func tafel(text: String, ort: Vector3, dreh: float, gross: float, ton: Color, grund: Color, art := "blech", breite := 0.0) -> Label3D:
+	var l := schild(RegEx.create_from_string("(?<=\\D[.:!?]) ").sub(text, "\n", true), ort, dreh, gross, ton)
+	l.outline_size = 0
+	if breite > 0.0:
+		l.width = breite / l.pixel_size
+	l.add_child(Schriftzug.tafel(textmass(l), grund, art, hash(text)))
+	return l
+
+
+## Breite und Höhe des umbrochenen Texts in Metern
+static func textmass(l: Label3D) -> Vector2:
+	return l.font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, l.width, l.font_size) * l.pixel_size
 
 
 func licht(ort: Vector3, ton: Color, kraft: float, weite: float) -> OmniLight3D:

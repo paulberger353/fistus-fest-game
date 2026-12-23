@@ -38,12 +38,54 @@ static func spritze(z: Kaempfer, t: Treffer) -> void:
 	if z.liegt:
 		anzahl = clampi(t.blut * 2, 20, 60)
 	_wolke(z.mitte() + Vector3.UP * 0.3, t.richtung, anzahl, FARBEN[0], 0.07)
-	if t.schwer and t.angriff in ["schwer", "kopfnuss", "tritt"]:
-		_wolke(z.mitte() + Vector3.UP * 0.45, t.richtung, 1 + Spiel.zufall.randi() % 2, Color("#f4efdc"), 0.05)
+	if t.angriff in ["schwer", "kopfnuss", "tritt"]:
+		_wirf("zahn", 1 + Spiel.zufall.randi() % 2, z, t.richtung)
+		if Spiel.fistus:
+			Spiel.fistus.sichtfeld_ruck = 1.0
+	elif t.angriff == "flasche":
+		_wirf("scherbe", 5, z, t.richtung)
+	elif t.angriff in ["messer", "splitter"] and not z.liegt:
+		_an_wand(z, t.richtung)
+	if z.tot:
+		_lache(z)
 	Spiel.stand.flecken.blut = minf(Spiel.stand.flecken.blut + Werte.zahl("kampf", "flecken.blut"), 1.0)
 	if t.toetet or z.liegt:
-		fleck(z.global_position + t.richtung * 0.4, 1.0 if z.tot else 0.45)
+		fleck(z.global_position + t.richtung * 0.4, 0.45)
 		Ton.spiele("blut_spritzt", z.global_position)
+
+
+## Zähne und Scherben fliegen einzeln und bleiben liegen
+static func _wirf(name_: String, anzahl: int, z: Kaempfer, richtung: Vector3) -> void:
+	for i in anzahl:
+		var quer := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1))
+		Teilchen.wirf(name_, z.mitte() + Vector3.UP * 0.45, richtung * randf_range(1.6, 3.2) + quer * 0.8 + Vector3.UP * randf_range(1.8, 3.2))
+
+
+## Klingen spritzen bis an die nächste Wand, sonst auf den Boden
+static func _an_wand(z: Kaempfer, richtung: Vector3) -> void:
+	var von := z.mitte()
+	var stoss := z.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(von, von + richtung * 2.5 + Vector3.DOWN * 0.2, Kaempfer.EBENE_WELT))
+	if stoss.is_empty() or stoss.normal.y > 0.5:
+		fleck(z.global_position + richtung * 0.6, 0.45)
+	else:
+		fleck(stoss.position, 0.45, stoss.normal)
+
+
+## Unter einem Toten wächst der Fleck auf 1 m
+static func _lache(z: Kaempfer) -> void:
+	var m := fleck(z.global_position, 0.9)
+	m.scale = Vector3.ONE * 0.1
+	m.set_meta("lache", z)
+	var t := m.create_tween()
+	t.tween_interval(1.8)
+	var kennung := z.get_instance_id()
+	t.tween_callback(func() -> void:
+		var wer := instance_from_id(kennung) as Kaempfer
+		if wer:
+			# Unter dem Rumpf, nicht unter den Füßen
+			var rumpf := wer.huefte()
+			m.global_position = Vector3(rumpf.x, wer.global_position.y + 0.014, rumpf.z))
+	t.tween_property(m, "scale", Vector3.ONE, 5.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 
 
 static func _wolke(ort: Vector3, richtung: Vector3, anzahl: int, farbe: Color, gross: float) -> void:
@@ -69,7 +111,7 @@ static func _wolke(ort: Vector3, richtung: Vector3, anzahl: int, farbe: Color, g
 
 
 ## Fleck am Boden, höchstens 120 gleichzeitig, vergeht nach 45 s
-static func fleck(ort: Vector3, radius: float) -> void:
+static func fleck(ort: Vector3, radius: float, normale := Vector3.UP) -> MultiMeshInstance3D:
 	var m := MultiMeshInstance3D.new()
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -84,7 +126,9 @@ static func fleck(ort: Vector3, radius: float) -> void:
 	m.multimesh = mm
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	Spiel.zone.add_child(m)
-	m.global_position = Vector3(ort.x, ort.y + 0.012, ort.z)
+	m.global_position = ort + normale * 0.012
+	if normale.y < 0.9:
+		m.global_basis = Basis(Quaternion(Vector3.UP, normale))
 	_flecken = _flecken.filter(func(f: Variant) -> bool: return is_instance_valid(f))
 	_flecken.append(m)
 	if _flecken.size() > int(Werte.zahl("kampf", "wucht.flecken")):
@@ -92,3 +136,4 @@ static func fleck(ort: Vector3, radius: float) -> void:
 	var t := m.create_tween()
 	t.tween_interval(Werte.zahl("kampf", "wucht.flecken_bleiben"))
 	t.tween_callback(m.queue_free)
+	return m

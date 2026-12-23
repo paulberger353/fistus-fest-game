@@ -16,6 +16,9 @@ var kamera: Camera3D
 var angriffe: Angriffe
 var haende: Haende
 var unfug: Unfug
+var glut: Glut
+var rausch: Rausch
+var anquatschen: Anquatschen
 ## Trägt Kamera und Körper. Gleitet zwischen den Rechenschritten, damit das Bild mit jeder Bildrate flüssig läuft.
 var sicht: Node3D
 var ich: IchSicht
@@ -43,6 +46,9 @@ var kippen_extra := 0.0
 ## Der Letzte, der ihn getroffen hat, für den roten Bogen
 var letzter_treffer_von := Vector3.ZERO
 var getroffen_zeit := 0.0
+## 1 direkt nach einem schweren Treffer, klingt schnell ab
+var sichtfeld_ruck := 0.0
+var _sichtfeld := 0.0
 
 var _ausweich_richtung := Vector3.ZERO
 var _schub := Vector3.ZERO
@@ -90,7 +96,9 @@ func _ready() -> void:
 	kamera.position.y = Werte.zahl("fistus", "kamera.hoehe")
 	kamera.fov = Werte.zahl("fistus", "kamera.sichtfeld")
 	sicht.add_child(kamera)
+	kamera.cull_mask = Aussehen.INNEN
 	kamera.make_current()
+	kamera.add_child(Krawattenkette.new())
 	var licht := OmniLight3D.new()
 	licht.light_color = Color("#ffd9b8")
 	licht.light_energy = 0.8
@@ -100,7 +108,10 @@ func _ready() -> void:
 	angriffe = Angriffe.new()
 	haende = Haende.new()
 	unfug = Unfug.new()
-	for k: Node in [angriffe, haende, unfug]:
+	glut = Glut.new()
+	rausch = Rausch.new()
+	anquatschen = Anquatschen.new()
+	for k: Node in [angriffe, haende, unfug, glut, Flecken.new(), rausch, anquatschen]:
 		k.set("fistus", self)
 		add_child(k)
 	koerper.krampft.connect(_krampfe)
@@ -110,7 +121,9 @@ func _ready() -> void:
 	koerper.ruelpst.connect(func() -> void:
 		Ton.stimme(self, "ruelpsen")
 		get_tree().call_group("figuren", "hoert_ruelpser", global_position))
-	koerper.jammert.connect(func() -> void: sagt(Texte.zufall("fistus.entzug")))
+	koerper.jammert.connect(func() -> void:
+		sagt(Texte.zufall("fistus.entzug"))
+		Ton.stimme(self, "jammern"))
 	Ereignisse.wucht.connect(func(_s: float, w: float) -> void: _wackeln = maxf(_wackeln, w))
 
 
@@ -142,11 +155,11 @@ func sieht(n: Node3D) -> bool:
 
 
 func angreifbar() -> bool:
-	return boden_zeit <= 0.0 and Spiel.szene == null and koerper.leben > 0.0
+	return boden_zeit <= 0.0 and Spiel.szene == null and koerper.leben > 0.0 and not rausch.kotzt()
 
 
 func ist_unverwundbar() -> bool:
-	if boden_zeit > 0.0 or raserei_zeit > 0.0 or schutz_zeit > 0.0 or Spiel.szene != null or koerper.leben <= 0.0:
+	if boden_zeit > 0.0 or raserei_zeit > 0.0 or schutz_zeit > 0.0 or Spiel.szene != null or koerper.leben <= 0.0 or rausch.kotzt():
 		return true
 	return ausweicht() and bremse >= 1.0 and Werte.zahl("fistus", "ausweichen.dauer") - ausweich_zeit >= Werte.zahl("fistus", "ausweichen.schutz_ab")
 
@@ -157,11 +170,11 @@ func ausweicht() -> bool:
 
 ## Darf er gerade eine neue Handlung beginnen?
 func ist_frei() -> bool:
-	return handlung.is_empty() and kann_steuern() and not ausweicht()
+	return handlung.is_empty() and kann_steuern() and not ausweicht() and not koerper.schaeumt
 
 
 func kann_steuern() -> bool:
-	return boden_zeit <= 0.0 and krampf_zeit <= 0.0 and raserei_zeit <= 0.0 and wehrlos_zeit <= 0.0 and not gehalten and koerper.leben > 0.0
+	return boden_zeit <= 0.0 and krampf_zeit <= 0.0 and raserei_zeit <= 0.0 and wehrlos_zeit <= 0.0 and not gehalten and koerper.leben > 0.0 and not rausch.kotzt()
 
 
 func nimm_treffer(t: Treffer) -> bool:
@@ -200,6 +213,7 @@ func stosse(v: Vector3) -> void:
 
 func _krampfe() -> void:
 	krampf_zeit = Werte.zahl("fistus", "entzug.krampf")
+	figur.spiele("krampf", krampf_zeit)
 	_wackeln = maxf(_wackeln, 0.3)
 	Ton.stimme(self, "krampf")
 
@@ -260,7 +274,8 @@ func drehe(waagerecht: float, senkrecht: float) -> void:
 
 
 func schaue_an(ort: Vector3) -> void:
-	var weg := ort - augen()
+	# Die Kamera folgt erst im nächsten Bild, deshalb zählt hier der Körper
+	var weg := ort - (global_position + Vector3.UP * _hoehe)
 	rotation.y = atan2(-weg.x, -weg.z)
 	neigung = atan2(weg.y, Vector2(weg.x, weg.z).length())
 
@@ -305,7 +320,8 @@ func _zaehle_ab(delta: float) -> void:
 
 ## Laufrichtung aus den Tasten, x rechts, y zurück
 func _tasten() -> Vector2:
-	return Input.get_vector("links", "rechts", "vor", "zurueck")
+	var r := Input.get_vector("links", "rechts", "vor", "zurueck")
+	return -r if koerper.hat_pille("vertauscht") else r
 
 
 func _steuere(delta: float) -> void:
@@ -373,7 +389,7 @@ func _weiche_aus(r: Vector2) -> void:
 	ausweich_zeit = Werte.zahl("fistus", "ausweichen.dauer")
 	_boden_kippt = -signf(r.x) if absf(r.x) > 0.1 else 1.0
 	figur.spiele("ausweichen_rechts" if r.x > 0.0 else "ausweichen_links", ausweich_zeit)
-	Ton.spiele("schritt_beton", global_position, "koerper")
+	Ton.spiele("wischen", global_position, "koerper")
 	ausgewichen.emit()
 
 
@@ -384,10 +400,12 @@ func befreie() -> void:
 
 
 func _gehe(v: Vector3, delta: float) -> void:
-	velocity = Vector3(v.x + _schub.x, velocity.y - Kaempfer.SCHWERKRAFT * delta, v.z + _schub.z)
+	velocity = Vector3(v.x + _schub.x, velocity.y - Kaempfer.SCHWERKRAFT * Spiel.flugschwere() * delta, v.z + _schub.z)
 	_schub = _schub.move_toward(Vector3.ZERO, delta * maxf(_schub.length() * 5.0, 2.0))
 	if is_on_floor() and velocity.y < 0.0:
 		velocity.y = -0.5
+		if koerper.hat_pille("mond") and v.length() > 0.5:
+			velocity.y = Werte.zahl("substanzen", "pille_mond.huepfer")
 	_steige(v, delta)
 	move_and_slide()
 	if global_position.y < -10.0 and Spiel.zone:
@@ -397,7 +415,7 @@ func _gehe(v: Vector3, delta: float) -> void:
 	var vorher := _weg
 	_weg += weit
 	if int(vorher / 1.5) != int(_weg / 1.5) and is_on_floor():
-		Ton.spiele("schritt_nass" if koerper.nass <= 0.0 and Spiel.zone and Spiel.zone.nasser_boden else Spiel.zone.schritt if Spiel.zone else "schritt_beton", global_position, "koerper")
+		Ton.spiele("schritt_quatscht" if koerper.nass > 0.0 else "schritt_nass" if Spiel.zone and Spiel.zone.nasser_boden else Spiel.zone.schritt_bei(global_position) if Spiel.zone else "schritt_beton", global_position, "koerper")
 
 
 ## Hebt ihn über niedrige Stufen
@@ -466,10 +484,13 @@ func _kamera(delta: float) -> void:
 	if laeuft > 0.3 and is_on_floor():
 		wippen = sin(_weg * PI / 0.75) * Werte.zahl("fistus", "kamera.wippen_rennen" if laeuft > 4.5 else "kamera.wippen_gehen")
 	var hoehe := Werte.zahl("fistus", "kamera.hoehe") + wippen
+	if handlung.get("name", "") in ["durchsuchen", "ausziehen"] and haende.griffziel.y < global_position.y + 0.6:
+		# Er kniet sich hin
+		hoehe -= Werte.zahl("fistus", "kamera.knien")
 	if boden_zeit > 0.0:
 		hoehe = 0.35
 	_hoehe = lerpf(_hoehe, hoehe, minf(delta * 12.0, 1.0))
-	var rollen := sin(_uhr * TAU * Werte.zahl("fistus", "kamera.schwanken_takt")) * Werte.zahl("fistus", "kamera.schwanken") * minf(koerper.pegel, 100.0) / 100.0
+	var rollen := sin(_uhr * TAU * Werte.zahl("fistus", "kamera.schwanken_takt")) * Werte.zahl("fistus", "kamera.schwanken") * minf(koerper.pegel, 100.0) / 100.0 + Rauschbild.rollen(_uhr)
 	var kippt := Werte.zahl("fistus", "ausweichen.kippen") * _boden_kippt if ausweicht() else (25.0 if boden_zeit > 0.0 else 0.0)
 	_rollen = lerp_angle(_rollen, deg_to_rad(rollen + kippt + kippen_extra), minf(delta * 14.0, 1.0))
 	var zusatz := ich.kamera_drehung * (PI / 180.0)
@@ -487,4 +508,7 @@ func _kamera(delta: float) -> void:
 		if _wackeln < 0.01:
 			_wackeln = 0.0
 	var weit := Werte.zahl("fistus", "kamera.sichtfeld") + (Werte.zahl("kampf", "rasen.sichtfeld") if raserei_zeit > 0.0 else 0.0)
-	kamera.fov = lerpf(kamera.fov, weit, minf(delta * 8.0, 1.0))
+	_sichtfeld = lerpf(_sichtfeld if _sichtfeld > 0.0 else weit, weit, minf(delta * 8.0, 1.0))
+	# Schwere Treffer reißen das Bild kurz heran
+	sichtfeld_ruck = move_toward(sichtfeld_ruck, 0.0, delta * 6.0)
+	kamera.fov = _sichtfeld - Werte.zahl("kampf", "wucht.sichtfeld_schwer") * sichtfeld_ruck

@@ -8,17 +8,21 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
 
-**Neu:** eigener Körper mit Händen in der Ich-Sicht, Tasten erscheinen genau dann, wenn sie etwas bewirken, viel größerer Vorplatz mit Straße, Park und Lieferhof.
+**Neu:** „Spitzer's Schuppen" als großes, schäbiges Haus, „Winge's Würstchen" mit Winge am Grill, lauter verschiedene Gäste, neue Namen und Figuren, neue Stimmen und Geräusche. Dazu drei große Pakete:
 
-**Bitte testen** (Figuren und Räume sind noch Platzhalter):
+- **Leute und Ärger:** Gäste sehen, petzen und rennen weg. Die Security wird schrittweise wütender und wirft dich ins Klo. Schnorren, Anmachen, nach dem Lied fragen, Punkte-Kombis.
+- **Unfug:** Zigaretten und Feuer, Mülleimer durchwühlen, Leute ausziehen, nasse Hose, Blut und Flecken.
+- **Rausch:** Jede Substanz sieht anders aus, dazu Mischungen, Kotzen, Filmriss, Erscheinungen, Lallen und die redende Krawatte.
 
-1. Startet das Spiel, und läuft es flüssig, auch draußen auf der Straße?
-2. Hinterhof: Bier anschauen und anklicken, mit Rechtsklick trinken, Tor eintreten. Kommt jedes Mal rechtzeitig die passende Taste?
-3. Schau beim Gehen, Schlagen, Treten, Trinken und Pinkeln an dir herunter: Siehst du genau, was Fistus tut?
-4. Passen Sichtweite und Taumeln beim Gehen, oder wird dir schwindlig?
-5. Straße, Park und Lieferhof: Bleibst du irgendwo hängen, oder kommst du irgendwo hinaus?
-6. Kommst du auf allen drei Wegen in den Club: Hawaiihemd und Türprüfung, Aufhetzen der Schlange, Kampf?
-7. Fühlen sich Schläge, Tritte und Treffer mit der Flasche wuchtig an?
-8. Große Prügelei, Messer-Szene und Brösel: Sind sie zu schaffen, ohne zu leicht zu sein? Leuchtet im Entzug alles, was man nehmen kann?
-9. Backstage, Raserei, Ingo, Trip und Schlussparty: Läuft alles bis zur Endabrechnung durch? Bitte die Minuten je Zone notieren.
-10. Mitten im Spiel beenden und wieder laden: Geht es am Anfang der Zone weiter?
+**Bitte testen** (Räume und einige Figuren sind noch Platzhalter):
+
+1. Läuft es flüssig, auch im vollen Club und in der Prügelei? F3 blendet die Bildrate ein, bitte je Zone notieren.
+2. Clubhaus, Schild und Imbisswagen: Gefallen sie, ist die Schrift gut lesbar?
+3. Schau beim Gehen, Schlagen, Trinken und Pinkeln an dir herunter: Siehst du genau, was Fistus tut? Kommt immer rechtzeitig die passende Taste? Zu lange warten: Hose nass, Gäste halten Abstand?
+4. Kommst du auf allen drei Wegen in den Club: Hawaiihemd und Türprüfung, Aufhetzen der Schlange, Kampf?
+5. Benimm dich im Club daneben, bis zwei dich packen: Landest du im Klo, und gelingt das Losreißen?
+6. Bier, Schnaps, Cannabis, Kokain, Pilze und Pillen: Ist jede Wirkung klar zu sehen und zu hören? Ist das Lallen bei 90 % noch lustig?
+7. Werd wahnsinnig: Sind die Erscheinungen unheimlich bis albern? Nervt die Krawatte, oder ist sie witzig? Wird Fistus mit jeder Stufe wilder, bleibt das Blut comichaft?
+8. Stimmen, Geräusche und Musik: Klingen sie gut? Ist der Techno draußen dumpf und drinnen laut?
+9. Prügelei, Messer-Szene, Albrecht, Backstage, Detlef: Schaffbar und bis zur Endabrechnung spielbar? Bitte die Minuten je Zone notieren.
+10. Extras: Mit über 60 % Pegel im Club nach Maurice suchen, eine Flasche an das lose „'s" werfen, 8 Sekunden reglos auf der Tanzfläche stehen, genau 100 % Pegel treffen.

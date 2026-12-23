@@ -28,6 +28,8 @@ static func anwenden(wurzel: Node) -> void:
 
 static func _bauen(name_: String) -> Material:
 	match name_:
+		"Flecken":
+			return _shader("res://shader/flecken.gdshader")
 		"Leuchten":
 			return _shader("res://shader/leuchten.gdshader")
 		"Glas":

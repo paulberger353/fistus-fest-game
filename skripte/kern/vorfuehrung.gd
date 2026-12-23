@@ -4,11 +4,13 @@ extends Node
 
 const HAND := {"flasche": "flasche_gruen", "dose": "dose", "becher": "becher", "wurf": "flasche_gruen"}
 ## Handlungen ohne Gegner: So sieht Fistus sich selbst dabei
-const HANDLUNG := {"pinkeln": "pinkeln", "trinken": "konsumieren", "greifen": "benutzen", "beleidigen": "beleidigen", "ausweichen": "ausweichen", "laufen": "vor"}
+const HANDLUNG := {"pinkeln": "pinkeln", "trinken": "konsumieren", "greifen": "benutzen", "beleidigen": "beleidigen", "ausweichen": "ausweichen", "laufen": "vor", "schnippen": "schnippen", "lied": "lied"}
 const ANGRIFF := {"kopfnuss": "kopfnuss", "flasche": "flasche", "dose": "flasche", "becher": "flasche", "schwingen": "packen", "gepackten_werfen": "packen", "raserei": "raserei"}
 
 var ort := {}
 var boss := ""
+## Szene von Fistus, etwa kotzen oder filmriss_dixi
+var szene := ""
 
 
 func _init() -> void:
@@ -28,7 +30,20 @@ func _ready() -> void:
 	if Aufruf.nimmt_auf() and not Aufruf.film():
 		# Beim Vorspulen wird nichts gezeichnet, das spart ohne Grafikkarte Minuten
 		RenderingServer.render_loop_enabled = false
-	if moment.begins_with("idee_"):
+	if not Aufruf.wert("substanz").is_empty():
+		Ausloeser.gib(Aufruf.wert("substanz"))
+	if not Aufruf.wert("ausloesen").is_empty():
+		# Erst müssen alle an ihrem Platz stehen
+		await _warte(0.3)
+	if not Aufruf.wert("ausloesen").is_empty() and not Ausloesen.starte(Aufruf.wert("ausloesen")) and not Ausloeser.loese_aus(Aufruf.wert("ausloesen")):
+		printerr("Unbekannte Angabe: --ausloesen=" + Aufruf.wert("ausloesen"))
+		get_tree().quit(1)
+		return
+	if not szene.is_empty():
+		await _warte(0.3)
+		Ausloeser.starte_szene(szene)
+		await _warte(dauer)
+	elif moment.begins_with("idee_"):
 		await _warte(0.4)
 		var name_ := moment.trim_prefix("idee_")
 		Spiel.stand.dauerhaft.angriffe.erase(name_)
@@ -160,6 +175,14 @@ func _handle(moment: String) -> void:
 		Spiel.koerper.drang = 90.0
 	elif moment == "trinken" and Spiel.hand == null:
 		Spiel.hand = Sache.aus_netzname("flasche_gruen")
+	elif moment == "lied":
+		# Einer, der ihn garantiert auslacht
+		var g := Gast.neu("meckerer")
+		g.gesteuert = true
+		g.position = Spiel.fistus.global_position + Spiel.fistus.vorn() * 2.2
+		g.rotation.y = Spiel.fistus.rotation.y + PI
+		Spiel.zone.add_child(g)
+		Spiel.fistus.anquatschen.kenner_da = true
 	await _warte(0.3)
 	Testspieler.taste(HANDLUNG[moment], true)
 

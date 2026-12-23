@@ -117,7 +117,9 @@ func _wirf_trommel() -> void:
 	g.weite = Werte.zahl("figuren", "roadie_trommel.reichweite")
 	Spiel.zone.add_child(g)
 	Ton.spiele("kabeltrommel_flug", von)
-	g.gelandet.connect(func(ort: Vector3) -> void: Ton.spiele("kabeltrommel_aufprall", ort))
+	g.gelandet.connect(func(ort: Vector3) -> void:
+		Ton.spiele("kabeltrommel_aufprall", ort)
+		Ton.spiele("kabeltrommel_rollt", ort, "einrichtung"))
 
 
 func _mache_pause() -> void:

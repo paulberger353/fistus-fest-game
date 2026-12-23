@@ -31,6 +31,7 @@ func _baue() -> void:
 	raum.moebel()
 	_sperre = bau.sperre(Vector3(0, BODEN, -11.9), Vector3(16, 6.0, 0.25))
 	bau.sperre(Vector3(0, BODEN, -17.2), Vector3(4.4, 1.6, 1.0))
+	_baue_vorhang()
 	pult = Pult.neu(Vector3(0, BODEN + 1.285 * 1.3, -17.2))
 	add_child(pult)
 	for x: float in [-7, 7]:
@@ -81,6 +82,21 @@ func _schlagzeug() -> void:
 	_trommler = f
 
 
+## Goldener Stoff hinter dem Pult, die Falten in einem Zeichenaufruf
+func _baue_vorhang() -> void:
+	add_child(Bau.klotz(Vector3(0, BODEN, -19.81), Vector3(15.3, 6.2, 0.04), Color("#8a682c")))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = BoxMesh.new()
+	mm.instance_count = 22
+	for i in 22:
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, 0.7).scaled_local(Vector3(0.12, 6.1, 0.12)), Vector3(-7.4 + i * 0.705, BODEN + 3.05, -19.78)))
+	var falten := MultiMeshInstance3D.new()
+	falten.multimesh = mm
+	falten.material_override = Bau.farbe(Color("#604820"))
+	add_child(falten)
+
+
 func _bevoelkere() -> void:
 	menge = Menge.neu(int(Werte.zahl("zonen", "zone4.menge")), [MENGE_VORN], Vector3(0, 0, -16))
 	add_child(menge)
@@ -90,7 +106,7 @@ func _bevoelkere() -> void:
 	ingo.pult = pult
 	ingo.pult_platz = Vector3(0.6, BODEN, -16.1)
 	ingo.publikum = Vector3(0, BODEN, 0)
-	sprecher["Ingo"] = ingo
+	sprecher["Detlef"] = ingo
 	add_child(ingo)
 	for t in tuerme:
 		t.ingo = ingo
@@ -123,6 +139,8 @@ func _ablauf(delta: float) -> void:
 	if _zeit >= 0.4 and _zeit - delta < 0.4:
 		ingo.sagt(Texte.text("ingo.ansage"))
 		Ton.spiele("megafon_pfeifen", ingo.global_position)
+	if _zeit >= 2.0 and _zeit - delta < 2.0:
+		Ton.spiele("menge_buhen", null, "stimmen", "Stimmen")
 	if _zeit >= beginn and not ingo.kampf_laeuft and not ingo.liegt:
 		ingo.beginne_kampf()
 		if Spiel.stand.dauerhaft.niederlagen.is_empty():
@@ -225,7 +243,7 @@ func naechstes_ziel() -> Dictionary:
 	if party:
 		return {"name": "Schlussparty %d" % int(party.rest / 10.0), "tat": "halten", "taste": "ausweichen", "eilig": true}
 	if ingo.liegt:
-		return {"name": "Ingo liegt", "tat": "warten"}
+		return {"name": "Detlef liegt", "tat": "warten"}
 	if trip:
 		match trip.teil:
 			Trip.Teil.UEBERGANG, Trip.Teil.VORBEI: return {"name": "Übergang", "tat": "warten", "eilig": true}
@@ -233,5 +251,5 @@ func naechstes_ziel() -> Dictionary:
 			Trip.Teil.RASTET_AUS: return {"name": "Rastet aus", "tat": "warten", "eilig": true}
 		return {"name": "Trip, Wut %d" % int(trip.wut / 10.0), "tat": "schlagen", "ziel": trip.echter(), "boss": true}
 	if not ingo.kampf_laeuft:
-		return {"name": "Ingo ruft", "tat": "warten"}
-	return {"name": "Ingo Phase %d, %d" % [ingo.phase, int(ingo.leben / 200.0)], "tat": "schlagen", "ziel": ingo, "boss": Spiel.koerper.pegel > 25.0 and Spiel.koerper.leben > 35.0}
+		return {"name": "Detlef ruft", "tat": "warten"}
+	return {"name": "Detlef Phase %d, %d" % [ingo.phase, int(ingo.leben / 200.0)], "tat": "schlagen", "ziel": ingo, "boss": Spiel.koerper.pegel > 25.0 and Spiel.koerper.leben > 35.0}

@@ -34,10 +34,15 @@ const LISTE := {
 	"blackout": "",
 	"wunsch": "",
 	"boss": "",
+	"maurice": "",
+	"maurice_liegt": "",
+	"ei_schild": "",
+	"ei_stille": "",
+	"ei_punktlandung": "",
 }
 
 ## Zählen nicht als „verschiedene Schandtaten" und ändern keine Kombi
-const KEINE_ART := ["auslacher", "blackout", "wunsch", "boss", "klo"]
+const KEINE_ART := ["auslacher", "blackout", "wunsch", "boss", "klo", "maurice", "maurice_liegt", "ei_schild", "ei_stille", "ei_punktlandung"]
 
 
 static func ist_art(kuerzel: String) -> bool:

@@ -5,14 +5,14 @@
 | 0 | Grundgerüst mit Probeszene, Tests und Windows-Build, Version 0.0.1 | – | fertig |
 | 1 | Alle vier Zonen von Anfang bis Ende spielbar, Platzhalter-Grafik | ALLG 1, 4 · START 2, 3 · ZONE 1–6, 8–11 · GEGN 4 · KLAU 1–6 · WERT 1–7 · KAMPF 1, 2, 4–9, 12–14 · SUBST 1 · DARST 4 · MENU 5, 7 · TECH 6 | gebaut |
 | 2 | Grafikprobe: Fistus, ein Gast, ein Stück Club neben den Vorlagen. **Danach Freigabe der Grafik** | GRAFIK 1–3 | offen |
-| 3 | Klauen, Gäste, Schandtaten und Punkte vollständig | STORY 4 · CLUB 9 · GAST 1, 7, 8 · GEGN 1, 5 · KLAU 7 · ASO 1, 2, 4, 5, 7–10, 13 · PUNKT 3 · KAMPF 10, 11 · HUMOR 2, 5, 6 | offen |
-| 4 | Rausch, Wahnsinn, Krawatte, Lallen | KRAW 1–4 · ASO 3 · SUBST 2–9 · WAHN 1–7 · BLACK 5, 6 · KAMPF 3 · DARST 2 | offen |
-| 5 | Musik, Stimmen, Geräusche | STORY 2, 5 · DARST 3 · MUSIK 1, 2 | offen |
+| 3 | Klauen, Gäste, Schandtaten und Punkte vollständig | STORY 4 · CLUB 9 · GAST 1, 7, 8 · GEGN 1, 5 · KLAU 7 · ASO 1, 2, 4, 5, 7–10, 13 · PUNKT 3 · KAMPF 10, 11 · HUMOR 2, 5, 6 | gebaut |
+| 4 | Rausch, Wahnsinn, Krawatte, Lallen | KRAW 1–4 · ASO 3 · SUBST 2–9 · WAHN 1–7 · BLACK 5, 6 · KAMPF 3 · DARST 2 | gebaut |
+| 5 | Musik, Stimmen, Geräusche | STORY 2, 5 · DARST 3 · MUSIK 1, 2 | gebaut |
 | 6 | Zone 1 fertig, Gästebaukasten | DRAUSSEN 1–5, 7–18 · GAST 2 · ASO 6, 11, 12 · BLACK 1 · HUMOR 1 | offen |
 | 7 | Zone 2: Räume, Figuren, Eröffnung | STORY 1 · START 1 · CLUB 1, 3–5, 7, 8, 10, 11, 13, 15 · GAST 3, 4, 9 · BLACK 2 · PUNKT 1 · GRAFIK 4–7 | offen |
-| 8 | Zone 2: große Prügelei, Messer-Szene, Brösel | DRAUSSEN 6 · CLUB 6, 12, 14 · BOSS 2–4, 10 · MESSER 1–8 | offen |
+| 8 | Zone 2: große Prügelei, Messer-Szene, Albrecht | DRAUSSEN 6 · CLUB 6, 12, 14 · BOSS 2–4, 10 · MESSER 1–8 | offen |
 | 9 | Zone 3 fertig | BACK 1, 2 · GAST 5, 6 · GEGN 2, 3 · BLACK 3 | offen |
-| 10 | Zone 4 fertig: Ingo und der Trip | ZONE 7 · CLUB 2 · BUEHNE 1–4 · BOSS 1, 5–9 · MESSER 9 · BLACK 4 · MENU 6 · GRAFIK 10 · HUMOR 7 | offen |
+| 10 | Zone 4 fertig: Detlef und der Trip | ZONE 7 · CLUB 2 · BUEHNE 1–4 · BOSS 1, 5–9 · MESSER 9 · BLACK 4 · MENU 6 · GRAFIK 10 · HUMOR 7 | offen |
 | 11 | Schlussparty, Schlussgag, Endabrechnung | STORY 3 · ZONE 12 · ENDE 1–5 · PUNKT 2, 4 · DARST 6 · MUSIK 3 | offen |
 | 12 | Menüs, Anzeigen, Logo, Stufe Niedrig | ZONE 13 · DARST 1, 5 · MENU 1–4, 8 · GRAFIK 8 · TECH 4 | offen |
 | 13 | Feinschliff: Werte, Leistung, Fehler | ALLG 2, 3, 5 · GRAFIK 9 · TECH 1, 3, 5 · HUMOR 3, 4 | offen |
@@ -30,13 +30,13 @@
 
 ## Nächster Schritt
 
-Meilenstein 1 ist gebaut, Version 0.1.2 enthält die ersten Rückmeldungen und wartet auf das nächste Testspiel. Danach kommt Meilenstein 2, die Grafikprobe. Rückmeldungen unter „Offene Punkte" kommen zuerst.
+Version 0.1.3 enthält die ersten Rückmeldungen und die vorgezogenen Meilensteine 3, 4 und 5. Sie wartet auf das nächste Testspiel. Danach kommt Meilenstein 2, die Grafikprobe. Rückmeldungen unter „Offene Punkte" kommen zuerst.
 
 Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft. Der genaue Umfang steht in Kapitel 25. Fertige Teile bekommen ein Häkchen, der laufende einen Satz zum Rest.
 
 - [ ] 1. Rückmeldungen aus dem Testspiel
 - [ ] 2. Fistus endgültig: vier Köpfe, Hände, Hemd, Flecken-Shader (21, 23)
-- [ ] 3. Gast im Hawaiihemd, Brösel, `gast` und `chef` mit eigenem Netz für den Kopf (21, 23)
+- [ ] 3. Gast im Hawaiihemd, Albrecht, `gast` und `chef` mit eigenem Netz für den Kopf (21, 23)
 - [ ] 4. Gegenstände, Möbel und Bühnenteile der Titelszene, Menge aus `menge_1` und `menge_4` (21, 23)
 - [ ] 5. Titelszene nach Bild 1 mit Licht, Discokugel und Lasern, Messwerte bestehen (21)
 - [ ] 6. Menüpunkt „Grafikprobe" mit Anzeige der Bildrate, Programmsymbol (3, 21, 25)
@@ -47,12 +47,28 @@ Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft. Der genaue U
 Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.0:
 
 - [x] Umsehen mit der Maus ging nicht, der Punkt in der Bildmitte schluckte die Bewegung (0.1.1)
-- [x] Beim Herunterschauen den eigenen Körper sehen, jede Handlung ist an der Figur sichtbar: schlagen, treten, pinkeln, trinken, greifen (0.1.2)
-- [x] Steuerung im Bild: dauerhaft nur Gehen, Umsehen, Rennen und F1, jede andere Taste erst, wenn sie etwas bewirkt, auch am Holztor (0.1.2)
-- [x] Größerer Punkt in der Bildmitte, eigener Mauszeiger als Bierflasche im Menü (0.1.2)
-- [x] Weiteres Sichtfeld, etwa 0,74-facher Zoom, Figuren gleiten zwischen den Rechenschritten (0.1.2)
-- [x] Leichtes Taumeln beim Gehen, nur Optik (0.1.2)
-- [x] Vorplatz größer und mit mehr Einzelheiten: Straße, Park, Lieferhof (0.1.2)
+- [x] Beim Herunterschauen den eigenen Körper sehen, jede Handlung ist an der Figur sichtbar: schlagen, treten, pinkeln, trinken, greifen (0.1.3)
+- [x] Steuerung im Bild: dauerhaft nur Gehen, Umsehen, Rennen und F1, jede andere Taste erst, wenn sie etwas bewirkt, auch am Holztor (0.1.3)
+- [x] Größerer Punkt in der Bildmitte, eigener Mauszeiger als Bierflasche im Menü (0.1.3)
+- [x] Weiteres Sichtfeld, etwa 0,74-facher Zoom, Figuren gleiten zwischen den Rechenschritten (0.1.3)
+- [x] Leichtes Taumeln beim Gehen, nur Optik (0.1.3)
+- [x] Vorplatz größer und mit mehr Einzelheiten: Straße, Park, Lieferhof (0.1.3)
+- [x] Club heißt „Spitzer's Schuppen", das „'s" hängt lose am Schild, Schild und Gebäude schäbig, Gebäude 2,2-mal so hoch (0.1.3)
+- [x] Imbiss „Winge's Würstchen" als verrosteter Kastenwagen, Winge steht darin und grillt (0.1.3)
+- [x] Gäste unterscheiden sich in Haaren, Kleidung und Bauchumfang (0.1.3)
+- [x] Neue Namen für die Figuren, neue Optik für Spitzer und Greta Grün (0.1.3)
+- [x] Extras: Maurice, „'s" abwerfen, Stillstehen, Punktlandung (0.1.3)
+- [x] Winge baut „Alleweil!" in seine Sätze ein, Spitzer ist immer sauer (0.1.3)
+- [x] Stimmen als natürliches Gebrabbel, genauere Geräusche, Schritte je nach Boden (0.1.3)
+- [x] Schon geplante Teile vorziehen: Meilensteine 3, 4 und 5 (0.1.3)
+- [x] Bildrate auch bei vielen Figuren: Bewegungen werden nur gerechnet, wo man sie sieht (0.1.3)
+- [ ] Bildrate auf dem Testrechner ablesen, Ziel 60 Bilder je Sekunde im Mittel
 - [ ] Club, Backstage und Bühne größer und mit mehr Einzelheiten, soweit nicht in den Meilensteinen 7 bis 10 geplant
+
+Offene Entscheidungen und Prüfungen, 23.12.2026:
+
+- [ ] Bierbank: Kapitel 11 nennt sie als umkippbar, aber keinen Ort. Vorschlag: vor dem Imbiss
+- [ ] Meilenstein 5: Musik und Töne anhören, Refrain mit dem Vorbild vergleichen, Suche bei Musipedia von Hand (Kapitel 20, `quellen/melodien.txt`)
+- [ ] Wer nach dem Lied gelacht hat: Kapitel 12 lässt ihn stehen, Kapitel 21 schickt ihn in die Menge. Gebaut ist Kapitel 12
 
 Hierher gehören fehlende Entscheidungen zum Spielinhalt und Rückmeldungen aus Testspielen, je eine Zeile mit Datum.

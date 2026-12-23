@@ -7,16 +7,20 @@ var theke := Rect2()
 var umgedreht := false
 var _wechsel := 5.0
 var _erwischt_pause := 0.0
+var _grantelt := 4.0
+## Sein Platz hinter der Theke. Wütend verlässt er ihn, danach geht er zurück.
+var _heim := {}
 
 
 static func neuer() -> Ralle:
 	var r := Ralle.new()
 	r.kennung = "ralle"
-	r.name_text = "Ralle"
+	r.name_text = "Spitzer"
 	r.leben = Werte.zahl("figuren", "ralle.leben")
 	r.leben_max = r.leben
-	r.stimme = "mann_tief"
-	r.ton_farbe = Color("#c8a070")
+	r.stimme = "spitzer"
+	r.ton_farbe = Color("#7a2f2f")
+	r.nimm_platzhalter()
 	r.steht_fest = true
 	r.bleibt_liegen = true
 	r.sprueche = "ralle.meckert"
@@ -39,6 +43,10 @@ func _verhalten(delta: float) -> void:
 		umgedreht = false
 		super(delta)
 		return
+	if not platz.is_empty():
+		_heim = platz
+	elif not _heim.is_empty():
+		nimm_platz(_heim)
 	if not platz.is_empty() and abstand_zu(platz.ort) > 0.5:
 		super(delta)
 		return
@@ -52,6 +60,10 @@ func _verhalten(delta: float) -> void:
 	var f := Spiel.fistus
 	if f and theke.has_point(Vector2(f.global_position.x, f.global_position.z)):
 		erwische()
+	_grantelt -= delta
+	if _grantelt <= 0.0 and Spiel.zone.fistus_nah(global_position, Werte.zahl("figuren", "ralle.grantelt_weit")):
+		_grantelt = Werte.spanne("figuren", "ralle.granteln")
+		sagt(Texte.zufall("ralle.grantelt"))
 
 
 ## Fistus steht hinter der Theke oder bedient sich
@@ -76,4 +88,4 @@ func bei_erfolg(_name: String) -> void:
 
 func _bei_fall(t: Treffer) -> void:
 	super(t)
-	sagt(Texte.text("ralle.boden"))
+	sagt(Texte.zufall("ralle.boden"))

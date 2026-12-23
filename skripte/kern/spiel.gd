@@ -15,6 +15,8 @@ var fistus: Fistus
 var zone: Zone
 ## Was Fistus links in der Hand hält, bleibt beim Zonenwechsel
 var hand: Sache
+## Was in seinem Mund glüht: „zigarette", „joint" oder nichts. Belegt die Hand nicht, bleibt beim Zonenwechsel
+var mund := ""
 ## Angriffe, deren erster Treffer noch aussteht
 var frisch := {}
 var szene: Zwischenszene
@@ -32,6 +34,8 @@ var _prueft_angriffe := false
 var _sieg_bild := -1
 var _stopp := 0.0
 var _zeitlupe := 0.0
+## Tempo der Zeit, solange nichts anderes sie anhält
+var zeitlauf := 1.0
 ## Minuten, die noch keiner Zone zugeschrieben sind
 var _zeit_offen := 0.0
 
@@ -62,9 +66,14 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	Bewegungen.leeren()
 	Sache.leeren()
+	Aussehen.leeren()
 	Materialien.leeren()
 	Blut.leeren()
+	Feuer.leeren()
+	Flecken.leeren()
+	Teilchen.leeren()
 	Bau.leeren()
+	Kloschuessel.leeren()
 
 
 func _verbinde_koerper() -> void:
@@ -80,6 +89,7 @@ func _setze_stand(neuer: Spielstand) -> void:
 	koerper.zone = stand.zone
 	wertung = Wertung.new(stand, koerper)
 	hand = null
+	mund = ""
 	frisch.clear()
 	_verbinde_koerper()
 
@@ -161,6 +171,7 @@ func vergiss_zone() -> void:
 	fistus = null
 	zone = null
 	szene = null
+	zeitlauf = 1.0
 	Engine.time_scale = 1.0
 	_stopp = 0.0
 	_zeitlupe = 0.0
@@ -302,7 +313,7 @@ func gegnertempo() -> float:
 
 ## Faktor für die Schwerkraft fliegender Figuren
 func flugschwere() -> float:
-	return 1.0
+	return Werte.zahl("substanzen", "pille_mond.schwere") if koerper.hat_pille("mond") else 1.0
 
 
 func merke_opfer(kennung: String, tot: bool) -> void:
@@ -365,13 +376,14 @@ func _process(delta: float) -> void:
 		stand.dauerhaft.zeiten[z] = float(stand.dauerhaft.zeiten.get(z, 0.0)) + _zeit_offen
 		_zeit_offen = 0.0
 	kampf.schritt(delta)
+	wertung.schritt(delta)
 	if _stopp > 0.0:
 		_stopp -= echt
 		Engine.time_scale = 0.05
 	elif _zeitlupe > 0.0:
 		_zeitlupe -= echt
 		Engine.time_scale = Werte.zahl("kampf", "wucht.zeitlupe")
-	elif Engine.time_scale != 1.0:
-		Engine.time_scale = 1.0
+	elif Engine.time_scale != zeitlauf:
+		Engine.time_scale = zeitlauf
 	if _prueft_angriffe and szene == null and zone.darf_lernen():
 		_lerne()

@@ -3,13 +3,13 @@
 
 ; Nur diese Namen gelten vor einem Doppelpunkt als Sprecher
 [sprecher]
-Kante
-Strich
+Jannik
+Kai
 Krawatte
 Blondie
 Fistus
-Brösel
-Ingo
+Albrecht
+Detlef
 Gast
 
 [beleidigung.jeder]
@@ -421,16 +421,42 @@ Ich ... klebe ... weiter ...
 [ralle.meckert]
 Hinter der Theke bin nur ich!
 Der Zapfhahn ist kein Schnuller!
+Finger weg, oder du trinkst den Aufwischeimer!
+Noch so ein Ding, und du fliegst! Durchs Fenster!
+
+; Ohne Anlass, einfach weil er schlechte Laune hat
+[ralle.grantelt]
+Was willst du? Nein!
+Glotz nicht so, davon wird das Bier auch nicht voller!
+Vierzig Jahre Theke, und dann kommst ausgerechnet du!
+Noch einer mit Durst. Ich könnt kotzen!
+Trinkgeld nennst du das? Das ist ein Hosenknopf!
+Musik nennt der das! Mir faulen die Ohren ab!
+Früher haben die Leute wenigstens woanders hingekotzt!
+Lehn dich da nicht an! Die Theke hält auch nur aus Trotz!
 
 [ralle.erwischt]
 EY! LEUTE, DER ZAPFT SCHWARZ!
 Haut ihn um, die nächste Runde geht auf mich!
+PFOTEN WEG VOM HAHN! PACKT IHN!
 
 [ralle.lappen]
 Der Lappen ist von gestern! VON GESTERN!
 
 [ralle.boden]
 Letzte ... Runde ...
+Hausverbot ... lebenslang ...
+
+; Winge ruft von selbst, jeder Satz mit „Alleweil!"
+[winge]
+Alleweil! Die Wurst ist noch gut. Die war schon immer so.
+Frisch vom Grill, alleweil! Frisch vom Boden, auch alleweil!
+Alleweil! Erst ein Bier, dann die Wurst, dann noch ein Bier.
+Ich schwanke nicht, der Wagen steht schief. Alleweil!
+Rost ist auch nur Röstaroma. Alleweil!
+Alleweil! *hicks* Wer hat den Grill bewegt?
+Gesundheitsamt? Alleweil! Stellt euch hinten an!
+Senf? Alleweil! Ketchup? Alleweil! Serviette? Nein.
 
 [konstantin.prahlt]
 Weißt du, wer mein Vater ist?!
@@ -497,17 +523,17 @@ Dafür bin ich nicht versichert.
 Kein Bändchen? Dann gibt's Kabel.
 
 [tuersteher.streit]
-Strich: Der kommt hier nicht rein! / Kante: Wer? / Strich: DER! / Kante: Ach, der.
+Kai: Der kommt hier nicht rein! / Jannik: Wer? / Kai: DER! / Jannik: Ach, der.
 
 [tuersteher.ups]
-Kante: Ups. / Strich: Ups?! Das war mein Auge! / Kante: Du hast doch zwei.
-Strich: Das war MEIN KOPF! / Kante: Du standst im Weg. / Strich: Ich HING an seinem BEIN!
+Jannik: Ups. / Kai: Ups?! Das war mein Auge! / Jannik: Du hast doch zwei.
+Kai: Das war MEIN KOPF! / Jannik: Du standst im Weg. / Kai: Ich HING an seinem BEIN!
 
 [huckepack.links]
 LINKS! Nein, dein anderes Links!
 
 [tuersteher.container]
-Kante: Recycling. / Strich: Restmüll, du Idiot!
+Jannik: Recycling. / Kai: Restmüll, du Idiot!
 
 [tuer.frage_1]
 Was getrunken?
@@ -555,30 +581,30 @@ Ihr schwankt!
 Erdbeben. Nur bei mir.
 
 [tuersteher.weg]
-Kante: Nein.
-Strich: Hausverbot, du Containerkind!
-Kante: Du warst heute schon mal drin. / Strich: Und dann schon mal draußen!
+Jannik: Nein.
+Kai: Hausverbot, du Containerkind!
+Jannik: Du warst heute schon mal drin. / Kai: Und dann schon mal draußen!
 
 [tuersteher.schandtat]
 Nicht unser Bereich. Wir sind Tür.
-Kante: Da pinkelt einer. / Strich: An die Tür? / Kante: Nein. / Strich: Na also.
+Jannik: Da pinkelt einer. / Kai: An die Tür? / Jannik: Nein. / Kai: Na also.
 
 [tuersteher.anstellen]
-Strich: Hinten anstellen! Auch mit Blumen!
+Kai: Hinten anstellen! Auch mit Blumen!
 
 [tuersteher.petzen]
 Aha.
 
 [tuersteher.beleidigt]
-Strich: Sag das nochmal! / Kante: Bitte nicht.
-Strich: SELBER! / Kante: Gut gekontert.
+Kai: Sag das nochmal! / Jannik: Bitte nicht.
+Kai: SELBER! / Jannik: Gut gekontert.
 
 [tuersteher.warnung]
-Kante: Moment mal. / Strich: GANZ großer Moment mal!
-Strich: Noch so 'n Ding, und du fliegst! / Kante: Weit.
+Jannik: Moment mal. / Kai: GANZ großer Moment mal!
+Kai: Noch so 'n Ding, und du fliegst! / Jannik: Weit.
 
 [tuersteher.bestanden]
-Kante: Schönen Abend, Thomas. / Strich: Heut heißen aber auch alle Thomas!
+Jannik: Schönen Abend, Thomas. / Kai: Heut heißen aber auch alle Thomas!
 
 [tuersteher.laestern]
 Schienbein! SCHIENBEIN!
@@ -592,7 +618,7 @@ Jetzt aber.
 Das war nicht ich. Das war meine Hand.
 
 [huckepack.einmarsch]
-Strich: DA IST ER! HÜH! / Kante: Ich bin kein Pferd. / Strich: HÜH, HAB ICH GESAGT!
+Kai: DA IST ER! HÜH! / Jannik: Ich bin kein Pferd. / Kai: HÜH, HAB ICH GESAGT!
 
 [broesel.brav]
 Süß. Komm wieder, wenn du groß bist.
@@ -641,62 +667,62 @@ Süß. Du hast meinen Shake. ... DU HAST MEINEN SHAKE.
 So. Raus. Wie letztes Mal. Und das Mal davor.
 
 [ingo.eroeffnung]
-Leute, der Typ hier will sich ein LIED wünschen! Bei INGO! Ingo spielt keine Lieder. Ingo spielt KUNST.
+Leute, der Typ hier will sich ein LIED wünschen! Bei DETLEF! Detlef spielt keine Lieder. Detlef spielt KUNST.
 
 [ingo.durchsage]
-Ingo sieht euch. Ingo fühlt euch. Ingo verkauft auch T-Shirts.
-Dieser Übergang hat Ingo drei Jahre Therapie gekostet.
-Ingo spielt jetzt denselben Ton. Aber anders.
+Detlef sieht euch. Detlef fühlt euch. Detlef verkauft auch T-Shirts.
+Dieser Übergang hat Detlef drei Jahre Therapie gekostet.
+Detlef spielt jetzt denselben Ton. Aber anders.
 Wer jetzt aufs Klo geht, hasst Kunst.
-Ingo hört kein Klatschen. Ingo hört nur Neid.
-Ingo grüßt Ingo.
+Detlef hört kein Klatschen. Detlef hört nur Neid.
+Detlef grüßt Detlef.
 
 [ingo.beworfen]
-Ingo wurde beworfen. Ingo nennt das Konfetti.
+Detlef wurde beworfen. Detlef nennt das Konfetti.
 
 [ingo.platte]
 Das ist Vinyl! Das ist ORIGINAL! *wirft*
 
 [ingo.phase_2]
-Auf Ibiza nannten sie Ingo den Staubsauger!
+Auf Ibiza nannten sie Detlef den Staubsauger!
 
 [ingo.riesenkopf]
-INGO IST ÜBERALL. INGO IST BASS.
-INGO HAT DICH NICHT AUF DER LISTE. INGO IST DIE LISTE.
-DEIN LIED HAT DREI TÖNE. INGO BRAUCHT NUR EINEN.
-INGO RIECHT DICH BIS HIER OBEN.
-TANZ, DU MÜLLTONNE! TANZ FÜR INGO!
+DETLEF IST ÜBERALL. DETLEF IST BASS.
+DETLEF HAT DICH NICHT AUF DER LISTE. DETLEF IST DIE LISTE.
+DEIN LIED HAT DREI TÖNE. DETLEF BRAUCHT NUR EINEN.
+DETLEF RIECHT DICH BIS HIER OBEN.
+TANZ, DU MÜLLTONNE! TANZ FÜR DETLEF!
 
 [ingo.boden]
-Ingo ... war nie ... auf Ibiza. Ingo war ... auf Usedom.
+Detlef ... war nie ... auf Ibiza. Detlef war ... auf Usedom.
 
 [ingo.ansage]
-Da ist der mit dem Lied. BUHT, LEUTE! INGO SAGT, IHR SOLLT BUHEN!
+Da ist der mit dem Lied. BUHT, LEUTE! DETLEF SAGT, IHR SOLLT BUHEN!
 
 [ingo.pose]
-Ingo posiert. Bitte warten.
+Detlef posiert. Bitte warten.
 Nicht ins Gesicht! Das Gesicht ist das LOGO!
 
 [ingo.selbst_getroffen]
-Ingo wurde von sich selbst getroffen!
+Detlef wurde von sich selbst getroffen!
 
 [ingo.kokain]
-Ingo ist jetzt SCHNELLER als sein eigener Beat!
+Detlef ist jetzt SCHNELLER als sein eigener Beat!
 
 [ingo.schnaps]
-Ingo schwankt nicht. Das ist der Rhythmus.
+Detlef schwankt nicht. Das ist der Rhythmus.
 
 [ingo.pilze]
 Mama? Was machst du denn im Lautsprecher?
 
 [ingo.pult_leer]
-Wo ist Ingos Frühstück?!
+Wo ist Detlefs Frühstück?!
 
 [ingo.turm]
 DIE WAREN GEMIETET!
 
 [ingo.trip]
-Dann eben ALLES. Ingo teilt nicht. Ingo VERNEBELT.
+Dann eben ALLES. Detlef teilt nicht. Detlef VERNEBELT.
 
 [angriff.flasche]
 FLASCHENPOST
@@ -835,6 +861,21 @@ Weisung des Vorgesetzten ausgeführt
 
 [schandtat.boss]
 Platzverweis erteilt
+
+[schandtat.maurice]
+Maurice erwischt
+
+[schandtat.maurice_liegt]
+Maurice liegt
+
+[schandtat.ei_schild]
+Sachbeschädigung mit Apostroph
+
+[schandtat.ei_stille]
+Stilles Nichtstun
+
+[schandtat.ei_punktlandung]
+Punktlandung
 
 [rang.1]
 Praktikant der Asozialität
@@ -1051,7 +1092,7 @@ Fistus? Ich seh alles so scharf. MACH DAS WEG! Trink was. Irgendwas.
 [hinweis.ueberschaeumen]
 Zu viel! Finger in den Hals, {taste:hals}! Oder gute Nacht.
 
-; Kampf mit Kante und Strich
+; Kampf mit Jannik und Kai
 [hinweis.kante]
 Weich aus, wenn seine Faust leuchtet. {taste:ausweichen}. Der Kleine fängt das schon auf.
 
@@ -1087,7 +1128,7 @@ Pack ihn, {taste:packen}. Wirf ihn, {taste:werfen}. Oder benutz ihn. Er hat ja s
 [hinweis.pause]
 Er macht Pause. Du nicht.
 
-; Ingos Pult unter 4 m
+; Detlefs Pult unter 4 m
 [hinweis.pult]
 Seine ganze Apotheke. Nimm sie ihm weg, bevor er sie nimmt. {taste:benutzen}.
 
@@ -1277,6 +1318,9 @@ Werfen
 [steuerung.pinkeln]
 Pinkeln (halten)
 
+[steuerung.schnippen]
+Glut wegschnippen
+
 [steuerung.beleidigen]
 Beleidigen
 
@@ -1348,13 +1392,13 @@ Stell dich hinten an der Schlange an.
 Geh durch die Clubtür.
 
 [aufgabe.zone2]
-Ab auf die Tanzfläche. Nach hinten geht es an Brösel vorbei.
+Ab auf die Tanzfläche. Nach hinten geht es an Albrecht vorbei.
 
 [aufgabe.zone3]
 Finde Holger und komm auf die Bühne.
 
 [aufgabe.zone4]
-Hol Ingo von der Bühne.
+Hol Detlef von der Bühne.
 
 [menue.frage_neu]
 Dann ist alles weg. Wie gestern.
@@ -1410,7 +1454,7 @@ UND FISTUS
 NUR RAUS. NIE REIN.
 
 [schild.eingang]
-ZAPPELBUNKER
+Spitzer's Schuppen
 HAUSREGELN: 1. Keine Flaschen. 2. Keine Waffen. 3. Kein Fistus.
 
 [schild.schlange]
@@ -1426,14 +1470,14 @@ KLO-MOBIL. WIR MACHEN IHR GESCHÄFT.
 
 [schild.bus]
 Mo
-DJ IBIZA INGO. EINE NACHT. SEIN LEBEN. EUER GELD.
+DJ DETLEF. EINE NACHT. SEIN LEBEN. EUER GELD.
 Hier wartete Ronny.
 
 [schild.lastenrad]
 DEIN BECHER HASST DICH
 
 [schild.imbiss]
-ZUR FETTEN GABEL
+Winge's Würstchen
 Currywurst 4,50. Currywurst vom Boden 2,00. Pommes 3,00. Pommes, kalt 3,50. Gabel 1,00 Pfand.
 
 [schild.garderobe]
@@ -1441,9 +1485,9 @@ Bin gleich wieder da (seit Donnerstag)
 FÜR GARDEROBE KEINE HAFTUNG. FÜR ALLES ANDERE AUCH NICHT.
 
 [schild.buehne]
-INGOS FEST
-INGO LINKS
-INGO RECHTS
+DETLEFS FEST
+DETLEF LINKS
+DETLEF RECHTS
 
 [schild.tuer]
 NUR MIT BÄNDCHEN
@@ -1470,7 +1514,7 @@ RAUCHEN ERLAUBT. ATMEN AUF EIGENE GEFAHR.
 CONTENT
 
 [schild.flur]
-INGO. NICHT STAPELN.
+DETLEF. NICHT STAPELN.
 EGAL (KABEL)
 BÜHNE
 
@@ -1479,9 +1523,9 @@ WER FRAGT, IST KEINER
 SOCKEN × APP = MILLIARDEN
 
 [schild.ingo]
-INGO (EINZELKABINE)
-INGO-SHIRTS, 2.000 STÜCK, UNVERKAUFT
-Du bist Ingo.
+DETLEF (EINZELKABINE)
+DETLEF-SHIRTS, 2.000 STÜCK, UNVERKAUFT
+Du bist Detlef.
 
 [schild.lager]
 SCHICHTPLAN: ALLE. IMMER.
@@ -1490,7 +1534,7 @@ SCHICHTPLAN: ALLE. IMMER.
 FISTUS FEST
 
 [schild.zone4]
-1. Ingo 2. Ingo (Remix) 3. Ingo (lang)
+1. Detlef 2. Detlef (Remix) 3. Detlef (lang)
 NUR WASSER EINFÜLLEN!!!
 NICHT TRETEN
 
@@ -1609,16 +1653,16 @@ HINTEN
 OBEN
 
 [boss.huckepack]
-Kante und Strich
+Jannik und Kai
 
 [boss.tuersteher]
-Kante und Strich
+Jannik und Kai
 
 [boss.broesel]
-Brösel
+Albrecht
 
 [boss.ingo]
-DJ Ibiza Ingo
+DJ Detlef
 
 [aktion.vor]
 Vorwärts
@@ -1716,3 +1760,22 @@ Maus 4=Mausrad hoch
 Maus 5=Mausrad runter
 Maus 8=vierte Maustaste
 Maus 9=fünfte Maustaste
+
+; Namen der besonderen Mischungen, stehen groß im Bild
+[mischung.rakete]
+Raketentreibstoff
+
+[mischung.ruelpsbombe]
+Rülpsbombe
+
+[mischung.stammtisch]
+Stammtischphilosoph
+
+[mischung.wackelkontakt]
+Wackelkontakt
+
+[filmriss.titel]
+FILMRISS
+
+[filmriss.aufstehen]
+{taste:benutzen} aufstehen

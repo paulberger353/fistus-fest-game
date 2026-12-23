@@ -74,7 +74,10 @@ func _zeige_ziel(f: Fistus, z: Node3D, gegner: Kaempfer) -> void:
 	var zeilen := []
 	if z:
 		var beobachtet := Spiel.zone.zeuge() != null
-		zeilen.append([[_taste("benutzen")] + ([_taste("treten")] if z is Holztor and Spiel.stand.dauerhaft.pflichtbier else []), f.haende.wort + ("   (o)" if beobachtet and z is not Holztor else ""), Flaechen.GELB])
+		if not f.haende.wort_halten.is_empty():
+			zeilen.append([[_taste("benutzen")], f.haende.wort_halten, Flaechen.GELB])
+		if not f.haende.wort.is_empty():
+			zeilen.append([[_taste("benutzen")] + ([_taste("treten")] if z is Holztor and Spiel.stand.dauerhaft.pflichtbier else []), f.haende.wort + ("   (o)" if beobachtet and z is not Holztor else ""), Flaechen.GELB])
 	if gegner:
 		zeilen.append([[_taste("schlagen")], Texte.text("steuerung.schlagen"), Flaechen.HELL])
 		zeilen.append([[_taste("treten")], Texte.text("steuerung.treten"), Flaechen.HELL])
@@ -99,6 +102,8 @@ func _zeige_hand(f: Fistus, frei: bool) -> void:
 			zeilen.append([[_taste("konsumieren")], Texte.text("steuerung.essen" if art == "essen" else ("steuerung.trinken" if art == "alkohol" else "steuerung.nehmen")), Flaechen.GELB if s.pflicht else Flaechen.HELL])
 		if not s.pflicht:
 			zeilen.append([[_taste("werfen")], Texte.text("steuerung.werfen"), Flaechen.HELL])
+	if frei and not f.angriffe.gepackter and not Spiel.mund.is_empty():
+		zeilen.append([[_taste("schnippen")], Texte.text("steuerung.schnippen"), Flaechen.HELL])
 	if frei and Spiel.kampf.laeuft():
 		zeilen.append([[_taste("ausweichen")], Texte.text("steuerung.ausweichen"), Flaechen.HELL])
 	if frei and Spiel.kann("raserei") and Spiel.koerper.wut >= 100.0:

@@ -35,7 +35,7 @@ func test_aufbau() -> void:
 	var z := await Zonenlauf.neu(lauf, 4)
 	var bier := lauf.get_nodes_in_group("benutzbar").filter(func(n: Node) -> bool: return n is Vorrat.Stueck and n.sache.art == "flasche_braun" and n.global_position.distance_to(z.start) < 3.0)
 	lauf.pruefe(bier.size() == 4, "Vier Bier am Aufgang: %d" % bier.size())
-	lauf.pruefe(not z.ingo.kampf_laeuft, "Erst redet Ingo")
+	lauf.pruefe(not z.ingo.kampf_laeuft, "Erst redet Detlef")
 	lauf.pruefe(await _bis(func() -> bool: return z.ingo.kampf_laeuft, 3.5), "Nach 3 s geht es los")
 	var f := Spiel.fistus
 	f.global_position = Vector3(1, z.start.y, -12.6)
@@ -78,7 +78,7 @@ func test_platte() -> void:
 	var platte: Platte = z.get_children().filter(func(n: Node) -> bool: return n is Platte)[0]
 	lauf.pruefe(await _bis(func() -> bool: return not is_instance_valid(platte) or platte.global_position.distance_to(f.mitte()) < 2.4, 2.0) and is_instance_valid(platte), "Die Platte fliegt auf Fistus zu")
 	await Arena.tippe(lauf, "schlagen")
-	lauf.pruefe(await _bis(func() -> bool: return i.leben < 2000.0, 2.0), "Zurückgehauen trifft sie Ingo")
+	lauf.pruefe(await _bis(func() -> bool: return i.leben < 2000.0, 2.0), "Zurückgehauen trifft sie Detlef")
 	lauf.pruefe(is_equal_approx(2000.0 - i.leben, 25.0), "25 Schaden: %.1f" % (2000.0 - i.leben))
 	i.triff("ingo_platte")
 	lauf.pruefe(await _bis(func() -> bool: return lauf.get_nodes_in_group("platten").size() > 0, 3.0), "Platten bleiben am Boden liegen")
@@ -129,7 +129,7 @@ func test_turm() -> void:
 	for n in 5:
 		t.nimm_treffer(Treffer.neu(Spiel.fistus, "tritt", 12.0))
 	await Arena.warte(lauf, 0.3)
-	lauf.pruefe(t.wackelt and not t.kaputt and i.leben == 2000.0, "Er wackelt, bis Ingo nah genug ist")
+	lauf.pruefe(t.wackelt and not t.kaputt and i.leben == 2000.0, "Er wackelt, bis Detlef nah genug ist")
 	i.global_position = Vector3(-4, 1, -15)
 	lauf.pruefe(await _bis(func() -> bool: return i.leben < 2000.0, 2.0), "Unter 4 m kippt er auf ihn")
 	lauf.pruefe(is_equal_approx(2000.0 - i.leben, 200.0), "200 Schaden: %.0f" % (2000.0 - i.leben))
@@ -149,7 +149,7 @@ func test_trip_und_ende() -> void:
 	var i: Ingo = z.ingo
 	_hau(i, 5000.0)
 	lauf.pruefe(i.phase == 3 and i.unverwundbar and z.trip != null, "Bei 1 Leben beginnt der Trip")
-	lauf.pruefe(await _bis(func() -> bool: return z.trip.teil == Trip.Teil.KAMPF, 8.0), "Nach 6 s stehen da drei Ingos")
+	lauf.pruefe(await _bis(func() -> bool: return z.trip.teil == Trip.Teil.KAMPF, 8.0), "Nach 6 s stehen da drei Detlefs")
 	lauf.pruefe(z.trip.ingos.size() == 3 and z.trip.ingos.filter(func(n: TripIngo) -> bool: return n.echt).size() == 1, "Zwei falsche, ein echter")
 	lauf.pruefe(Spiel.koerper.stufe() == 4, "Der Trip bringt Stufe 4")
 	var falsch: TripIngo = z.trip.ingos[0]
@@ -165,7 +165,7 @@ func test_trip_und_ende() -> void:
 	z.trip.wut = 99.9
 	lauf.pruefe(await _bis(func() -> bool: return z.trip.teil == Trip.Teil.WARTET, 1.0), "Bei 100 wartet alles auf die Raserei")
 	await Arena.tippe(lauf, "raserei", 0.2)
-	lauf.pruefe(await _bis(func() -> bool: return i.liegt, 6.0) and z.trip == null, "Nach der Raserei liegt Ingo")
+	lauf.pruefe(await _bis(func() -> bool: return i.liegt, 6.0) and z.trip == null, "Nach der Raserei liegt Detlef")
 	lauf.pruefe(z.gegner_name() == "", "Der Kampf ist vorbei")
 	lauf.pruefe(await _bis(func() -> bool: return Spiel.szene is Auflegen, 6.0), "Fistus legt sein Lied auf")
 	Spiel.szene.ende()

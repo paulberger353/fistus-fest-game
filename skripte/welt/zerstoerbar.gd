@@ -18,6 +18,10 @@ var kippt := 90.0:
 			_lege_um()
 ## Reagiert auf 0,5 s Pinkelstrahl wie das Buffet
 var anpinkelbar := false
+## Wohin es immer fällt, INF heißt: von Fistus weg
+var fallrichtung := Vector3.INF
+## Kann es brennen, steht hier seine Brandstelle
+var brand: Brennbar
 var vorrat: Vorrat:
 	set(wert):
 		vorrat = wert
@@ -64,6 +68,18 @@ func mit(netz: Node3D) -> Zerstoerbar:
 			_lege_um()
 	_modell.add_child(netz)
 	return self
+
+
+func modell() -> Node3D:
+	return _modell
+
+
+## Etwas, das schon in der Zone steht, etwa ein Schild, kippt von jetzt an mit um
+func nimm_mit(teil: Node3D) -> void:
+	var lage := global_transform.affine_inverse() * teil.global_transform
+	teil.get_parent().remove_child(teil)
+	mit(teil)
+	teil.transform = lage
 
 
 func mitte() -> Vector3:
@@ -117,7 +133,9 @@ func _kippe() -> void:
 	if _modell == null or _lag_schon:
 		return
 	var weg := Vector3.BACK
-	if Spiel.fistus:
+	if fallrichtung != Vector3.INF:
+		weg = (global_basis.inverse() * fallrichtung).normalized()
+	elif Spiel.fistus:
 		weg = global_position - Spiel.fistus.global_position
 		weg.y = 0
 		weg = (global_basis.inverse() * weg).normalized()

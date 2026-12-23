@@ -13,6 +13,7 @@ var broesel: Broesel
 var ingo: Node3D
 var ingo_figur: Figur
 var pruegelei: Pruegelei
+var ostereier: Ostereier
 var backstage: Tuer
 var theke: Vorrat
 var shake: Benutzbar
@@ -23,6 +24,8 @@ var bierpong: Benutzbar
 var pong_becher: Array[Node3D] = []
 var spieler: Array[Gast] = []
 var wachen: Array[Security] = []
+var aerger := Aerger.new()
+var tausch: Mengentausch
 
 var _zeit := 0.0
 var _durchsage := 20.0
@@ -31,7 +34,6 @@ var _bierpong_neu := 0.0
 var _bong_neu := 0.0
 var _eingeladen := 0.0
 var _wache_neu := 0.0
-var _alarm := false
 var _verlaesst := false
 var _schaulustige: Array[Node] = []
 
@@ -41,6 +43,7 @@ func _baue() -> void:
 	start = Vector3(-12, 0.02, 10.4)
 	start_blick = -35.0
 	ausgang = Vector3(-12, 0, 11.0)
+	eingang_klang = "streifenvorhang"
 	foto_platz = Vector3(3.5, 0.02, 7.0)
 	foto_blick = 50.0
 	raum = ClubRaum.new(self)
@@ -89,6 +92,7 @@ func _baue() -> void:
 		pong_becher.append(b)
 	_baue_hocker()
 	Ton.schleife("umgebung_club", self)
+	Ton.schleife("menge_gemurmel", self, "Umgebung", 0.0, Werte.zahl("ton", "gemurmel.club_db"))
 
 
 func _baue_hocker() -> void:
@@ -116,13 +120,19 @@ func _broesel_besiegt() -> bool:
 func _bevoelkere() -> void:
 	menge = Menge.neu(int(Werte.zahl("zonen", "zone2.menge")), [TANZ], Vector3(0, 0, -16))
 	add_child(menge)
+	tausch = Mengentausch.neu(menge)
+	add_child(tausch)
 	_stelle_personal()
 	_stelle_gaeste()
 	pruegelei = Pruegelei.new()
 	pruegelei.gewonnen.connect(_pruegelei_gewonnen)
 	add_child(pruegelei)
+	aerger.zone = self
+	add_child(aerger)
+	ostereier = Ostereier.neu(self, TANZ)
+	add_child(ostereier)
 	Ereignisse.schandtat.connect(_bei_schandtat)
-	Ton.musikfilter(0.0)
+	add_child(Hoerraum.neu(0.0).raum(Rect2(-1, 12, 10, 8), "klos").raum(Rect2(15, -5, 9, 10), "raucherhof"))
 	Ton.musik("techno")
 
 
@@ -130,7 +140,7 @@ func _stelle_personal() -> void:
 	ralle = Ralle.neuer()
 	ralle.theke = Rect2(-14.6, -8, 3.3, 9.9)
 	ralle = _wenn_da(platz(-12.4, -2.6, -8, -2.6), ralle)
-	runa = Gast.mit_namen("runa", "Runa", Werte.zahl("figuren", "runa.leben"), Color("#6aa04a"))
+	runa = Gast.mit_namen("runa", "Greta Grün", Werte.zahl("figuren", "runa.leben"), Color("#6aa04a"))
 	runa.stimme = "runa"
 	runa.kaempft = false
 	runa.bleibt_liegen = true
@@ -144,6 +154,7 @@ func _stelle_personal() -> void:
 			runa.sagt(Texte.text("runa.boden"))
 			LoseSache.wirf_hin(Sache.neu("einmachglas"), runa.global_position + Vector3(0.6, 0.4, 0.3))
 		elif wer == vivi:
+			Ton.spiele("handy_faellt", vivi.global_position)
 			vivi.sagt(Texte.text("vivi.boden")))
 	vivi = Gast.mit_namen("vivi", "Vivi Vibes", Werte.zahl("figuren", "vivi.leben"), Color("#ff8ad0"))
 	vivi.stimme = "vivi"
@@ -163,7 +174,7 @@ func _stelle_personal() -> void:
 	broesel.hocker = hocker
 	broesel.angesprochen.connect(_sprich_broesel_an)
 	broesel.besiegt.connect(_broesel_liegt)
-	sprecher["Brösel"] = broesel
+	sprecher["Albrecht"] = broesel
 	broesel.shake_da = not Spiel.stand.merker.shake_weg
 	if Spiel.stand.merker.shake_weg:
 		shake.visible = false
@@ -174,13 +185,13 @@ func _stelle_personal() -> void:
 	ingo.stimme = "ingo"
 	ingo.position = Vector3(0, 1.0, -18.2)
 	add_child(ingo)
-	ingo_figur = Figur.spielfigur("gast", Color("#ffe05a"), "DJ Ibiza Ingo")
+	ingo_figur = Figur.spielfigur("detlef", Color.WHITE, "DJ Detlef")
 	ingo_figur.rotation.y = PI
 	ingo_figur.grundhaltung = "tanzen_1"
 	ingo.add_child(ingo_figur)
-	sprecher["Ingo"] = ingo
+	sprecher["Detlef"] = ingo
 	for p: Dictionary in [platz(-14, 9.8, -8, 6), platz(-8.4, 4.8, -4, 0)]:
-		_neue_wache(p, p.ort)
+		neue_wache(p, p.ort)
 
 
 ## Wer schon zu Boden ging, kommt erst zur Schlussparty wieder
@@ -191,7 +202,7 @@ func _wenn_da(p: Dictionary, g: Gast) -> Gast:
 	return stelle_gast(p, g)
 
 
-func _neue_wache(p: Dictionary, ort: Vector3) -> Security:
+func neue_wache(p: Dictionary, ort: Vector3) -> Security:
 	var s := Security.neu(false)
 	s.posten = p
 	s.position = ort
@@ -253,37 +264,55 @@ func _nach_bierpong() -> void:
 
 # --- Security -------------------------------------------------------------
 
-## Wer einen schlägt, hat beide und zwei weitere aus dem Eingang gegen sich.
+## Wer einen schlägt, hat gleich zwei gegen sich.
 func _security_geschlagen() -> void:
-	if _alarm or pruegelei.laeuft:
-		return
-	_alarm = true
+	aerger.mindestens(Werte.zahl("figuren", "aerger.schlag"))
+
+
+func tat_gesehen(art: String, _opfer: Node) -> void:
+	aerger.tat(art)
+
+
+func toetung_gesehen() -> void:
+	aerger.mindestens(Werte.zahl("figuren", "aerger.hoechstens"))
+
+
+func petzziel(ort: Vector3) -> Kaempfer:
+	var bester: Security = null
 	for s: Variant in wachen:
-		if is_instance_valid(s) and not s.liegt:
-			s.werde_wuetend()
-	for i in int(Werte.zahl("figuren", "security.zusatz")):
-		var s := Security.neu(true)
-		s.position = ausgang + Vector3(i * 1.0 - 0.5, 0, 0)
-		add_child(s)
-		s.werde_wuetend()
-		wachen.append(s)
+		if is_instance_valid(s) and not s.liegt and (bester == null or s.global_position.distance_to(ort) < bester.global_position.distance_to(ort)):
+			bester = s
+	return bester
 
 
+func gepetzt(_wer: Gast, _bei: Kaempfer) -> void:
+	aerger.erhoehe(Werte.zahl("figuren", "aerger.petzen"))
+
+
+## Vor der mittleren Kabine
+func klo_ziel() -> Vector3:
+	return Vector3(5.2, 0, 18.3)
+
+
+func ort_der_schlaegerei() -> Vector3:
+	return TANZMITTE if pruegelei.laeuft else Vector3.INF
+
+
+## Zwei stehen immer da. Fällt einer aus, kommt nach einer Weile Ersatz.
 func _pruefe_security(delta: float) -> void:
 	wachen = wachen.filter(func(s: Variant) -> bool: return is_instance_valid(s))
-	if _alarm and not wachen.any(func(s: Security) -> bool: return s.wuetend and not s.liegt):
-		_alarm = false
-		_wache_neu = Werte.zahl("figuren", "security.nachschub")
-	if _alarm or pruegelei.laeuft or broesel.kampf_laeuft:
+	if pruegelei.laeuft or broesel.kampf_laeuft:
 		return
 	var am_posten := wachen.filter(func(s: Security) -> bool: return not s.liegt and not s.posten.is_empty())
-	if am_posten.size() < 2:
-		_wache_neu -= delta
-		if _wache_neu <= 0.0:
-			_wache_neu = Werte.zahl("figuren", "security.nachschub")
-			var frei := [platz(-14, 9.8, -8, 6), platz(-8.4, 4.8, -4, 0)].filter(func(p: Dictionary) -> bool:
-				return not am_posten.any(func(s: Security) -> bool: return s.posten.ort.distance_to(p.ort) < 0.5))
-			_neue_wache(frei[0], ausgang)
+	if am_posten.size() >= 2:
+		_wache_neu = Werte.zahl("figuren", "security.nachschub")
+		return
+	_wache_neu -= delta
+	if _wache_neu <= 0.0:
+		_wache_neu = Werte.zahl("figuren", "security.nachschub")
+		var frei := [platz(-14, 9.8, -8, 6), platz(-8.4, 4.8, -4, 0)].filter(func(p: Dictionary) -> bool:
+			return not am_posten.any(func(s: Security) -> bool: return s.posten.ort.distance_to(p.ort) < 0.5))
+		neue_wache(frei[0], ausgang)
 
 
 # --- Große Prügelei -------------------------------------------------------
@@ -308,7 +337,7 @@ func beginne_pruegelei() -> void:
 		if is_instance_valid(s) and not s.liegt:
 			s.queue_free()
 	wachen.clear()
-	_alarm = false
+	tausch.aktiv = false
 	pruegelei.beginne(self)
 	_verstopfe(true)
 
@@ -337,6 +366,7 @@ func nach_messerszene() -> void:
 
 func _pruegelei_gewonnen() -> void:
 	Spiel.stand.merker["pruegelei_gewonnen"] = true
+	tausch.aktiv = true
 	Spiel.stand.dauerhaft.niederlagen.erase("pruegelei")
 	sollzahl = int(Werte.zahl("zonen", "zone2.gaeste"))
 	_wache_neu = Werte.zahl("figuren", "security.nachschub")
@@ -365,6 +395,7 @@ func _sprich_broesel_an() -> void:
 
 func _beginne_broesel() -> void:
 	Spiel.kampf.ruhe = 0.0
+	aerger.loese_auf()
 	for s: Variant in wachen:
 		if is_instance_valid(s):
 			s.beruhige_dich()
@@ -441,11 +472,15 @@ func _ablauf(delta: float) -> void:
 	if _durchsage <= 0.0:
 		_durchsage = Werte.spanne("zonen", "zone2.durchsage")
 		if not pruegelei.laeuft and not broesel.kampf_laeuft:
-			Ereignisse.sprechblase.emit(ingo, Texte.zufall("ingo.durchsage"), 0.0)
+			var ansage := Texte.zufall("ingo.durchsage")
+			Ton.spiele("mikro_knackt")
+			Ton.mach_leiser(Sprechblasen.dauer_fuer(ansage))
+			Ereignisse.sprechblase.emit(ingo, ansage, 0.0)
 	_eingeladen -= delta
 	if bierpong.aktiv and _eingeladen <= 0.0 and fistus_nah(bierpong.global_position, 3.0) and not spieler.is_empty() and is_instance_valid(spieler[0]) and not spieler[0].liegt:
 		_eingeladen = 40.0
 		spieler[0].sagt(Texte.zufall("bierpong.einladung"))
+	ostereier.schritt(delta, not pruegelei.laeuft and not broesel.kampf_laeuft)
 	_hinweise()
 	if _pruegelei_faellig() and _auf_tanzflaeche():
 		beginne_pruegelei()
@@ -487,12 +522,15 @@ func naechstes_ziel() -> Dictionary:
 	if pruegelei.laeuft:
 		return _ziel_pruegelei()
 	if broesel.kampf_laeuft:
-		return {"name": "Brösel Phase %d, %d" % [broesel.phase, int(broesel.leben / 100.0)], "tat": "schlagen", "ziel": broesel, "boss": true}
+		return {"name": "Albrecht Phase %d, %d" % [broesel.phase, int(broesel.leben / 100.0)], "tat": "schlagen", "ziel": broesel, "boss": true}
+	var nah: Gegner = null
 	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
-		if k is Gegner and k.wuetend and not k.liegt and k.abstand(Spiel.fistus) < 6.0:
-			return {"name": "Sich wehren %d" % Spiel.stand.statistik.get("ko", 0), "tat": "schlagen", "ziel": k}
+		if k is Gegner and k.wuetend and not k.liegt and k.abstand(Spiel.fistus) < 6.0 and (nah == null or k.abstand(Spiel.fistus) < nah.abstand(Spiel.fistus)):
+			nah = k
+	if nah:
+		return {"name": "Sich wehren %d" % Spiel.stand.statistik.get("ko", 0), "tat": "schlagen", "ziel": nah}
 	if Spiel.stand.merker.pruegelei_gewonnen:
-		return {"name": "Brösel ansprechen", "tat": "benutzen", "ziel": broesel}
+		return {"name": "Albrecht ansprechen", "tat": "benutzen", "ziel": broesel}
 	if _pruegelei_faellig():
 		return {"name": "Auf die Tanzfläche", "tat": "gehen", "ort": TANZMITTE}
 	return _ziel_schandtat()

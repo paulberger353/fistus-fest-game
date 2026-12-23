@@ -33,10 +33,13 @@ func _schritt(_delta: float) -> void:
 	elif _teil == 1 and zeit >= bis:
 		_teil = 2
 		_figur = Figur.spielfigur("fistus")
+		Flecken.bereite(_figur)
 		_figur.process_mode = Node.PROCESS_MODE_ALWAYS
 		_figur.position = pult + Vector3(0, 0, -1.1)
 		_figur.rotation.y = PI
 		Spiel.zone.add_child(_figur)
+		Aussehen.wende_an(_figur)
+		Aussehen.joint(_figur, true)
 		_figur.spiele("aufheben", 1.6)
 		_kamera.look_at_from_position(pult + Vector3(1.6, 2.2, 3.4), pult + Vector3(0, 1.2, -0.6))
 	elif _teil == 2 and zeit >= bis + 1.8:

@@ -9,9 +9,7 @@ const UEBERGANG := 0.12
 ## Lauftempo in m/s, für das der Clip gebaut ist (an den Füßen gemessen)
 const CLIPTEMPO := {"gehen": 1.0, "stolzieren": 1.0, "laufen": 5.5, "rennen": 5.8, "torkeln": 0.8, "tragen": 0.6}
 
-## Animationen aus der Modelldatei selbst, nur für die Probeszene
-var _ort_alt := Vector3.INF
-var _ort_neu := Vector3.INF
+## Animationen aus der Modelldatei selbst, nur für die Probeszene. Die Gäste haben keine, dann ist er null.
 var spieler: AnimationPlayer
 var skelett: Skeleton3D
 var liegt := false
@@ -22,7 +20,14 @@ var grundhaltung := "stehen"
 var gangart := ""
 var schild: Label3D
 var ich_sicht := false
+## Zeit, die das Skelett noch nachholen muss, und Abstand zur Kamera. Beides führt der Skelettverteiler.
+var offene_zeit := 0.0
+var kamera_abstand := 0.0
+## Bis hierhin wird das Skelett jedes Bild gerechnet, etwa weil die Figur spricht
+var im_blick := 0.0
 
+var _ort_alt := Vector3.INF
+var _ort_neu := Vector3.INF
 var _halte := ""
 var _halte_rest := 0.0
 var _sperre := 0.0
@@ -42,9 +47,10 @@ static func neu(name_: String) -> Figur:
 	var modell: Node3D = load("res://modelle/%s.glb" % name_).instantiate()
 	f.add_child(modell)
 	Materialien.anwenden(modell)
-	f.spieler = modell.find_children("*", "AnimationPlayer", true, false)[0]
+	var eigene := modell.find_children("*", "AnimationPlayer", true, false)
+	f.spieler = eigene[0] if not eigene.is_empty() else null
 	f.skelett = modell.find_children("*", "Skeleton3D", true, false)[0]
-	for a: String in f.spieler.get_animation_list():
+	for a: String in f.spieler.get_animation_list() if f.spieler else []:
 		if a in ["ruhe", "drohen", "jubeln"]:
 			f.spieler.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	if name_ == "fistus":
@@ -53,6 +59,7 @@ static func neu(name_: String) -> Figur:
 
 
 ## Figur mit der gemeinsamen Bibliothek. Das Modell schaut danach nach -z wie alles andere im Spiel.
+## tonung färbt bei Gästen (gast_01 bis gast_24) nur das Oberteil, sonst die ganze Figur.
 static func spielfigur(name_: String, tonung := Color.WHITE, schildtext := "") -> Figur:
 	var f := neu(name_)
 	f.get_child(0).rotation.y = PI
@@ -65,10 +72,11 @@ static func spielfigur(name_: String, tonung := Color.WHITE, schildtext := "") -
 		p.root_node = NodePath("..")
 		p.add_animation_library("", Bewegungen.bibliothek())
 		p.playback_default_blend_time = UEBERGANG
+		p.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		f.set(n, p)
 	if tonung != Color.WHITE:
 		for m: MeshInstance3D in f.skelett.find_children("*", "MeshInstance3D", true, false):
-			m.set_instance_shader_parameter("toenung", tonung)
+			m.set_instance_shader_parameter("hemd" if name_.begins_with("gast_") else "toenung", tonung)
 	if not schildtext.is_empty():
 		f.schild = Label3D.new()
 		f.schild.text = schildtext
@@ -81,11 +89,47 @@ static func spielfigur(name_: String, tonung := Color.WHITE, schildtext := "") -
 	return f
 
 
+func _enter_tree() -> void:
+	if unten:
+		Skelettverteiler.melde(self)
+
+
+func _exit_tree() -> void:
+	if unten:
+		Skelettverteiler.melde_ab(self)
+
+
+func bewegt_sich() -> bool:
+	return unten.is_playing() or oben.is_playing()
+
+
+## Fistus, Bosse, Kämpfende und Sprechende kommen vor allen anderen dran
+func ist_wichtig() -> bool:
+	if ich_sicht or im_blick > 0.0:
+		return true
+	var k := get_parent() as Kaempfer
+	return k == null or k == Spiel.fistus or k.ist_boss or k.fliegt or (k is Gegner and (k as Gegner).wuetend and not (k as Gegner).angriff.is_empty())
+
+
+## Steht in einer Szene mit eigener Kamera, etwa beim Griff in die Hosentasche
+func in_szene() -> bool:
+	return ich_sicht or not get_parent() is Kaempfer
+
+
+func rechne_skelett() -> void:
+	if unten.is_playing():
+		unten.advance(offene_zeit)
+	if oben.is_playing():
+		oben.advance(offene_zeit)
+	offene_zeit = 0.0
+
+
 func treffer() -> void:
 	if liegt:
 		return
 	liegt = true
-	spieler.play("umfallen")
+	if spieler:
+		spieler.play("umfallen")
 	getroffen.emit()
 
 
@@ -112,6 +156,7 @@ func _gleite() -> void:
 
 func _process(delta: float) -> void:
 	_gleite()
+	im_blick = maxf(im_blick - delta, 0.0)
 	if unten == null or liegt:
 		return
 	_sperre -= delta
@@ -341,6 +386,18 @@ func sache_in_hand(seite: String) -> Node3D:
 
 func handort(seite := "Left") -> Vector3:
 	return (skelett.global_transform * skelett.get_bone_global_pose(skelett.find_bone(seite + "Hand"))).origin
+
+
+## Riesige Fäuste durch bunte Pillen
+func handgroesse(faktor: float) -> void:
+	for seite: String in _handnetze:
+		for m: MeshInstance3D in _handnetze[seite].values():
+			m.scale = Vector3.ONE * 1.2 * faktor
+
+
+## Riesenköpfe durch bunte Pillen
+func kopfgroesse(faktor: float) -> void:
+	skelett.set_bone_pose_scale(skelett.find_bone("Head"), Vector3.ONE * faktor)
 
 
 ## In der Ich-Sicht ist der Kopf unsichtbar

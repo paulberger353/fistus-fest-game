@@ -96,6 +96,8 @@ func _feuere_an(delta: float, weit: float) -> void:
 		schaue_zu(f.global_position, delta)
 		if figur:
 			figur.halte("jubeln")
+		if randf() < delta / 6.0 and not Ton.redet(self):
+			Ton.stimme(self, "jubeln")
 
 
 func kampftempo() -> float:
@@ -138,6 +140,7 @@ func _fuehre_aus(delta: float) -> void:
 	pause = pause_nach(name_)
 	if figur and not _clip.is_empty():
 		figur.schlage_durch(_clip)
+	Ton.spiele("wischen", global_position)
 	triff(name_)
 
 
@@ -175,6 +178,16 @@ func soll_ausweichen() -> bool:
 ## Bis zu diesem Abstand trifft der laufende Angriff
 func gefahr() -> float:
 	return Werte.zahl_oder(angriff_datei, angriff + ".reichweite", 1.6) + 0.3
+
+
+## Filmriss: Die meisten lassen ab, Bosse und die Gegner der großen Prügelei erholen sich und warten.
+func nutze_filmriss(anteil: float, bis: float, wartet: float) -> void:
+	_abbrechen()
+	if gibt_auf and not ist_boss:
+		beruhige_dich()
+		return
+	leben = maxf(leben, minf(leben + leben_max * anteil, bis))
+	pause = maxf(pause, wartet)
 
 
 func _abbrechen() -> void:

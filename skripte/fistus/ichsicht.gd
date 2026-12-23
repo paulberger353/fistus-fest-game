@@ -18,6 +18,10 @@ const PACKT := [Vector3(0.17, -0.17, -0.46), Vector3(0, -8, -88)]
 ## Bahn je Handlung: „hand" schlägt zu, „andere" hält dagegen, „kamera" nickt mit: [Zeit, Drehung in Grad, Versatz].
 ## Am Schlüssel steht hinten, wie es zu ihm hin beschleunigt: über 1 langsam los und hart ankommen.
 const BAHNEN := {
+	"schnippen": {
+		"hand": [[0.0], [0.18, Vector3(0.07, -0.13, -0.27), Vector3(48, 42, -60)], [0.28, Vector3(0.10, -0.10, -0.28), Vector3(66, 30, -50)], [0.4, Vector3(0.10, -0.08, -0.52), Vector3(6, 4, -30), 2.0], [0.6, Vector3(0.12, -0.10, -0.52), Vector3(-6, 0, -30)], [1.0]],
+		"andere": [[0.0], [1.0]],
+	},
 	"schlag": {
 		"hand": [[0.0], [0.2, Vector3(0.29, -0.21, -0.14), Vector3(10, 14, -80)], [0.4, Vector3(0.045, -0.10, -0.52), Vector3(3, 8, -6), 2.4], [0.52, Vector3(0.03, -0.11, -0.52), Vector3(2, 10, -2)], [1.0]],
 		"andere": [[0.0], [0.4, Vector3(0.19, -0.20, -0.25), Vector3(40, 18, -55)], [1.0]],
@@ -54,6 +58,12 @@ const BAHNEN := {
 	"beleidigen": {
 		"hand": [[0.0], [0.18, Vector3(0.14, -0.20, -0.36), Vector3(80, 0, 172)], [0.3, Vector3(0.12, -0.08, -0.47), Vector3(92, 0, 180), 1.8], [0.42, Vector3(0.12, -0.13, -0.43), Vector3(84, 0, 178)], [0.54, Vector3(0.12, -0.07, -0.48), Vector3(92, 0, 180), 1.8], [0.84, Vector3(0.12, -0.08, -0.47), Vector3(92, 0, 182)], [1.0]],
 	},
+	"schnorren": {
+		"hand": [[0.0], [0.2, Vector3(0.13, -0.17, -0.44), Vector3(8, 0, 180)], [0.38, Vector3(0.11, -0.13, -0.50), Vector3(14, 0, 180)], [0.55, Vector3(0.13, -0.17, -0.44), Vector3(8, 0, 180)], [0.75, Vector3(0.11, -0.13, -0.50), Vector3(14, 0, 180)], [1.0]],
+	},
+	"lied": {
+		"hand": [[0.0], [0.15, Vector3(0.40, -0.02, -0.42), Vector3(40, -30, 150)], [0.35, Vector3(0.42, -0.08, -0.40), Vector3(34, -34, 150)], [0.55, Vector3(0.40, 0.0, -0.42), Vector3(42, -30, 150)], [0.8, Vector3(0.42, -0.07, -0.40), Vector3(34, -34, 150)], [1.0]],
+	},
 	"drohen": {
 		"hand": [[0.0], [0.15, Vector3(0.12, -0.04, -0.40), Vector3(62, 25, -60)], [0.28, Vector3(0.12, -0.14, -0.46), Vector3(35, 20, -55), 1.6], [0.41, Vector3(0.12, -0.03, -0.40), Vector3(62, 25, -60)], [0.54, Vector3(0.12, -0.14, -0.46), Vector3(35, 20, -55), 1.6], [0.7, Vector3(0.12, -0.04, -0.40), Vector3(62, 25, -60)], [1.0]],
 	},
@@ -61,7 +71,7 @@ const BAHNEN := {
 
 ## Angriff -> Bahn. Fehlt einer, bleibt es bei der Haltung.
 const BAHN_ZU := {"leicht": "schlag", "schwer": "haken", "flasche": "hieb", "dose": "hieb", "becher": "hieb", "splitter": "stich", "messer": "stich",
-	"wurf": "wurf", "kopfnuss": "kopfnuss", "tritt": "tritt"}
+	"wurf": "wurf", "kopfnuss": "kopfnuss", "tritt": "tritt", "schnippen": "schnippen"}
 
 var fistus: Fistus
 ## Zuschlag für die Kamera, holt Fistus in jedem Bild ab
@@ -99,7 +109,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	var h := fistus.handlung
 	var name_: String = h.get("name", "")
 	var zeit := _anteil(h)
-	var will_kampf := Spiel.kampf.laeuft() or fistus.raserei_zeit > 0.0 or BAHN_ZU.has(name_) or fistus.angriffe.gehalten >= 0.0
+	var will_kampf := Spiel.kampf.laeuft() or fistus.raserei_zeit > 0.0 or (BAHN_ZU.has(name_) and name_ != "schnippen") or fistus.angriffe.gehalten >= 0.0
 	_kampfhaltung = 1.6 if will_kampf else maxf(_kampfhaltung - delta, 0.0)
 	var schlagseite := _schlagseite(name_, h)
 	for s: String in ["Left", "Right"]:
@@ -197,6 +207,17 @@ func _soll(s: String, name_: String, zeit: float, schlagseite: String) -> Array:
 		"konsumieren":
 			if s == "Left" or fistus.haende.beidhaendig:
 				return _zum_mund(s, zeit, ruhe)
+		"rauchen":
+			if s == fistus.glut.seite:
+				return _zum_mund(s, zeit, ruhe)
+		"ausziehen":
+			return _zieht(s, zeit, ruhe)
+		"durchsuchen":
+			if s == "Left" or fistus.angriffe.messer_zeit <= 0.0:
+				return _wuehlt(s, zeit, ruhe)
+		"hals":
+			if s == "Right":
+				return _zum_mund(s, zeit, ruhe)
 		"greifen":
 			if s == "Left":
 				return _greift(s, zeit, ruhe)
@@ -204,6 +225,11 @@ func _soll(s: String, name_: String, zeit: float, schlagseite: String) -> Array:
 			bahn = "beleidigen" if _beleidigung % 3 != 2 else "drohen"
 			if s == "Right":
 				spur = BAHNEN[bahn].hand
+		"schnorren", "lied":
+			# Zum Schnorren hält er rechts die Hand auf, beim Lied breitet er beide Arme aus
+			if s == "Right" or name_ == "lied" and fistus.figur.sache_in_hand(s) == null:
+				bahn = name_
+				spur = BAHNEN[name_].hand
 		_:
 			bahn = BAHN_ZU.get(name_, "")
 			if not bahn.is_empty():
@@ -228,6 +254,8 @@ func _soll(s: String, name_: String, zeit: float, schlagseite: String) -> Array:
 func _form(bahn: String, s: String, zeit: float, sonst: String) -> String:
 	if bahn == "beleidigen" and zeit > 0.1 and zeit < 0.92:
 		return "mittelfinger"
+	if bahn in ["schnorren", "lied"]:
+		return "offen"
 	if bahn == "kopfnuss":
 		return "offen" if zeit < 0.2 else ("griff" if zeit < 0.6 else "faust")
 	if bahn == "wurf" and s == "Left":
@@ -299,6 +327,10 @@ func _zum_mund(s: String, zeit: float, ruhe: Array) -> Array:
 		var schluck := maxf(sin(zeit * TAU * 4.0), 0.0) * 0.006 * kippt
 		ort += Vector3(0.02, 0.075, -0.03) * kippt + Vector3(0, schluck, 0)
 		dreh.x += 62.0 * kippt
+	elif art == "rauchen":
+		# Tiefer und weiter außen, sonst verdeckt die Hand die Zigarette
+		ort = Vector3(0.085, -0.185, -0.27)
+		dreh = Vector3(52, 24, -70)
 	elif art == "essen":
 		ort.z += absf(sin(zeit * PI * 3.0)) * 0.05 - 0.05
 		ort.y -= 0.02
@@ -324,6 +356,34 @@ func _greift(s: String, zeit: float, ruhe: Array) -> Array:
 	var q := Quaternion.from_euler(Vector3(neig * 0.8, atan2(-richtung.x, -richtung.z) * 0.5, deg_to_rad(65)))
 	var p := von.lerp(ort, hin) + Vector3(0, sin(hin * PI) * 0.04, 0)
 	return [p, _drehung(ruhe[1], s, ruhe[3]).slerp(q, minf(hin * 1.5, 1.0)), "offen" if zeit < 0.8 else "griff", "greifen"]
+
+
+## Beide Hände packen den Bund und reißen ihn zu sich.
+func _zieht(s: String, zeit: float, ruhe: Array) -> Array:
+	var hin := smoothstep(0.0, 0.3, zeit)
+	var ruck := smoothstep(0.42, 0.95, zeit)
+	var aussen := 1.0 if s == "Right" else -1.0
+	var schulter := Vector3(0, -0.12, 0)
+	var bund := schulter + (_koerperraum().affine_inverse() * fistus.haende.griffziel - schulter).limit_length(0.6)
+	var ort := bund.lerp(Vector3(0.0, -0.42, -0.36), ruck) + Vector3(aussen * 0.12, sin(_uhr * 34.0) * 0.012 * ruck, 0)
+	var von := _gespiegelt(ruhe[0], s, ruhe[3])
+	var q := _drehung(Vector3(-42 + ruck * 60.0, 6, -20), s, 0.0)
+	return [von.lerp(ort, hin), _drehung(ruhe[1], s, ruhe[3]).slerp(q, hin), "griff" if hin > 0.8 or fistus.figur.sache_in_hand(s) else "offen", "ziehen"]
+
+
+## Beide Hände fahren hinein und kramen abwechselnd herum.
+func _wuehlt(s: String, zeit: float, ruhe: Array) -> Array:
+	var drin := smoothstep(0.0, 0.22, zeit) * (1.0 - smoothstep(0.86, 1.0, zeit))
+	var aussen := 1.0 if s == "Right" else -1.0
+	var mitte := Vector3(0, -0.36, -0.42)
+	if fistus.haende.griffziel != Vector3.INF:
+		mitte = _koerperraum().affine_inverse() * fistus.haende.griffziel
+		mitte = Vector3(0, -0.12, 0) + (mitte - Vector3(0, -0.12, 0)).limit_length(0.62)
+	var takt := _uhr * 11.0 + (0.0 if s == "Right" else PI)
+	var ort := mitte + Vector3(aussen * 0.085 + sin(takt * 0.5) * 0.035, maxf(sin(takt), -0.3) * 0.055, cos(takt) * 0.04)
+	var von := _gespiegelt(ruhe[0], s, ruhe[3])
+	var q := _drehung(Vector3(-48 + sin(takt) * 14.0, 10, -25), s, 0.0)
+	return [von.lerp(ort, drin), _drehung(ruhe[1], s, ruhe[3]).slerp(q, drin), "griff" if fistus.figur.sache_in_hand(s) else "offen", "wuehlen"]
 
 
 # --- Skelett --------------------------------------------------------------
@@ -394,7 +454,9 @@ func _fuehre(sk: Skeleton3D, s: String, soll: Array, delta: float) -> void:
 	var ort: Vector3 = raum * (z.ort + traege)
 	var dreh := raum.basis.orthonormalized() * Basis(z.dreh as Quaternion)
 	var aussen := 1.0 if s == "Right" else -1.0
-	var ellbogen := raum.basis * Vector3(aussen * 0.75, -1.0, 0.25)
+	# Über einem Liegenden hängen die Arme gerade herunter, sonst füllen sie das Bild
+	var weit := 0.15 if z.zustand in ["ziehen", "wuehlen"] else 0.75
+	var ellbogen := raum.basis * Vector3(aussen * weit, -1.0, 0.25)
 	_beuge(sk, s + "UpperArm", s + "LowerArm", s + "Hand", ort, ellbogen, Vector3.BACK)
 	var hand := sk.find_bone(s + "Hand")
 	sk.set_bone_global_pose(hand, Transform3D(dreh * Figur.handlage(s).inverse() * sk.get_bone_global_rest(hand).basis.orthonormalized(), ort))

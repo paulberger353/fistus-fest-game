@@ -59,7 +59,7 @@ func _suche() -> Dictionary:
 		elif n is Kaempfer and n.sache and n.figur and n.sache.voll() and not (n.liegt and n.durchsucht):
 			was = n.sache.substanz()
 			wurzel = n.figur.sache_in_hand("Right")
-		if was.is_empty() or wurzel == null:
+		if was.is_empty() or was == "zigarette" or wurzel == null:
 			continue
 		var stark: bool = Werte.wort("substanzen", was + ".art") in ["alkohol", "droge"]
 		if wurzel is MeshInstance3D:

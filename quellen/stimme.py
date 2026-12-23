@@ -1,4 +1,4 @@
-"""Erzeugt die Stimmen: Gebrabbel, Grunzen und Schreie ohne verständliches Wort (Pflichtenheft, Kapitel 20). Braucht NumPy.
+"""Erzeugt Laute ohne Sprache: Rülpsen, Husten, Schnarchen, Grölen, Flüstern (Pflichtenheft, Kapitel 20). Braucht NumPy.
 Aufruf: python3 quellen/stimme.py ton/stimme [wer ...]      ohne Namen entstehen alle"""
 import os, sys, zlib
 import numpy as np
@@ -336,24 +336,18 @@ def menge(was, nr):
     raise KeyError(was)
 
 
+# Gebrabbel und die übrigen Ausrufe kommen aus sprache.py
 DATEIEN = {
-    'fistus': 'brabbeln 6 grunzen 4 schlag 6 schmerz 4 ruelpsen 5 ruelpsbombe 1 hicksen 3 wuergen 3 kotzen 3 husten 3 kichern 3 lachen 2 groelen 8 '
-              'bruellen 3 schnaufen 2 luftholen 1 jammern 3 krampf 2 schnarchen 1 seufzen 2',
-    'mann_tief': 'brabbeln 4 schmerz 3 lachen 2 schrei 2 meckern 2 ausholen 2 stoehnen 2 heulen 2 ekel 1 jubeln 1 schnarchen 1',
-    'mann_hell': 'brabbeln 4 schmerz 3 lachen 2 schrei 2 meckern 2 ausholen 2 stoehnen 2 heulen 2 ekel 1 jubeln 1 schnarchen 1',
-    'frau': 'brabbeln 4 schmerz 3 lachen 2 schrei 2 meckern 2 ausholen 2 stoehnen 2 heulen 2 ekel 1 jubeln 1',
-    'kante': 'brabbeln 3 schmerz 2 ausholen 2 lachen 1 stoehnen 2',
-    'strich': 'brabbeln 3 schmerz 2 ausholen 2 lachen 1 schrei 2 stoehnen 2',
-    'broesel': 'brabbeln 3 schmerz 2 ausholen 2 lachen 2 heulen 2 schluchzen 1 stoehnen 2',
-    'ingo': 'brabbeln 3 schmerz 2 ausholen 2 lachen 2 luftholen 1 stoehnen 2',
-    'holger': 'brabbeln 3 schmerz 2 lachen 1 schrei 1 stoehnen 1',
-    'runa': 'brabbeln 3 schmerz 2 ausholen 2 lachen 1 luftholen 1 megafon 2 stoehnen 1',
-    'vivi': 'brabbeln 3 schmerz 2 lachen 1',
-    'malte': 'brabbeln 3 schmerz 2 ausholen 2 erschrecken 1 lachen 1 schrei 1 stoehnen 1',
-    'paar': 'brabbeln 2 schmatzen 4',
-    'riesenkopf': 'brabbeln 3 lachen 2 spucken 1',
-    'kabine': 'brabbeln 4 schrei 2',
-    'menge': 'jubel 2 jubel_muede 3 raunen 3 lachen 1 buhen 1 stoehnen 1 groelen 5 zugabe 1 pruegelei 1 gemurmel 1',
+    'fistus': 'grunzen 4 ruelpsen 5 ruelpsbombe 1 hicksen 3 wuergen 3 kotzen 3 husten 3 kichern 3 groelen 8 schnaufen 2 luftholen 1 schnarchen 1',
+    'mann_tief': 'schnarchen 1',
+    'mann_hell': 'schnarchen 1',
+    'kante': 'ausholen 2',
+    'broesel': 'schluchzen 1',
+    'ingo': 'luftholen 1',
+    'runa': 'luftholen 1 megafon 2',
+    'paar': 'schmatzen 4',
+    'riesenkopf': 'spucken 1',
+    'menge': 'jubel_muede 3 buhen 1 groelen 5 zugabe 1',
     'krawatte': 'zischeln 4 fauchen 2',
     'fluestern': 'zischen 4',
 }

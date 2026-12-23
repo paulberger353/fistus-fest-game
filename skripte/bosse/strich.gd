@@ -10,14 +10,14 @@ var _laestern := 3.0
 func _init() -> void:
 	super()
 	kennung = "strich"
-	name_text = "Strich"
+	name_text = "Kai"
 	stimme = "strich"
 	angriffe = ["strich_tritt"]
 
 
 func _ready() -> void:
 	super()
-	_aufbauen("gast", Color("#d0b050"), 0.889)
+	_aufbauen("kai", Color.WHITE, 0.889)
 
 
 func _hoehe() -> float:

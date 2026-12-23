@@ -7,6 +7,8 @@ var streit_zeit := 0.0
 ## Solange kein Kampf läuft, schickt die Zone beide hierhin
 var posten := Vector3.INF
 var schaut := Vector3.INF
+## So lange sehen sie Fistus noch streng an
+var _mustert := 0.0
 
 
 func _aufbauen(modell: String, farbe: Color, groesse_: float) -> void:
@@ -53,9 +55,17 @@ func _verhalten(delta: float) -> void:
 	if not kampf_laeuft:
 		if posten != Vector3.INF and not laufe_zu(posten, 3.0):
 			return
+		_mustert -= delta
+		if _mustert > 0.0:
+			schaue_zu(Spiel.fistus.global_position, delta)
+			return
 		schaue_zu(schaut if schaut != Vector3.INF else Spiel.fistus.global_position, delta * 0.4)
 		return
 	super(delta)
+
+
+func mustere(dauer: float) -> void:
+	_mustert = dauer
 
 
 func beruhige_dich() -> void:

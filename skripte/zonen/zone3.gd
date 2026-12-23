@@ -35,6 +35,8 @@ func _baue() -> void:
 	foto_blick = 90.0
 	umwelt = bau.umgebung(Color("#0c0a10"), Color("#b0a090"), 0.8, 0.01)
 	_raeume()
+	boden_klang(Rect2(4, -8.5, 8, 7), "schritt_teppich")
+	boden_klang(GARDEROBE, "schritt_teppich")
 	_flur()
 	_vip()
 	_garderobe()
@@ -175,6 +177,7 @@ func _bevoelkere() -> void:
 		lager_leute.append(_roadie(p, 90))
 	Ton.musikfilter(0.0)
 	Ton.musik("jazz")
+	Ton.durch_die_wand("techno")
 
 
 func _roadie(ort: Vector3, dreh: float) -> Roadie:
@@ -251,6 +254,7 @@ func _kampf_garderobe(delta: float) -> void:
 func _kampf_lager(delta: float) -> void:
 	if holger.lage != Holger.Lage.LAGER or not _im_raum(LAGER):
 		return
+	lager_leute = lager_leute.filter(func(r: Variant) -> bool: return is_instance_valid(r))
 	_hetze(lager_leute.filter(func(r: Roadie) -> bool: return r.im_dienst() and not r.wuetend))
 	_ruft -= delta
 	if _ruft > 0.0:

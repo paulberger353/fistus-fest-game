@@ -34,7 +34,7 @@ static func neuer() -> Holger:
 
 func _ready() -> void:
 	super()
-	figur = Figur.spielfigur("gast", Color("#8a8a55"), name_text)
+	figur = Figur.spielfigur("holger", Color.WHITE, name_text)
 	figur.scale = Vector3.ONE * 0.9
 	add_child(figur)
 	figur.in_hand(Bau.klotz(Vector3.ZERO, Vector3(0.24, 0.32, 0.03), Color("#8a6a40")), "Left")
@@ -107,7 +107,7 @@ func _weiche_aus(delta: float) -> void:
 		return
 	stehe()
 	schaue_zu(f.global_position, delta)
-	figur.halte("rufen")
+	figur.halte("winken")
 
 
 func _schadensfaktor(t: Treffer) -> float:

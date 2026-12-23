@@ -10,11 +10,12 @@ var _flieht := false
 static func neuer() -> Konstantin:
 	var k := Konstantin.new()
 	k.kennung = "konstantin"
-	k.name_text = "Konstantin-Maximilian"
+	k.name_text = "Leopold von Schnöselburg"
 	k.leben = Werte.zahl("figuren", "konstantin.leben")
 	k.leben_max = k.leben
 	k.stimme = "mann_hell"
-	k.ton_farbe = Color("#f0a8c0")
+	k.ton_farbe = Color("#e89ab0")
+	k.nimm_platzhalter()
 	k.sache = Sache.neu("gin")
 	k.steht_fest = true
 	k.kaempft = false
@@ -35,8 +36,12 @@ func _bei_treffer(t: Treffer) -> void:
 			lass_fallen(t.richtung)
 			LoseSache.wirf_hin(Sache.neu("tuetchen"), global_position + Vector3.UP, Vector3(0.6, 2.0, 0.4), 0.6)
 			Ton.stimme(self, "heulen")
-			platz = {"ort": hof, "blick": hof + Vector3.BACK}
-			_flieht = true
+			renne_in_den_hof()
+
+
+func renne_in_den_hof() -> void:
+	platz = {"ort": hof, "blick": hof + Vector3.BACK}
+	_flieht = true
 
 
 func _verhalten(delta: float) -> void:

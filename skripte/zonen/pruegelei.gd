@@ -69,8 +69,8 @@ func _marsch() -> void:
 		huckepack = Huckepack.new()
 		huckepack.position = _zone.ausgang + Vector3(0, 0, -2.0)
 		_zone.add_child(huckepack)
-		_zone.sprecher["Kante"] = huckepack
-		_zone.sprecher["Strich"] = huckepack.strich
+		_zone.sprecher["Jannik"] = huckepack
+		_zone.sprecher["Kai"] = huckepack.strich
 		huckepack.haelfte.connect(_messer)
 		huckepack.besiegt.connect(_gewinne)
 		huckepack.sagt(Texte.text("huckepack.einmarsch"))

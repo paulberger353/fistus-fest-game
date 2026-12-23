@@ -3,6 +3,7 @@ extends MeshInstance3D
 ## Gelbe Pfütze. Wer hindurchläuft, rutscht vielleicht aus. Fistus nicht.
 
 var radius := 0.6
+var farbe := Color("#d8c24a", 0.6)
 var _rest := 0.0
 var _drin := []
 
@@ -22,7 +23,7 @@ func _ready() -> void:
 	z.height = 0.006
 	z.radial_segments = 9
 	var s := StandardMaterial3D.new()
-	s.albedo_color = Color("#d8c24a", 0.6)
+	s.albedo_color = farbe
 	s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	s.roughness = 0.1
 	z.material = s

@@ -10,6 +10,7 @@ const AUFLOESUNGEN: Array[Vector2i] = [Vector2i(3840, 2160), Vector2i(2560, 1440
 var werte := STANDARD.duplicate()
 var tasten := Belegung.STANDARD.duplicate()
 var datei := "user://einstellungen.cfg"
+var _messung: Messanzeige
 
 
 func _ready() -> void:
@@ -156,6 +157,23 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F11 and not Aufruf.nimmt_auf():
 		setze("vollbild", not werte.vollbild)
 		speichere()
+	elif e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F3 and ist_testversion():
+		schalte_messung()
+
+
+static func ist_testversion() -> bool:
+	return str(ProjectSettings.get_setting("application/config/version", "0")).begins_with("0.")
+
+
+## Bildrate oben links ein und aus, nur in Testversionen
+func schalte_messung() -> void:
+	if is_instance_valid(_messung):
+		_messung.queue_free()
+		_messung = null
+		return
+	_messung = Messanzeige.new()
+	_messung.im_spiel = true
+	add_child(_messung)
 
 
 ## Name der eingestellten Taste, wie er in Texten steht

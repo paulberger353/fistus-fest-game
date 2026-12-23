@@ -13,6 +13,10 @@ var wort := ""
 ## Für die Ich-Sicht: was gerade geschluckt wird und wohin die Hand beim Nehmen geht
 var schluckt_art := ""
 var beidhaendig := false
+## Was Halten statt Drücken an diesem Liegenden täte, leer heißt nichts
+var wort_halten := ""
+var _halten := -1.0
+var _haelt_an: Kaempfer
 var griffziel := Vector3.INF
 
 var _zeigt := "?"
@@ -29,16 +33,48 @@ func _physics_process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("benutzen") and is_instance_valid(ziel) and not fistus.ausweicht():
 		# Fangen geht auch mitten in einer Handlung
-		if fistus.handlung.is_empty() or (ziel is LoseSache and ziel.flug > 0.0):
+		if not wort_halten.is_empty() and fistus.handlung.is_empty():
+			# Kurz oder lang entscheidet sich erst beim Loslassen
+			_halten = 0.0
+			_haelt_an = ziel
+		elif fistus.handlung.is_empty() or (ziel is LoseSache and ziel.flug > 0.0):
 			ziel.benutze(fistus)
 	elif Input.is_action_just_pressed("konsumieren") and fistus.ist_frei():
 		konsumiere()
+	_halte(delta)
+
+
+## E an einem Liegenden: kurz durchsuchen, lang ausziehen
+func _halte(delta: float) -> void:
+	if _halten < 0.0:
+		return
+	_halten += delta
+	var ganz := Werte.zahl("welt", "ausziehen.halten")
+	var kurz := Werte.zahl("welt", "ausziehen.kurz")
+	var zieht: bool = fistus.handlung.get("name", "") == "ausziehen"
+	if not is_instance_valid(_haelt_an) or not _haelt_an.liegt or not zieht and not fistus.ist_frei():
+		_halten = -1.0
+	elif not Input.is_action_pressed("benutzen"):
+		_halten = -1.0
+		if zieht:
+			fistus.brich_ab()
+		elif not _haelt_an.hinweis(fistus).is_empty():
+			_haelt_an.benutze(fistus)
+	elif not zieht and _halten >= kurz:
+		griffziel = _haelt_an.huefte()
+		fistus.figur.spiele("aufheben_boden", ganz - kurz + 0.1, "arme")
+		Ton.stimme(fistus, "grunzen")
+		fistus.beginne("ausziehen", ganz - kurz, 1.0, func() -> void:
+			_halten = -1.0
+			if is_instance_valid(_haelt_an):
+				_haelt_an.zieh_aus(), 0.0)
 
 
 func _suche_ziel() -> void:
 	ziel = null
 	wort = ""
-	if Spiel.szene != null or not fistus.kann_steuern() or fistus.in_pruefung or fistus.angriffe.gepackter:
+	wort_halten = ""
+	if Spiel.szene != null or not fistus.kann_steuern() or fistus.in_pruefung or fistus.angriffe.gepackter or fistus.koerper.schaeumt:
 		return
 	var weite := Werte.zahl("welt", "benutzen.reichweite")
 	var bester := Werte.zahl("welt", "benutzen.winkel")
@@ -54,11 +90,13 @@ func _suche_ziel() -> void:
 		if winkel >= bester:
 			continue
 		var h: String = n.hinweis(fistus)
-		if h.is_empty():
+		var lang: String = n.hinweis_halten() if n is Kaempfer else ""
+		if h.is_empty() and lang.is_empty():
 			continue
 		bester = winkel
 		ziel = n
 		wort = h
+		wort_halten = lang
 
 
 ## Greift nach etwas, danach wird tat ausgeführt.
@@ -70,8 +108,21 @@ func greife(dauer: float, tat: Callable, clip := "benutzen", tempo := 0.6) -> vo
 	fistus.beginne("greifen", dauer, 1.0, tat, tempo)
 
 
+## Mit beiden Händen in Taschen oder Müll
+func wuehle(dauer: float, tat: Callable, clip: String, tempo := 0.4) -> void:
+	greife(dauer, tat, clip, tempo)
+	if fistus.handlung.get("name", "") == "greifen":
+		fistus.handlung.name = "durchsuchen"
+		Ton.stimme(fistus, "grunzen")
+
+
 ## Neues in die Hand, das Alte landet heil vor den Füßen.
 func nimm(s: Sache) -> void:
+	if s.art == "zigarette":
+		# Greift er sie gerade aus dem Aschenbecher, ist die Hand erst danach frei
+		fistus.handlung = {}
+		fistus.glut.nimm("zigarette")
+		return
 	lege_ab()
 	Spiel.hand = s
 	Ton.spiele("nehmen", fistus.global_position, "trinken")
@@ -81,6 +132,8 @@ func nimm(s: Sache) -> void:
 func lege_ab() -> void:
 	if Spiel.hand == null or Spiel.hand.pflicht:
 		return
+	if Spiel.hand.klasse() == "flasche":
+		Ton.spiele("flasche_abgestellt", fistus.global_position, "trinken")
 	LoseSache.wirf_hin(Spiel.hand, fistus.global_position + fistus.vorn() * 0.5 + Vector3.UP * 0.25)
 	Spiel.hand = null
 	_zeige()
@@ -106,6 +159,7 @@ func konsumiere() -> void:
 	var s := Spiel.hand
 	if s == null or not s.voll():
 		return
+	_oeffne(s)
 	_schlucke(s.substanz(), func() -> void:
 		if Spiel.hand != s:
 			return
@@ -116,7 +170,25 @@ func konsumiere() -> void:
 				fistus.sagt(Texte.zufall("fistus.kippe"))
 		if s.portionen <= 0 and not s.bleibt_leer():
 			Spiel.hand = null
+			if s.art == "joint":
+				# Der Stummel bleibt im Mund, bis er ihn wegschnippt
+				fistus.glut._steck_ein("joint")
 		s.pflicht = false)
+
+
+## Beim ersten Schluck zischt, ploppt oder klickt es, je nach Gefäß
+func _oeffne(s: Sache) -> void:
+	if not fistus.ist_frei() or s.portionen < int(Werte.zahl("substanzen", s.substanz() + ".portionen")):
+		return
+	var klang := ""
+	if s.substanz() == "joint":
+		klang = "feuerzeug"
+	elif s.klasse() == "dose":
+		klang = "dose_zischt"
+	elif s.klasse() == "flasche":
+		klang = "flasche_ploppt" if s.substanz() in ["schnaps", "hanfschnaps"] else "kronkorken"
+	if not klang.is_empty():
+		Ton.spiele(klang, fistus.global_position, "trinken")
 
 
 ## Zapfhahn, Bong, Bierpong: ohne die Hand zu benutzen
@@ -127,12 +199,13 @@ func trinke_direkt(substanz: String, danach := Callable()) -> void:
 
 func _schlucke(substanz: String, danach: Callable) -> void:
 	var dauer := Werte.zahl("substanzen", substanz + ".dauer")
-	fistus.figur.spiele("trinken", dauer, "arme")
 	var art := Werte.wort("substanzen", substanz + ".art")
+	var clip: String = {"kokain": "schniefen", "pilz": "einwerfen", "pille": "einwerfen", "bong": "bong"}.get(substanz, "essen" if art == "essen" else "trinken")
+	fistus.figur.spiele(clip, dauer, "arme" if clip == "trinken" else "" if clip == "bong" else "oben")
 	schluckt_art = art
 	var klang := "gluckern"
 	match substanz:
-		"joint": klang = "joint_ziehen"
+		"joint", "zug": klang = "joint_ziehen"
 		"bong": klang = "bong"
 		"kokain": klang = "schniefen"
 		"zapfhahn": klang = "zapfhahn"
@@ -160,7 +233,7 @@ func _spruch(substanz: String, art: String) -> void:
 		fistus.sagt(Texte.zufall("fistus.bierpong"))
 	elif art == "essen" and Spiel.zufall.randf() < 0.5:
 		fistus.sagt(Texte.zufall("fistus.essen"))
-	elif substanz in ["bier", "zapfhahn", "radler", "hugo"] and Spiel.zufall.randf() < 0.35:
+	elif substanz in ["bier", "zapfhahn", "radler", "hugo"] and Spiel.zufall.randf() < Werte.zahl("fistus", "sprueche.bier"):
 		fistus.sagt(Texte.zufall("fistus.bier"))
 
 

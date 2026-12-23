@@ -6,7 +6,8 @@ extends Zwischenszene
 func _spiele() -> void:
 	kennung = "niederlage_%d" % Spiel.stand.zone
 	Ton.musik("")
-	Ton.spiele("container_aufprall")
+	# Zone 1 endet im Container, der Club im Klo, das Backstage in der Kiste
+	Ton.spiele(["container_aufprall", "klospuelung", "kiste_klappt", "container_aufprall"][clampi(Spiel.stand.zone - 1, 0, 3)])
 	schwarz(1.0)
 	var l := Flaechen.text(Texte.zufall("niederlage"), 56, "blase")
 	Flaechen.setze(l, Flaechen.Anker.MITTE, 260, 380, 1400, 300)

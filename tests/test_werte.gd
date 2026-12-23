@@ -88,8 +88,8 @@ static func _kern(t: String) -> String:
 
 
 func test_dialog_und_tasten() -> void:
-	var d := Texte.dialog("Kante: Nein. / Doch. / Treten: hilft")
-	lauf.pruefe(d.size() == 3 and d[0].wer == "Kante" and d[0].text == "Nein." and d[1].wer == "" and d[2].wer == "", "Dialog mit und ohne Sprecher")
+	var d := Texte.dialog("Jannik: Nein. / Doch. / Treten: hilft")
+	lauf.pruefe(d.size() == 3 and d[0].wer == "Jannik" and d[0].text == "Nein." and d[1].wer == "" and d[2].wer == "", "Dialog mit und ohne Sprecher")
 	lauf.pruefe(Texte.mit_tasten("{taste:treten}!") == "F!", "Taste wird eingesetzt")
 	var zuletzt := ""
 	var doppelt := 0

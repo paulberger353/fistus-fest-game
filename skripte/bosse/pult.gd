@@ -41,6 +41,12 @@ func _entferne(p: Dictionary) -> bool:
 	return true
 
 
+## Das Pult steht in Flammen, alles darauf ist hin.
+func verbrenne() -> void:
+	for p: Dictionary in portionen.duplicate():
+		_entferne(p)
+
+
 func _an_fistus(p: Dictionary) -> void:
 	var substanz: String = Sache.ARTEN[ART[p.name]].substanz
 	Spiel.fistus.haende.trinke_direkt(substanz, func() -> void: _entferne(p))

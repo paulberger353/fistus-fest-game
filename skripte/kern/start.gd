@@ -39,6 +39,10 @@ func _los() -> void:
 	if szene == "probe":
 		get_tree().change_scene_to_file.call_deferred("res://szenen/probe.tscn")
 		return
+	var besonders := ""
+	if Ausloeser.zone_fuer(szene) > 0:
+		besonders = szene
+		szene = "zone%d" % Ausloeser.zone_fuer(szene)
 	if not ZONEN.has(szene):
 		_unbekannt("szene")
 		return
@@ -49,6 +53,7 @@ func _los() -> void:
 		seed(7)
 	var helfer := Vorfuehrung.new()
 	helfer.ort = ort
+	helfer.szene = besonders
 	helfer.boss = Aufruf.wert("boss")
 	get_tree().root.add_child(helfer)
 	Spiel.lade_szene(szene)

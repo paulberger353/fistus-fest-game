@@ -5,6 +5,8 @@ extends CharacterBody3D
 
 signal umgefallen(tot_: bool)
 
+## So viele stöhnen höchstens zugleich
+const STOEHNEN := 3
 const EBENE_WELT := 1
 const EBENE_FISTUS := 2
 const EBENE_FIGUREN := 4
@@ -12,11 +14,16 @@ const EBENE_SACHEN := 8
 const EBENE_AUSLOESER := 16
 const SCHWERKRAFT := 9.8
 
+## Bis zu welchem Rechenschritt wer stöhnt
+static var _stoehnende: Array = []
+
 ## Nur Figuren mit Namen haben eine Kennung, sie steht im Spielstand
 var kennung := ""
 var name_text := ""
 ## Stimme und Sprecher: „kante", „mann_tief" und so weiter
 var stimme := ""
+## Tonhöhe und Tempo der Stimme, etwa im Rausch
+var stimmhoehe := 1.0
 var leben := 30.0
 var leben_max := 30.0
 var figur: Figur
@@ -44,11 +51,17 @@ var offen_faktor := 0.0
 var blind_zeit := 0.0
 var tempo := 1.4
 var liege_zeit := 0.0
+var _stoehnt_in := -2.0
 var steht_auf := false
 ## Name des letzten Angriffs, der getroffen hat
 var letzter_angriff := ""
 ## Was die Figur in der Hand hält, Beute für Fistus
 var sache: Sache
+
+## So lange sieht er noch zu etwas anderem hin, und wohin
+var abgelenkt := 0.0
+var abgelenkt_ort := Vector3.ZERO
+var ausgezogen := false
 
 var _taumelschutz := 0.0
 var _betaeubungsschutz := 0.0
@@ -161,6 +174,8 @@ func betaeube(dauer: float) -> void:
 
 
 func falle(t: Treffer) -> void:
+	if Einlage.faengt_ab(self, t):
+		return
 	liegt = true
 	tot = t.toetet and not nur_ko and not ist_boss
 	leben = 0.0
@@ -171,7 +186,7 @@ func falle(t: Treffer) -> void:
 	var weite := maxf(t.rueckstoss, Spiel.zufall.randf_range(1.0, 3.0))
 	# Wurfbahn: Die Weite ergibt sich aus waagerechtem Tempo mal Flugzeit
 	var hoch := clampf(1.2 + weite * 0.45, 1.5, 5.0)
-	_flug = t.richtung * weite / (2.0 * hoch / SCHWERKRAFT) + Vector3.UP * hoch
+	_flug = t.richtung * weite / (2.0 * hoch / SCHWERKRAFT) * Spiel.flugschwere() + Vector3.UP * hoch
 	liege_zeit = Werte.spanne("kampf", "ko.liegezeit")
 	if figur:
 		figur.falle(weite)
@@ -227,6 +242,7 @@ func sagt(text: String, dauer := 0.0) -> void:
 func _physics_process(delta: float) -> void:
 	_taumelschutz -= delta
 	_betaeubungsschutz -= delta
+	abgelenkt = maxf(abgelenkt - delta, 0.0)
 	if fliegt:
 		_fliege(delta)
 		return
@@ -308,7 +324,8 @@ func werde_gepackt() -> void:
 	_abbrechen()
 	stehe()
 	if figur:
-		figur.spiele("treffer_brust", 0.5)
+		figur.spiele("getragen_werden")
+	Ton.stimme(self, "schrei")
 
 
 func werde_losgelassen(ort: Vector3) -> void:
@@ -324,9 +341,56 @@ func werde_geworfen(t: Treffer, weite: float) -> void:
 	_wurf_opfer = []
 	fliegt = true
 	var hoch := 3.5
-	_flug = t.richtung * weite / (2.0 * hoch / SCHWERKRAFT) + Vector3.UP * hoch
+	_flug = t.richtung * weite / (2.0 * hoch / SCHWERKRAFT) * Spiel.flugschwere() + Vector3.UP * hoch
 	if figur:
 		figur.spiele("purzeln", 0.8)
+
+
+## Fliegt so viele Meter, ohne dass die Landung noch einmal schadet
+func schleudere(richtung: Vector3, weite: float) -> void:
+	fliegt = true
+	_schub = Vector3.ZERO
+	var hoch := 3.0
+	_flug = richtung * weite / (2.0 * hoch / SCHWERKRAFT) * Spiel.flugschwere() + Vector3.UP * hoch
+	if figur:
+		figur.spiele("purzeln", 0.8)
+
+
+## Tritt in diesem Schritt zur Seite, was er sonst auch tut
+func weiche(richtung: Vector3, tempo_: float) -> void:
+	_schub = richtung * tempo_
+
+
+## Fällt um und steht von selbst wieder auf. Kein Angriff, niemand wird wütend.
+func kippe_um(dauer: float) -> void:
+	betaeube(dauer)
+	if figur:
+		figur.spiele("rueckstoss", 0.8)
+		get_tree().create_timer(dauer - 0.9, false).timeout.connect(func() -> void:
+			if not (liegt or fliegt or gepackt):
+				figur.spiele("aufstehen_1", 0.9))
+
+
+func taumle(dauer: float) -> void:
+	taumel_zeit = maxf(taumel_zeit, dauer)
+	_abbrechen()
+
+
+## Bleibt stehen, hört Fistus zu und ist dabei offen
+func hoere_zu(dauer: float) -> void:
+	_betaeubungsschutz = 0.0
+	taumel_zeit = 0.0
+	stehe()
+	_abbrechen()
+	betaeubt_zeit = maxf(betaeubt_zeit, dauer)
+	if Spiel.fistus:
+		schaue_zu(Spiel.fistus.global_position)
+	if figur:
+		figur.spiele("arme_verschraenkt", dauer)
+
+
+func wache_auf() -> void:
+	betaeubt_zeit = 0.0
 
 
 func _reisse_um() -> void:
@@ -365,9 +429,16 @@ func sieht_fistus() -> bool:
 ## Freie Sicht auf Fistus im Blickfeld, egal ob das jemanden kümmert
 func hat_im_blick() -> bool:
 	var f := Spiel.fistus
-	if f == null or liegt or fliegt or gepackt or blind_zeit > 0.0 or betaeubt_zeit > 0.0:
+	if f == null or liegt or fliegt or gepackt or blind_zeit > 0.0 or betaeubt_zeit > 0.0 or abgelenkt > 0.0:
 		return false
 	return abstand(f) <= Werte.zahl("figuren", "sicht.weite") and winkel_zu(f.global_position) <= Werte.zahl("figuren", "sicht.winkel") and freie_bahn(f)
+
+
+## Hat er gesehen, was dort passiert ist?
+func sieht_tat(wo: Node3D, weite: float) -> bool:
+	if liegt or fliegt or gepackt or blind_zeit > 0.0 or betaeubt_zeit > 0.0:
+		return false
+	return abstand(wo) <= weite and winkel_zu(wo.global_position) <= Werte.zahl("figuren", "sicht.winkel") and freie_bahn(wo)
 
 
 func freie_bahn(zu: Node3D) -> bool:
@@ -375,11 +446,25 @@ func freie_bahn(zu: Node3D) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(frage).is_empty()
 
 
+## Krach, Feuer oder eine Schlägerei in der Nähe, siehe Ablenkung
+func lenke_ab(ort: Vector3, umkreis: float, dauer: float) -> void:
+	if liegt or ist_boss or Vector2(ort.x - global_position.x, ort.z - global_position.z).length() > umkreis:
+		return
+	abgelenkt = maxf(abgelenkt, dauer)
+	abgelenkt_ort = ort
+
+
+func erschrickt_vor_feuer(_ort: Vector3) -> void:
+	pass
+
+
 func hoert_ruelpser(_ort: Vector3) -> void:
 	pass
 
 
 func _liege(delta: float) -> void:
+	if not tot:
+		_stoehne(delta)
 	if tot or bleibt_liegen:
 		return
 	liege_zeit -= delta
@@ -391,6 +476,20 @@ func _liege(delta: float) -> void:
 		liegt = false
 		steht_auf = false
 		_aufgestanden()
+
+
+## Alle paar Sekunden ein Laut vom Boden, höchstens drei Figuren zugleich. Zufall nur fürs Ohr.
+func _stoehne(delta: float) -> void:
+	_stoehnt_in -= delta
+	if _stoehnt_in > 0.0:
+		return
+	if _stoehnt_in > -1.0:
+		var jetzt := Engine.get_physics_frames()
+		_stoehnende = _stoehnende.filter(func(bis: int) -> bool: return bis > jetzt)
+		if _stoehnende.size() < STOEHNEN:
+			_stoehnende.append(jetzt + 2 * Engine.physics_ticks_per_second)
+			Ton.stimme(self, "stoehnen")
+	_stoehnt_in = randf_range(6.0, 10.0)
 
 
 ## Eigenes Verhalten in jedem Schritt, nur solange die Figur handeln kann
@@ -440,7 +539,28 @@ func hinweis(_fistus: Node3D) -> String:
 
 func benutze(f: Node3D) -> void:
 	if liegt:
-		f.haende.greife(Werte.zahl("welt", "klauen.durchsuchen"), _durchsuche.bind(f), "aufheben_boden", 0.0)
+		f.haende.wuehle(Werte.zahl("welt", "klauen.durchsuchen"), _durchsuche.bind(f), "aufheben_boden", 0.0)
+
+
+## Hose oder Rock sitzt noch: Halten zieht sie aus. Leer heißt, es gibt nichts auszuziehen.
+func hinweis_halten() -> String:
+	return Texte.text("wort.ausziehen") if liegt and figur and not (ausgezogen or fliegt or steht_auf) else ""
+
+
+## Die Hose fliegt weg und zählt nur, das Oberteil bleibt an.
+func zieh_aus() -> void:
+	if ausgezogen or not liegt:
+		return
+	ausgezogen = true
+	var unterhose: Color = Entkleidung.FARBEN[randi() % Entkleidung.FARBEN.size()]
+	var farbe: Color = Entkleidung.zieh_aus(figur, get("modell") if get("modell") else "", unterhose)
+	Ton.spiele("ausziehen", global_position, "koerper")
+	Ereignisse.schandtat.emit("ausziehen", global_position, self)
+	if Spiel.zone and Spiel.zone.krawatte:
+		Spiel.zone.krawatte.erledigt("liegt")
+	if Spiel.fistus:
+		Spiel.fistus.sagt(Texte.zufall("fistus.ausziehen"))
+		Spiel.zone.add_child(Hosenflug.neu(global_position, Spiel.fistus, farbe))
 
 
 func _durchsuche(f: Node3D) -> void:
@@ -469,6 +589,13 @@ func _fund() -> Sache:
 	if w < leer + Werte.zahl("welt", "beute.droge"):
 		return Sache.neu("joint" if Spiel.stand.zone == 1 else ["joint", "tuetchen", "pille", "pilz"][Spiel.zufall.randi() % 4])
 	return null
+
+
+## Wo der Hosenbund liegt
+func huefte() -> Vector3:
+	if figur == null:
+		return griffpunkt()
+	return (figur.skelett.global_transform * figur.skelett.get_bone_global_pose(figur.skelett.find_bone("Hips"))).origin
 
 
 ## Punkt, auf den man schauen muss

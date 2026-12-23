@@ -15,6 +15,10 @@ var ziel_name := ""
 ## Geräusch der Schritte
 var schritt := "schritt_beton"
 var nasser_boden := false
+## Geräusch am Eingang, wenn ein neuer Gast kommt
+var eingang_klang := ""
+## Flächen mit eigenem Trittgeräusch: flaeche, klang. Sonst gilt schritt.
+var boeden: Array[Dictionary] = []
 ## Name aus den Texten -> Figur, für Gespräche
 var sprecher := {}
 ## Hier verschwinden Gäste, und hier kommen neue herein
@@ -31,11 +35,27 @@ var krawatte: Krawatte
 var foto_platz := Vector3.INF
 var foto_blick := 0.0
 var anzeige: Anzeige
+## Wer was sieht und wovon sich alle ablenken lassen
+var zeugen := Zeugen.new()
+## Die Security trägt Fistus gerade hinaus
+var rauswurf: Rauswurf
 var _nachschub := 5.0
 
 
 func _enter_tree() -> void:
 	Spiel.zone = self
+
+
+func boden_klang(flaeche: Rect2, klang: String) -> void:
+	boeden.append({"flaeche": flaeche, "klang": klang})
+
+
+## Trittgeräusch an einer Stelle
+func schritt_bei(ort: Vector3) -> String:
+	for b in boeden:
+		if b.flaeche.has_point(Vector2(ort.x, ort.z)):
+			return b.klang
+	return schritt
 
 
 func _exit_tree() -> void:
@@ -52,6 +72,7 @@ func _ready() -> void:
 	_backe()
 	_stelle_fistus_auf()
 	_bevoelkere()
+	add_child(Unruhe.neu(self))
 	if umwelt:
 		wende_grafik_an()
 		Einstellungen.geaendert.connect(wende_grafik_an)
@@ -101,7 +122,7 @@ func _ablauf(_delta: float) -> void:
 ## Stehende Gäste ohne Namen
 func zaehle_gaeste() -> int:
 	return get_tree().get_nodes_in_group("figuren").filter(func(k: Kaempfer) -> bool:
-		return k is Gast and k.kennung.is_empty() and not k.liegt and not k.tut in [Gast.Tut.GEHT, Gast.Tut.FLIEHT]).size()
+		return k is Gast and k.kennung.is_empty() and not k.has_meta("menge") and not k.liegt and not k.tut in [Gast.Tut.GEHT, Gast.Tut.FLIEHT]).size()
 
 
 func neuer_gast() -> Gast:
@@ -112,6 +133,8 @@ func neuer_gast() -> Gast:
 	g.position = ausgang
 	g.gib_etwas()
 	add_child(g)
+	if not eingang_klang.is_empty():
+		Ton.spiele(eingang_klang, ausgang, "einrichtung")
 	g.nimm_platz(p)
 	return g
 
@@ -162,11 +185,14 @@ func _stelle_fistus_auf() -> void:
 	krawatte = Krawatte.new()
 	add_child(krawatte)
 	add_child(Entzugsleuchten.new())
+	add_child(Pilzleuchten.new())
+	add_child(Trugbilder.new())
 	var f := Fistus.new()
 	f.position = start
 	f.rotation.y = deg_to_rad(start_blick)
 	Spiel.fistus = f
 	add_child(f)
+	add_child(zeugen)
 
 
 func _baue() -> void:
@@ -218,6 +244,31 @@ func gegner_name() -> String:
 ## Neue Angriffe warten, solange etwas Wichtiges läuft
 func darf_lernen() -> bool:
 	return not Spiel.fistus.in_pruefung
+
+
+## Zu wem ein Ängstlicher rennt, um zu petzen. null heißt: Da ist keiner.
+func petzziel(_ort: Vector3) -> Kaempfer:
+	return null
+
+
+## Der Petzer ist angekommen
+func gepetzt(_wer: Gast, _bei: Kaempfer) -> void:
+	pass
+
+
+## Ein Gast oder die Security hat eine Schandtat gesehen
+func tat_gesehen(_art: String, _opfer: Node) -> void:
+	pass
+
+
+## Wo sich gerade Leute prügeln und alle hinschauen, INF heißt nirgends
+func ort_der_schlaegerei() -> Vector3:
+	return Vector3.INF
+
+
+## Jemand hat eine Tötung gesehen
+func toetung_gesehen() -> void:
+	pass
 
 
 ## Mausbewegung während der Türprüfung

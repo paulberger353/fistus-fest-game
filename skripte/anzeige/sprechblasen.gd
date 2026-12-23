@@ -14,7 +14,7 @@ var _spaeter: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_eigene = Flaechen.blase(28, Flaechen.HELL, Flaechen.DUNKEL)
 	_krawatte = Flaechen.blase(30, Flaechen.ROT, Color("#ffe9d8"))
@@ -50,9 +50,12 @@ func _zeige(wer: Node3D, text: String, dauer: float) -> void:
 	if not is_instance_valid(wer):
 		return
 	if wer is Fistus:
+		# Die Antworten bei der Türprüfung haben eine eigene Regel
+		if not wer.in_pruefung:
+			text = Lallen.lalle(text, Spiel.koerper.pegel)
 		Flaechen.fuelle(_eigene, text, 520)
 		_eigene_rest = dauer
-		Ton.rede(wer, text)
+		Ton.rede(wer, text, dauer)
 		return
 	for b in _fremde:
 		if b.wer == wer:
@@ -68,7 +71,15 @@ func _zeige(wer: Node3D, text: String, dauer: float) -> void:
 	add_child(p)
 	Flaechen.fuelle(p, text, 460)
 	_fremde.append({"wer": wer, "rest": dauer, "feld": p, "rang": rang})
-	Ton.rede(wer, text)
+	Ton.rede(wer, text, dauer)
+
+
+## Breite der Blase einer Figur in Einheiten der Anzeige, 0 ohne Blase
+func breite_bei(wer: Node) -> float:
+	for b in _fremde:
+		if b.rest > 0.0 and b.wer == wer:
+			return b.feld.size.x
+	return 0.0
 
 
 func _rang(wer: Node3D) -> int:
@@ -96,7 +107,8 @@ func _process(delta: float) -> void:
 	_spaeter = _spaeter.filter(func(s: Dictionary) -> bool: return s.rest > 0.0)
 	_eigene_rest -= delta
 	_eigene.visible = _eigene_rest > 0.0
-	_eigene.position = Vector2(size.x / 2.0 - 710.0 + (520.0 - _eigene.size.x), size.y - 150.0 - _eigene.size.y)
+	# Über den Balken, sonst verdeckt ein langer Satz die Wut
+	_eigene.position = Vector2(size.x / 2.0 - 710.0 + (520.0 - _eigene.size.x), size.y - 225.0 - _eigene.size.y)
 	_krawatte_rest -= delta
 	_krawatte.visible = _krawatte_rest > 0.0
 	var tief := 310.0 if Spiel.kampf.laeuft() else 440.0

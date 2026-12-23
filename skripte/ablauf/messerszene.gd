@@ -44,6 +44,9 @@ func _spiele() -> void:
 	_figur = Figur.spielfigur("fistus")
 	_figur.process_mode = Node.PROCESS_MODE_ALWAYS
 	_buehne.add_child(_figur)
+	Flecken.bereite(_figur)
+	Aussehen.wende_an(_figur)
+	Aussehen.joint(_figur, true)
 	_figur.halte("stehen")
 	var licht := SpotLight3D.new()
 	licht.position = Vector3(0.8, 3.2, -2.0)
@@ -135,6 +138,8 @@ func _verliebe(delta: float) -> void:
 		_hintergrund.color = Color("#5a2440") if n > 0 else Color("#1a0f22")
 		_messer.visible = n in [1, 3]
 		_figur.visible = not _messer.visible
+		if _messer.visible:
+			Ton.spiele("glitzern")
 	var t: float = _refrain - SCHNITTE[n]
 	match n:
 		0: _stelle(kopf + Vector3(0, 0, -1.4), kopf, lerpf(45.0, 30.0, minf(t * 2.0, 1.0)))

@@ -99,7 +99,7 @@ func test_schwere_bossangriffe() -> void:
 	await Arena.warte(lauf, 0.1)
 	z.kante.beginne("kante_schwinger")
 	z.kante.nimm_treffer(_treffer("tritt"))
-	lauf.pruefe(z.kante.angriff == "kante_schwinger", "Kantes Schwinger auch nicht")
+	lauf.pruefe(z.kante.angriff == "kante_schwinger", "Janniks Schwinger auch nicht")
 	await Zonenlauf.weg(z, lauf)
 
 

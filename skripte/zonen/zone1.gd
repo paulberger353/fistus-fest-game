@@ -32,6 +32,8 @@ var _neon: Label3D
 var _verlaesst := false
 var _dixi_pause := 5.0
 var _dixi: Zerstoerbar
+## Jemand hat gepetzt, die nächste Prüfung hat eine Frage mehr
+var _gepetzt := false
 
 
 func _baue() -> void:
@@ -39,6 +41,7 @@ func _baue() -> void:
 	start = Vector3(-17, 0.02, -9.0)
 	start_blick = 215.0
 	schritt = "schritt_asphalt"
+	boden_klang(Rect2(4.5, -15, 3, 7), "schritt_teppich")
 	ausgang = Vector3(-14, 0, 15.0)
 	umwelt = bau.umgebung(Color("#0d0a24"), Color("#8f95cc"), 1.0, 0.006)
 	bau.boden(Vector2(-20, -16), Vector2(20, 16), Color("#34343e"))
@@ -50,9 +53,13 @@ func _baue() -> void:
 	Viertel.new(bau).baue()
 	bau.wand(Vector2(-20, -4), Vector2(-12, -4), 3.0, Color("#6a4a40"))
 	bau.wand(Vector2(-12, -16), Vector2(-12, -4), 3.0, Color("#6a4a40"), [[-5.0, 1.9, 3.0]])
-	bau.schild(Texte.alle("schild.eingang")[0], Vector3(6, 4.4, -15.75), 0, 0.9, Color("#ff3fae"), true)
-	_neon = bau.schild("▼", Vector3(6, 3.5, -15.75), 0, 0.5, Color("#ff3030"), true)
-	bau.schild(Texte.alle("schild.eingang")[1], Vector3(9.2, 1.8, -15.8), 0, 0.12)
+	var name_ := Leuchtschild.neu(Texte.alle("schild.eingang")[0])
+	name_.position = Vector3(6, 6.85, -15.72)
+	add_child(name_)
+	Ton.schleife("neon_brummt", name_, "Umgebung", 14.0)
+	_neon = bau.schild("▼", Vector3(6, 3.6, -15.53), 0, 0.5, Color("#ff3030"), true)
+	add_child(Bau.klotz(Vector3(6, 3.33, -15.6), Vector3(0.6, 0.54, 0.06), Color("#221a28")))
+	bau.tafel(Texte.alle("schild.eingang")[1], Vector3(9.75, 2.1, -15.8), 0, 0.12, Color("#f3efe9"), Color("#27304a"), "blech", 2.0)
 	bau.flaeche(Vector2(4.6, -15.8), Vector2(7.4, -8), Color("#8a1a24"))
 	_baue_hinterhof()
 	_baue_vorplatz()
@@ -62,16 +69,17 @@ func _baue() -> void:
 	tuer.geoeffnet.connect(func() -> void: _neon.modulate = Color("#40ff60"))
 	add_child(tuer)
 	Ton.schleife("umgebung_vorplatz", self)
+	Ton.schleife("menge_gemurmel", self, "Umgebung", 0.0, Werte.zahl("ton", "gemurmel.vorplatz_db"))
 
 
 func _baue_hinterhof() -> void:
 	var c := Color("#3f6b4a")
 	bau.kasten(Vector3(-17, 0, -11.4), Vector3(2.4, 1.25, 1.5), c)
 	add_child(Bau.klotz(Vector3(-17, 1.25, -11.9), Vector3(2.4, 0.08, 0.6), c.darkened(0.3)))
-	bau.schild(Texte.alle("schild.hinterhof")[0], Vector3(-17, 0.8, -10.62), 0, 0.2)
-	bau.schild(Texte.alle("schild.hinterhof")[1], Vector3(-17, 0.5, -10.62), 0, 0.12, Color("#ffb0b0"))
+	bau.tafel(Texte.alle("schild.hinterhof")[0], Vector3(-17, 0.82, -10.62), 0, 0.2, Color("#f3efe9"), Color("#2c3a34"))
+	bau.tafel(Texte.alle("schild.hinterhof")[1], Vector3(-16.9, 0.46, -10.61), 0, 0.12, Color("#8a1a1c"), Color("#b08a56"), "pappe").rotation_degrees.z = -4.0
 	bau.kasten(Vector3(-15, 0, -16), Vector3(1.2, 2.2, 0.5), Color("#4a4a55"))
-	bau.schild(Texte.alle("schild.hinterhof")[2], Vector3(-15, 2.5, -15.8), 0, 0.14)
+	bau.tafel(Texte.alle("schild.hinterhof")[2], Vector3(-15, 2.5, -15.8), 0, 0.14, Color("#f3efe9"), Color("#7a2a26"), "blech", 3.0)
 	bau.stapel("hof_kisten", Vector3(-13.2, 0, -14.6), Vector3(1.0, 1.2, 1.0))
 	bau.ding("hof_tonne", Vector3(-19.2, 0, -5.2), Vector3(0.6, 1.0, 0.6), 1, "muelleimer_kippt").mit(Bau.klotz(Vector3.ZERO, Vector3(0.6, 1.0, 0.6), Color("#3c4044")))
 	if Spiel.stand.dauerhaft.pflichtbier:
@@ -95,24 +103,28 @@ func _baue_vorplatz() -> void:
 		d.mit(Bau.klotz(Vector3(0.6, 0.1, 0), Vector3(0.05, 1.9, 0.8), Color("#d8e4ea")))
 		if i == 1:
 			_dixi = d
-	bau.schild(Texte.alle("schild.dixi")[0], Vector3(-16.85, 2.0, 5.2), 90, 0.1)
+	_dixi.nimm_mit(bau.tafel(Texte.alle("schild.dixi")[0], Vector3(-16.85, 1.92, 5.2), 90, 0.1, Color("#1f3f56"), Color("#e2dcc8"), "papier", 1.0))
 	# Lastenrad und Klapptisch
 	var rad := bau.ding("lastenrad", Vector3(-4, 0, 0.6), Vector3(0.7, 1.1, 2.0), int(Werte.zahl("welt", "tritte.tisch")), "lastenrad_kippt")
 	rad.mit(Bau.klotz(Vector3(0, 0.3, -0.5), Vector3(0.7, 0.6, 0.9), Color("#4f8a4a")))
 	rad.mit(Bau.klotz(Vector3(0, 0.5, 0.5), Vector3(0.08, 0.6, 1.0), Color("#303030")))
-	bau.schild(Texte.alle("schild.lastenrad")[0], Vector3(-4, 1.4, -0.1), 180, 0.14)
-	bau.tisch("klapptisch", Vector3(-5.8, 0, 0.8), Vector3(1.4, 0.77, 0.7), Color("#d8d0b8"))
+	rad.nimm_mit(bau.tafel(Texte.alle("schild.lastenrad")[0], Vector3(-4, 1.4, -0.1), 180, 0.14, Color("#2a211c"), Color("#b08a56"), "pappe", 1.5))
+	rad.mit(Bau.klotz(Vector3(0, 0.5, -0.66), Vector3(0.05, 1.05, 0.04), Color("#7a5a38")))
+	bau.tisch("klapptisch", Vector3(-5.8, 0, 0.8), Vector3(1.4, 0.77, 0.7), Color("#d8d0b8")).mit(Bau.klotz(Vector3(-0.2, 0.77, 0), Vector3(0.22, 0.012, 0.3), Color("#f3efe9")))
 	# Bushaltestelle
 	bau.kasten(Vector3(-4, 0, 14.6), Vector3(4.0, 2.4, 0.15), Color("#607080"))
 	bau.kasten(Vector3(-4, 0, 13.9), Vector3(2.6, 0.45, 0.5), Color("#8a6a40"))
 	add_child(Bau.klotz(Vector3(-4, 2.4, 14.0), Vector3(4.2, 0.1, 1.5), Color("#405060")))
-	bau.schild(Texte.alle("schild.bus")[1], Vector3(-4, 1.8, 14.5), 180, 0.12)
+	bau.tafel(Texte.alle("schild.bus")[1], Vector3(-4, 1.75, 14.5), 180, 0.12, Color("#fff0c8"), Color("#8a2a6a"), "papier", 1.75)
 	# Autos, das mit den Kästen Bier zuerst
 	_auto(Vector3(9, 0, 6.9), "auto_rot", 0.0)
 	_auto(Vector3(15, 0, 5), "auto_silber", 0.0)
 	_auto(Vector3(15.6, 0, 10), "auto_kombi", 180.0)
+	var blech := Scheppern.new()
+	blech.position = Vector3(9, 0.9, 4.4)
+	add_child(blech)
 	_auto(Vector3(9.4, 0, 12.2), "auto_taxi", 90.0)
-	bau.schild(Texte.alle("schild.parkplatz")[1], Vector3(12, 2.0, 15.7), 180, 0.2)
+	bau.tafel(Texte.alle("schild.parkplatz")[1], Vector3(12, 1.7, 15.82), 180, 0.2, Color("#f3efe9"), Color("#2a4a7a"), "blech", 4.4)
 	kofferraum = Vorrat.neu("kofferraum", Vector3(9, 0.8, 4.35))
 	kofferraum.immer_bier = true
 	for i in 4:
@@ -125,22 +137,22 @@ func _baue_vorplatz() -> void:
 		s.mit(Bau.klotz(Vector3(0, 0.4, 0), Vector3(0.6, 0.06, 0.6), Color("#2f8a80")))
 		s.mit(Bau.klotz(Vector3(-0.28, 0.4, 0), Vector3(0.05, 0.5, 0.6), Color("#2f8a80")))
 	# Imbiss
-	bau.kasten(Vector3(17.6, 0, -7), Vector3(2.4, 2.7, 5.0), Color("#d8b050"))
-	add_child(Bau.klotz(Vector3(16.35, 1.1, -7), Vector3(0.12, 1.0, 3.0), Color("#fff0c0"), 0.8))
-	bau.schild(Texte.alle("schild.imbiss")[0], Vector3(16.3, 2.4, -7), -90, 0.3, Color("#c2141c"))
-	bau.schild(Texte.alle("schild.imbiss")[1], Vector3(16.25, 0.7, -7), -90, 0.1)
+	Imbisswagen.neu(bau, Vector3(17.6, 0, -7))
 	var t := bau.stehtisch("imbisstisch", Vector3(14, 0, -7))
 	t.vorrat = Vorrat.neu("imbisstisch", Vector3(14, 1.1, -7)).platz(["rest"], Vector3(-0.2, 0, 0.1)).platz(["rest"], Vector3(0.05, 0, -0.2)).platz(["pommes"], Vector3(0.2, 0, 0.15))
 	add_child(t.vorrat)
-	bau.ding("muelleimer_imbiss", Vector3(15.4, 0, -3.4), Vector3(0.5, 0.9, 0.5), 1, "muelleimer_kippt").mit(Bau.klotz(Vector3.ZERO, Vector3(0.5, 0.9, 0.5), Color("#4f5a58")))
+	bau.fest.add_child(Muelleimer.neuer("muelleimer_imbiss", Vector3(15.4, 0, -3.4)))
 	add_child(Vorrat.neu("imbissboden", Vector3(14.6, 0.02, -3.0), false).platz(["bratwurst"], Vector3(0, 0, 0)).platz(["pizza"], Vector3(-0.5, 0, 0.35)))
-	bau.ding("muelleimer_vorplatz", Vector3(1.0, 0, -5.4), Vector3(0.5, 0.9, 0.5), 1, "muelleimer_kippt").mit(Bau.klotz(Vector3.ZERO, Vector3(0.5, 0.9, 0.5), Color("#4f5a58")))
-	# Absperrband, nur zum Ansehen
-	for z: float in [-14.0, -11.6, -9.4]:
-		for x in 5:
-			add_child(Bau.klotz(Vector3(-5.6 + x * 2.1, 0, z), Vector3(0.07, 1.0, 0.07), Color("#c8a040")))
-		add_child(Bau.klotz(Vector3(-1.4, 0.9, z), Vector3(8.4, 0.06, 0.02), Color("#c2141c")))
-	bau.schild(Texte.alle("schild.schlange")[0], Vector3(-7.4, 1.7, -9.3), 0, 0.16)
+	bau.fest.add_child(Muelleimer.neuer("muelleimer_vorplatz", Vector3(1.0, 0, -5.4)))
+	for i in 3:
+		add_child(Absperrung.neu(i + 1, Vector3(-1.4, 0, [-14.0, -11.6, -9.4][i])))
+	# Je eine Zigarette, die noch glimmt
+	for i in 2:
+		var a := bau.moebel("standaschenbecher", [Vector3(9.2, 0, -14.6), Vector3(12.9, 0, -5.2)][i])
+		add_child(Vorrat.neu("standaschenbecher", a.position + Vector3.UP * 0.92, false).platz(["zigarette"], Vector3(0.03, 0, 0.03)))
+	bau.tafel(Texte.alle("schild.schlange")[0], Vector3(-7.4, 1.7, -9.3), 0, 0.16, Color("#2a211c"), Color("#d8b24a"), "blech", 1.7)
+	add_child(Bau.klotz(Vector3(-7.4, 0, -9.35), Vector3(0.07, 1.95, 0.05), Color("#5a5660")))
+	add_child(Bau.klotz(Vector3(-7.4, 0, -9.35), Vector3(0.5, 0.05, 0.4), Color("#4a4650")))
 
 
 ## Der Kasten ist flacher als das Auto, damit man Flaschen vom Dach und aus dem Kofferraum sieht
@@ -160,7 +172,6 @@ func _baue_licht() -> void:
 	add_child(mond)
 	bau.licht(Vector3(6, 4.2, -13.5), Color("#ff4fb8"), 4.0, 9.0)
 	bau.licht(Vector3(-15, 3.4, -9), Color("#ffb060"), 1.6, 8.0)
-	bau.licht(Vector3(15, 3.2, -7), Color("#ffdf90"), 2.6, 8.0)
 	for p: Vector3 in [Vector3(-7, 4.6, 12), Vector3(8, 4.6, 1.5), Vector3(-12, 4.6, 2)]:
 		bau.moebel("laterne", Vector3(p.x, 0, p.z))
 		bau.licht(p, Color("#ffd9a0"), 2.6, 11.0)
@@ -198,7 +209,7 @@ func _bevoelkere() -> void:
 		krawatte.hinweis("anstellen", true))
 	schlange.hawaii = hawaii
 	stelle_gast(schlange.plaetze[-1], hawaii)
-	malte = Gast.mit_namen("malte", "Malte-Torben", Werte.zahl("figuren", "malte.leben"), Color("#7fae5a"))
+	malte = Gast.mit_namen("malte", "Bio-Bernd", Werte.zahl("figuren", "malte.leben"), Color("#7fae5a"))
 	malte.stimme = "malte"
 	malte.kaempft = false
 	malte.redet = "malte.vortrag"
@@ -220,7 +231,9 @@ func _bevoelkere() -> void:
 	Spiel.koerper.ruelpst.connect(func() -> void: _pruefungsfehler())
 	Spiel.koerper.macht_in_die_hose.connect(func() -> void: _pruefungsfehler())
 	Ton.musik("techno")
-	Ton.musikfilter(420.0)
+	var hoeren := Hoerraum.neu(Werte.zahl("ton", "raum.draussen"))
+	hoeren.notausgang = Vector3(-15, 0, -15)
+	add_child(hoeren)
 	var f := Spiel.fistus
 	f.gehalten = true
 	get_tree().create_timer(Werte.zahl("zonen", "hinterhof.klettern"), false).timeout.connect(_ist_geklettert)
@@ -348,6 +361,16 @@ func _verfolgt() -> bool:
 	return Spiel.kampf.angreifer() > 0
 
 
+## Für den Testspieler: Der nächste Gast, der hinter Fistus her ist
+func _verfolger() -> Gast:
+	var bester: Gast = null
+	if _verfolgt():
+		for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+			if k is Gast and k.wuetend and not k.liegt and (bester == null or k.abstand(Spiel.fistus) < bester.abstand(Spiel.fistus)):
+				bester = k
+	return bester
+
+
 func _stelle_dich_an() -> void:
 	var f := Spiel.fistus
 	if lage != Lage.VORPLATZ or _verfolgt() or schlange.lage != Schlange.Lage.RUHIG or f.angriffe.gepackter:
@@ -363,6 +386,8 @@ func _stelle_dich_an() -> void:
 	f.in_pruefung = true
 	Spiel.koerper.steht_still = true
 	pruefung = Pruefung.new()
+	pruefung.zusatz = 1 if _gepetzt else 0
+	_gepetzt = false
 	if krawatte.darf("pruefung"):
 		krawatte.hinweis("pruefung", true)
 		pruefung.vorlauf = 2.2 + 0.05 * Texte.text("hinweis.pruefung").length()
@@ -467,7 +492,6 @@ func beginne_kampf() -> void:
 	strich.sagt(Texte.zufall("tuersteher.streit"))
 	krawatte.hinweis("kante", true)
 	Ton.musik("techno_kampf")
-	Ton.musikfilter(0.0)
 
 
 func _tuersteher_besiegt() -> void:
@@ -477,7 +501,6 @@ func _tuersteher_besiegt() -> void:
 	tuer.verschlossen = false
 	_neon.modulate = Color("#40ff60")
 	Ton.musik("techno")
-	Ton.musikfilter(420.0)
 
 
 func tuersteher_beleidigt() -> void:
@@ -485,6 +508,7 @@ func tuersteher_beleidigt() -> void:
 		pruefung.zaehle_fehler()
 	else:
 		kante.sagt(Texte.zufall("tuersteher.beleidigt"))
+		kante.figur.spiele("beleidigen", 0.0, "oben")
 
 
 func _bei_schandtat(art: String, ort: Vector3, opfer: Node) -> void:
@@ -494,6 +518,23 @@ func _bei_schandtat(art: String, ort: Vector3, opfer: Node) -> void:
 		_kommentar = 25.0
 		var alle := Texte.alle("tuersteher.schandtat")
 		kante.sagt(alle[1] if art == "pinkeln" else alle[0])
+
+
+func petzziel(ort: Vector3) -> Kaempfer:
+	if lage in [Lage.KAMPF, Lage.OFFEN] or kante.liegt:
+		return null
+	return kante if kante.global_position.distance_to(ort) < strich.global_position.distance_to(ort) else strich
+
+
+func gepetzt(_wer: Gast, bei: Kaempfer) -> void:
+	_gepetzt = true
+	bei.sagt(Texte.text("tuersteher.petzen"))
+	for t: Tuersteher in [kante, strich]:
+		t.mustere(Werte.zahl("figuren", "petzen.mustern"))
+
+
+func ort_der_schlaegerei() -> Vector3:
+	return schlange.global_position if schlange.lage in [Schlange.Lage.PRUEGELT, Schlange.Lage.NACHLAUF] else Vector3.INF
 
 
 # --- Drumherum ------------------------------------------------------------
@@ -518,6 +559,7 @@ func _dixi_rede(delta: float) -> void:
 		m.name = "Mann"
 		m.set_script(load("res://skripte/figuren/stimme.gd"))
 		m.stimme = "kabine"
+		m.stimmhoehe = 0.9
 		_dixi.add_child(m)
 	Ereignisse.sprechblase.emit(_dixi.get_node("Mann"), Texte.zufall("dixi.liegt" if _dixi.kaputt else "dixi.mann"), 0.0)
 
@@ -532,22 +574,22 @@ func naechstes_ziel() -> Dictionary:
 	if lage == Lage.PRUEFUNG:
 		return {"name": "Prüfung Frage %d" % pruefung._nummer, "tat": "pruefung", "pruefung": pruefung}
 	if lage == Lage.KAMPF:
-		return {"name": "Kampf gegen Kante %d" % int(kante.leben / 50.0), "tat": "schlagen", "ziel": kante, "boss": true}
+		return {"name": "Kampf gegen Jannik %d" % int(kante.leben / 50.0), "tat": "schlagen", "ziel": kante, "boss": true}
 	if lage == Lage.OFFEN:
 		return {"name": "Tür öffnen", "tat": "benutzen", "ziel": tuer}
 	match Aufruf.wert("weg"):
+		"aufhetzen" when _verfolger() != null:
+			return {"name": "Verfolger hauen", "tat": "schlagen", "ziel": _verfolger()}
 		"kampf":
-			return {"name": "Kante hauen", "tat": "schlagen", "ziel": kante}
+			return {"name": "Jannik hauen", "tat": "schlagen", "ziel": kante}
 		"aufhetzen":
 			var g := schlange.gaeste().filter(func(k: Gast) -> bool: return k != hawaii and not k.wuetend)
 			if schlange.lage != Schlange.Lage.RUHIG or g.is_empty():
 				return {"name": "Tür abwarten %d" % schlange.lage, "tat": "gehen", "ort": Vector3(6, 0, -10.5)}
 			return {"name": "Schlange ärgern %d" % schlange.provokationen, "tat": "beleidigen", "ziel": g[schlange.provokationen % g.size()]}
 	if hat_hemd():
-		if _verfolgt():
-			for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
-				if k is Gast and k.wuetend:
-					return {"name": "Verfolger hauen", "tat": "schlagen", "ziel": k}
+		if _verfolger() != null:
+			return {"name": "Verfolger hauen", "tat": "schlagen", "ziel": _verfolger()}
 		# Unter Bier rülpst er, und jeder Rülpser ist in der Prüfung ein Fehler
 		if Spiel.koerper.hat("bier"):
 			return {"name": "Bier abklingen lassen", "tat": "warten", "eilig": true}

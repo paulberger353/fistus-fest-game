@@ -22,6 +22,7 @@ var _mitte_liste: Array[Dictionary] = []
 var _mitte_rest := 0.0
 var _tafel: PanelContainer
 var hilfen: Hilfen
+var rauschbild := Rauschbild.new()
 var _bogen: Bogen
 var _raserei: Label
 var _fehler: Label
@@ -61,6 +62,8 @@ func _ready() -> void:
 	_punkte = _setze_text("", 44, "maschine", Flaechen.Anker.OBEN_RECHTS, 1560, 36, 320, 48, HORIZONTAL_ALIGNMENT_RIGHT)
 	_taten_text = _setze_text("", 22, "maschine", Flaechen.Anker.OBEN_RECHTS, 1240, 180, 640, 112, HORIZONTAL_ALIGNMENT_RIGHT)
 	_taten_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_oben.add_child(Kombianzeige.new())
+	_oben.add_child(Losreissen.new())
 	_raserei = _setze_text("", 28, "blase", Flaechen.Anker.UNTEN_MITTE, 1130, 826, 280, 48, HORIZONTAL_ALIGNMENT_LEFT)
 	_boss_feld = Control.new()
 	_boss_feld.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -82,6 +85,7 @@ func _ready() -> void:
 	_oben.add_child(_tafel)
 	hilfen = Hilfen.new()
 	_oben.add_child(hilfen)
+	_oben.add_child(Schaum.new())
 	_fehler = _setze_text("", 20, "maschine", Flaechen.Anker.OBEN_LINKS, 40, 210, 540, 80, HORIZONTAL_ALIGNMENT_LEFT)
 	if OS.is_debug_build() and not Werte.fehler.is_empty():
 		_fehler.text = "\n".join(Werte.fehler.slice(0, 3))
@@ -145,7 +149,7 @@ func verschwimme(dauer: float) -> void:
 
 func _bei_schandtat(art: String, _ort: Vector3, _opfer: Node) -> void:
 	var text := Texte.zufall("schandtat." + art)
-	var p := Wertung.punkte(art)
+	var p := Spiel.wertung.letzte_punkte
 	_taten.append({"text": text + ("  +%d" % p if p > 0 else ""), "rest": 2.5})
 	while _taten.size() > 4:
 		_taten.pop_front()
@@ -211,8 +215,9 @@ func _bildeffekte(delta: float, k: Koerper, f: Fistus) -> void:
 		grau = Werte.zahl("fistus", "entzug.grau_%d" % k.entzug)
 	_gleite("grau", grau, delta)
 	_gleite("rot", 0.8 if f and f.raserei_zeit > 0.0 else 0.0, delta * 3.0)
+	rauschbild.schritt(delta, bild)
 	_verschwommen = maxf(_verschwommen - delta, 0.0)
-	_gleite("verschwommen", 1.0 if _verschwommen > 0.0 else 0.0, delta * 4.0)
+	_gleite("verschwommen", 1.0 if _verschwommen > 0.0 else Rauschbild.schaumblick(), delta * 4.0)
 	bild.set_shader_parameter("farbton", fmod(_uhr * TAU / 12.0, TAU) + 0.01 if trip > 0.0 else 0.0)
 
 

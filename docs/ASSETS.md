@@ -106,6 +106,15 @@ Hier steht jede Datei, die nicht selbst gemacht ist. Was in `modelle/`, `musik/`
 | `ton/menue_ok.ogg` | Kenney, interfacesounds/confirmation_001.ogg | 45df48c | CC0 1.0 | https://github.com/ETdoFresh/kenney.nl | 22.12.2026 |
 | `ton/menue_zurueck.ogg` | Kenney, interfacesounds/back_001.ogg | 45df48c | CC0 1.0 | https://github.com/ETdoFresh/kenney.nl | 22.12.2026 |
 
+## Sprachsynthese für die Stimmen
+
+Das Gebrabbel in `ton/stimme/` erzeugt `quellen/sprache.py` mit dem Programm Piper 1.9.2 (`piper-tts`, GPL-3.0-or-later, https://pypi.org/project/piper-tts/). Programm und Stimmen liegen nicht im Repository und nicht im Spiel, nur die fertigen Töne. Beide Stimmen erlauben den Verkauf.
+
+| Stimme | Aufnahmen | Vorstufe | Link | Datum |
+|---|---|---|---|---|
+| de_DE-thorsten_emotional-medium | Thorsten-Voice, Thorsten Müller, CC0 | Sprecher „rdh", CC0 | https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten_emotional/medium | 23.12.2026 |
+| de_DE-kerstin-medium | Kerstin, CC0 | Hi-Fi Multi-Speaker English TTS Dataset, Sprecherin 92, CC BY 4.0, https://www.openslr.org/109/ | https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/kerstin/medium | 23.12.2026 |
+
 ## Quellen von `modelle/strasse.glb`
 
 `quellen/strasse.py` rechnet die Modelle auf Meter um und färbt sie ein. Der Quellordner braucht je Paket einen Unterordner mit den Namen aus dem Skript. Lizenztext: `modelle/LIZENZ_strasse.txt`. Geprüft am 23.12.2026, auf jeder Seite steht CC0.

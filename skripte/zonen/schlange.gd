@@ -32,7 +32,7 @@ func gehoert_dazu(z: Variant) -> bool:
 
 func gaeste() -> Array:
 	return plaetze.map(func(p: Dictionary) -> Variant: return p.get("wer")).filter(func(g: Variant) -> bool:
-		return is_instance_valid(g) and not g.liegt and g.tut in [Gast.Tut.ALLTAG, Gast.Tut.MECKERT, Gast.Tut.FOLGT])
+		return is_instance_valid(g) and not g.liegt and g.tut in [Gast.Tut.ALLTAG, Gast.Tut.MECKERT, Gast.Tut.FOLGT, Gast.Tut.PETZT])
 
 
 ## Neuer Gast an den vordersten freien Platz, der letzte gehört dem Gast im Hawaiihemd.
@@ -68,7 +68,8 @@ func provoziere(_g: Gast) -> void:
 	provokationen += 1
 	if provokationen == 1:
 		Spiel.zone.krawatte.hinweis("provokation", true)
-	Ton.spiele("menge_raunen", global_position, "stimmen", "Stimmen")
+	# Nach jeder Provokation eine Stufe stärker
+	Ton.spiele("menge_raunen_%d" % clampi(provokationen, 1, 3), global_position, "stimmen", "Stimmen")
 	for g: Gast in gaeste():
 		if g != _g and Spiel.zufall.randf() < 0.15 * provokationen:
 			g.sagt(Texte.zufall("schlange.raunen"))

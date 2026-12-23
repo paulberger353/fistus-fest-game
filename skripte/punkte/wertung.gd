@@ -1,9 +1,17 @@
 class_name Wertung
 extends RefCounted
-## Rechnet Schandtaten in Punkte, Wahnsinn und Statistik um. Noch ohne Kombi.
+## Rechnet Schandtaten in Punkte, Wahnsinn und Statistik um, samt Kombi.
 
 var koerper: Koerper
 var stand: Spielstand
+## Kombi: Faktor 1 bis 5 und Sekunden, die sie noch hält
+var multiplikator := 1
+var kombi_rest := 0.0
+## Was die letzte Tat wirklich brachte, für die Einblendung
+var letzte_punkte := 0
+
+var _letzte_art := ""
+var _hintereinander := 0
 
 
 func _init(stand_: Spielstand, koerper_: Koerper) -> void:
@@ -15,11 +23,33 @@ static func punkte(art: String) -> int:
 	return int(Werte.zahl("punkte", "punkte." + art))
 
 
+func schritt(delta: float) -> void:
+	kombi_rest = maxf(kombi_rest - delta, 0.0)
+	if kombi_rest <= 0.0:
+		multiplikator = 1
+
+
+## Grundwert mal Kombi mal Abwertung für gleiche Taten. Zuschläge zählen einfach und ändern nichts.
+func _mit_kombi(art: String) -> int:
+	if not Schandtaten.ist_art(art):
+		return punkte(art)
+	if art != _letzte_art:
+		if kombi_rest > 0.0:
+			multiplikator = mini(multiplikator + 1, int(Werte.zahl("punkte", "kombi.hoechstens")))
+		_letzte_art = art
+		_hintereinander = 0
+	_hintereinander += 1
+	kombi_rest = Werte.zahl("punkte", "kombi.zeit")
+	var anteil := Werte.zahl("punkte", "kombi.gleiche_%d" % mini(_hintereinander, 5)) if _hintereinander > 2 else 1.0
+	return int(snappedf(punkte(art) * multiplikator * anteil, Werte.zahl("punkte", "kombi.runden")))
+
+
 func schandtat(art: String) -> int:
 	if not Schandtaten.LISTE.has(art):
 		push_error("Unbekannte Schandtat: " + art)
 		return 0
-	var mehr := punkte(art)
+	var mehr := _mit_kombi(art)
+	letzte_punkte = mehr
 	stand.punkte += mehr
 	var s := Schandtaten.schwerpunkt(art)
 	if not s.is_empty():

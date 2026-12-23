@@ -89,9 +89,7 @@ func _haeuser() -> void:
 	for h: Array in [["haus_breit", Vector3(-46, 0, 22), 90.0], ["haus_breit", Vector3(46, 0, 22), -90.0],
 			["haus_mitte", Vector3(-RAND, 0, 1), 90.0], ["haus_hoch", Vector3(-RAND, 0, 6.6), 90.0], ["haus_vier_rot", Vector3(-RAND, 0, 12.2), 90.0],
 			["haus_balkon", Vector3(RAND, 0, -12), -90.0], ["haus_vier", Vector3(RAND, 0, -6.4), -90.0], ["haus_schild", Vector3(RAND, 0, -0.8), -90.0],
-			["haus_mitte", Vector3(RAND, 0, 4.8), -90.0], ["haus_hoch", Vector3(RAND, 0, 10.4), -90.0],
-			["haus_vier", Vector3(-20.3, 0, -10), 90.0], ["haus_balkon", Vector3(-20.3, 0, -15.4), 90.0],
-			["haus_hoch", Vector3(-9, 0, -20), 0.0], ["haus_breit", Vector3(24, 0, -16.4), 0.0], ["haus_vier_rot", Vector3(13.2, 0, -21), 0.0]]:
+			["haus_mitte", Vector3(RAND, 0, 4.8), -90.0], ["haus_hoch", Vector3(RAND, 0, 10.4), -90.0]]:
 		_haus(h[0], h[1], h[2])
 
 
@@ -190,33 +188,13 @@ func _lieferhof() -> void:
 
 
 ## Der Club bekommt Fenster, Sockel, Gesims, Rohre und Klimakästen
+## Das Clubgebäude mit allen Schäden, dazu Klimakästen und Licht von unten
 func _fassade() -> void:
-	var z := -15.8
-	bau.zone.add_child(Bau.klotz(Vector3(-3.6, 0, z), Vector3(16.8, 0.9, 0.12), Color("#33263e")))
-	bau.zone.add_child(Bau.klotz(Vector3(13.6, 0, z), Vector3(12.8, 0.9, 0.12), Color("#33263e")))
-	bau.zone.add_child(Bau.klotz(Vector3(0, 7.6, z), Vector3(40, 0.4, 0.4), Color("#7a6088")))
-	var farben := [Color("#ff4fb8"), Color("#5a6cff"), Color("#1a1626"), Color("#ffb060"), Color("#1a1626"), Color("#8a4fff")]
-	var i := 0
-	for x: float in [-18, -15.4, -9.6, -7.2, -4.8, -2.4, 0, 12.2, 14.6, 17.0]:
-		var f: Color = farben[i % farben.size()]
-		bau.zone.add_child(Bau.klotz(Vector3(x, 5.2, z - 0.05), Vector3(1.5, 1.5, 0.16), Color("#241a2e")))
-		bau.zone.add_child(Bau.klotz(Vector3(x, 5.3, z + 0.02), Vector3(1.3, 1.3, 0.08), f, 0.0 if f.v < 0.2 else 0.7))
-		bau.zone.add_child(Bau.klotz(Vector3(x, 5.3, z + 0.07), Vector3(0.07, 1.3, 0.05), Color("#241a2e")))
-		bau.zone.add_child(Bau.klotz(Vector3(x, 5.1, z + 0.08), Vector3(1.7, 0.1, 0.3), Color("#7a6088")))
-		i += 1
-	# Vordach über der Tür
-	bau.zone.add_child(Bau.klotz(Vector3(6, 5.6, -15.0), Vector3(5.0, 0.18, 1.8), Color("#241a2e")))
-	for x: float in [3.6, 8.4]:
-		bau.zone.add_child(Bau.klotz(Vector3(x, 5.56, -14.1), Vector3(0.1, 0.24, 0.1), Color("#ff3fae"), 1.5))
-	bau.zone.add_child(Bau.klotz(Vector3(6, 5.62, -14.08), Vector3(5.0, 0.08, 0.05), Color("#ff3fae"), 1.5))
-	for x: float in [-16.6, -11.2, 10.8, 15.8]:
+	bau.zone.add_child(Clubhaus.neu())
+	for x: float in [-16.6, -9.6, 11.9, 16.6]:
 		_klima(Vector3(x, 3.6, -15.5), 0.0)
-	for x: float in [-13.4, 11.4, 19.4]:
-		bau.zone.add_child(Bau.klotz(Vector3(x, 0, z + 0.1), Vector3(0.14, 7.6, 0.14), Color("#7a4a34")))
-	# Plakate ohne Aufschrift
-	for p: Array in [[-10.2, "#ff5a3c", "#ffd24a"], [-8.9, "#2f8a80", "#f3efe9"], [12.0, "#ffd24a", "#c2141c"], [13.4, "#5a6cff", "#ff8fd0"], [16.4, "#f3efe9", "#2f7fb0"]]:
-		bau.zone.add_child(Bau.klotz(Vector3(p[0], 1.2, z + 0.06), Vector3(0.95, 1.35, 0.03), Color(p[1])))
-		bau.zone.add_child(Bau.klotz(Vector3(p[0], 1.6, z + 0.08), Vector3(0.5, 0.5, 0.03), Color(p[2])))
+	bau.strahler(Vector3(-6, 0.6, -9.0), Vector3(-3, 11, -15.5), Color("#b06cff"), 5.0, 38.0, 22.0)
+	bau.strahler(Vector3(13, 0.6, -8.0), Vector3(8, 13.5, -16.0), Color("#ff9a5a"), 5.0, 36.0, 24.0)
 
 
 ## Kleinkram auf dem alten Vorplatz und im Hinterhof

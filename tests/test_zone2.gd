@@ -189,7 +189,7 @@ func test_huckepack_trick() -> void:
 	while h.abstand(f) > 2.3:
 		await lauf.physics_frame
 	await Arena.tippe(lauf, "ausweichen")
-	lauf.pruefe(h.blind_lauf > 0.0, "Kante sieht nichts mehr")
+	lauf.pruefe(h.blind_lauf > 0.0, "Jannik sieht nichts mehr")
 	await Arena.warte(lauf, 1.0)
 	lauf.pruefe(h.leben == h.leben_max - 60.0 and h.ist_offen(), "Aufprall: 60 Leben weg, offen: %.0f" % h.leben)
 	lauf.pruefe(Spiel.koerper.leben == 100.0, "Fistus bleibt heil")
@@ -218,7 +218,7 @@ func test_security() -> void:
 	z.wachen[0].nimm_treffer(_treffer(5.0))
 	await Arena.warte(lauf, 0.1)
 	var sauer: Array = z.wachen.filter(func(s: Security) -> bool: return s.wuetend)
-	lauf.pruefe(sauer.size() == 4 and sauer.filter(func(s: Security) -> bool: return s.mit_stock).size() == 2, "Beide und zwei weitere: %d" % sauer.size())
+	lauf.pruefe(sauer.size() == 2 and not sauer.any(func(s: Security) -> bool: return s.mit_stock), "Ein Schlag bringt 60 Ärger, beide wollen ihn hinauswerfen: %d" % sauer.size())
 	await Zonenlauf.weg(z, lauf)
 
 
@@ -230,7 +230,7 @@ func test_namen() -> void:
 	z.konstantin.nimm_treffer(_treffer(5.0))
 	await Arena.warte(lauf, 0.1)
 	var arten: Array = lauf.get_nodes_in_group("benutzbar").filter(func(n: Node) -> bool: return n is LoseSache).map(func(n: LoseSache) -> String: return n.sache.art)
-	lauf.pruefe("einmachglas" in arten and "gin" in arten and "tuetchen" in arten, "Runa lässt das Einmachglas da, Konstantin Gin und Tütchen: %s" % [arten])
+	lauf.pruefe("einmachglas" in arten and "gin" in arten and "tuetchen" in arten, "Greta lässt das Einmachglas da, Leopold Gin und Tütchen: %s" % [arten])
 	z.vivi.nimm_treffer(Treffer.neu(Spiel.fistus, "messer", 999.0))
 	lauf.pruefe(z.vivi.liegt and not z.vivi.tot, "Vivi geht nur K. o.")
 	await Zonenlauf.weg(z, lauf)

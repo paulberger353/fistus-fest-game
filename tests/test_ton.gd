@@ -2,7 +2,7 @@ extends RefCounted
 ## Prüft Geräusche und Stimmen: alle Fassungen da, nicht stumm, Schleifen ohne Knacken an der Naht.
 ## Gelesen wird die WAV-Datei selbst. Nach dem Import sind die Daten gepackt (QOA) und keine Klangwerte mehr.
 
-const STIMMEN := 262
+const STIMMEN := 353
 const SCHLEIFEN := {
 	"kabeltrommel_rollt": 2.0, "zapfhahn": 2.0, "schaum_laeuft": 2.0, "pinkeln_boden": 2.0, "pinkeln_metall": 2.0,
 	"pinkeln_wasser": 2.0, "pinkeln_figur": 2.0, "wut_kessel": 1.0, "box_knistert": 2.0, "feuer_lodert": 3.0,

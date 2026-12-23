@@ -28,6 +28,9 @@ func baue() -> void:
 	zone.umwelt.volumetric_fog_emission = Color("#2a1050")
 	zone.umwelt.volumetric_fog_emission_energy = 0.2
 	bau.boden(Vector2(-15, -12), Vector2(15, 12), DUNKEL)
+	zone.boden_klang(Rect2(-6, -8, 12, 10), "schritt_leuchtboden")
+	zone.boden_klang(Rect2(-8, -20, 16, 8), "schritt_leuchtboden")
+	zone.boden_klang(Rect2(-1, 12, 10, 8), "schritt_nass")
 	bau.boden(Vector2(-1, 12), Vector2(9, 20), Color("#7f9aa0"))
 	bau.boden(Vector2(15, -5), Vector2(24, 5), Color("#3a3a42"))
 	bau.boden(Vector2(-14, 12), Vector2(-10, 15), DUNKEL)
@@ -88,6 +91,7 @@ func _tanzflaeche() -> void:
 			var n := Sache.hole_netz("box_kurz")
 			n.rotation_degrees.y = 180.0 if z > 0.0 else 0.0
 			b.mit(n)
+			Boxschaden.an(b)
 
 
 ## Wechselt die Farben der Platten im Takt
@@ -118,6 +122,10 @@ func _theke() -> void:
 
 
 func _klos() -> void:
+	var tropft := Node3D.new()
+	tropft.position = Vector3(4, 1, 16)
+	zone.add_child(tropft)
+	Ton.schleife("umgebung_klo", tropft, "Umgebung", 9.0)
 	var fliese := Color("#a8c4c8")
 	bau.wand(Vector2(-1, 12), Vector2(-1, 20), 3.0, fliese)
 	bau.wand(Vector2(9, 12), Vector2(9, 20), 3.0, fliese)
@@ -129,7 +137,7 @@ func _klos() -> void:
 		klo.position = Vector3(-0.6, 0, 14 + i * 1.3)
 		klo.add_to_group("klo")
 		zone.add_child(klo)
-		bau.kasten(Vector3(3.4 + i * 1.8, 0, 19.3), Vector3(0.5, 0.45, 0.7), Color("#f0f4f4"))
+		bau.fest.add_child(Kloschuessel.neu(Vector3(3.4 + i * 1.8, 0, 19.3)))
 		var k2 := Node3D.new()
 		k2.position = Vector3(3.4 + i * 1.8, 0, 19.2)
 		k2.add_to_group("klo")
@@ -177,7 +185,10 @@ func moebel() -> void:
 		var t := bau.stehtisch("tanztisch_%d" % (i + 1), Vector3(x, 0, 4.4))
 		t.vorrat = Vorrat.neu("tanztisch", Vector3(x, 1.1, 4.4)).platz(["becher", "flasche_gruen"], Vector3(-0.2, 0, 0.12)).platz(["becher", "flasche_braun"], Vector3(0.2, 0, 0.14)).platz(["becher"], Vector3(0, 0, -0.22)).platz(["rest"], Vector3(0.22, 0, -0.12))
 		zone.add_child(t.vorrat)
-	bau.ding("muelleimer_tanz", Vector3(-7.4, 0, 3.4), Vector3(0.5, 0.9, 0.5), 1, "muelleimer_kippt").mit(Bau.klotz(Vector3.ZERO, Vector3(0.5, 0.9, 0.5), Color("#4f5a58")))
+	var eimer := Muelleimer.neuer("muelleimer_tanz", Vector3(-5.6, 0, 2.9))
+	# Er kippt immer auf die Tanzfläche
+	eimer.fallrichtung = Vector3(0.25, 0, -0.97)
+	bau.fest.add_child(eimer)
 	var b := bau.tisch("buffet", Vector3(-9, 0, 7.0), Vector3(3.0, 0.85, 0.9), Color("#d8c8b0"))
 	b.art = "buffet"
 	b.klang = "buffet_kippt"
@@ -200,6 +211,10 @@ func moebel() -> void:
 		var h := bau.stehtisch("hoftisch_%d" % (i + 1), Vector3(18 + i * 3.4, 0, -2.2 + i * 4.2))
 		h.vorrat = Vorrat.neu("raucherhof", h.position + Vector3.UP * 1.1).platz(["flasche_gruen"], Vector3(-0.2, 0, 0)).platz(["joint"], Vector3(0.15, 0, 0.1))
 		zone.add_child(h.vorrat)
+	var hof := Sache.hole_netz("aschenbecher")
+	hof.position = Vector3(18.18, 1.1, -2.4)
+	zone.add_child(hof)
+	zone.add_child(Vorrat.neu("aschenbecher", hof.position, false).platz(["zigarette"], Vector3(0.02, 0.012, 0.02)).platz(["zigarette"], Vector3(-0.03, 0.012, -0.01)))
 	# Fass
 	bau.sperre(Vector3(-10, 0, -10.4), Vector3(0.7, 1.0, 0.7))
 	fass = bau.netz("fass", Vector3(-10, 0, -10.4))

@@ -13,9 +13,9 @@ var _figur_getroffen := false
 var _auf_figur := {}
 var _figur_pause := {}
 var _pfuetze := 0.0
+var _klang_rest := 0.0
 var strahl: Strahl
 var _beleidigen_pause := 0.0
-var _wie_oft := {}
 
 
 func _ready() -> void:
@@ -53,9 +53,11 @@ func _beginne_strahl() -> void:
 	_leer_rest = Werte.zahl("fistus", "drang.strahl_leer") if Spiel.koerper.drang <= 1.0 else 0.0
 	Spiel.koerper.beginne_pinkeln()
 	fistus.beginne("pinkeln", 999.0, 1.0, func() -> void: pass, 0.4)
-	Ton.spiele("pinkeln_boden", fistus.global_position, "koerper")
+	_klang_rest = 0.0
 	if Spiel.zufall.randf() < 0.6:
 		fistus.sagt(Texte.zufall("fistus.pinkeln"))
+	else:
+		Ton.stimme(fistus, "seufzen")
 
 
 func _strahle(delta: float) -> void:
@@ -88,12 +90,32 @@ func _strahle(delta: float) -> void:
 		if _trifft(n.global_position, weite):
 			_im_klo += delta
 			break
+	for b: Brennbar in get_tree().get_nodes_in_group("brennbar"):
+		if b.feuer and _trifft(b.feuer.global_position, weite + 0.4, 30.0):
+			b.begiesse(delta)
+	_klang_rest -= delta
+	if _klang_rest <= 0.0:
+		_klang_rest = 2.0
+		Ton.spiele(_klang(), fistus.global_position, "koerper")
 	_pfuetze += delta
 	if _pfuetze >= 1.0:
 		_pfuetze = 0.0
 		if _im_klo < _zeit * 0.5:
 			var ort := strahl.ort if strahl.ort != Vector3.INF and strahl.liegt_flach else fistus.global_position + fistus.vorn() * 1.5
 			Spiel.zone.add_child(Pfuetze.neu(ort))
+
+
+## Es plätschert je nachdem, worauf er zielt
+func _klang() -> String:
+	if _im_klo > _zeit * 0.5:
+		return "pinkeln_wasser"
+	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+		if _trifft(k.global_position, Werte.zahl("fistus", "drang.strahl_weite")):
+			return "pinkeln_figur"
+	for z: Zerstoerbar in get_tree().get_nodes_in_group("zerstoerbar"):
+		if z.klang in ["muelleimer_kippt", "metall_kippt"] and _trifft(z.global_position, Werte.zahl("fistus", "drang.strahl_weite")):
+			return "pinkeln_metall"
+	return "pinkeln_boden"
 
 
 func _trifft(ort: Vector3, weite: float, winkel := 22.0) -> bool:
@@ -132,31 +154,14 @@ func ansprechbar(weite: float) -> Kaempfer:
 
 func beleidige() -> void:
 	var z := ansprechbar(Werte.zahl("welt", "beleidigen.reichweite"))
-	if z and _wie_oft.get(z, 0) >= int(Werte.zahl("welt", "beleidigen.hoechstens")):
+	if fistus.anquatschen.beschimpft_pappe(Werte.zahl("welt", "beleidigen.reichweite")) or z and fistus.anquatschen.versuch(z, "beleidigen") == 0:
 		z = null
-	if z:
-		_wie_oft[z] = _wie_oft.get(z, 0) + 1
 	fistus.ich.neue_beleidigung()
-	fistus.sagt(Texte.zufall(passende(z)))
-	fistus.figur.spiele("reden" if Bewegungen.gibt_es("reden") else "plaudern", Werte.zahl("welt", "beleidigen.dauer"), "arme")
+	fistus.sagt(fistus.anquatschen.beleidigung(z))
+	fistus.figur.spiele("beleidigen", Werte.zahl("welt", "beleidigen.dauer"), "oben")
 	_beleidigen_pause = Werte.zahl("welt", "beleidigen.dauer") + Werte.zahl("welt", "beleidigen.pause")
 	fistus.beginne("beleidigen", Werte.zahl("welt", "beleidigen.dauer"), 1.0, func() -> void:
 		if z == null or not is_instance_valid(z) or z.liegt:
 			return
 		Ereignisse.schandtat.emit("beleidigen", z.global_position, z)
 		z.beleidigt(), 0.8)
-
-
-## Gruppe nach dem, was man sieht
-func passende(z: Kaempfer) -> String:
-	var gruppen := ["beleidigung.jeder", "beleidigung.jeder", "beleidigung.outfit"]
-	if z:
-		if z.abstand(fistus) < 1.5:
-			gruppen.append("beleidigung.mund")
-		if z.sache and z.sache.substanz() in ["radler", "alkoholfrei", "hugo"]:
-			gruppen.append("beleidigung.bier")
-		if z.has_meta("tanzt"):
-			gruppen.append("beleidigung.tanz")
-		if z.stimme == "ingo" or Spiel.stand.zone == 2:
-			gruppen.append("beleidigung.musik")
-	return gruppen[Spiel.zufall.randi() % gruppen.size()]

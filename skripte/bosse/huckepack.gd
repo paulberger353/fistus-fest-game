@@ -18,7 +18,7 @@ var _reiter: Figur
 func _init() -> void:
 	super()
 	kennung = "huckepack"
-	name_text = "Kante"
+	name_text = "Jannik"
 	stimme = "kante"
 	angriffe = ["huckepack_doppel"]
 
@@ -30,7 +30,7 @@ func _ready() -> void:
 	figur = Figur.spielfigur("chef", Color("#8a8f9c"), "")
 	figur.scale = Vector3.ONE * 1.139
 	add_child(figur)
-	_reiter = Figur.spielfigur("gast", Color("#d0b050"), Texte.text("boss.huckepack"))
+	_reiter = Figur.spielfigur("kai", Color.WHITE, Texte.text("boss.huckepack"))
 	_reiter.scale = Vector3.ONE * 0.889
 	_reiter.position = Vector3(0, 1.15, 0.1)
 	_reiter.grundhaltung = "sitzen_reden"

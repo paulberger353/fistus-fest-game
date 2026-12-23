@@ -26,7 +26,7 @@ var _geht_trinken := false
 func _init() -> void:
 	super()
 	kennung = "broesel"
-	name_text = "Brösel"
+	name_text = "Albrecht"
 	stimme = "broesel"
 	angriffe = ["broesel_faust"]
 

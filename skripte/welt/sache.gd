@@ -24,6 +24,7 @@ const ARTEN := {
 	"pommes": {"klasse": "anderes", "substanz": "pommes"},
 	"bratwurst": {"klasse": "anderes", "substanz": "bratwurst"},
 	"shake": {"klasse": "anderes", "substanz": "shake"},
+	"zigarette": {"klasse": "anderes", "substanz": "zigarette"},
 }
 
 static var _netze := {}
@@ -33,6 +34,8 @@ var portionen := 1
 ## Treffer mit der Flasche: 1 ohne Boden, 2 Zackenrand, 3 zerfallen
 var schlaege := 0
 var kippe := false
+## Bier mit Strohhalm
+var strohhalm := false
 ## Das Pflicht-Bier im Hinterhof gibt Fistus nicht her
 var pflicht := false
 
@@ -43,7 +46,8 @@ static func neu(art_: String, voll := true) -> Sache:
 	if not ARTEN.has(art_):
 		push_error("Unbekannte Sache: " + art_)
 		s.art = "flasche_gruen"
-	s.portionen = int(Werte.zahl("substanzen", s.substanz() + ".portionen")) if voll else 0
+	# Die Zigarette wandert in den Mund und wirkt nicht
+	s.portionen = int(Werte.zahl("substanzen", s.substanz() + ".portionen")) if voll and art_ != "zigarette" else 0
 	if art_ == "rest":
 		s.kippe = Spiel.zufall.randf() < 0.5
 	return s
@@ -90,13 +94,25 @@ func netzname() -> String:
 
 
 func netz() -> Node3D:
-	return hole_netz(netzname())
+	var n := hole_netz(netzname())
+	if kippe:
+		# Man sieht sie schwimmen
+		var k := hole_netz("kippe")
+		k.position = Vector3(-0.008, 0.092, 0.012)
+		k.rotation_degrees = Vector3(74, 40, 0)
+		k.scale = Vector3.ONE * 1.35
+		n.add_child(k)
+	if strohhalm:
+		var h := Bau.klotz(Vector3(0.02, 0.05, 0), Vector3(0.008, 0.17, 0.008), Color("#d8301c"))
+		h.rotation_degrees.z = -12.0
+		n.add_child(h)
+	return n
 
 
-## Kopie eines Netzes aus modelle/requisiten.glb oder strasse.glb
+## Kopie eines Netzes aus requisiten.glb, strasse.glb, imbiss.glb oder unfug.glb in modelle/
 static func hole_netz(name_: String) -> Node3D:
 	if _netze.is_empty():
-		for datei: String in ["requisiten", "strasse"]:
+		for datei: String in ["requisiten", "strasse", "imbiss", "unfug", "rausch"]:
 			var szene: Node = load("res://modelle/%s.glb" % datei).instantiate()
 			for k: Node in szene.get_children():
 				if k is MeshInstance3D:

@@ -29,6 +29,7 @@ func test_physik_laeuft() -> void:
 
 
 func test_figuren() -> void:
+	# Die Gäste gast_01 bis gast_24 prüft test_gaeste.gd
 	for paar: Array in [["fistus", ["ruhe", "schlag", "titelpose"]], ["gast", ["ruhe", "umfallen"]], ["chef", ["drohen"]]]:
 		var f := Figur.neu(paar[0])
 		for a: String in paar[1]:
@@ -41,6 +42,20 @@ func test_figuren() -> void:
 				dreiecke += m.mesh.get_faces().size() / 3
 		lauf.pruefe(dreiecke > 500 and dreiecke <= MAX_DREIECKE_JE_FIGUR, "%s hat %d Dreiecke" % [paar[0], dreiecke])
 		f.free()
+
+
+## Nur die Gäste haben Flächen in der Hemdfarbe, alle anderen Modelle bleiben, wie sie sind.
+func test_deckende_farben() -> void:
+	for d in ["fistus", "gast", "chef", "haende", "menge1", "menge2", "requisiten", "strasse"]:
+		var szene: Node = load("res://modelle/%s.glb" % d).instantiate()
+		var klein := 1.0
+		for m: MeshInstance3D in szene.find_children("*", "MeshInstance3D", true, false):
+			for s in m.mesh.get_surface_count():
+				var farben: Variant = m.mesh.surface_get_arrays(s)[Mesh.ARRAY_COLOR]
+				for c: Color in farben if farben else PackedColorArray():
+					klein = minf(klein, c.a)
+		lauf.pruefe(klein == 1.0, "%s: kleinstes Alpha %.2f" % [d, klein])
+		szene.free()
 
 
 func test_grafikkarte_erkennen() -> void:
@@ -89,3 +104,52 @@ func test_probeszene() -> void:
 		lauf.pruefe(schatten == zeile[3], "Schattenlichter in Stufe %s: %d" % [zeile[0], schatten])
 	szene.queue_free()
 	await lauf.process_frame
+
+
+## L-TECH-03: Je Bild rechnen höchstens 25 Skelette, trotzdem friert niemand im Bild ein
+func test_skelette_verteilt() -> void:
+	var z := await Zonenlauf.neu(lauf, 2)
+	var leute: Array[Gast] = []
+	for i in 45:
+		var g := Gast.neu()
+		z.add_child(g)
+		g.global_position = Spiel.fistus.global_position - Spiel.fistus.global_basis.z * (4.0 + i / 9) + Vector3(i % 9 - 4, 0, 0)
+		g.process_mode = Node.PROCESS_MODE_INHERIT
+		g.set_physics_process(false)
+		leute.append(g)
+	await lauf.process_frame
+	await lauf.process_frame
+	var v := Skelettverteiler.einer()
+	lauf.pruefe(v != null, "Es gibt einen Verteiler")
+	var meiste := 0
+	var laengste := 0.0
+	for i in 60:
+		await lauf.process_frame
+		meiste = maxi(meiste, v.gerechnet)
+		for g in leute:
+			g.figur.laufe(0.0)
+			laengste = maxf(laengste, g.figur.offene_zeit)
+	lauf.pruefe(meiste == Skelettverteiler.GRENZE, "höchstens %d von %d Skeletten je Bild" % [meiste, leute.size()])
+	lauf.pruefe(laengste < 0.35, "niemand wartet länger als %.2f s" % laengste)
+	# Hinter der Kamera ruht das Skelett
+	for g in leute:
+		g.global_position = Spiel.fistus.global_position + Spiel.fistus.global_basis.z * 8.0
+	await lauf.process_frame
+	await lauf.process_frame
+	lauf.pruefe(leute.all(func(g: Gast) -> bool: return g.figur.offene_zeit > 0.0), "hinter der Kamera rechnet keiner")
+	await Zonenlauf.weg(z, lauf)
+
+
+## L-TECH-03: F3 blendet die Bildrate im Spiel ein und wieder aus, die Taste lässt sich nicht vergeben
+func test_messanzeige_im_spiel() -> void:
+	var z := await Zonenlauf.neu(lauf, 1)
+	lauf.pruefe(Belegung.setze(Belegung.STANDARD.duplicate(), "treten", KEY_F3) == "verboten", "F3 gehört der Anzeige")
+	Einstellungen.schalte_messung()
+	for i in 3:
+		await lauf.process_frame
+	var m: Messanzeige = Einstellungen._messung
+	lauf.pruefe(m != null and "Bilder/s" in m._schild.text and "Wahnsinn: Stufe 1" in m._schild.text, "Text: %s" % (m._schild.text if m else ""))
+	Einstellungen.schalte_messung()
+	lauf.pruefe(Einstellungen._messung == null, "Noch einmal F3 blendet sie aus")
+	await Zonenlauf.weg(z, lauf)
+

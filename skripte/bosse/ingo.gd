@@ -23,7 +23,7 @@ var _leer_gemerkt := false
 func _init() -> void:
 	super()
 	kennung = "ingo"
-	name_text = "DJ Ibiza Ingo"
+	name_text = "DJ Detlef"
 	stimme = "ingo"
 	angriffe = ["ingo_staender", "ingo_platte"]
 
@@ -33,7 +33,7 @@ func _ready() -> void:
 	leben_max = Werte.zahl(DATEI, "ingo.leben")
 	leben = leben_max
 	kerben = [Werte.zahl(DATEI, "ingo.phase_2"), 1.0]
-	figur = Figur.spielfigur("gast", Color("#ffe05a"), name_text)
+	figur = Figur.spielfigur("detlef", Color.WHITE, name_text)
 	figur.scale = Vector3.ONE * 1.04
 	add_child(figur)
 	figur.in_hand(Sache.hole_netz("mikrofonstaender"), "Right")
@@ -83,6 +83,7 @@ func _kampfverhalten(delta: float) -> void:
 		wirkung_zeit -= delta
 		if wirkung_zeit <= 0.0:
 			wirkung = ""
+			stimmhoehe = 1.0
 			figur.gangart = ""
 	if pose_zeit > 0.0:
 		pose_zeit -= delta
@@ -126,6 +127,7 @@ func wirke(was: String) -> void:
 	if was.is_empty():
 		return
 	wirkung = was
+	stimmhoehe = Werte.zahl_oder("ton", "rede.%s" % was, 1.0)
 	wirkung_zeit = Werte.zahl(DATEI, "ingo.%s_dauer" % was)
 	_schlaege = 0
 	figur.gangart = "torkeln" if was == "schnaps" else ""
@@ -185,6 +187,7 @@ func _bei_phase(nummer: int) -> void:
 		sagt(Texte.text("ingo.phase_2"))
 	else:
 		wirkung = ""
+		stimmhoehe = 1.0
 		figur.gangart = ""
 		unverwundbar = true
 		Spiel.zone.beginne_trip()

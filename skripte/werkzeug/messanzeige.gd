@@ -7,20 +7,38 @@ const FENSTER := 20.0
 
 var stufe := ""
 var hinweis := ""
+## Unter der Aufgabe statt ganz oben, dazu Wahnsinn und Schandtaten, die man sonst nicht sieht
+var im_spiel := false
 var _schild := Label.new()
 var _zeiten: PackedFloat32Array = []
 var _letztes := 0
 var _start := 0
 var _naechste := 0
+var _vsync := DisplayServer.VSYNC_ENABLED
 
 
 func _ready() -> void:
+	_vsync = DisplayServer.window_get_vsync_mode()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	_schild.position = Vector2(24, 16)
-	_schild.add_theme_font_size_override("font_size", 26)
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	layer = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_schild.position = Vector2(36, 190) if im_spiel else Vector2(24, 16)
+	_schild.add_theme_font_size_override("font_size", 20 if im_spiel else 26)
 	_schild.add_theme_color_override("font_outline_color", Color.BLACK)
 	_schild.add_theme_constant_override("outline_size", 8)
 	add_child(_schild)
+
+
+func _exit_tree() -> void:
+	DisplayServer.window_set_vsync_mode(_vsync)
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), false)
+
+
+func _spielstand() -> String:
+	if not Spiel.laeuft():
+		return ""
+	return "Wahnsinn: Stufe %d   verschiedene Schandtaten im Club: %d" % [Spiel.koerper.stufe(), Spiel.stand.club_arten.size()]
 
 
 func neu_beginnen() -> void:
@@ -41,6 +59,9 @@ func _process(_delta: float) -> void:
 	var w := auswerten(_zeiten)
 	_zeiten = w.zeiten
 	var gross := get_window().size
+	if im_spiel:
+		stufe = Einstellungen.werte.grafikstufe
+		hinweis = "Grafikkarte %.1f ms je Bild   %s" % [RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()), _spielstand()]
 	_schild.text = "%.1f Bilder/s im Schnitt, schwächste 1 %%: %.1f   (%d x %d)   Stufe: %s\n%s   %s   %d Zeichenaufrufe\n%s%s" % [
 		w.schnitt, w.schwach, gross.x, gross.y, stufe,
 		RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_driver_name(),

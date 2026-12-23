@@ -263,14 +263,14 @@ func test_tuersteher() -> void:
 	s.global_position = Vector3(6, 0, -8.6)
 	await Arena.warte(lauf, 0.1)
 	k.beginne("kante_schwinger")
-	lauf.pruefe(s.klammert and f.bremse < 1.0, "Strich hängt am Bein")
+	lauf.pruefe(s.klammert and f.bremse < 1.0, "Kai hängt am Bein")
 	while not k.im_fenster():
 		await lauf.physics_frame
 	await Arena.tippe(lauf, "ausweichen")
 	lauf.pruefe(not s.klammert and f.bremse == 1.0, "Im richtigen Moment kommt er los")
 	await Arena.warte(lauf, 0.6)
 	var soll := Werte.zahl("bosse", "tuersteher.leben") - Werte.zahl("bosse", "tuersteher.trick_schaden")
-	lauf.pruefe(k.leben == soll and s.leben == soll, "Der Schwinger trifft Strich: %.0f und %.0f" % [k.leben, s.leben])
+	lauf.pruefe(k.leben == soll and s.leben == soll, "Der Schwinger trifft Kai: %.0f und %.0f" % [k.leben, s.leben])
 	lauf.pruefe(k.ist_offen() and s.ist_offen(), "Beide streiten sich")
 	k.nimm_treffer(Treffer.neu(f, "leicht", 9999.0).ziele(k))
 	lauf.pruefe(k.liegt and s.liegt and Spiel.stand.merker.tuersteher_besiegt and not z.tuer.verschlossen, "Beide liegen, die Tür ist frei")
@@ -280,12 +280,15 @@ func test_tuersteher() -> void:
 ## Straße, Park und Lieferhof gehören zur Karte: Man kommt vom Vorplatz überall hin, aber nicht hinaus.
 func test_viertel() -> void:
 	var z := await _neu()
-	await lauf.physics_frame
 	var karte := z.netz.get_navigation_map()
+	# Das Wegenetz entsteht im Hintergrund, auf schnellen Rechnern ist es nach dem ersten Schritt noch leer
+	var bis := Time.get_ticks_msec() + 10000
+	while NavigationServer3D.map_get_path(karte, Vector3(0, 0, 4), Vector3(0, 0, 6), true).is_empty() and Time.get_ticks_msec() < bis:
+		await lauf.physics_frame
 	for ort: Vector3 in [Vector3(-30, 0, 22), Vector3(30, 0, 22), Vector3(3, 0, 26.5), Vector3(27, 0, 8), Vector3(27, 0, -9), Vector3(-25, 0, 8), Vector3(-29, 0, 10)]:
 		var weg := NavigationServer3D.map_get_path(karte, Vector3(0, 0, 4), ort, true)
 		lauf.pruefe(not weg.is_empty() and Vector2(weg[-1].x - ort.x, weg[-1].z - ort.z).length() < 0.8, "Weg nach %s" % ort)
 	for ort: Vector3 in [Vector3(-40, 0, 22), Vector3(40, 0, 22), Vector3(0, 0, 31), Vector3(37, 0, 0)]:
 		var weg := NavigationServer3D.map_get_path(karte, Vector3(0, 0, 4), ort, true)
-		lauf.pruefe(weg[-1].distance_to(ort) > 2.0, "Kein Weg hinaus nach %s" % ort)
+		lauf.pruefe(not weg.is_empty() and weg[-1].distance_to(ort) > 2.0, "Kein Weg hinaus nach %s" % ort)
 	await Zonenlauf.weg(z, lauf)

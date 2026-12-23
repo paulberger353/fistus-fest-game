@@ -5,6 +5,8 @@ extends Node
 const TAKTE := {"techno": 132.0, "techno_kampf": 144.0, "techno_schlaegerei": 150.0, "jazz": 92.0, "ingo": 140.0,
 	"trip": 120.0, "suche": 72.0, "refrain": 72.0, "cancan": 120.0, "cancan_schleife": 120.0}
 const EINMALIG := ["refrain", "cancan"]
+## Stimmen, die überall gleich laut sind
+const UEBERALL := ["fistus", "riesenkopf"]
 const WEIT := ["muelleimer", "tisch", "dixi", "buffet", "box", "turm", "holztor", "kisten", "lastenrad", "pyro", "metall", "menge", "feuer"]
 
 var musikstueck := ""
@@ -12,10 +14,16 @@ var _fassungen := {}
 var _spieler: Array[AudioStreamPlayer] = []
 var _aktiv := 0
 var _dateien := {}
+var _stroeme := {}
 var _raum: Array[Node] = []
 var _regler := Vector2(0.8, 0.8)
 var _leiser := 0.0
+var _lauter := 0.0
+var _naeher := 0.0
 var _stumm := false
+## Wer gerade spricht: Knoten -> rest, spieler, letzte, laenge, hoehe, db
+var _reden := {}
+var _wand: AudioStreamPlayer
 
 
 func _enter_tree() -> void:
@@ -40,11 +48,19 @@ func _enter_tree() -> void:
 		AudioServer.add_bus_effect(bus, v)
 	musikfilter(0.0)
 	blechern(false)
+	_baue_stimmbus("Mikrofon", 300.0, 3400.0, 0.25)
+	_baue_stimmbus("Megafon", 600.0, 2800.0, 0.55)
 	_verzeichne("res://ton/")
 	_verzeichne("res://ton/stimme/")
+	eigene_stimmen(OS.get_executable_path().get_base_dir() + "/stimme/")
 
 
 func _ready() -> void:
+	# Vorab im Hintergrund laden, sonst hakt das Bild beim ersten Geräusch
+	if not _stumm:
+		for n: String in _dateien:
+			if _dateien[n].begins_with("res://"):
+				ResourceLoader.load_threaded_request(_dateien[n])
 	for i in 2:
 		var s := AudioStreamPlayer.new()
 		s.bus = "Musik"
@@ -52,10 +68,48 @@ func _ready() -> void:
 		_spieler.append(s)
 
 
+## Ein Bus für verstärkte Stimmen: nur die Mitten, dazu Verzerrung
+func _baue_stimmbus(name_: String, von: float, bis: float, verzerrt: float) -> void:
+	if AudioServer.get_bus_index(name_) >= 0:
+		return
+	AudioServer.add_bus()
+	var bus := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(bus, name_)
+	AudioServer.set_bus_send(bus, "Stimmen")
+	var tief := AudioEffectHighPassFilter.new()
+	tief.cutoff_hz = von
+	AudioServer.add_bus_effect(bus, tief)
+	var v := AudioEffectDistortion.new()
+	v.mode = AudioEffectDistortion.MODE_OVERDRIVE
+	v.drive = verzerrt
+	AudioServer.add_bus_effect(bus, v)
+	var hoch := AudioEffectLowPassFilter.new()
+	hoch.cutoff_hz = bis
+	AudioServer.add_bus_effect(bus, hoch)
+
+
+## Aufnahmen aus dem Ordner „stimme" neben der EXE gelten statt der gleichnamigen Dateien im Spiel
+func eigene_stimmen(ordner: String) -> int:
+	var zahl := 0
+	for d in DirAccess.get_files_at(ordner) if DirAccess.dir_exists_absolute(ordner) else PackedStringArray():
+		var name_ := d.get_basename()
+		if _dateien.has(name_) and d.get_extension().to_lower() in ["wav", "ogg"]:
+			_dateien[name_] = ordner + d
+			_stroeme.erase(name_)
+			zahl += 1
+	return zahl
+
+
 func _process(delta: float) -> void:
+	if not _reden.is_empty():
+		_rede_weiter(delta)
 	if _leiser > 0.0:
 		_leiser -= delta
 		if _leiser <= 0.0:
+			_wende_regler_an()
+	if _lauter > 0.0:
+		_lauter -= delta
+		if _lauter <= 0.0:
 			_wende_regler_an()
 
 
@@ -69,6 +123,17 @@ func _verzeichne(ordner: String) -> void:
 			_fassungen.get_or_add(stamm, []).append(name_)
 
 
+## Datei zu einem Namen, einmal geladen
+func strom(name_: String) -> AudioStream:
+	if not _stroeme.has(name_):
+		var pfad: String = _dateien[name_]
+		if pfad.begins_with("res://"):
+			_stroeme[name_] = ResourceLoader.load_threaded_get(pfad) if not _stumm else load(pfad)
+		else:
+			_stroeme[name_] = AudioStreamOggVorbis.load_from_file(pfad) if pfad.to_lower().ends_with(".ogg") else AudioStreamWAV.load_from_file(pfad)
+	return _stroeme[name_]
+
+
 func gibt_es(name_: String) -> bool:
 	return _fassungen.has(name_)
 
@@ -80,7 +145,9 @@ func setze_regler(musik_: float, geraeusche: float) -> void:
 
 func _wende_regler_an() -> void:
 	var ab := Werte.zahl("ton", "musik.leiser_db") if _leiser > 0.0 else 0.0
-	_bus("Musik", _regler.x, Werte.zahl("ton", "gruppen.musik_db") + ab)
+	if _lauter > 0.0:
+		ab += Werte.zahl("ton", "musik.lauter_db")
+	_bus("Musik", _regler.x, Werte.zahl("ton", "gruppen.musik_db") + ab + _naeher)
 	_bus("Geraeusche", _regler.y, 0.0)
 	_bus("Stimmen", _regler.y, Werte.zahl("ton", "gruppen.stimmen_db"))
 	_bus("Umgebung", _regler.y, Werte.zahl("ton", "gruppen.umgebung_db"))
@@ -93,74 +160,180 @@ func _bus(name_: String, regler: float, db: float) -> void:
 
 
 ## Geräusch abspielen. Ohne Ort überall gleich laut, sonst räumlich an der Stelle.
-func spiele(name_: String, ort: Variant = null, gruppe := "kampf", bus := "Geraeusche") -> void:
-	if not _fassungen.has(name_):
+## Mit Nummer am Ende, etwa „menge_raunen_2", spielt genau diese Fassung.
+func spiele(name_: String, ort: Variant = null, gruppe := "kampf", bus := "Geraeusche", weite := 0.0) -> void:
+	if not _fassungen.has(name_) and not _dateien.has(name_):
 		push_warning("Geräusch fehlt: " + name_)
 		return
 	if _stumm:
 		return
-	var liste: Array = _fassungen[name_]
-	var strom: AudioStream = load(_dateien[liste[randi() % liste.size()]])
-	var db := Werte.zahl("ton", "gruppen.%s_db" % gruppe) if bus == "Geraeusche" else 0.0
+	var liste: Array = _fassungen.get(name_, [name_])
+	var db := (Werte.zahl("ton", "gruppen.%s_db" % gruppe) if bus == "Geraeusche" else 0.0) + Werte.zahl_oder("ton", "anhebung." + name_, 0.0)
 	var abweichung := Werte.zahl("ton", "hoerweite.tonhoehe")
+	var s := _spieler_fuer(name_, ort, weite)
+	if s == null:
+		return
+	s.stream = strom(liste[randi() % liste.size()])
+	s.bus = bus
+	s.volume_db = db
+	s.pitch_scale = 1.0 + randf_range(-abweichung, abweichung)
+	s.play()
+
+
+## Neuer Spieler am Ort oder überall. Räumlich gibt es nur eine begrenzte Zahl, null heißt: kein Platz.
+func _spieler_fuer(name_: String, ort: Variant, weite := 0.0) -> Node:
 	var s: Node
 	if ort is Vector3:
 		_raum = _raum.filter(func(n: Variant) -> bool: return is_instance_valid(n))
 		if _raum.size() >= int(Werte.zahl("ton", "hoerweite.gleichzeitig")):
-			return
+			return null
 		s = AudioStreamPlayer3D.new()
 		var weit := WEIT.any(func(w: String) -> bool: return name_.begins_with(w))
-		s.max_distance = Werte.zahl("ton", "hoerweite.weit" if weit else "hoerweite.normal")
+		s.max_distance = weite if weite > 0.0 else Werte.zahl("ton", "hoerweite.weit" if weit else "hoerweite.normal")
 		s.unit_size = 4.0
 		_raum.append(s)
 	else:
 		s = AudioStreamPlayer.new()
-	s.stream = strom
-	s.bus = bus
-	s.volume_db = db
-	s.pitch_scale = 1.0 + randf_range(-abweichung, abweichung)
 	add_child(s)
 	if ort is Vector3:
 		s.global_position = ort
 	s.finished.connect(s.queue_free)
-	s.play()
+	return s
+
+
+## Brabbelt diese Figur gerade?
+func redet(wer: Node) -> bool:
+	return _reden.has(wer)
 
 
 ## Laut einer Figur, etwa „schmerz" oder „ausholen". Hat ihre Stimme den Laut nicht, bleibt sie still.
 func stimme(wer: Node, was: String) -> void:
-	var name_ := "%s_%s" % [wer.stimme if wer and "stimme" in wer else "fistus", was]
-	if _fassungen.has(name_):
-		spiele(name_, wer.global_position if wer is Kaempfer else null, "stimmen", "Stimmen")
+	var name_ := "%s_%s" % [stimme_von(wer), was]
+	if not _fassungen.has(name_):
+		return
+	# Wer schreit, brabbelt nicht zugleich weiter
+	if _reden.has(wer):
+		_schweige(wer)
+	spiele(name_, _mund(wer), "stimmen", bus_fuer(wer))
 
 
-## Gebrabbel zu einer Sprechblase, Zeichen wie *rülps* lösen das passende Geräusch aus
-func rede(wer: Node, text: String) -> void:
-	for z: Array in [["*rülps*", "ruelpsen"], ["*hicks*", "hicksen"], ["*würg*", "wuergen"], ["*schmatz*", "schmatzen"]]:
-		if z[0] in text:
+func stimme_von(wer: Node) -> String:
+	return wer.stimme if wer and "stimme" in wer else "fistus"
+
+
+## Detlef spricht durchs Mikrofon, Greta durchs Megafon, solange sie stehen
+func bus_fuer(wer: Node) -> String:
+	if wer is Kaempfer and not wer.liegt:
+		match wer.stimme:
+			"ingo": return "Mikrofon"
+			"runa": return "Megafon"
+	return "Stimmen"
+
+
+## Woher eine Stimme kommt. Ohne Ort ist sie überall gleich laut.
+func _mund(wer: Node) -> Variant:
+	if not wer is Node3D or stimme_von(wer) in UEBERALL:
+		return null
+	return wer.kopf() if wer.has_method("kopf") else wer.global_position + Vector3.UP * 1.6
+
+
+## Gebrabbel zu einer Sprechblase, so lang wie der Satz. Zeichen wie *rülps* lösen das passende Geräusch aus.
+func rede(wer: Node, text: String, dauer := 0.0) -> void:
+	for z: Array in [["*rülps*", "ruelpsen"], ["*hicks*", "hicksen"], ["*würg*", "wuergen"]]:
+		if z[0] in text and _fassungen.has("%s_%s" % [stimme_von(wer), z[1]]):
 			stimme(wer, z[1])
 			return
-	stimme(wer, "brabbeln")
+	if "*schmatz*" in text:
+		spiele("paar_schmatzen", _mund(wer), "stimmen", "Stimmen")
+		return
+	_schweige(wer)
+	if wer == null or not _fassungen.has(stimme_von(wer) + "_brabbeln"):
+		return
+	var gross := text.length() > 3 and text == text.to_upper() and text != text.to_lower()
+	var hoehe: float = wer.stimmhoehe if "stimmhoehe" in wer else 1.0
+	if gross:
+		hoehe *= Werte.zahl("ton", "rede.gross_hoehe")
+	elif wer is Fistus and Spiel.koerper and Spiel.koerper.pegel >= Werte.zahl("ton", "rede.lahm_ab"):
+		hoehe *= Werte.zahl("ton", "rede.lahm")
+	var blase := dauer if dauer > 0.0 else Sprechblasen.dauer_fuer(text)
+	var noetig := minf(text.length() / Werte.zahl("ton", "rede.zeichen"), blase)
+	_reden[wer] = {"rest": blase, "noetig": noetig, "spieler": null, "letzte": "", "hoehe": hoehe,
+		"db": Werte.zahl("ton", "rede.gross_db") if gross else 0.0, "wer": wer}
+	_rede_weiter(0.0)
+
+
+## Fassung, deren Länge am besten zu den noch nötigen Sekunden passt, nie zweimal dieselbe hintereinander
+func waehle_rede(wer_stimme: String, sekunden: float, letzte := "") -> String:
+	var bester := ""
+	var abstand := INF
+	for n: String in _fassungen.get(wer_stimme + "_brabbeln", []):
+		var a := absf(strom(n).get_length() - sekunden) + randf() * 0.35
+		if n != letzte and a < abstand:
+			abstand = a
+			bester = n
+	return bester
+
+
+func _rede_weiter(delta: float) -> void:
+	for wer: Variant in _reden.keys():
+		var r: Dictionary = _reden[wer]
+		r.rest -= delta
+		if not is_instance_valid(wer) or wer is Kaempfer and wer.liegt and r.spieler == null:
+			_schweige(wer)
+			continue
+		if is_instance_valid(r.spieler) and r.spieler.playing:
+			if r.spieler is AudioStreamPlayer3D:
+				r.spieler.global_position = _mund(wer)
+			continue
+		if r.noetig < 0.3 or r.rest < Werte.zahl("ton", "rede.rest") and not r.letzte.is_empty():
+			_reden.erase(wer)
+			continue
+		if _stumm:
+			continue
+		var name_ := waehle_rede(stimme_von(wer), minf(r.noetig, maxf(r.rest, 0.6)), r.letzte)
+		var s := _spieler_fuer(name_, _mund(wer))
+		if name_.is_empty() or s == null:
+			_reden.erase(wer)
+			continue
+		s.stream = strom(name_)
+		s.bus = bus_fuer(wer)
+		s.volume_db = r.db
+		s.pitch_scale = r.hoehe
+		s.play()
+		r.noetig -= s.stream.get_length() / r.hoehe
+		r.letzte = name_
+		r.spieler = s
+
+
+func _schweige(wer: Variant) -> void:
+	var r: Dictionary = _reden.get(wer, {})
+	if not r.is_empty() and is_instance_valid(r.spieler):
+		r.spieler.queue_free()
+	_reden.erase(wer)
 
 
 ## Umgebungsgeräusch als Schleife, hängt an einem Knoten und endet mit ihm
-func schleife(name_: String, an: Node, bus := "Umgebung") -> void:
+func schleife(name_: String, an: Node, bus := "Umgebung", weite := 0.0, db := 0.0) -> void:
 	if _stumm or not _fassungen.has(name_):
 		return
-	var strom: AudioStream = load(_dateien[_fassungen[name_][0]]).duplicate()
-	_mache_schleife(strom)
+	var schleifend: AudioStream = strom(_fassungen[name_][0]).duplicate()
+	_mache_schleife(schleifend)
 	var s: Node = AudioStreamPlayer3D.new() if an is Node3D and not an is Zone else AudioStreamPlayer.new()
-	s.stream = strom
+	s.stream = schleifend
+	if s is AudioStreamPlayer3D and weite > 0.0:
+		s.max_distance = weite
 	s.bus = bus
+	s.volume_db = db
 	an.add_child(s)
 	s.play()
 
 
-static func _mache_schleife(strom: AudioStream) -> void:
-	if strom is AudioStreamOggVorbis:
-		strom.loop = true
-	elif strom is AudioStreamWAV:
-		strom.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		strom.loop_end = int(strom.get_length() * strom.mix_rate)
+static func _mache_schleife(s: AudioStream) -> void:
+	if s is AudioStreamOggVorbis:
+		s.loop = true
+	elif s is AudioStreamWAV:
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_end = int(s.get_length() * s.mix_rate)
 
 
 ## Wechselt die Musik mit Überblendung. Technofassungen laufen beim selben Takt weiter.
@@ -169,6 +342,7 @@ func musik(name_: String, ab_takt := 0) -> void:
 		return
 	var alt := musikstueck
 	musikstueck = name_
+	durch_die_wand("")
 	if _stumm:
 		return
 	var blende := Werte.zahl("ton", "musik.blende")
@@ -194,6 +368,43 @@ func musik(name_: String, ab_takt := 0) -> void:
 	neu.play(stelle)
 
 
+## Schlag des Technos seit Beginn des Stücks, −1 ohne Musik. Den Takt gibt die Abspielposition vor.
+func schlag() -> int:
+	if not TAKTE.has(musikstueck) or _spieler.is_empty() or not _spieler[_aktiv].playing:
+		return -1
+	return int((_spieler[_aktiv].get_playback_position() + AudioServer.get_time_since_last_mix()) * TAKTE[musikstueck] / 60.0)
+
+
+## Zweites Stück leise durch die Wand, etwa der Techno im Backstage. Leer beendet es.
+func durch_die_wand(name_: String) -> void:
+	if _wand:
+		_wand.queue_free()
+		_wand = null
+	if name_.is_empty() or _stumm:
+		return
+	if AudioServer.get_bus_index("Wand") < 0:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, "Wand")
+		AudioServer.set_bus_send(AudioServer.bus_count - 1, "Musik")
+		var t := AudioEffectLowPassFilter.new()
+		t.cutoff_hz = Werte.zahl("ton", "raum.backstage")
+		AudioServer.add_bus_effect(AudioServer.bus_count - 1, t)
+	_wand = AudioStreamPlayer.new()
+	_wand.stream = load("res://musik/%s.ogg" % name_)
+	_mache_schleife(_wand.stream)
+	_wand.volume_db = Werte.zahl("ton", "raum.backstage_db")
+	_wand.bus = "Wand"
+	add_child(_wand)
+	_wand.play()
+
+
+## Hebt die Musik an, etwa den Bass am Notausgang
+func musik_naeher(db: float) -> void:
+	if not is_equal_approx(db, _naeher):
+		_naeher = db
+		_wende_regler_an()
+
+
 func musik_tempo(faktor: float) -> void:
 	_spieler[_aktiv].pitch_scale = faktor
 
@@ -209,6 +420,16 @@ func musikfilter(grenze: float) -> void:
 ## Nach dem Fall des Lautsprecherturms klingt die Musik verzerrt
 func blechern(an: bool) -> void:
 	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("Musik"), 1, an)
+
+
+## Musik für einige Sekunden lauter, etwa wenn es Maurice erwischt. Die Summe hat einen Begrenzer.
+func mach_lauter(dauer: float) -> void:
+	_lauter = maxf(_lauter, dauer)
+	_wende_regler_an()
+
+
+func ist_lauter() -> bool:
+	return _lauter > 0.0
 
 
 ## Musik für einige Sekunden leiser, solange ein Boss spricht

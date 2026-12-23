@@ -13,7 +13,7 @@ static func neu(echt_: bool, ort: Vector3) -> TripIngo:
 	var i := TripIngo.new()
 	i.echt = echt_
 	i.position = ort
-	i.name_text = "Ingo"
+	i.name_text = "Detlef"
 	i.stimme = "ingo"
 	i.angriff_datei = "bosse"
 	i.angriffe = ["trip_ingo"]
@@ -27,7 +27,7 @@ static func neu(echt_: bool, ort: Vector3) -> TripIngo:
 
 func _ready() -> void:
 	super()
-	figur = Figur.spielfigur("gast", Color("#ffe05a"), "DJ Ibiza Ingo")
+	figur = Figur.spielfigur("detlef", Color.WHITE, "DJ Detlef")
 	figur.scale = Vector3.ONE * 1.04
 	add_child(figur)
 	werde_wuetend()
@@ -76,24 +76,7 @@ func nimm_treffer(t: Treffer) -> bool:
 
 
 func _konfetti() -> void:
-	Ton.spiele("konfetti_platzt", global_position)
-	var k := CPUParticles3D.new()
-	k.position = mitte()
-	k.one_shot = true
-	k.explosiveness = 1.0
-	k.amount = 40
-	k.lifetime = 1.4
-	k.direction = Vector3.UP
-	k.spread = 80.0
-	k.initial_velocity_min = 2.0
-	k.initial_velocity_max = 5.0
-	var m := BoxMesh.new()
-	m.size = Vector3(0.07, 0.01, 0.05)
-	m.material = Bau.farbe(Color("#ff3fae"), 1.0)
-	k.mesh = m
-	Spiel.zone.add_child(k)
-	k.emitting = true
-	k.finished.connect(k.queue_free)
+	Konfetti.platze(mitte())
 
 
 func _erscheine() -> void:
