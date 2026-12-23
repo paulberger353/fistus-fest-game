@@ -1025,7 +1025,7 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 | 100 | vier greifen mit Schlagstöcken an |
 
 - Jede Schandtat, die ein Gast oder die Security sieht, bringt 15 Ärger. Harmlose bringen nur 3: Schnorren, Anmachen, Lied, Reste und Bierpong. Petzen 30, Feuer 30, Schlag gegen Security sofort 60, Tötung mit Zeugen sofort 100. Höchstens 100.
-- Nach 10 s ohne neue gesehene Tat sinkt der Ärger um 1 je Sekunde. Ist die ganze Gruppe K. o. oder abgehängt (Kapitel 10), sinkt er sofort um 3 je Sekunde. Eine neue Gruppe kommt erst nach der nächsten gesehenen Tat, ihre Größe richtet sich nach dem Stand dann.
+- Nach 10 s ohne neue gesehene Tat sinkt der Ärger um 1 je Sekunde. Ist die ganze Gruppe K. o. oder abgehängt (Kapitel 10), sinkt er sofort um 3 je Sekunde. Liegt eine Gruppe am Boden, ist 20 s Atempause: So lange bringt keine Tat Ärger, und niemand Neues kommt. Danach ruft die nächste gesehene Tat eine neue Gruppe, ihre Größe richtet sich nach dem Stand dann.
 - In der großen Prügelei und im Kampf gegen Albrecht steht das System still. Die normale Security bleibt weg, danach beginnt es bei 0.
 - **Rauswurf:** Beide halten Fistus und tragen ihn in etwa 12 s zu den Klos. Losreißen: Jeder Druck auf die Ausweichen-Taste füllt einen Balken um 8 %, er sinkt um 12 % je Sekunde. Bei 100 % ist Fistus frei, beide taumeln 1 s. Einer allein trägt nicht, er schlägt nur zu. Ist beim Tragen einer K. o., ist Fistus frei. Steigt der Ärger währenddessen auf 100, kommen zwei weitere mit Schlagstock dazu, statt neu anzufangen. Tragen und Kopf im Klo laufen im Spiel weiter, es sind keine Szenen. Gelingt das Losreißen nicht, taucht sein Kopf 3 s in die Schüssel: Leben −10, aber nie unter 5, Pegel −10, Sache aus der Hand weg, Ärger 0.
 
@@ -1746,7 +1746,7 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 | Hinweis zum Benutzen | Mitte | rechts neben dem Zielpunkt | Taste und Wort, bei Zeugen das Auge. Vor einem Gegner Schlagen, Treten, Beleidigen, Packen |
 | Tasten zur Lage | unten Mitte | wächst nach oben | nur wenn es etwas bewirkt: Trinken und Werfen mit etwas in der Hand, Ausweichen im Kampf, Pinkeln ab 50 % Harndrang, Raserei bei voller Wut |
 | Grundtasten | unten rechts | wächst nach oben | dauerhaft, was fast immer geht: Gehen, Umsehen, Rennen, Ausweichen, Schlagen, Treten, Pinkeln, Beleidigen und F1. F1 zeigt alle Tasten und merkt sich das |
-| Aufgabe | oben links | 36, 36, 410 breit | was als Nächstes zu tun ist |
+| Aufgabe | oben links | 36, 36, 410 breit | was als Nächstes zu tun ist. Im Club mit Zähler: verschiedene Schandtaten und Wahnsinn bis Stufe 3 in Prozent, danach Tanzfläche, große Prügelei, Albrecht, Tür |
 | Fremde Sprechblasen | über dem Kopf | höchstens 460 × 130 | Schrift 26, höchstens vier Zeilen (Kapitel 17) |
 | Sprechblasen am Bildrand | links oder rechts, Mitte | 360 × 130 bei x 40 oder 1520, y 310, 450 und 590 | für Sprecher außerhalb des Bilds, von oben nach unten vergeben |
 | Karaoke-Zeile | unten Mitte | 410, 780, 1100 × 60 | nur auf der Schlussparty, ohne die übrigen Anzeigen. Fistus' Sätze hängen dort über seinem Kopf |
@@ -1830,8 +1830,8 @@ Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert, beim Laden gle
 
 | Datei | Inhalt | Geschrieben |
 |---|---|---|
-| `spielstand.json` | Version, Zone, Punkte, Statistik, Anzahl der Taten je Schwerpunkt (Kapitel 18), erfüllte Wünsche und schon erledigte, die noch nicht an der Reihe waren, samt Zahl der nach dem Lied Gefragten, Zahl der verschiedenen Schandtaten im Club, Kleidung, Flecken, verletzte und tote Figuren mit Namen, Zerstörtes, Merker (geschmuggelt oder Türsteher besiegt, Prügelei gewonnen, Shake weg), Liste der Fotos | beim Betreten einer Zone und nach der großen Prügelei |
-| – Abschnitt „dauerhaft" darin | Wahnsinn, gelernte Angriffe, Messer, Pflicht-Bier getrunken, große Prügelei ausgelöst, schon begangene Arten von Schandtaten, Niederlagen je Boss und in der großen Prügelei, schon gegebene Hinweise der Krawatte | sofort bei jeder Änderung, höchstens alle 2 s |
+| `spielstand.json` | Version, Zone, Punkte, Statistik, Anzahl der Taten je Schwerpunkt (Kapitel 18), erfüllte Wünsche und schon erledigte, die noch nicht an der Reihe waren, samt Zahl der nach dem Lied Gefragten, Kleidung, Flecken, verletzte und tote Figuren mit Namen, Zerstörtes, Merker (geschmuggelt oder Türsteher besiegt, Prügelei gewonnen, Shake weg), Liste der Fotos | beim Betreten einer Zone und nach der großen Prügelei |
+| – Abschnitt „dauerhaft" darin | Wahnsinn, gelernte Angriffe, Messer, Pflicht-Bier getrunken, große Prügelei ausgelöst, schon begangene Arten von Schandtaten, auch die im Club, Niederlagen je Boss und in der großen Prügelei, schon gegebene Hinweise der Krawatte | sofort bei jeder Änderung, höchstens alle 2 s |
 | `fotos/` | Kandidaten für die Partyfotos | mit dem Spielstand |
 | `einstellungen.cfg` | Kapitel 19 | beim Verlassen des Menüs |
 | `gesehen.json` | gesehene Szenen, bestätigter Warnhinweis | sofort |

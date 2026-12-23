@@ -42,13 +42,13 @@ func test_maurice() -> void:
 	f.schaue_an(m.mitte() + Vector3(8, 0, 0))
 	await Arena.warte(lauf, 0.3)
 	lauf.pruefe(not m.figur.schild.visible, "Weggeschaut: kein Name")
-	var arten := Spiel.stand.club_arten.size()
+	var arten: int = Spiel.stand.dauerhaft.club_arten.size()
 	var punkte := Spiel.stand.punkte
 	m.nimm_treffer(Treffer.neu(f, "leicht", 5.0))
 	await lauf.physics_frame
 	lauf.pruefe("maurice" in _taten and Spiel.stand.punkte - punkte == int(Werte.zahl("punkte", "punkte.maurice")), "Der erste Treffer gibt Punkte")
 	lauf.pruefe(Ton.ist_lauter(), "Die Musik wird lauter")
-	lauf.pruefe(Spiel.stand.club_arten.size() == arten, "Er zählt nicht als Schandtat für die Prügelei")
+	lauf.pruefe(Spiel.stand.dauerhaft.club_arten.size() == arten, "Er zählt nicht als Schandtat für die Prügelei")
 	m.nimm_treffer(Treffer.neu(f, "leicht", 5.0))
 	lauf.pruefe(_taten.count("maurice") == 1, "Nur der erste Treffer zählt")
 	await Arena.warte(lauf, 0.5)

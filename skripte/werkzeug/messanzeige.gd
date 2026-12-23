@@ -38,7 +38,7 @@ func _exit_tree() -> void:
 func _spielstand() -> String:
 	if not Spiel.laeuft():
 		return ""
-	return "Wahnsinn: Stufe %d   verschiedene Schandtaten im Club: %d" % [Spiel.koerper.stufe(), Spiel.stand.club_arten.size()]
+	return "Wahnsinn: Stufe %d   verschiedene Schandtaten im Club: %d" % [Spiel.koerper.stufe(), Spiel.stand.dauerhaft.club_arten.size()]
 
 
 func neu_beginnen() -> void:

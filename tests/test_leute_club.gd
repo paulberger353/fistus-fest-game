@@ -131,7 +131,38 @@ func test_aerger_sinkt() -> void:
 	await Arena.warte(lauf, 5.0)
 	lauf.pruefe(absf(a.stand - 45.0) < 0.6 and a.trupp.is_empty(), "Alle K. o., nach 5 s: %.1f" % a.stand)
 	a.tat("klauen")
-	lauf.pruefe(a.trupp.size() == 1 if a.stand < 60.0 else a.trupp.size() == 2, "Die nächste Tat ruft eine neue Gruppe: %d bei %.1f" % [a.trupp.size(), a.stand])
+	lauf.pruefe(a.trupp.is_empty() and a.stand < 45.6, "In der Atempause ruft keine Tat jemanden")
+	await Arena.warte(lauf, 15.5)
+	a.mindestens(20.0)
+	a.tat("klauen")
+	lauf.pruefe(a.stand == 35.0 and a.trupp.size() == 1, "Die nächste Tat ruft eine neue Gruppe: %d bei %.1f" % [a.trupp.size(), a.stand])
+	await Zonenlauf.weg(z, lauf)
+
+
+## L-GEGN-01: Das K. o. des Letzten ruft nicht gleich die nächste Gruppe, auch nicht vor Zeugen.
+func test_aerger_atempause() -> void:
+	var z := await _club()
+	await _leere(z)
+	var a: Aerger = z.aerger
+	var f := Spiel.fistus
+	f.global_position = Vector3(3, 0.02, 4)
+	_stelle(z, Vector3(3, 0, 7), Vector3(3, 0, 0)).gesteuert = true
+	a.mindestens(100.0)
+	var leute := a.trupp.duplicate()
+	for i in leute.size():
+		var s: Security = leute[i]
+		s.global_position = Vector3(2.2 + i * 0.5, 0, 2.6)
+		f.schaue_an(s.mitte())
+		await lauf.physics_frame
+		s.nimm_treffer(Treffer.neu(f, "schwer", 999.0).ziele(s))
+	await Arena.warte(lauf, 1.0)
+	lauf.pruefe(leute.all(func(s: Security) -> bool: return s.liegt) and a.trupp.is_empty(), "Vier liegen, unterwegs sind %d" % a.trupp.size())
+	await Arena.warte(lauf, 17.0)
+	a.tat("klauen")
+	lauf.pruefe(a.trupp.is_empty(), "Kurz vor Ende der Atempause kommt noch niemand")
+	await Arena.warte(lauf, 3.0)
+	a.mindestens(60.0)
+	lauf.pruefe(a.trupp.size() == 2, "Danach wieder")
 	await Zonenlauf.weg(z, lauf)
 
 

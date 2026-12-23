@@ -57,7 +57,7 @@ func schandtat(art: String) -> int:
 	if Schandtaten.ist_art(art):
 		koerper.merke_tat(art)
 		if koerper.zone == 2:
-			stand.merke(stand.club_arten, art)
+			stand.merke(stand.dauerhaft.club_arten, art)
 	match art:
 		"anpinkeln":
 			stand.zaehle("bepinkelt")

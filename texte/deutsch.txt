@@ -1391,8 +1391,20 @@ Stell dich hinten an der Schlange an.
 [aufgabe.hinein]
 Geh durch die Clubtür.
 
-[aufgabe.zone2]
-Ab auf die Tanzfläche. Nach hinten geht es an Albrecht vorbei.
+[aufgabe.krawall]
+Mach Krawall, sonst nimmt Albrecht dich nicht ernst. Verschiedene Schandtaten: %d von %d. Wahnsinn: %d %%.
+
+[aufgabe.tanzflaeche]
+Ab auf die Tanzfläche, da knallt es gleich.
+
+[aufgabe.pruegelei]
+Gewinn die große Prügelei.
+
+[aufgabe.albrecht]
+Jetzt nimmt Albrecht dich ernst. Hau ihn um.
+
+[aufgabe.backstage]
+Albrecht liegt. Geh durch die Tür hinter ihm.
 
 [aufgabe.zone3]
 Finde Holger und komm auf die Bühne.

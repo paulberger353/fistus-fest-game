@@ -327,7 +327,7 @@ func _pruegelei_faellig() -> bool:
 		return false
 	if Spiel.stand.dauerhaft.pruegelei_ausgeloest:
 		return true
-	return Spiel.koerper.stufe() >= 3 and Spiel.stand.club_arten.size() >= int(Werte.zahl("zonen", "pruegelei.arten"))
+	return Spiel.koerper.stufe() >= 3 and Spiel.stand.dauerhaft.club_arten.size() >= int(Werte.zahl("zonen", "pruegelei.arten"))
 
 
 func beginne_pruegelei() -> void:
@@ -512,6 +512,22 @@ func _bei_schandtat(_art: String, ort: Vector3, opfer: Node) -> void:
 		vivi.sagt(Texte.zufall("vivi.filmt"))
 
 
+## Der Weg an Albrecht vorbei: Krawall, große Prügelei, dann er selbst
+func aufgabe() -> String:
+	var d := Spiel.stand.dauerhaft
+	if broesel.liegt:
+		return Texte.text("aufgabe.backstage")
+	if broesel.kampf_laeuft or Spiel.stand.merker.pruegelei_gewonnen:
+		return Texte.text("aufgabe.albrecht")
+	if pruegelei.laeuft:
+		return Texte.text("aufgabe.pruegelei")
+	if _pruegelei_faellig():
+		return Texte.text("aufgabe.tanzflaeche")
+	var arten := int(Werte.zahl("zonen", "pruegelei.arten"))
+	var irre := int(100.0 * d.wahnsinn / Werte.zahl("fistus", "wahnsinn.stufe_3"))
+	return Texte.text("aufgabe.krawall") % [mini(d.club_arten.size(), arten), arten, clampi(irre, 0, 100)]
+
+
 # --- Testspieler ----------------------------------------------------------
 
 func naechstes_ziel() -> Dictionary:
@@ -551,8 +567,8 @@ func _ziel_pruegelei() -> Dictionary:
 
 ## Der Reihe nach alles, was sich nicht gehört, bis es für die Prügelei reicht
 func _ziel_schandtat() -> Dictionary:
-	var name_ := "Schandtaten %d, Wahnsinn %d" % [Spiel.stand.club_arten.size(), int(Spiel.stand.dauerhaft.wahnsinn / 3.0)]
-	var arten := Spiel.stand.club_arten
+	var name_ := "Schandtaten %d, Wahnsinn %d" % [Spiel.stand.dauerhaft.club_arten.size(), int(Spiel.stand.dauerhaft.wahnsinn / 3.0)]
+	var arten: Array = Spiel.stand.dauerhaft.club_arten
 	if bierpong.aktiv and not "bierpong" in arten:
 		return {"name": name_, "tat": "benutzen", "ziel": bierpong}
 	if Spiel.koerper.drang > 15.0 and not "pinkeln" in arten and not "klo" in arten:

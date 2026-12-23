@@ -11,8 +11,6 @@ var statistik := {}
 ## Anzahl der Taten je Schwerpunkt
 var schwerpunkte := {}
 var wuensche := {"erfuellt": [], "vorgemerkt": [], "nach_lied_gefragt": 0}
-## Verschiedene Arten von Schandtaten, die im Club passiert sind
-var club_arten := []
 var kleidung := []
 var flecken := {"blut": 0.0, "bier": 0.0, "kotze": 0.0}
 ## Kennungen der Figuren mit Namen
@@ -25,9 +23,10 @@ var fotos := []
 var dauerhaft := neu_dauerhaft()
 
 
+## club_arten: verschiedene Arten von Schandtaten, die im Club passiert sind
 static func neu_dauerhaft() -> Dictionary:
 	return {"wahnsinn": 0.0, "angriffe": [], "messer": false, "pflichtbier": false, "pruegelei_ausgeloest": false,
-		"arten": [], "niederlagen": {}, "hinweise": [], "zeiten": {}}
+		"arten": [], "club_arten": [], "niederlagen": {}, "hinweise": [], "zeiten": {}}
 
 
 func zaehle(name_: String, menge := 1.0) -> void:
@@ -43,7 +42,7 @@ func merke(liste: Array, eintrag: String) -> bool:
 
 func als_daten() -> Dictionary:
 	return {"version": VERSION, "zone": zone, "punkte": punkte, "statistik": statistik, "schwerpunkte": schwerpunkte,
-		"wuensche": wuensche, "club_arten": club_arten, "kleidung": kleidung, "flecken": flecken, "verletzt": verletzt,
+		"wuensche": wuensche, "kleidung": kleidung, "flecken": flecken, "verletzt": verletzt,
 		"tot": tot, "zerstoert": zerstoert, "merker": merker, "fotos": fotos, "dauerhaft": dauerhaft}.duplicate(true)
 
 

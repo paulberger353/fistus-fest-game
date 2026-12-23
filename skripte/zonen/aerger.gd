@@ -12,6 +12,8 @@ var trupp: Array[Security] = []
 var _groesse := 0
 var _ruhe := 0.0
 var _schnell := false
+## Sekunden, bis nach einer umgehauenen Gruppe wieder jemand kommt
+var _atempause := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -20,6 +22,7 @@ func _physics_process(delta: float) -> void:
 			stand = 0.0
 			loese_auf()
 		return
+	_atempause = maxf(_atempause - delta, 0.0)
 	_pruefe_trupp()
 	_ruhe += delta
 	if _schnell:
@@ -43,7 +46,8 @@ func tat(art: String) -> void:
 
 
 func erhoehe(um: float) -> void:
-	if steht_still():
+	_pruefe_umgehauen()
+	if steht_still() or _atempause > 0.0:
 		return
 	stand = minf(stand + um, Werte.zahl("figuren", "aerger.hoechstens"))
 	_ruhe = 0.0
@@ -97,12 +101,18 @@ func _raeume_auf() -> void:
 	trupp = trupp.filter(func(s: Variant) -> bool: return is_instance_valid(s) and not s.liegt and not s.auftrag.is_empty())
 
 
-func _pruefe_trupp() -> void:
+## Liegt der Letzte der Gruppe, ist erst einmal Ruhe. Sonst riefe schon sein K. o. die nächste.
+func _pruefe_umgehauen() -> void:
 	var lag := trupp.any(func(s: Variant) -> bool: return is_instance_valid(s) and s.liegt)
 	_raeume_auf()
+	if lag and trupp.is_empty():
+		_schnell = true
+		_atempause = Werte.zahl("figuren", "aerger.atempause")
+
+
+func _pruefe_trupp() -> void:
+	_pruefe_umgehauen()
 	if trupp.is_empty():
-		if lag:
-			_schnell = true
 		return
 	# Einer allein trägt nicht, er schlägt nur zu
 	var zu_zweit := trupp.filter(func(s: Security) -> bool: return s.auftrag == "rauswurf" and s.kann_handeln()).size() >= 2

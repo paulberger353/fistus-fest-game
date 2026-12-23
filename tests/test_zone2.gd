@@ -156,10 +156,10 @@ func test_ausloeser() -> void:
 	var z := await Zonenlauf.neu(lauf, 2)
 	Spiel.fistus.global_position = z.TANZMITTE
 	Spiel.stand.dauerhaft.wahnsinn = 60.0
-	Spiel.stand.club_arten = ["klauen", "reissen", "beleidigen", "ko"]
+	Spiel.stand.dauerhaft.club_arten = ["klauen", "reissen", "beleidigen", "ko"]
 	await Arena.warte(lauf, 0.1)
 	lauf.pruefe(not z.pruegelei.laeuft and Spiel.fistus.in_menge, "Vier Arten reichen nicht, in der Menge ist er langsamer")
-	Spiel.stand.club_arten.append("pinkeln")
+	Spiel.stand.dauerhaft.club_arten.append("pinkeln")
 	Spiel.fistus.global_position = Vector3(10, 0.02, 9)
 	await Arena.warte(lauf, 0.1)
 	lauf.pruefe(not z.pruegelei.laeuft, "Neben der Tanzfläche passiert nichts")
@@ -233,4 +233,27 @@ func test_namen() -> void:
 	lauf.pruefe("einmachglas" in arten and "gin" in arten and "tuetchen" in arten, "Greta lässt das Einmachglas da, Leopold Gin und Tütchen: %s" % [arten])
 	z.vivi.nimm_treffer(Treffer.neu(Spiel.fistus, "messer", 999.0))
 	lauf.pruefe(z.vivi.liegt and not z.vivi.tot, "Vivi geht nur K. o.")
+	await Zonenlauf.weg(z, lauf)
+
+
+## Die Aufgabe zeigt den Weg bis zur Tür, und eine Niederlage setzt die Schandtaten nicht zurück.
+func test_aufgabe() -> void:
+	var z := await Zonenlauf.neu(lauf, 2)
+	var d := Spiel.stand.dauerhaft
+	d.wahnsinn = 27.5
+	d.club_arten = ["klauen", "ko"]
+	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.krawall") % [2, 5, 50], z.aufgabe())
+	var geladen := Spielstand.aus_daten(JSON.parse_string(JSON.stringify(Spiel.stand.als_daten())))
+	lauf.pruefe(geladen != null and geladen.dauerhaft.club_arten == ["klauen", "ko"], "Die Schandtaten im Club bleiben dauerhaft")
+	d.wahnsinn = 55.0
+	d.club_arten = ["klauen", "ko", "reissen", "pinkeln", "beleidigen"]
+	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.tanzflaeche"), z.aufgabe())
+	z.beginne_pruegelei()
+	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.pruegelei"), z.aufgabe())
+	z.pruegelei._gewinne()
+	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.albrecht"), z.aufgabe())
+	z.starte_boss("broesel", 3)
+	await Arena.warte(lauf, 1.1)
+	z.broesel.nimm_treffer(_treffer(9999.0))
+	lauf.pruefe(z.broesel.liegt and z.aufgabe() == Texte.text("aufgabe.backstage"), z.aufgabe())
 	await Zonenlauf.weg(z, lauf)
