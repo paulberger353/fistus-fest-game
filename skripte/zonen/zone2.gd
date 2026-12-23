@@ -406,6 +406,7 @@ func _ablauf(delta: float) -> void:
 	if f == null or _verlaesst:
 		return
 	raum.schritt(delta)
+	ingo_figur.laufe(0.0)
 	_zeit += delta
 	_klaps_pause -= delta
 	if _zeit >= 2.0 and _zeit - delta < 2.0 and Spiel.stand.dauerhaft.niederlagen.is_empty():

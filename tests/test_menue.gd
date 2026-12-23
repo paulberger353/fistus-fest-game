@@ -1,0 +1,207 @@
+extends RefCounted
+## Hauptmenü, Pausenmenü, Einstellungen, Eröffnung (L-ALLG-01, L-MENU-05, L-MENU-07)
+
+var lauf: SceneTree
+
+
+func _knoepfe(an: Node) -> Array[Button]:
+	var liste: Array[Button] = []
+	for b in an.find_children("*", "Button", true, false):
+		if not b.is_queued_for_deletion():
+			liste.append(b)
+	return liste
+
+
+func _druecke(an: Node, name_: String) -> void:
+	for b in _knoepfe(an):
+		if b.text.begins_with(Texte.text(name_)):
+			b.pressed.emit()
+			await lauf.process_frame
+			await lauf.process_frame
+			return
+	lauf.pruefe(false, "Knopf fehlt: " + Texte.text(name_))
+
+
+func _beschriftungen(an: Node) -> Array:
+	return _knoepfe(an).map(func(b: Button) -> String: return b.text)
+
+
+func _menue() -> Menue:
+	var m: Menue = load("res://szenen/menue.tscn").instantiate()
+	lauf.root.add_child(m)
+	await lauf.process_frame
+	return m
+
+
+func _taste(code: int, an := true) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code as Key
+	e.keycode = code as Key
+	e.pressed = an
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+	await lauf.process_frame
+
+
+func _weg(m: Node) -> void:
+	m.queue_free()
+	await lauf.process_frame
+	await lauf.process_frame
+
+
+## L-ALLG-01: Kein Punkt für Mehrspieler im Menü, keine Netzwerkklasse im Code
+func test_ohne_netz() -> void:
+	var verboten := RegEx.create_from_string("\\b(HTTPRequest|HTTPClient|StreamPeerTCP|StreamPeerTLS|PacketPeer\\w*|TCPServer|UDPServer|WebSocket\\w*|WebRTC\\w*|ENet\\w*|MultiplayerAPI|MultiplayerPeer|SceneMultiplayer|MultiplayerSpawner|MultiplayerSynchronizer|UPNP|IP\\.|@rpc)")
+	var gefunden := []
+	var ordner := ["res://skripte", "res://szenen"]
+	var dateien := 0
+	while not ordner.is_empty():
+		var o: String = ordner.pop_back()
+		for u in DirAccess.get_directories_at(o):
+			ordner.append(o + "/" + u)
+		for d in DirAccess.get_files_at(o):
+			if d.ends_with(".gd") or d.ends_with(".tscn"):
+				dateien += 1
+				if verboten.search(FileAccess.get_file_as_string(o + "/" + d)):
+					gefunden.append(d)
+	lauf.pruefe(dateien > 50 and gefunden.is_empty(), "Netzwerk im Code: %s" % [gefunden])
+	var m := await _menue()
+	for t: String in _beschriftungen(m):
+		lauf.pruefe(not t.to_lower().contains("spieler") and not t.to_lower().contains("online"), "Kein Mehrspieler: " + t)
+	await _weg(m)
+
+
+## „Weitersaufen" gibt es nur mit Spielstand, „Neu anfangen" fragt dann nach.
+func test_hauptmenue() -> void:
+	Spiel.schreibt = true
+	Spiel.loesche_stand()
+	var m := await _menue()
+	lauf.pruefe(_beschriftungen(m) == [Texte.text("menue.neu"), Texte.text("menue.einstellungen"), Texte.text("menue.beenden")], "Ohne Spielstand drei Punkte: %s" % [_beschriftungen(m)])
+	Spiel.setze_uebungsstand(2)
+	Spiel.speichere()
+	m.zeige_haupt()
+	await lauf.process_frame
+	await lauf.process_frame
+	lauf.pruefe(_beschriftungen(m).size() == 4 and _beschriftungen(m)[0] == Texte.text("menue.weiter"), "Mit Spielstand geht es weiter")
+	await _druecke(m, "menue.neu")
+	lauf.pruefe(_beschriftungen(m) == [Texte.text("menue.ja"), Texte.text("menue.nein")], "Neu anfangen fragt nach")
+	lauf.pruefe(lauf.root.gui_get_focus_owner().text == Texte.text("menue.nein"), "Vorgewählt ist Nein")
+	await _druecke(m, "menue.nein")
+	lauf.pruefe(_beschriftungen(m).size() == 4 and Spiel.lies_stand(), "Nein ändert nichts")
+	await _taste(KEY_DOWN)
+	await _taste(KEY_DOWN, false)
+	lauf.pruefe(lauf.root.gui_get_focus_owner().text == Texte.text("menue.neu"), "Pfeiltasten gehen durch die Liste")
+	Speicher.schreibe(Spiel.ordner + "spielstand.json", "{\"version\": -5}")
+	Speicher.schreibe(Spiel.ordner + "spielstand.json", "{\"version\": -5}")
+	m.zeige_haupt()
+	await lauf.process_frame
+	await lauf.process_frame
+	var texte := m.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	lauf.pruefe(Texte.text("menue.alt") in texte and _beschriftungen(m).size() == 3, "Alter Spielstand wird erklärt")
+	Spiel.loesche_stand()
+	await _weg(m)
+
+
+## L-MENU-05: Jeder Punkt wirkt sofort und gilt nach dem Schließen weiter.
+func test_einstellungen() -> void:
+	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
+	Einstellungen.standard_tasten()
+	var s := Einstellungsseite.new()
+	lauf.root.add_child(s)
+	await lauf.process_frame
+	s.find_child("musik", true, false).value = 0.4
+	s.find_child("geraeusche", true, false).value = 0.0
+	s.find_child("maus", true, false).value = 2.0
+	lauf.pruefe(Einstellungen.werte.musik == 0.4 and AudioServer.is_bus_mute(AudioServer.get_bus_index("Geraeusche")), "Regler wirken sofort")
+	await _druecke(s, "menue.rennen")
+	await _druecke(s, "menue.grafik")
+	await _druecke(s, "menue.aufloesung")
+	await _druecke(s, "menue.vollbild")
+	var soll := {"rennen_umschalten": true, "grafikstufe": "hoch", "vollbild": false, "aufloesung": "1600x900", "maus": 2.0}
+	for n: String in soll:
+		lauf.pruefe(Einstellungen.werte[n] == soll[n], "%s ist %s" % [n, Einstellungen.werte[n]])
+	await _druecke(s, "menue.zurueck")
+	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
+	Einstellungen.lade()
+	for n: String in soll:
+		lauf.pruefe(Einstellungen.werte[n] == soll[n], "Nach dem Neustart: %s" % n)
+	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
+	Einstellungen.wende_an()
+	Einstellungen.speichere()
+
+
+## L-MENU-07: tauschen, ablehnen, abbrechen, zurücksetzen über die Seite
+func test_tasten() -> void:
+	Einstellungen.standard_tasten()
+	var s := Einstellungsseite.new()
+	lauf.root.add_child(s)
+	await _druecke(s, "menue.tasten")
+	lauf.pruefe(s._tasten.size() == Belegung.STANDARD.size(), "Jede Aktion steht da")
+	s._tasten.packen.pressed.emit()
+	lauf.pruefe(s.sucht == "packen" and s._tasten.packen.text.contains(Texte.text("menue.taste_druecken")), "Wartet auf eine Taste")
+	await _taste(KEY_F)
+	await _taste(KEY_F, false)
+	lauf.pruefe(Einstellungen.tasten.packen == KEY_F and Einstellungen.tasten.treten == KEY_R, "Tauscht mit Treten")
+	lauf.pruefe(s._meldung.text.contains(Texte.text("aktion.treten")), "Und sagt es: " + s._meldung.text)
+	s._tasten.packen.pressed.emit()
+	await _taste(KEY_F11)
+	await _taste(KEY_F11, false)
+	lauf.pruefe(Einstellungen.tasten.packen == KEY_F and s._meldung.text == Texte.text("menue.gehoert_nicht") and Einstellungen.werte.vollbild, "F11 wird abgelehnt")
+	s._tasten.packen.pressed.emit()
+	await _taste(KEY_ESCAPE)
+	await _taste(KEY_ESCAPE, false)
+	lauf.pruefe(s.sucht == "" and is_instance_valid(s) and Einstellungen.tasten.packen == KEY_F, "Esc bricht ab")
+	s._tasten.packen.pressed.emit()
+	s._process(8.1)
+	lauf.pruefe(s.sucht == "", "8 s warten bricht ab")
+	await _druecke(s, "menue.standard")
+	await _druecke(s, "menue.ja")
+	lauf.pruefe(Einstellungen.tasten == Belegung.STANDARD, "Standard wiederhergestellt")
+	s.schliesse()
+	await lauf.process_frame
+
+
+## Esc hält an, noch einmal Esc spielt weiter. In einer Szene fehlen Neustart und Aufgeben.
+func test_pause() -> void:
+	var z := await Zonenlauf.neu(lauf, 1)
+	await _taste(KEY_ESCAPE)
+	await _taste(KEY_ESCAPE, false)
+	lauf.pruefe(Spiel.pause != null and lauf.paused, "Esc hält an")
+	lauf.pruefe(_beschriftungen(Spiel.pause).size() == 4, "Weiter, Einstellungen, Zone neu, Aufgeben")
+	await _taste(KEY_ESCAPE)
+	await _taste(KEY_ESCAPE, false)
+	lauf.pruefe(Spiel.pause == null and not lauf.paused, "Noch einmal Esc spielt weiter")
+	var n := Niederlage.new()
+	n.starte(z)
+	await lauf.process_frame
+	Spiel.pausiere()
+	var zeit := n.zeit
+	for i in 5:
+		await lauf.process_frame
+	lauf.pruefe(n.zeit == zeit and _beschriftungen(Spiel.pause).size() == 2, "Auch eine Szene steht still, dann geht nur Weiter")
+	Spiel.pause.schliesse()
+	for i in 3:
+		await lauf.process_frame
+	lauf.pruefe(n.zeit > zeit and lauf.paused, "Danach läuft die Szene weiter")
+	n.ende()
+	lauf.pruefe(not lauf.paused, "Und dann das Spiel")
+	await Zonenlauf.weg(z, lauf)
+
+
+## Eröffnung: Lied, Durchsage, Scheppern im Dunkeln in 12 s
+func test_eroeffnung() -> void:
+	var e := Eroeffnung.new()
+	e.starte(lauf.root)
+	var gesehen := []
+	var bilder := 0
+	var zeit := 0.0
+	while is_instance_valid(e) and bilder < 1200:
+		zeit = e.zeit
+		if not e._text.text in gesehen:
+			gesehen.append(e._text.text)
+		await lauf.process_frame
+		bilder += 1
+	lauf.pruefe(gesehen == ["", Texte.text("szene.doedoe"), Texte.text("ingo.eroeffnung")], "Texte in dieser Reihenfolge: %s" % [gesehen])
+	lauf.pruefe(absf(zeit - 12.0) < 0.2 and not lauf.paused, "Dauert 12 s: %.1f" % zeit)
+	lauf.pruefe(Spiel.gesehen("eroeffnung"), "Ab jetzt überspringbar")
+	await lauf.process_frame

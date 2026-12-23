@@ -1364,6 +1364,9 @@ Du bist Ingo.
 [schild.lager]
 SCHICHTPLAN: ALLE. IMMER.
 
+[schild.ende]
+FISTUS FEST
+
 [schild.zone4]
 1. Ingo 2. Ingo (Remix) 3. Ingo (lang)
 NUR WASSER EINFÜLLEN!!!

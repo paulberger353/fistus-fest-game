@@ -553,3 +553,9 @@ func _ziel_hinterhof() -> Dictionary:
 		7: return {"name": name_, "tat": "benutzen", "ziel": bier}
 		8: return {"name": name_, "tat": "taste", "taste": "konsumieren"}
 	return {"name": "Tor eintreten", "tat": "treten", "ziel": tor}
+
+
+func starte_boss(_name: String, _phase: int) -> void:
+	Spiel.fistus.global_position = kante.global_position + Vector3(0, 0, 3.0)
+	Spiel.fistus.schaue_an(kante.mitte())
+	beginne_kampf()

@@ -27,7 +27,7 @@ var dauerhaft := neu_dauerhaft()
 
 static func neu_dauerhaft() -> Dictionary:
 	return {"wahnsinn": 0.0, "angriffe": [], "messer": false, "pflichtbier": false, "pruegelei_ausgeloest": false,
-		"arten": [], "niederlagen": {}, "hinweise": []}
+		"arten": [], "niederlagen": {}, "hinweise": [], "zeiten": {}}
 
 
 func zaehle(name_: String, menge := 1.0) -> void:

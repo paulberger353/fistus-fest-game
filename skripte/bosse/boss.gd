@@ -27,6 +27,11 @@ func _init() -> void:
 	angriff_datei = DATEI
 
 
+## Füllung der Leiste oben, 0 bis 1
+func anteil() -> float:
+	return leben / leben_max
+
+
 func beginne_kampf() -> void:
 	if kampf_laeuft or liegt:
 		return

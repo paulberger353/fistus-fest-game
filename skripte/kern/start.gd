@@ -35,8 +35,6 @@ func _los() -> void:
 		szene = "zone%d" % BOSS_ZONE[boss]
 	if szene.is_empty() or szene == "menue":
 		Spiel.ins_menue()
-		if Aufruf.nimmt_auf():
-			_fotografiere_menue()
 		return
 	if szene == "probe":
 		get_tree().change_scene_to_file.call_deferred("res://szenen/probe.tscn")
@@ -59,12 +57,3 @@ func _los() -> void:
 func _unbekannt(was: String) -> void:
 	printerr("Unbekannte Angabe: --%s=%s" % [was, Aufruf.wert(was)])
 	get_tree().quit(1)
-
-
-func _fotografiere_menue() -> void:
-	var baum := get_tree()
-	while Spiel.laedt:
-		await baum.process_frame
-	for i in 30:
-		await baum.process_frame
-	Aufruf.fotografieren(baum.current_scene)

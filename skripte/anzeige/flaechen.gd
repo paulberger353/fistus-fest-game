@@ -80,7 +80,10 @@ static func fuelle(p: PanelContainer, inhalt: String, breite: float) -> Vector2:
 	var g := l.get_theme_font_size("font_size")
 	var eine := f.get_string_size(inhalt, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 4.0
 	var b := minf(eine, breite - 32.0)
-	l.custom_minimum_size = Vector2(b, 0)
 	var h := f.get_multiline_string_size(inhalt, HORIZONTAL_ALIGNMENT_LEFT, b, g).y
+	h += roundf(h / f.get_height(g)) * l.get_theme_constant("line_spacing")
+	# Ohne clip_text bestimmt der Umbruch bei alter Breite die Höhe, dann ist der Kasten viel zu hoch
+	l.clip_text = true
+	l.custom_minimum_size = Vector2(b, h)
 	p.size = Vector2(b + 32.0, h + 16.0)
 	return p.size

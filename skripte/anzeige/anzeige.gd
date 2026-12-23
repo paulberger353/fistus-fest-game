@@ -188,7 +188,7 @@ func _process(delta: float) -> void:
 	_taten_text.text = "\n".join(_taten.map(func(t: Dictionary) -> String: return t.text))
 	_boss_feld.visible = is_instance_valid(_boss) and _boss != null
 	if _boss_feld.visible:
-		_boss_leiste.zeige(_boss.leben / _boss.leben_max)
+		_boss_leiste.zeige(_boss.anteil() if _boss is Boss else _boss.leben / _boss.leben_max)
 	_zeige_mitte(delta)
 	_punkt.visible = not f.in_pruefung
 	_zeige_hinweis(f)

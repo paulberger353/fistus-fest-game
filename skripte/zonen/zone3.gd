@@ -91,11 +91,11 @@ func _flur() -> void:
 
 
 ## Bierkasten, aus dem immer etwas nachkommt
-func _kasten(ort: Vector3) -> void:
+func _kasten(ort: Vector3, wo := "kasten", zahl := 4) -> void:
 	bau.sperre(ort, Vector3(0.4, 0.3, 0.3))
 	bau.netz("bierkasten", ort)
-	var v := Vorrat.neu("kasten", ort + Vector3.UP * 0.12)
-	for i in 4:
+	var v := Vorrat.neu(wo, ort + Vector3.UP * 0.12)
+	for i in zahl:
 		v.platz(["flasche_braun"], Vector3(-0.12 + (i % 2) * 0.24, 0, -0.07 + (i / 2) * 0.14))
 	v.immer_bier = true
 	add_child(v)
@@ -122,6 +122,7 @@ func _vip() -> void:
 
 func _garderobe() -> void:
 	bau.kasten(Vector3(16.6, 0, 4.5), Vector3(0.5, 0.8, 2.2), Color("#6a4a5a"))
+	add_child(Vorrat.neu("garderobe", Vector3(16.5, 0.82, 4.5)).platz(["tuetchen"], Vector3(0, 0, -0.5)).platz(["tuetchen"], Vector3(0, 0, 0)).platz(["schnaps"], Vector3(0, 0, 0.5)))
 	add_child(Bau.klotz(Vector3(16.82, 0.95, 4.5), Vector3(0.04, 1.2, 2.0), Color("#c8e0f0"), 0.0, 0.1))
 	for i in 5:
 		add_child(Bau.klotz(Vector3(16.78, 2.2, 3.7 + i * 0.4), Vector3(0.08, 0.08, 0.08), Color("#fff0c0"), 3.0))
@@ -138,8 +139,9 @@ func _lager() -> void:
 	bau.stapel("lagerkisten_1", Vector3(27, 0, 1.4), Vector3(2.4, 1.6, 0.9))
 	bau.stapel("lagerkisten_2", Vector3(30.6, 0, 1.4), Vector3(2.0, 1.6, 0.9))
 	bau.stapel("lagerkisten_3", Vector3(27.2, 0, -1.6), Vector3(2.2, 1.6, 0.9))
-	_kasten(Vector3(24.7, 0, 3.5))
-	_kasten(Vector3(33.3, 0, -3.4))
+	_kasten(Vector3(24.7, 0, 3.5), "lager", 3)
+	_kasten(Vector3(33.3, 0, -3.4), "lager", 3)
+	add_child(Vorrat.neu("lagerboden", Vector3(29.0, 0.02, -3.4), false).platz(["pizza"], Vector3.ZERO))
 	bau.schild(Texte.text("schild.lager"), Vector3(25.6, 2.4, -3.82), 0, 0.16)
 	for i in 3:
 		bau.kasten(Vector3(33.0 + i * 0.3, 0, 0), Vector3(0.3, 0.25 * (i + 1), 1.8), Color("#6a6258"))

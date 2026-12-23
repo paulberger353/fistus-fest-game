@@ -12,10 +12,13 @@ var immer_bier := false
 ## Wer etwas nimmt, klaut. Am Boden liegt nur Abfall.
 var klauen := true
 var plaetze: Array[Dictionary] = []
+## Name aus welt.cfg, [nachschub]
+var wo := ""
 
 
 static func neu(name_wert: String, ort: Vector3, klauen_ := true) -> Vorrat:
 	var v := Vorrat.new()
+	v.wo = name_wert
 	v.dauer = Werte.zahl("welt", "nachschub." + name_wert)
 	v.position = ort
 	v.klauen = klauen_

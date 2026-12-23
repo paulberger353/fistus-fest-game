@@ -22,6 +22,7 @@ var szene: Zwischenszene
 var schreibt := true
 var ordner := "user://"
 var laedt := false
+var pause: Pausenmenue
 
 var _gespeichert := {}
 var _gesehen := []
@@ -31,6 +32,8 @@ var _prueft_angriffe := false
 var _sieg_bild := -1
 var _stopp := 0.0
 var _zeitlupe := 0.0
+## Minuten, die noch keiner Zone zugeschrieben sind
+var _zeit_offen := 0.0
 
 
 func _ready() -> void:
@@ -39,7 +42,7 @@ func _ready() -> void:
 	if Aufruf.testlauf():
 		ordner = "user://test/"
 	elif Aufruf.hat("selbstlauf"):
-		ordner = "user://selbstlauf/"
+		ordner = "user://selbstlauf_%s/" % Aufruf.wert("weg")
 	var g: Variant = Speicher.lies_json(ordner + "gesehen.json")
 	_gesehen = g if g is Array else []
 	Ereignisse.schandtat.connect(_bei_schandtat)
@@ -83,6 +86,7 @@ func _setze_stand(neuer: Spielstand) -> void:
 func neues_spiel() -> void:
 	_setze_stand(Spielstand.new())
 	kampf = Kampfleitung.new()
+	await Eroeffnung.new().starte(get_tree().root)
 	betrete(1)
 
 
@@ -142,6 +146,7 @@ func lade_szene(name_: String) -> void:
 	await schirm.lade("res://szenen/%s.tscn" % SZENEN.get(name_, name_))
 	get_tree().paused = false
 	laedt = false
+	fange_maus()
 	if laeuft():
 		_prueft_angriffe = true
 		Ereignisse.zone_betreten.emit(zone.nummer)
@@ -158,7 +163,37 @@ func vergiss_zone() -> void:
 	_zeitlupe = 0.0
 
 
+## Im Spiel gehört die Maus der Kamera, in Menüs ist sie frei.
+func fange_maus() -> void:
+	if DisplayServer.get_name() != "headless" and not Aufruf.nimmt_auf():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if laeuft() and pause == null else Input.MOUSE_MODE_VISIBLE
+
+
+func pausiere() -> void:
+	if pause or laedt or not (laeuft() or szene):
+		return
+	pause = Pausenmenue.new()
+	get_tree().root.add_child(pause)
+	fange_maus()
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("pause"):
+		pausiere()
+
+
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_APPLICATION_FOCUS_OUT and not (Aufruf.hat("selbstlauf") or Aufruf.hat("messen") or Aufruf.nimmt_auf() or Aufruf.testlauf()):
+		pausiere()
+	elif was == NOTIFICATION_WM_CLOSE_REQUEST:
+		_sichere_dauerhaft()
+
+
 func ins_menue() -> void:
+	_sichere_dauerhaft()
+	Ton.musik("")
+	Ton.blechern(false)
+	Ton.musikfilter(0.0)
 	lade_szene("menue")
 
 
@@ -188,6 +223,13 @@ func speichere() -> void:
 	_schreibe()
 
 
+## Was dauerhaft gilt, geht auch beim Aufgeben und Beenden nicht verloren.
+func _sichere_dauerhaft() -> void:
+	if laeuft() and not _gespeichert.is_empty():
+		_gespeichert.dauerhaft = stand.dauerhaft.duplicate(true)
+		_schreibe()
+
+
 func _schreibe() -> void:
 	_dauerhaft_hash = stand.dauerhaft.hash()
 	_seit_schreiben = 0.0
@@ -209,6 +251,14 @@ func lies_stand() -> bool:
 ## Eine Datei ist da, passt aber nicht zu dieser Fassung
 func stand_veraltet() -> bool:
 	return FileAccess.file_exists(ordner + "spielstand.json") and not lies_stand()
+
+
+## Nach dem Ende bleibt im Menü nur „Neu anfangen"
+func loesche_stand() -> void:
+	_gespeichert = {}
+	for endung: String in ["", ".alt"]:
+		if schreibt and FileAccess.file_exists(ordner + "spielstand.json" + endung):
+			DirAccess.remove_absolute(ordner + "spielstand.json" + endung)
 
 
 func gesehen(name_: String) -> bool:
@@ -302,11 +352,15 @@ func _process(delta: float) -> void:
 	if not laeuft() or laedt:
 		return
 	if stand.dauerhaft.hash() != _dauerhaft_hash and _seit_schreiben >= 2.0 and not _gespeichert.is_empty():
-		_gespeichert.dauerhaft = stand.dauerhaft.duplicate(true)
-		_schreibe()
+		_sichere_dauerhaft()
 	if get_tree().paused:
 		return
 	stand.zaehle("spielzeit", echt / 60.0)
+	_zeit_offen += echt / 60.0
+	if _zeit_offen > 0.1:
+		var z := str(stand.zone)
+		stand.dauerhaft.zeiten[z] = float(stand.dauerhaft.zeiten.get(z, 0.0)) + _zeit_offen
+		_zeit_offen = 0.0
 	kampf.schritt(delta)
 	if _stopp > 0.0:
 		_stopp -= echt
