@@ -221,7 +221,8 @@ func _handle(delta: float) -> void:
 
 # --- Eingabe --------------------------------------------------------------
 
-func _unhandled_input(e: InputEvent) -> void:
+## Vor den Anzeigen, sonst schluckt ein Bedienelement in der Bildmitte die Mausbewegung.
+func _input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or Aufruf.hat("selbstlauf") or Aufruf.testlauf()):
 		var w := Werte.zahl("fistus", "kamera.maus") * float(Einstellungen.werte.maus)
 		drehe(-e.screen_relative.x * w, -e.screen_relative.y * w)

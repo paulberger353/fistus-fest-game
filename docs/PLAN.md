@@ -3,7 +3,7 @@
 | Nr. | Ergebnis | Anforderungen (L-…) | Status |
 |---|---|---|---|
 | 0 | Grundgerüst mit Probeszene, Tests und Windows-Build, Version 0.0.1 | – | fertig |
-| 1 | Alle vier Zonen von Anfang bis Ende spielbar, Platzhalter-Grafik | ALLG 1, 4 · START 2, 3 · ZONE 1–6, 8–11 · GEGN 4 · KLAU 1–6 · WERT 1–7 · KAMPF 1, 2, 4–9, 12–14 · SUBST 1 · DARST 4 · MENU 5, 7 · TECH 6 | in Arbeit, es fehlt nur noch Teil 15 |
+| 1 | Alle vier Zonen von Anfang bis Ende spielbar, Platzhalter-Grafik | ALLG 1, 4 · START 2, 3 · ZONE 1–6, 8–11 · GEGN 4 · KLAU 1–6 · WERT 1–7 · KAMPF 1, 2, 4–9, 12–14 · SUBST 1 · DARST 4 · MENU 5, 7 · TECH 6 | gebaut |
 | 2 | Grafikprobe: Fistus, ein Gast, ein Stück Club neben den Vorlagen. **Danach Freigabe der Grafik** | GRAFIK 1–3 | offen |
 | 3 | Klauen, Gäste, Schandtaten und Punkte vollständig | STORY 4 · CLUB 9 · GAST 1, 7, 8 · GEGN 1, 5 · KLAU 7 · ASO 1, 2, 4, 5, 7–10, 13 · PUNKT 3 · KAMPF 10, 11 · HUMOR 2, 5, 6 | offen |
 | 4 | Rausch, Wahnsinn, Krawatte, Lallen | KRAW 1–4 · ASO 3 · SUBST 2–9 · WAHN 1–7 · BLACK 5, 6 · KAMPF 3 · DARST 2 | offen |
@@ -24,28 +24,26 @@
 
 ## Nächster Schritt
 
-Meilenstein 1. Schon da sind dafür Schriften, Logo mit Zonentiteln, 52 Bewegungen (`modelle/bewegung_1` bis `_3`), alle Musikstücke, Geräusche und Stimmen. Die Töne sind gemessen, aber noch nicht angehört.
+Meilenstein 1 ist als Version 0.1.0 gebaut und wartet auf das Testspiel. Danach kommt Meilenstein 2, die Grafikprobe. Rückmeldungen unter „Offene Punkte" kommen zuerst.
 
-Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft (A = Anhang im Lastenheft). Der genaue Umfang jedes Teils steht in Kapitel 25. Fertige Teile bekommen ein Häkchen, der laufende einen Satz zum Rest.
+Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft. Der genaue Umfang steht in Kapitel 25. Fertige Teile bekommen ein Häkchen, der laufende einen Satz zum Rest.
 
-- [x] 1. Schnittstellen: Autoloads, Signale mit Parametern, Kürzel aller Schandtaten, Basisklassen für Gegner, Bosse, Gegenstände, Zonen und Szenen, Felder des Spielstands (2, 6, 18, A.16)
-- [x] 2. Grundlagen: Werte, Texte, Einstellungen, Speichern, Tasten, Audiobusse, Sprechblasen, Selbstlauf als Gerüst, er wächst mit jeder Zone (2, 6, 7, 17 Sprechblasen, 19 Einstellungen und Speichern, 20 Aufbau, 22, A).
-- [x] 3. Fistus (7, 8, 10, 23 Bewegungen)
-- [x] 4. Figuren und Räume (3, 12, 14, 23 Bewegungen und Modelle)
-- [x] 5. Einfache Anzeigen, Boss-Leiste, Texttafel, Krawattenblase (13 Krawatte, 16, 19 Anzeigen, 22 Hinweise)
-- [x] 6. Gäste (10, 11 Klauen, 12)
-- [x] 7. Hand, Nachschub, Substanzen (9 Konsumieren und Wirkung, 11 Hand und Nachschub)
-- [x] 8. Schandtaten und Punkte (8, 11, 18 Schandtaten und Statistik, A.16)
-- [x] 9. Zone 1 (14, 15 Regeln und Türsteher, 17 Türprüfung, A.11, A.18)
-- [x] 10. Zone 2 mit großer Prügelei und Messer-Szene (12 Security und Ralle, 14, 15, 16)
-- [x] 11. Zone 3 (12 Roadies und Holger, 14)
-- [x] 12. Zone 4 (14, 15 Ingo)
-- [x] 13. Übrige Szenen und Ende (16, 18 Endabrechnung, A.5, A.13)
-- [x] 14. Menü, Ladebildschirm, Musik und Geräusche an ihren Stellen (19, 20 Musikstücke und Geräusche)
-- [ ] 15. Drei ganze Selbstläufe, Abnahme, Testliste, Version 0.1.0 (24, 25)
-
-Die Teile 6 bis 8 und die vier Zonen hängen kaum voneinander ab und können gleichzeitig entstehen, sobald die Basisklassen stehen.
+- [ ] 1. Rückmeldungen aus dem Testspiel
+- [ ] 2. Fistus endgültig: vier Köpfe, Hände, Hemd, Flecken-Shader (21, 23)
+- [ ] 3. Gast im Hawaiihemd, Brösel, `gast` und `chef` mit eigenem Netz für den Kopf (21, 23)
+- [ ] 4. Gegenstände, Möbel und Bühnenteile der Titelszene, Menge aus `menge_1` und `menge_4` (21, 23)
+- [ ] 5. Titelszene nach Bild 1 mit Licht, Discokugel und Lasern, Messwerte bestehen (21)
+- [ ] 6. Menüpunkt „Grafikprobe" mit Anzeige der Bildrate, Programmsymbol (3, 21, 25)
+- [ ] 7. Belege, Test zu L-GRAFIK-01, drei ganze Selbstläufe, Abnahme, Testliste, Version 0.2.0 (24, 25)
 
 ## Offene Punkte
 
-Keine. Hierher gehören fehlende Entscheidungen zum Spielinhalt und Rückmeldungen aus Testspielen, je eine Zeile mit Datum.
+Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.0:
+
+- [x] Umsehen mit der Maus ging nicht, der Punkt in der Bildmitte schluckte die Bewegung (0.1.1)
+- [ ] Beim Herunterschauen den eigenen Körper sehen, jede Handlung ist an der Figur sichtbar: schlagen, treten, pinkeln, trinken, greifen
+- [ ] Steuerung im Bild anzeigen, dazu an jedem Ding die passende Taste, auch am Holztor
+- [ ] Größerer Punkt in der Bildmitte, eigener Mauszeiger als Bierflasche im Menü
+- [ ] Karte größer und mit mehr Einzelheiten
+
+Hierher gehören fehlende Entscheidungen zum Spielinhalt und Rückmeldungen aus Testspielen, je eine Zeile mit Datum.

@@ -142,7 +142,7 @@ func test_einstellungen_wirken() -> void:
 		var vorher := f.rotation.y
 		var e := InputEventMouseMotion.new()
 		e.screen_relative = Vector2(100, 0)
-		f._unhandled_input(e)
+		f._input(e)
 		weite.append(absf(angle_difference(vorher, f.rotation.y)))
 	lauf.pruefe(weite[0] > 0.0 and is_equal_approx(weite[1], weite[0] * 2.0), "Doppelte Maus dreht doppelt so weit: %s" % [weite])
 	for umschalten: bool in [false, true]:
@@ -290,3 +290,23 @@ func test_eroeffnung() -> void:
 	lauf.pruefe(absf(zeit - 12.0) < 0.2 and not lauf.paused, "Dauert 12 s: %.1f" % zeit)
 	lauf.pruefe(Spiel.gesehen("eroeffnung"), "Ab jetzt überspringbar")
 	await lauf.process_frame
+
+
+## Echte Mausbewegung in der Bildmitte, dort sitzt im Spiel die gefangene Maus. Kein Bedienelement darf sie schlucken.
+func test_maus_kommt_an() -> void:
+	var z := await Zonenlauf.neu(lauf, 1)
+	var anzeige := Anzeige.new()
+	z.add_child(anzeige)
+	await lauf.process_frame
+	for ort: Vector2 in [lauf.root.get_visible_rect().size / 2.0, Vector2(300, 700)]:
+		var vorher := Spiel.fistus.rotation.y
+		var e := InputEventMouseMotion.new()
+		e.position = ort
+		e.global_position = ort
+		e.relative = Vector2(80, 0)
+		e.screen_relative = e.relative
+		lauf.root.push_input(e, true)
+		lauf.pruefe(absf(angle_difference(vorher, Spiel.fistus.rotation.y)) > 0.1, "Bei %s dreht sich der Blick" % ort)
+		var faengt := anzeige.find_children("*", "Control", true, false).filter(func(c: Control) -> bool: return c.mouse_filter == Control.MOUSE_FILTER_STOP)
+		lauf.pruefe(faengt.is_empty(), "Keine Anzeige fängt die Maus: %s" % [faengt])
+	await Zonenlauf.weg(z, lauf)

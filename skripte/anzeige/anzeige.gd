@@ -64,6 +64,7 @@ func _ready() -> void:
 	_taten_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_raserei = _setze_text("", 28, "blase", Flaechen.Anker.UNTEN_MITTE, 1130, 826, 280, 48, HORIZONTAL_ALIGNMENT_LEFT)
 	_boss_feld = Control.new()
+	_boss_feld.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Flaechen.setze(_boss_feld, Flaechen.Anker.OBEN_MITTE, 610, 24, 700, 64)
 	_oben.add_child(_boss_feld)
 	_boss_name = Flaechen.text("", 28, "titel")
@@ -84,6 +85,7 @@ func _ready() -> void:
 	_hinweis.visible = false
 	_oben.add_child(_hinweis)
 	_punkt = ColorRect.new()
+	_punkt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_punkt.color = Color(1, 1, 1, 0.85)
 	Flaechen.setze(_punkt, Flaechen.Anker.MITTE, 957, 537, 6, 6)
 	_oben.add_child(_punkt)
@@ -123,6 +125,7 @@ func _baue_balken(name_: String, x: float, y: float, b: float, h: float, farbe: 
 
 func _baue_mitte() -> void:
 	_mitte = Control.new()
+	_mitte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Flaechen.setze(_mitte, Flaechen.Anker.MITTE, 410, 300, 1100, 160)
 	_oben.add_child(_mitte)
 	_mitte_oben = Flaechen.text("", 28, "blase")
@@ -270,6 +273,9 @@ class Fuellbalken extends Control:
 class Kerbenleiste extends Control:
 	var kerben: Array = []
 	var _wert := 1.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func zeige(wert: float) -> void:
 		_wert = clampf(wert, 0.0, 1.0)
