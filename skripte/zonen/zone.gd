@@ -84,6 +84,15 @@ func starte_boss(_name: String, _phase: int) -> void:
 	pass
 
 
+## Die Messer-Szene ist vorbei, der Kampf geht weiter
+func nach_messerszene() -> void:
+	pass
+
+
+func shake_getrunken() -> void:
+	pass
+
+
 ## Eigene Regeln der Zone in jedem Schritt
 func _ablauf(_delta: float) -> void:
 	pass

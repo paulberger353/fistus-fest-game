@@ -90,7 +90,7 @@ func _process(delta: float) -> void:
 	_wartend = _wartend.filter(func(w: Dictionary) -> bool: return w.rest > 0.0)
 	if _wartend.is_empty() or Spiel.fistus == null or Spiel.fistus.in_pruefung or Spiel.szene != null:
 		return
-	_wartend.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.rang < b.rang)
+	_wartend.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.sofort and not b.sofort or a.sofort == b.sofort and a.rang < b.rang)
 	var w: Dictionary = _wartend[0]
 	if _redet > 0.0 and not w.sofort:
 		return

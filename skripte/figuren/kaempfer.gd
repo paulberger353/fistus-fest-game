@@ -53,6 +53,8 @@ var sache: Sache
 var _taumelschutz := 0.0
 var _betaeubungsschutz := 0.0
 var _flug := Vector3.ZERO
+## Geschwindigkeit ohne Wegsuche für Sturmläufe, gilt nur für diesen Schritt
+var direkt := Vector3.ZERO
 var _laufziel := Vector3.INF
 var _lauftempo := 0.0
 var _schub := Vector3.ZERO
@@ -238,6 +240,7 @@ func _physics_process(delta: float) -> void:
 	betaeubt_zeit = maxf(betaeubt_zeit - delta, 0.0)
 	taumel_zeit = maxf(taumel_zeit - delta, 0.0)
 	_lauftempo = 0.0
+	direkt = Vector3.ZERO
 	if kann_handeln():
 		_verhalten(delta)
 	elif war_benommen and figur and taumel_zeit <= 0.0:
@@ -257,6 +260,8 @@ func _bewege(delta: float) -> void:
 		v = weg.normalized() * _lauftempo * tempo_faktor()
 		if weg.length() > 0.05:
 			schaue_zu(global_position + weg, delta)
+	if direkt != Vector3.ZERO:
+		v = direkt
 	velocity = Vector3(v.x + _schub.x, velocity.y - SCHWERKRAFT * delta, v.z + _schub.z)
 	_schub = _schub.move_toward(Vector3.ZERO, delta * maxf(_schub.length() * 5.0, 2.0))
 	if is_on_floor() and velocity.y < 0.0:

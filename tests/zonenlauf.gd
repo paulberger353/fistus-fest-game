@@ -1,0 +1,39 @@
+class_name Zonenlauf
+extends RefCounted
+## Stellt für Tests eine echte Zone hin, ohne Menü und Ladebildschirm.
+
+
+static func neu(lauf: SceneTree, nummer: int, vorher := Callable()) -> Zone:
+	Spiel.zufall.seed = 3
+	Spiel.schreibt = true
+	Spiel.setze_uebungsstand(nummer)
+	Spiel.stand.dauerhaft.pflichtbier = true
+	Spiel.koerper.pegel = 50.0
+	Spiel.kampf = Kampfleitung.new()
+	Spiel._prueft_angriffe = false
+	if vorher.is_valid():
+		vorher.call()
+	var z: Zone = load("res://szenen/%s.tscn" % Spiel.SZENEN["zone%d" % nummer]).instantiate()
+	lauf.root.add_child(z)
+	Spiel.koerper.steht_still = true
+	Spiel.fistus.schutz_zeit = 0.0
+	await Arena.warte(lauf, 0.1)
+	return z
+
+
+static func weg(z: Zone, lauf: SceneTree) -> void:
+	for aktion: String in Belegung.STANDARD:
+		Input.action_release(aktion)
+	if Spiel.szene:
+		Spiel.szene.ende()
+	z.queue_free()
+	await lauf.process_frame
+	await lauf.process_frame
+
+
+## Wartet, bis die laufende Zwischenszene vorbei ist
+static func szene_vorbei(lauf: SceneTree) -> void:
+	var n := 0
+	while Spiel.szene and n < 3000:
+		await lauf.process_frame
+		n += 1

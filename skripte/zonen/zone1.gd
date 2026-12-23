@@ -454,7 +454,7 @@ func beginne_kampf() -> void:
 	strich.sagt(Texte.zufall("tuersteher.streit"))
 	krawatte.hinweis("kante", true)
 	Ton.musik("techno_kampf")
-	Ton.musikfilter(20000.0)
+	Ton.musikfilter(0.0)
 
 
 func _tuersteher_besiegt() -> void:

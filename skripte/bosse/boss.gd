@@ -13,6 +13,8 @@ var kerben: Array[float] = []
 var kampf_laeuft := false
 ## Ruhezeit beim Phasenwechsel
 var wechsel_zeit := 0.0
+## Laufender Sturmlauf: name, richtung, rest in Metern, getroffen
+var sturm := {}
 
 
 func _init() -> void:
@@ -90,8 +92,52 @@ func _verhalten(delta: float) -> void:
 		if Spiel.fistus:
 			schaue_zu(Spiel.fistus.global_position, delta)
 		return
-	if kampf_laeuft:
+	if not sturm.is_empty():
+		_stuerme(delta)
+	elif kampf_laeuft:
 		_kampfverhalten(delta)
+
+
+# --- Sturmlauf ------------------------------------------------------------
+
+## Rennt geradeaus. tempo und weite stehen in den Werten des Angriffs.
+func beginne_sturm(name_: String) -> void:
+	var weg := Spiel.fistus.global_position - global_position
+	weg.y = 0
+	var r := weg.normalized() if weg.length() > 0.1 else -global_basis.z
+	sturm = {"name": name_, "richtung": r, "rest": Werte.zahl(DATEI, name_ + ".weite"), "getroffen": false}
+
+
+func _stuerme(delta: float) -> void:
+	var tempo := Werte.zahl(DATEI, sturm.name + ".tempo")
+	direkt = sturm.richtung * tempo
+	schaue_zu(global_position + sturm.richtung, delta)
+	if figur:
+		figur.halte("rennen")
+	sturm.rest -= tempo * delta
+	var f := Spiel.fistus
+	if f and not sturm.getroffen and abstand(f) < 1.2 and not f.ist_unverwundbar():
+		sturm.getroffen = true
+		f.nimm_treffer(baue_treffer(sturm.name).ziele(f))
+	for i in get_slide_collision_count():
+		var was := get_slide_collision(i).get_collider()
+		if was != f and absf(get_slide_collision(i).get_normal().y) < 0.5 and not was is Kaempfer:
+			if was is Zerstoerbar and was.art != "dixi":
+				was.zerstoere(false)
+			_sturm_vorbei(true)
+			return
+	if sturm.rest <= 0.0:
+		_sturm_vorbei(false)
+
+
+## krachte heißt: Einrichtung oder Wand hat ihn gestoppt
+func _sturm_vorbei(_krachte: bool) -> void:
+	sturm = {}
+
+
+func _abbrechen() -> void:
+	super()
+	sturm = {}
 
 
 func _kampfverhalten(delta: float) -> void:
