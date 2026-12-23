@@ -10,6 +10,7 @@ var zone: Zone
 var bau: Bau
 var platten: MultiMesh
 var kugel: Node3D
+var fass: Node3D
 var ingo_schild: Label3D
 ## Durchgänge: Eingang, Klos, Raucherhof, Backstage
 var backstage: Tuer
@@ -201,7 +202,7 @@ func moebel() -> void:
 		zone.add_child(h.vorrat)
 	# Fass
 	bau.sperre(Vector3(-10, 0, -10.4), Vector3(0.7, 1.0, 0.7))
-	bau.netz("fass", Vector3(-10, 0, -10.4))
+	fass = bau.netz("fass", Vector3(-10, 0, -10.4))
 	bau.stehtisch("prahltisch", Vector3(9, 0, 6))
 	bau.kasten(Vector3(9.2, 0, -2), Vector3(1.6, 0.45, 1.6), Color("#4a4460"))
 	bau.schild(Texte.text("schild.podest"), Vector3(8.35, 0.25, -2), -90, 0.14)

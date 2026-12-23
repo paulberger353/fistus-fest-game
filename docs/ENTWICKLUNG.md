@@ -27,6 +27,8 @@ mitbild --resolution 1536x864 -- --foto="$PWD/build/bild.png" --ansicht=titel
 mitbild --write-movie build/film.avi --fixed-fps 24 && ffmpeg -v error -y -i build/film.avi -pix_fmt yuv420p build/film.mp4
 mitbild --export-release Windows build/FistusFest.exe
 ```
+Fenster und Vollbild lassen sich nur mit Bildschirm testen: `mitbild --fixed-fps 60 -s tests/start.gd -- test_menue.test_fenster`.
+
 Musik, Töne und Bildvergleich brauchen Python mit NumPy und Pillow (`python3 -c "import numpy, PIL" || python3 -m pip install --break-system-packages numpy pillow`). Vergleich mit einer Vorlage: `python3 quellen/vergleich.py build/bild.png docs/referenz/bild1_rot.png build/vergleich.png titel`. Es endet mit Code 1, solange ein Messwert das Ziel verfehlt. Weitere Angaben hinter `--` stehen im Pflichtenheft, Kapitel 2. Musik neu erzeugen: `python3 quellen/musik.py musik`, nur die Noten prüfen: `python3 quellen/musik.py --pruefen`. Geräusche: `python3 quellen/ton.py ton`, Stimmen: `python3 quellen/stimme.py ton/stimme` (eine Minute). Namen dahinter erzeugen nur diese. Logo und Zeichen: `python3 quellen/logo.py bilder`.
 
 Windows-Build prüfen und packen. Modelle neu erzeugen: `~/werkzeug/blender/blender -b --python-exit-code 1 -P quellen/figuren.py -- modelle`, Gegenstände mit `quellen/requisiten.py -- modelle/requisiten.glb`

@@ -144,11 +144,12 @@ func _schadensfaktor(t: Treffer) -> float:
 func _taumle(t: Treffer) -> void:
 	if t.rueckstoss > 0.0:
 		_schub = t.richtung * t.rueckstoss * 5.0
-	if t.betaeubt > 0.0:
-		betaeube(t.betaeubt)
-	if t.taumeln > 0.0 and _taumelschutz <= 0.0:
-		taumel_zeit = t.taumeln
-		_taumelschutz = t.taumeln + Werte.zahl("kampf", "gegner.taumelschutz")
+	# Im Schutz nach dem letzten Taumeln macht ein Treffer nur Schaden
+	if _taumelschutz <= 0.0 and (t.taumeln > 0.0 or t.betaeubt > 0.0):
+		if t.betaeubt > 0.0:
+			betaeube(t.betaeubt)
+		taumel_zeit = maxf(taumel_zeit, t.taumeln)
+		_taumelschutz = maxf(t.taumeln, t.betaeubt) + Werte.zahl("kampf", "gegner.taumelschutz")
 		_abbrechen()
 	if figur:
 		figur.spiele("treffer_brust" if Spiel.zufall.randf() < 0.5 else "treffer_kopf", maxf(t.taumeln, 0.35))
@@ -415,7 +416,8 @@ func _bei_fall(_t: Treffer) -> void:
 
 
 func _aufgestanden() -> void:
-	pass
+	collision_layer = EBENE_FIGUREN
+	leben = leben_max * 0.3
 
 
 ## Reaktionen auf Fistus
@@ -431,13 +433,42 @@ func angepinkelt() -> void:
 	pass
 
 
-## Benutzen mit E, siehe Benutzbar. Leer heißt: gerade nicht benutzbar.
+## Benutzen mit E, siehe Benutzbar. Leer heißt: gerade nicht benutzbar. Jeder Liegende lässt sich einmal durchsuchen.
 func hinweis(_fistus: Node3D) -> String:
-	return ""
+	return Texte.text("wort.durchsuchen") if liegt and not (durchsucht or fliegt or steht_auf) else ""
 
 
-func benutze(_fistus: Node3D) -> void:
-	pass
+func benutze(f: Node3D) -> void:
+	if liegt:
+		f.haende.greife(Werte.zahl("welt", "klauen.durchsuchen"), _durchsuche.bind(f), "aufheben_boden", 0.0)
+
+
+func _durchsuche(f: Node3D) -> void:
+	if durchsucht:
+		return
+	durchsucht = true
+	var fund := _fund()
+	f.haende.melde_diebstahl(global_position)
+	if fund == null:
+		f.sagt(Texte.text("fistus.nichts"))
+	else:
+		f.haende.nimm(fund)
+
+
+## Was er in der Hand hatte, sonst nach den Anteilen in welt.cfg
+func _fund() -> Sache:
+	if sache:
+		return sache
+	var w := Spiel.zufall.randf() * 100.0
+	var bier := Werte.zahl("welt", "beute.bier")
+	var leer := bier + Werte.zahl("welt", "beute.leer")
+	if w < bier:
+		return Sache.neu("flasche_gruen")
+	if w < leer:
+		return Sache.neu("flasche_braun", false)
+	if w < leer + Werte.zahl("welt", "beute.droge"):
+		return Sache.neu("joint" if Spiel.stand.zone == 1 else ["joint", "tuetchen", "pille", "pilz"][Spiel.zufall.randi() % 4])
+	return null
 
 
 ## Punkt, auf den man schauen muss

@@ -9,6 +9,8 @@ var wachsam := true
 var raucht := 0.0
 ## Lag schon einmal am Boden
 var besiegt := false
+## Nach dem K. o. auf dem Heimweg
+var geht := false
 
 var _seit_pause := 0
 
@@ -40,6 +42,12 @@ func _hoehe() -> float:
 
 
 func _verhalten(delta: float) -> void:
+	if geht:
+		laufe_zu(Spiel.zone.ausgang, 1.0)
+		var weg := Spiel.zone.ausgang - global_position
+		if Vector2(weg.x, weg.z).length() < 0.9:
+			queue_free()
+		return
 	if raucht > 0.0:
 		raucht -= delta
 		stehe()
@@ -143,6 +151,13 @@ func _bei_fall(t: Treffer) -> void:
 	besiegt = true
 	feierabend = true
 	raucht = 0.0
+
+
+func _aufgestanden() -> void:
+	super()
+	wuetend = false
+	geht = true
+	figur.gangart = "torkeln"
 
 
 func beleidigt() -> void:

@@ -21,6 +21,7 @@ func _ready() -> void:
 			liste.append(name_)
 	for i in liste.size():
 		var b := Benutzbar.neu(Texte.text("wort.nehmen"), Vector3(-1.2 + i * 0.34, 0, 0.36))
+		b.konsum = Sache.ARTEN[ART[liste[i]]].substanz
 		var p := {"name": liste[i], "knoten": b}
 		b.benutzt.connect(func() -> void: _an_fistus(p))
 		b.add_child(Sache.hole_netz(ART[liste[i]]))

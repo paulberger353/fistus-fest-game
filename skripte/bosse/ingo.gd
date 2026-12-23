@@ -171,6 +171,8 @@ func _bei_treffer(t: Treffer) -> void:
 	if _nimmt > 0.0:
 		_nimmt = -1.0
 		_pult_in = Werte.zahl(DATEI, "ingo.pult_alle")
+	if t.taeter == Spiel.fistus and t.schaden > 0.0:
+		Spiel.koerper.erhoehe_wahnsinn(Werte.zahl("fistus", "wahnsinn.ingo_treffer"))
 	super(t)
 
 

@@ -33,7 +33,7 @@ func test_zu_brav() -> void:
 				await Arena.warte(lauf, 0.6)
 		await Arena.warte(lauf, 1.5)
 		lauf.pruefe(z.broesel.leben == z.broesel.leben_max and not z.broesel.kampf_laeuft and Spiel.koerper.leben == 100.0, "%s: kein Schaden, kein Kampf" % weg)
-		lauf.pruefe(f.global_position.distance_to(vorher) > 4.0, "%s: Fistus fliegt %.1f m" % [weg, f.global_position.distance_to(vorher)])
+		lauf.pruefe(f.global_position.distance_to(vorher) > 9.0, "%s: Fistus fliegt %.1f m" % [weg, f.global_position.distance_to(vorher)])
 		lauf.pruefe(saetze.any(func(t: String) -> bool: return t in Texte.alle("krawatte.brav")), "%s: die Krawatte hetzt: %s" % [weg, saetze])
 		await Arena.warte(lauf, 3.0)
 	lauf.pruefe(not z.shake.visible and Spiel.stand.merker.shake_weg, "Der Shake bleibt weg")

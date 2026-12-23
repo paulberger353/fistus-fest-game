@@ -17,7 +17,7 @@ func _ready() -> void:
 	Ereignisse.schandtat.connect(_bei_schandtat)
 	Ereignisse.stufe_erreicht.connect(func(s: int) -> void:
 		if s == 4:
-			sage("ICH TRAGE JETZT DICH, FISTUS.", 2))
+			sage(Texte.alle("krawatte.lob_4")[1], 2))
 	Ereignisse.konsum.connect(_bei_konsum)
 	Ereignisse.angriff_gelernt.connect(func(n: String) -> void:
 		if n == "packen":

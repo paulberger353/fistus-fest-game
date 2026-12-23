@@ -29,7 +29,8 @@ func _baue() -> void:
 	nummer = 3
 	start = Vector3(1.0, 0.02, 0)
 	start_blick = -90.0
-	ausgang = HINTERTUER
+	# Bis das Lager offen ist, torkeln Besiegte vorn hinaus
+	ausgang = Vector3(0.4, 0, 0)
 	foto_platz = Vector3(20.5, 0.02, 0)
 	foto_blick = 90.0
 	umwelt = bau.umgebung(Color("#0c0a10"), Color("#b0a090"), 0.8, 0.01)
@@ -79,14 +80,14 @@ func _raeume() -> void:
 
 func _flur() -> void:
 	bau.stapel("flurkisten_1", Vector3(4, 0, -0.75), Vector3(1.4, 1.7, 1.3))
-	bau.stapel("flurkisten_2", Vector3(12, 0, -0.75), Vector3(1.2, 1.7, 1.3))
-	bau.stapel("flurkisten_3", Vector3(18, 0, 0.75), Vector3(1.4, 1.7, 1.3))
+	bau.stapel("flurkisten_2", Vector3(12, 0, 0.75), Vector3(1.2, 1.7, 1.3))
+	bau.stapel("flurkisten_3", Vector3(18, 0, -0.75), Vector3(1.4, 1.7, 1.3))
 	_kasten(Vector3(1.6, 0, 1.1))
 	for x: float in [2.5, 9.5, 16.0, 22.0]:
 		add_child(Bau.klotz(Vector3(x, 3.35, 0), Vector3(1.2, 0.08, 0.2), Color("#fff0c8"), 2.0))
 		bau.licht(Vector3(x, 3.0, 0), Color("#ffe0b0"), 2.0, 6.5)
 	bau.schild(Texte.alle("schild.flur")[0], Vector3(4, 2.3, -1.32), 0, 0.14)
-	bau.schild(Texte.alle("schild.flur")[1], Vector3(18, 2.3, 1.32), 180, 0.14)
+	bau.schild(Texte.alle("schild.flur")[1], Vector3(18, 2.3, -1.32), 0, 0.14)
 	bau.schild(Texte.alle("schild.flur")[2], Vector3(23.8, 2.8, 0), -90, 0.25, Color("#ffe08a"))
 
 
@@ -159,7 +160,7 @@ func _lager() -> void:
 
 func _bevoelkere() -> void:
 	holger = Holger.neuer()
-	holger.position = Vector3(11.0, 0, 0.5)
+	holger.position = Vector3(11.0, 0, -0.4)
 	holger.rotation.y = PI / 2.0
 	holger.ecken = [Vector3(25, 0, -3.2), Vector3(33, 0, -3.0), Vector3(32.6, 0, 3.2), Vector3(25.6, 0, 3.2)]
 	sprecher["Holger"] = holger
@@ -191,8 +192,9 @@ func _alle_erledigt(leute: Array[Roadie]) -> bool:
 
 
 func _hetze(leute: Array[Roadie]) -> void:
-	for r in leute:
-		r.werde_wuetend()
+	for r: Variant in leute:
+		if is_instance_valid(r):
+			r.werde_wuetend()
 
 
 func _ablauf(delta: float) -> void:
@@ -240,6 +242,7 @@ func _kampf_garderobe(delta: float) -> void:
 	if genug or (_verstaerkung <= 0.0 and _alle_erledigt(garderobe_leute)):
 		schritt_nr = Schritt.LAGER
 		lager.verschlossen = false
+		ausgang = HINTERTUER
 		lager.oeffne()
 		_ruft = Werte.zahl("figuren", "holger.ruft")
 		holger.fliehe([Vector3(14, 0, 2.4), Vector3(14, 0, 0.4), Vector3(23, 0, 0), Vector3(25.2, 0, 0), Vector3(32, 0, -2.6)], "lager")

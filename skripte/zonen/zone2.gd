@@ -61,25 +61,30 @@ func _baue() -> void:
 	add_child(theke)
 	zapfhahn = Benutzbar.neu(Texte.text("wort.zapfen"), Vector3(-11, 1.15, -1.4), _zapfe)
 	zapfhahn.add_child(Bau.klotz(Vector3.ZERO, Vector3(0.12, 0.45, 0.3), Color("#d8c060")))
+	zapfhahn.konsum = "zapfhahn"
 	add_child(zapfhahn)
 	var fass := Benutzbar.neu(Texte.text("wort.zapfen"), Vector3(-10, 1.0, -10.3), func() -> void:
 		Spiel.fistus.haende.greife(Werte.zahl("welt", "klauen.tisch"), func() -> void:
 			Spiel.fistus.haende.nimm(Sache.neu("becher"))
 			Spiel.fistus.haende.melde_diebstahl(Vector3(-10, 0, -10))))
+	fass.konsum = "bier"
+	fass.netz = raum.fass
 	add_child(fass)
 	bong = Benutzbar.neu(Texte.text("wort.nehmen"), Vector3(11.8, 0.55, 9.0), func() -> void:
 		Spiel.fistus.haende.trinke_direkt("bong", func() -> void:
 			bong.aktiv = false
 			_bong_neu = Werte.zahl("welt", "nachschub.bong")))
 	bong.add_child(Sache.hole_netz("bong"))
+	bong.konsum = "bong"
 	add_child(bong)
 	bierpong = Benutzbar.neu(Texte.text("wort.austrinken"), Vector3(-9, 0.85, -1.4), func() -> void:
 		Spiel.fistus.haende.trinke_direkt("bierpong", _nach_bierpong))
+	bierpong.konsum = "bierpong"
 	add_child(bierpong)
 	for i in 20:
 		var b := Sache.hole_netz("becher")
 		b.position = Vector3(-0.27 + (i % 4) * 0.18, -0.07, (-1.1 + (i % 10) / 4 * 0.18) * (1 if i < 10 else -1))
-		b.visibility_range_end = 14.0
+		b.visibility_range_end = 26.0
 		bierpong.add_child(b)
 		pong_becher.append(b)
 	_baue_hocker()
@@ -100,6 +105,7 @@ func _baue_hocker() -> void:
 			Spiel.fistus.haende.melde_diebstahl(hocker.global_position)
 			_sprich_broesel_an()))
 	shake.add_child(Sache.hole_netz("shake"))
+	shake.konsum = "shake"
 	add_child(shake)
 
 
@@ -123,7 +129,7 @@ func _bevoelkere() -> void:
 func _stelle_personal() -> void:
 	ralle = Ralle.neuer()
 	ralle.theke = Rect2(-14.6, -8, 3.3, 9.9)
-	stelle_gast(platz(-12.4, -2.6, -8, -2.6), ralle)
+	ralle = _wenn_da(platz(-12.4, -2.6, -8, -2.6), ralle)
 	runa = Gast.mit_namen("runa", "Runa", Werte.zahl("figuren", "runa.leben"), Color("#6aa04a"))
 	runa.stimme = "runa"
 	runa.kaempft = false
@@ -132,7 +138,7 @@ func _stelle_personal() -> void:
 	runa.redet = "runa.parole"
 	runa.redet_von = Werte.zahl("figuren", "runa.parole_von")
 	runa.redet_bis = Werte.zahl("figuren", "runa.parole_bis")
-	stelle_gast(platz(-10.4, 3.2, -4, 3.2), runa)
+	runa = _wenn_da(platz(-10.4, 3.2, -4, 3.2), runa)
 	Ereignisse.liegt.connect(func(wer: Kaempfer, _t: bool, _d: bool) -> void:
 		if wer == runa:
 			runa.sagt(Texte.text("runa.boden"))
@@ -147,10 +153,10 @@ func _stelle_personal() -> void:
 	vivi.hoerweite = Werte.zahl("figuren", "vivi.filmt")
 	var pv := platz(9.2, -2, 0, -2)
 	pv.ort.y = 0.45
-	stelle_gast(pv, vivi)
+	vivi = _wenn_da(pv, vivi)
 	konstantin = Konstantin.neuer()
 	konstantin.hof = Vector3(22.4, 0, -3.6)
-	stelle_gast(platz(9.8, 6.6, 9, 6), konstantin)
+	konstantin = _wenn_da(platz(9.8, 6.6, 9, 6), konstantin)
 	broesel = Broesel.new()
 	broesel.position = Vector3(11, 0, -10)
 	broesel.rotation.y = PI
@@ -175,6 +181,14 @@ func _stelle_personal() -> void:
 	sprecher["Ingo"] = ingo
 	for p: Dictionary in [platz(-14, 9.8, -8, 6), platz(-8.4, 4.8, -4, 0)]:
 		_neue_wache(p, p.ort)
+
+
+## Wer schon zu Boden ging, kommt erst zur Schlussparty wieder
+func _wenn_da(p: Dictionary, g: Gast) -> Gast:
+	if war_schon_dran(g.kennung):
+		g.free()
+		return null
+	return stelle_gast(p, g)
 
 
 func _neue_wache(p: Dictionary, ort: Vector3) -> Security:
@@ -207,8 +221,9 @@ func _stelle_gaeste() -> void:
 		g.kennung = "bierpong_%d" % (i + 1)
 		g.steht_fest = true
 		g.sache = Sache.neu("becher")
-		stelle_gast(platz(-9.4 + (i % 2) * 0.9, -3.1 + (i / 2) * 3.5, -9, -1.4), g)
-		spieler.append(g)
+		g = _wenn_da(platz(-9.4 + (i % 2) * 0.9, -3.1 + (i / 2) * 3.5, -9, -1.4), g)
+		if g:
+			spieler.append(g)
 	# Der Bärtige auf dem Sofa schläft und kommt später, der Platz bleibt frei
 
 
@@ -428,7 +443,7 @@ func _ablauf(delta: float) -> void:
 		if not pruegelei.laeuft and not broesel.kampf_laeuft:
 			Ereignisse.sprechblase.emit(ingo, Texte.zufall("ingo.durchsage"), 0.0)
 	_eingeladen -= delta
-	if bierpong.aktiv and _eingeladen <= 0.0 and fistus_nah(bierpong.global_position, 3.0) and is_instance_valid(spieler[0]) and not spieler[0].liegt:
+	if bierpong.aktiv and _eingeladen <= 0.0 and fistus_nah(bierpong.global_position, 3.0) and not spieler.is_empty() and is_instance_valid(spieler[0]) and not spieler[0].liegt:
 		_eingeladen = 40.0
 		spieler[0].sagt(Texte.zufall("bierpong.einladung"))
 	_hinweise()

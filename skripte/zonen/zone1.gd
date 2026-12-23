@@ -225,10 +225,13 @@ func _bevoelkere() -> void:
 	Ton.musikfilter(420.0)
 	var f := Spiel.fistus
 	f.gehalten = true
-	get_tree().create_timer(Werte.zahl("zonen", "hinterhof.klettern"), false).timeout.connect(func() -> void:
-		if is_instance_valid(f):
-			f.gehalten = false
-			f.sagt(Texte.zufall("fistus.container")))
+	get_tree().create_timer(Werte.zahl("zonen", "hinterhof.klettern"), false).timeout.connect(_ist_geklettert)
+
+
+func _ist_geklettert() -> void:
+	if Spiel.fistus:
+		Spiel.fistus.gehalten = false
+		Spiel.fistus.sagt(Texte.zufall("fistus.container"))
 
 
 func zaehle_gaeste() -> int:

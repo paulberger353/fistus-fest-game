@@ -32,6 +32,8 @@ func platz(arten: Array, ort: Vector3, chance := 1.0) -> Vorrat:
 
 
 func _ready() -> void:
+	if not aktiv:
+		return
 	for p in plaetze:
 		_fuelle(p)
 

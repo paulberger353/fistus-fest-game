@@ -161,6 +161,7 @@ func _stelle_fistus_auf() -> void:
 	add_child(anzeige)
 	krawatte = Krawatte.new()
 	add_child(krawatte)
+	add_child(Entzugsleuchten.new())
 	var f := Fistus.new()
 	f.position = start
 	f.rotation.y = deg_to_rad(start_blick)

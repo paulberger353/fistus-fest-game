@@ -54,7 +54,14 @@ func nimm_treffer(t: Treffer) -> bool:
 	return super(t)
 
 
+## Angesagte schwere Angriffe laufen weiter, auch wenn Fistus trifft
+func ist_im_schweren_angriff() -> bool:
+	return not sturm.is_empty() or not angriff.is_empty() and Werte.gibt_es(DATEI, angriff + ".schwer") and Werte.ja(DATEI, angriff + ".schwer")
+
+
 func _taumle(t: Treffer) -> void:
+	if t.taeter == Spiel.fistus and ist_im_schweren_angriff():
+		return
 	if not t.schwer:
 		t.taumeln = 0.0
 	if t.taumeln > 0.0 and _taumelschutz <= 0.0:

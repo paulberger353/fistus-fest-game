@@ -75,8 +75,8 @@ func test_roadie() -> void:
 	var r: Roadie = z.flur_leute[0]
 	z.flur_leute[1].mach_feierabend()
 	z.holger.global_position = Vector3(23, 0, 0)
-	r.global_position = Vector3(16, 0, -0.6)
-	f.global_position = Vector3(21.5, 0.02, -0.6)
+	r.global_position = Vector3(16, 0, 0.6)
+	f.global_position = Vector3(21.5, 0.02, 0.6)
 	r.schaue_zu(f.global_position)
 	r.werde_wuetend()
 	lauf.pruefe(r.waehle_angriff(5.0) == "roadie_trommel" and r.waehle_angriff(3.0) == "roadie_staender", "Trommel ab 4 m")

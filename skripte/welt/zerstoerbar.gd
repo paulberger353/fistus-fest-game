@@ -11,14 +11,24 @@ var klang := "tisch_kippt"
 var kaputt := false
 var groesse := Vector3.ONE
 ## Kipprichtung in Grad um die waagerechte Achse, 0 heißt nur absacken
-var kippt := 90.0
+var kippt := 90.0:
+	set(wert):
+		kippt = wert
+		if _lag_schon:
+			_lege_um()
 ## Reagiert auf 0,5 s Pinkelstrahl wie das Buffet
 var anpinkelbar := false
-var vorrat: Vorrat
+var vorrat: Vorrat:
+	set(wert):
+		vorrat = wert
+		if kaputt and vorrat:
+			vorrat.zerstoere()
 
 var _treffer := 0
 var _nass := 0.0
 var _modell: Node3D
+## Schon beim Betreten der Zone kaputt, so steht es im Spielstand
+var _lag_schon := false
 
 
 static func neu(kennung_: String, groesse_: Vector3, tritte_ := 1, klang_ := "tisch_kippt") -> Zerstoerbar:
@@ -41,7 +51,8 @@ func _ready() -> void:
 	form.position.y = groesse.y / 2.0
 	add_child(form)
 	if Spiel.zone and Spiel.zone.hat_kennung_zerstoert(kennung):
-		_kippe(true)
+		_lag_schon = true
+		_kippe()
 
 
 ## Aussehen anhängen, es kippt mit um
@@ -49,6 +60,8 @@ func mit(netz: Node3D) -> Zerstoerbar:
 	if _modell == null:
 		_modell = Node3D.new()
 		add_child(_modell)
+		if _lag_schon:
+			_lege_um()
 	_modell.add_child(netz)
 	return self
 
@@ -77,7 +90,7 @@ func _bei_tritt(_anzahl: int) -> void:
 func zerstoere(durch_fistus: bool) -> void:
 	if kaputt:
 		return
-	_kippe(false)
+	_kippe()
 	Ton.spiele(klang, global_position, "einrichtung")
 	Ereignisse.zerstoert.emit(kennung, global_position)
 	if durch_fistus:
@@ -96,15 +109,15 @@ func pinkel_an(delta: float) -> void:
 		zerstoere(true)
 
 
-func _kippe(sofort: bool) -> void:
+func _kippe() -> void:
 	kaputt = true
 	collision_layer = 0
 	if vorrat:
 		vorrat.zerstoere()
-	if _modell == null:
+	if _modell == null or _lag_schon:
 		return
 	var weg := Vector3.BACK
-	if Spiel.fistus and not sofort:
+	if Spiel.fistus:
 		weg = global_position - Spiel.fistus.global_position
 		weg.y = 0
 		weg = (global_basis.inverse() * weg).normalized()
@@ -112,7 +125,10 @@ func _kippe(sofort: bool) -> void:
 	if achse.length() < 0.5:
 		achse = Vector3.RIGHT
 	var ziel := Quaternion(achse, deg_to_rad(kippt))
-	if sofort:
-		_modell.quaternion = ziel
-	else:
-		create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT).tween_property(_modell, "quaternion", ziel, 0.5)
+	create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT).tween_property(_modell, "quaternion", ziel, 0.5)
+
+
+## Ohne Bewegung in die Endlage
+func _lege_um() -> void:
+	if _modell:
+		_modell.quaternion = Quaternion(Vector3.RIGHT, deg_to_rad(kippt))

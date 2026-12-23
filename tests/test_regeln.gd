@@ -152,6 +152,12 @@ func _fertig_geladen() -> void:
 ## Echter Ablauf mit Ladebildschirm: betreten, verlieren, neu starten (L-ZONE-06, L-ZONE-11)
 func test_niederlage() -> void:
 	Spiel.schreibt = true
+	var tafeln := []
+	var saetze := []
+	var lies := func(t: String) -> void: tafeln.append(t)
+	var hoere := func(t: String, _d: float) -> void: saetze.append(t)
+	Ereignisse.tafel.connect(lies)
+	Ereignisse.krawatte.connect(hoere)
 	for nummer in range(1, 5):
 		Spiel.setze_uebungsstand(nummer)
 		var s := Spiel.stand
@@ -181,11 +187,17 @@ func test_niederlage() -> void:
 		lauf.pruefe(Spiel.zone.nummer == nummer and Spiel.fistus.global_position.distance_to(start) < 0.7, "Zone %d: am Anfang der Zone" % nummer)
 		lauf.pruefe(k.leben == 100.0 and absf(k.pegel - 25.0) < 1.0, "Leben %.0f, Pegel %.1f" % [k.leben, k.pegel])
 		lauf.pruefe(Spiel.stand.punkte == 500, "Punkte wie gespeichert")
+		if nummer == 1:
+			# L-START-03: keine Tafeln, kein Bier, kein „Hallo“ der Krawatte ein zweites Mal
+			await Arena.warte(lauf, 4.0)
+			lauf.pruefe(tafeln.is_empty() and Spiel.zone.tor == null and not Texte.text("krawatte.hallo") in saetze, "Keine zweite Einführung: %s %s" % [tafeln, saetze])
 		lauf.pruefe(Spiel.stand.dauerhaft.wahnsinn >= wahnsinn and Spiel.stand.dauerhaft.messer, "Dauerhaftes bleibt")
 		if nummer == 2:
 			lauf.pruefe(Spiel.stand.merker.pruegelei_gewonnen and Spiel.stand.dauerhaft.niederlagen.get("broesel", 0) == 1, "Die große Prügelei bleibt gewonnen")
 		if nummer >= 3:
 			lauf.pruefe(_bier_am_start(Spiel.zone) == 4, "Zone %d: vier Bier auch nach der Niederlage" % nummer)
+	Ereignisse.tafel.disconnect(lies)
+	Ereignisse.krawatte.disconnect(hoere)
 	await Zonenlauf.szene_vorbei(lauf)
 	# „Zone neu starten" im Pausenmenü
 	Spiel.stand.punkte = 777

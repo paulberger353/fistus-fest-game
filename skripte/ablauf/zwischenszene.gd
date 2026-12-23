@@ -31,6 +31,7 @@ func starte(eltern: Node) -> void:
 	Spiel.szene_beginnt(self)
 	if Spiel.fistus and Spiel.fistus.raserei_zeit > 0.0:
 		Spiel.fistus.raserei_zeit = 0.0
+		Spiel.koerper.wut = 0.0
 		Spiel.fistus.figur.halte_oben("faeuste_hoch")
 	_baue_flaeche()
 	_spiele()

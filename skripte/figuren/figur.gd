@@ -263,6 +263,14 @@ static func _griffhoehe(netz: Node3D, griff: float, kopfueber: bool) -> float:
 	return minf(maxf(griff, tief + 0.17), hoch + 0.04) if kopfueber else maxf(minf(griff, hoch - 0.17), tief - 0.04)
 
 
+## Netz der Sache in dieser Hand, sonst null
+func sache_in_hand(seite: String) -> Node3D:
+	for k: Node in _griff[seite].get_children() if _griff.has(seite) else []:
+		if not k.is_queued_for_deletion():
+			return k
+	return null
+
+
 func handort(seite := "Left") -> Vector3:
 	return (skelett.global_transform * skelett.get_bone_global_pose(skelett.find_bone(seite + "Hand"))).origin
 

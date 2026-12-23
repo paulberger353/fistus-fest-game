@@ -9,6 +9,10 @@ var wort := ""
 var aktiv := true
 ## Höhe des Punkts, auf den man schauen muss
 var hoehe := 0.0
+## Was man hier zu sich nimmt, Name aus substanzen.cfg. Leer heißt: nichts.
+var konsum := ""
+## Netz, das im Entzug leuchtet, wenn es nicht darunter hängt
+var netz: Node3D
 
 
 static func neu(wort_: String, ort: Vector3, tut: Callable = Callable()) -> Benutzbar:

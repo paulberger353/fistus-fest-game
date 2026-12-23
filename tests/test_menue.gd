@@ -130,6 +130,91 @@ func test_einstellungen() -> void:
 	Einstellungen.speichere()
 
 
+## L-MENU-05: Maus, Rennen und Grafikstufe ändern wirklich etwas im Spiel
+func test_einstellungen_wirken() -> void:
+	var a := await Arena.neu(lauf)
+	Spiel.koerper.steht_still = true
+	var f := Spiel.fistus
+	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
+	var weite := []
+	for m: float in [1.0, 2.0]:
+		Einstellungen.setze("maus", m)
+		var vorher := f.rotation.y
+		var e := InputEventMouseMotion.new()
+		e.screen_relative = Vector2(100, 0)
+		f._unhandled_input(e)
+		weite.append(absf(angle_difference(vorher, f.rotation.y)))
+	lauf.pruefe(weite[0] > 0.0 and is_equal_approx(weite[1], weite[0] * 2.0), "Doppelte Maus dreht doppelt so weit: %s" % [weite])
+	for umschalten: bool in [false, true]:
+		Einstellungen.setze("rennen_umschalten", umschalten)
+		Input.action_press("vor")
+		await Arena.warte(lauf, 0.2)
+		await Arena.tippe(lauf, "rennen")
+		await Arena.warte(lauf, 0.3)
+		lauf.pruefe(f._rennt == umschalten, "Nach kurzem Tippen rennt er %s" % ("weiter" if umschalten else "nicht"))
+		Input.action_release("vor")
+		await Arena.warte(lauf, 0.2)
+	await Arena.weg(a, lauf)
+	var z := await Zonenlauf.neu(lauf, 2)
+	var bild := z.get_viewport()
+	for stufe: String in ["niedrig", "mittel", "hoch"]:
+		Einstellungen.setze("grafikstufe", stufe)
+		var w: Dictionary = Grafikstufe.WERTE[stufe]
+		lauf.pruefe(z.umwelt.volumetric_fog_enabled == w.nebel and z.umwelt.ssao_enabled == w.ssao and bild.msaa_3d == w.msaa and is_equal_approx(bild.scaling_3d_scale, w.aufloesung * Einstellungen.bildfaktor()), "Stufe %s wirkt sofort" % stufe)
+	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
+	Einstellungen.wende_an()
+	bild.scaling_3d_scale = 1.0
+	await Zonenlauf.weg(z, lauf)
+
+
+## L-MENU-05: Fenster und Vollbild. Das Umschalten braucht einen Bildschirm, siehe docs/ENTWICKLUNG.md.
+func test_fenster() -> void:
+	lauf.pruefe(Einstellungen.lies_aufloesung("1280x720") == Vector2i(1280, 720), "Auflösung wird gelesen")
+	if DisplayServer.get_name() == "headless":
+		return
+	var fenster := lauf.root
+	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
+	Einstellungen.werte.vollbild = false
+	for a: String in ["1280x720", "1600x900"]:
+		Einstellungen.werte.aufloesung = a
+		Einstellungen._wende_bild_an()
+		await Arena.warte(lauf, 0.3)
+		lauf.pruefe(fenster.mode == Window.MODE_WINDOWED and fenster.size == Einstellungen.lies_aufloesung(a), "Fenster %s: %s" % [a, fenster.size])
+	Einstellungen.werte.vollbild = true
+	Einstellungen._wende_bild_an()
+	await Arena.warte(lauf, 0.3)
+	lauf.pruefe(fenster.mode == Window.MODE_FULLSCREEN and is_equal_approx(Einstellungen.bildfaktor(), 900.0 / Einstellungen.monitor().y), "Vollbild, das 3D-Bild wird kleiner gerechnet")
+	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
+
+
+## L-MENU-07: Fünfmal Umschalt in 4 s bringt einmal den Hinweis zur Einrastfunktion
+func test_einrastfunktion() -> void:
+	var saetze := []
+	var hoere := func(t: String, _d: float) -> void: saetze.append(t)
+	Ereignisse.krawatte.connect(hoere)
+	for andere_taste: bool in [false, true]:
+		var a := await Arena.neu(lauf)
+		Spiel.koerper.steht_still = true
+		Einstellungen.standard_tasten()
+		if andere_taste:
+			Einstellungen.setze_taste("rennen", KEY_B)
+		saetze.clear()
+		for i in 4:
+			await Arena.tippe(lauf, "rennen")
+			await Arena.warte(lauf, 0.1)
+		await Arena.warte(lauf, 0.5)
+		var zahl := func() -> int: return saetze.count(Texte.text("hinweis.einrastfunktion"))
+		lauf.pruefe(zahl.call() == 0, "Viermal ist noch still")
+		for i in 12:
+			await Arena.tippe(lauf, "rennen")
+			await Arena.warte(lauf, 0.1)
+		await Arena.warte(lauf, 6.0)
+		lauf.pruefe(zahl.call() == (0 if andere_taste else 1), "Andere Taste %s: %d Hinweise" % [andere_taste, zahl.call()])
+		await Arena.weg(a, lauf)
+	Einstellungen.standard_tasten()
+	Ereignisse.krawatte.disconnect(hoere)
+
+
 ## L-MENU-07: tauschen, ablehnen, abbrechen, zurücksetzen über die Seite
 func test_tasten() -> void:
 	Einstellungen.standard_tasten()

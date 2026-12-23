@@ -167,7 +167,8 @@ func nimm_treffer(t: Treffer) -> bool:
 	Ton.stimme(self, "schmerz")
 	if t.wirft_um:
 		stuerze()
-	koerper.nimm_schaden(schaden)
+	# Der Regler für die Schwierigkeit gilt nur für Figuren, Umgeworfenes und Feuer zählen voll
+	koerper.nimm_schaden(schaden, t.taeter is Kaempfer)
 	return true
 
 
@@ -407,6 +408,7 @@ func _rase(delta: float) -> void:
 		angriffe.wirble()
 	if raserei_zeit <= 0.0:
 		raserei_zeit = 0.0
+		koerper.wut = 0.0
 		wehrlos_zeit = Werte.zahl("kampf", "rasen.wehrlos")
 		figur.halte_oben("faeuste_hoch")
 		Ton.stimme(self, "schnaufen")

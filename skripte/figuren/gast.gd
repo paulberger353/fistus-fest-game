@@ -292,8 +292,7 @@ func _bei_fall(t: Treffer) -> void:
 
 ## Nach einem K. o. torkelt er nach Hause.
 func _aufgestanden() -> void:
-	collision_layer = EBENE_FIGUREN
-	leben = leben_max * 0.3
+	super()
 	wuetend = false
 	tut = Tut.GEHT
 
@@ -301,18 +300,14 @@ func _aufgestanden() -> void:
 # --- Benutzen -------------------------------------------------------------
 
 func hinweis(_f: Node3D) -> String:
-	if fliegt or gepackt:
-		return ""
 	if liegt:
-		return "" if durchsucht else Texte.text("wort.durchsuchen")
-	if sache:
-		return Texte.text("wort.reissen")
-	return ""
+		return super(_f)
+	return Texte.text("wort.reissen") if sache and not (fliegt or gepackt) else ""
 
 
 func benutze(f: Node3D) -> void:
 	if liegt:
-		f.haende.greife(Werte.zahl("welt", "klauen.durchsuchen"), _durchsuche.bind(f), "aufheben_boden", 0.0)
+		super(f)
 	elif sache:
 		f.haende.greife(Werte.zahl("welt", "klauen.reissen"), func() -> void:
 			if sache == null or liegt:
@@ -323,30 +318,3 @@ func benutze(f: Node3D) -> void:
 			Ereignisse.schandtat.emit("reissen", global_position, self)
 			f.sagt(Texte.zufall("fistus.klauen"))
 			beklaut(s.art))
-
-
-func _durchsuche(f: Node3D) -> void:
-	if durchsucht:
-		return
-	durchsucht = true
-	var fund := _fund()
-	f.haende.melde_diebstahl(global_position)
-	if fund == null:
-		f.sagt(Texte.text("fistus.nichts"))
-	else:
-		f.haende.nimm(fund)
-
-
-func _fund() -> Sache:
-	if sache:
-		return sache
-	var w := Spiel.zufall.randf() * 100.0
-	var bier := Werte.zahl("welt", "beute.bier")
-	var leer := bier + Werte.zahl("welt", "beute.leer")
-	if w < bier:
-		return Sache.neu("flasche_gruen")
-	if w < leer:
-		return Sache.neu("flasche_braun", false)
-	if w < leer + Werte.zahl("welt", "beute.droge"):
-		return Sache.neu("joint" if Spiel.stand.zone == 1 else ["joint", "tuetchen", "pille", "pilz"][Spiel.zufall.randi() % 4])
-	return null

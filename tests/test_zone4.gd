@@ -133,6 +133,7 @@ func test_turm() -> void:
 	i.global_position = Vector3(-4, 1, -15)
 	lauf.pruefe(await _bis(func() -> bool: return i.leben < 2000.0, 2.0), "Unter 4 m kippt er auf ihn")
 	lauf.pruefe(is_equal_approx(2000.0 - i.leben, 200.0), "200 Schaden: %.0f" % (2000.0 - i.leben))
+	lauf.pruefe(Spiel.koerper.leben == 100.0, "Fistus stand nicht darunter")
 	var zwei: Turm = z.tuerme[1]
 	i.global_position = Vector3(5, 1, -15)
 	for n in 6:

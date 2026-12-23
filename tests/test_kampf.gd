@@ -251,6 +251,31 @@ func test_wucht_und_dauertaumeln() -> void:
 	await Arena.weg(a, lauf)
 
 
+## L-KAMPF-07: Auch Kopfnüsse im Dauertakt halten niemanden fest
+func test_kein_dauerbetaeuben() -> void:
+	var a := await Arena.neu(lauf)
+	_lerne(["kopfnuss"])
+	Spiel.koerper.steht_still = true
+	var g := a.gegner(Vector3(0, 0, -1.2), 9000.0)
+	await lauf.physics_frame
+	g.werde_wuetend()
+	var laengste := 0.0
+	var seit := 0.0
+	for i in 15 * 60:
+		Spiel.koerper.leben = 100.0
+		if i % 30 == 0:
+			var t := Spiel.fistus.angriffe.baue_treffer("kopfnuss")
+			t.rueckstoss = 0.0
+			g.nimm_treffer(t.ziele(g))
+		await lauf.physics_frame
+		seit += 1.0 / 60.0
+		if not g.angriff.is_empty():
+			laengste = maxf(laengste, seit)
+			seit = 0.0
+	lauf.pruefe(maxf(laengste, seit) <= 4.0, "Längste Zeit ohne Angriff: %.1f s" % maxf(laengste, seit))
+	await Arena.weg(a, lauf)
+
+
 ## L-GEGN-04: höchstens fünf greifen an, höchstens zwei holen aus, 1,2 s zwischen zwei Ansagen
 func test_zehn_gegner() -> void:
 	var a := await Arena.neu(lauf)
@@ -394,6 +419,7 @@ func test_raserei() -> void:
 			break
 		await lauf.physics_frame
 	lauf.pruefe(f.raserei_zeit <= 0.0 and f.wehrlos_zeit > 1.0 and not f.ist_frei(), "Danach wehrlos")
+	lauf.pruefe(Spiel.koerper.wut == 0.0, "Die Wut steht danach auf 0: %.0f" % Spiel.koerper.wut)
 	await Arena.warte(lauf, 2.1)
 	lauf.pruefe(f.ist_frei(), "Nach 2 s ist er wieder frei")
 	await Arena.weg(a, lauf)
@@ -426,3 +452,32 @@ func test_neuer_angriff() -> void:
 	lauf.pruefe(absf(900.0 - k.leben - soll) < 0.1, "Doppelter Schaden: %.1f statt %.1f" % [900.0 - k.leben, soll])
 	lauf.pruefe(-k.global_position.z > 4.5, "Er fliegt weit: %.1f m" % (-k.global_position.z - 1.2))
 	await Arena.weg(a, lauf)
+
+
+## L-KAMPF-12: Auch die übrigen Angriffe halten das Spiel an, ihr erster Treffer zählt doppelt, der zweite nicht
+func test_neue_angriffe_alle() -> void:
+	var zonen := {"kopfnuss": 2, "packen": 3, "raserei": 4}
+	for name_: String in zonen:
+		var a := await Arena.neu(lauf, zonen[name_])
+		Spiel.koerper.steht_still = true
+		Spiel._gesehen.clear()
+		_lerne(Freischaltung.REIHE.slice(0, Freischaltung.REIHE.find(name_)))
+		Spiel.koerper.erhoehe_wahnsinn(90.0)
+		for i in 3:
+			await lauf.process_frame
+		lauf.pruefe(Spiel.szene is Idee and Spiel.szene.angriff == name_ and lauf.paused, "%s: Die Zeit steht" % name_)
+		var texte: Array = Spiel.szene.flaeche.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text) if Spiel.szene else []
+		lauf.pruefe(Texte.text("angriff." + name_) in texte and Einstellungen.taste_text(Freischaltung.TASTE[name_]) in texte, "%s: Name und Taste: %s" % [name_, texte])
+		await Zonenlauf.szene_vorbei(lauf)
+		lauf.pruefe(Spiel.kann(name_) and Spiel.frisch.has(name_), "%s: gelernt" % name_)
+		var schaden := []
+		for i in 2:
+			var k := a.puppe(Vector3(0, 0, -1.3), 9000.0)
+			await lauf.physics_frame
+			var angriffe := Spiel.fistus.angriffe
+			angriffe.treffe_mit(k, angriffe.baue_treffer({"packen": "schwingen"}.get(name_, name_)).ziele(k))
+			schaden.append(9000.0 - k.leben)
+			k.queue_free()
+			await lauf.physics_frame
+		lauf.pruefe(schaden[1] > 0.0 and is_equal_approx(schaden[0], schaden[1] * 2.0), "%s: erst doppelt, dann normal: %s" % [name_, schaden])
+		await Arena.weg(a, lauf)

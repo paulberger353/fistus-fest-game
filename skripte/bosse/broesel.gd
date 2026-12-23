@@ -49,12 +49,15 @@ func _hoehe() -> float:
 	return 2.1
 
 
-func hinweis(_f: Node3D) -> String:
-	return Texte.text("wort.ansprechen") if not kampf_laeuft and not liegt else ""
+func hinweis(f: Node3D) -> String:
+	return Texte.text("wort.ansprechen") if not kampf_laeuft and not liegt else super(f)
 
 
-func benutze(_f: Node3D) -> void:
-	angesprochen.emit()
+func benutze(f: Node3D) -> void:
+	if liegt:
+		super(f)
+	else:
+		angesprochen.emit()
 
 
 func beleidigt() -> void:
@@ -257,13 +260,18 @@ func klaps(ziel: Vector3) -> void:
 	var weg := ziel - f.global_position
 	weg.y = 0
 	f.brich_ab()
-	f.stosse(weg.normalized() * 34.0)
+	# Der Stoß klingt mit dem Faktor 5 je Sekunde ab, also fliegt er ein Fünftel davon in Metern
+	f.stosse(weg.normalized() * Werte.zahl("zonen", "zone2.wurf") * 5.0)
 	f.stuerze(0.8)
 
 
 func _bei_fall(t: Treffer) -> void:
 	super(t)
 	sagt(Texte.text("broesel.boden"))
+
+
+func ist_im_schweren_angriff() -> bool:
+	return _wild > 0.0 or _haelt > 0.0 or super()
 
 
 func soll_ausweichen() -> bool:
