@@ -473,11 +473,11 @@ func naechstes_ziel() -> Dictionary:
 		return _ziel_pruegelei()
 	if broesel.kampf_laeuft:
 		return {"name": "Brösel Phase %d, %d" % [broesel.phase, int(broesel.leben / 100.0)], "tat": "schlagen", "ziel": broesel, "boss": true}
-	if Spiel.stand.merker.pruegelei_gewonnen:
-		return {"name": "Brösel ansprechen", "tat": "benutzen", "ziel": broesel}
 	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
 		if k is Gegner and k.wuetend and not k.liegt and k.abstand(Spiel.fistus) < 6.0:
 			return {"name": "Sich wehren %d" % Spiel.stand.statistik.get("ko", 0), "tat": "schlagen", "ziel": k}
+	if Spiel.stand.merker.pruegelei_gewonnen:
+		return {"name": "Brösel ansprechen", "tat": "benutzen", "ziel": broesel}
 	if _pruegelei_faellig():
 		return {"name": "Auf die Tanzfläche", "tat": "gehen", "ort": TANZMITTE}
 	return _ziel_schandtat()

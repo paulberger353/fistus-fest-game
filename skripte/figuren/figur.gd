@@ -19,6 +19,7 @@ var grundhaltung := "stehen"
 ## Gangart statt gehen, laufen und rennen, etwa „stolzieren"
 var gangart := ""
 var schild: Label3D
+var ich_sicht := false
 
 var _halte := ""
 var _halte_rest := 0.0
@@ -223,7 +224,8 @@ func stehe_auf() -> void:
 
 
 ## Legt ein Netz aus den Requisiten in eine Hand. Leerer Name räumt sie leer.
-func in_hand(netz: Node3D, seite := "Left") -> void:
+## griff: Höhe am Gegenstand, an der die Faust zupackt. kopfueber dreht ihn um, etwa Flaschen ohne Boden.
+func in_hand(netz: Node3D, seite := "Left", griff := 0.10, kopfueber := false) -> void:
 	if not _griff.has(seite):
 		var b := BoneAttachment3D.new()
 		b.bone_name = seite + "Hand"
@@ -233,9 +235,32 @@ func in_hand(netz: Node3D, seite := "Left") -> void:
 		k.queue_free()
 	if netz:
 		_griff[seite].add_child(netz)
-		netz.position = Vector3(0.0, 0.13, 0.03)
-		netz.rotation_degrees = Vector3(90, 0, 0)
-		netz.translate_object_local(Vector3(0, -0.10, 0))
+		# Aufrecht in der Faust: oben ist die Daumenseite, in der Ruhehaltung also vorn (+z am Skelett)
+		var ruhe := skelett.get_bone_global_rest(skelett.find_bone(seite + "Hand")).basis.orthonormalized().inverse()
+		var vorn := (ruhe * Vector3.BACK).normalized()
+		var hoch := (vorn + Vector3.UP * 0.55).normalized()
+		var weg := (Vector3.UP - vorn * 0.55).normalized()
+		netz.transform = Transform3D(Basis(hoch.cross(weg), hoch, weg), Vector3(0.0, 0.085, 0.0))
+		if seite == "Left" and ich_sicht:
+			griff = _griffhoehe(netz, griff, kopfueber)
+		if kopfueber:
+			netz.rotate_object_local(Vector3.RIGHT, PI)
+		netz.translate_object_local(Vector3(0, -griff, 0))
+
+
+## In der Ich-Sicht soll von jeder Sache genug aus der Faust ragen, auch von kleinen wie Becher oder Joint.
+static func _griffhoehe(netz: Node3D, griff: float, kopfueber: bool) -> float:
+	var teile := netz.find_children("*", "MeshInstance3D", true, false)
+	if netz is MeshInstance3D:
+		teile.append(netz)
+	var tief := INF
+	var hoch := -INF
+	for m: MeshInstance3D in teile:
+		tief = minf(tief, m.get_aabb().position.y)
+		hoch = maxf(hoch, m.get_aabb().end.y)
+	if teile.is_empty():
+		return griff
+	return minf(maxf(griff, tief + 0.17), hoch + 0.04) if kopfueber else maxf(minf(griff, hoch - 0.17), tief - 0.04)
 
 
 func handort(seite := "Left") -> Vector3:
@@ -244,5 +269,6 @@ func handort(seite := "Left") -> Vector3:
 
 ## In der Ich-Sicht ist der Kopf unsichtbar
 func ohne_kopf(ja: bool) -> void:
+	ich_sicht = ja
 	for n: String in ["Head", "Neck"]:
 		skelett.set_bone_pose_scale(skelett.find_bone(n), Vector3.ONE * (0.001 if ja else 1.0))

@@ -32,6 +32,37 @@ func test_ausweichen() -> void:
 	await Arena.weg(a, lauf)
 
 
+## Kapitel 7: beide Hände immer im Bild, unten links und rechts, die Sache ragt aus der Faust
+func test_haende_im_bild() -> void:
+	var a := await Arena.neu(lauf)
+	var f := Spiel.fistus
+	for art: String in ["flasche_gruen", "flasche_gruen_ohne_boden", "flasche_gruen_zacken", "becher", "dose"]:
+		Spiel.hand = Sache.aus_netzname(art)
+		for i in 30:
+			await lauf.physics_frame
+		for seite: String in ["Left", "Right"]:
+			# Mitte der Faust, 8 cm vor dem Handgelenk
+			var s := f.figur.skelett
+			var lage := s.global_transform * s.get_bone_global_pose(s.find_bone(seite + "Hand"))
+			var p := _im_bild(f.kamera, lage * Vector3(0, 0.08, 0))
+			lauf.pruefe(p.y > -1.0 and p.y < -0.3 and absf(p.x) > 0.35 and absf(p.x) < 1.0 and (p.x < 0.0) == (seite == "Left"), "%s, %s bei %s" % [art, seite, p])
+		var oben := -INF
+		for m: MeshInstance3D in f.figur.find_child("*BoneAttachment3D*", true, false).find_children("*", "MeshInstance3D", true, false):
+			for i in 8:
+				oben = maxf(oben, _im_bild(f.kamera, m.global_transform * m.get_aabb().get_endpoint(i)).y)
+		lauf.pruefe(oben > -0.45, "%s ragt bis %.2f ins Bild" % [art, oben])
+	await Arena.weg(a, lauf)
+
+
+## Bildort von -1 bis 1, unten links ist (-1, -1)
+func _im_bild(k: Camera3D, ort: Vector3) -> Vector2:
+	var p := k.global_transform.affine_inverse() * ort
+	if p.z > -k.near:
+		return Vector2(9, 9)
+	var h := tan(deg_to_rad(k.fov) / 2.0) * -p.z
+	return Vector2(p.x / (h * 16.0 / 9.0), p.y / h)
+
+
 func test_laufen() -> void:
 	var a := await Arena.neu(lauf)
 	var f := Spiel.fistus

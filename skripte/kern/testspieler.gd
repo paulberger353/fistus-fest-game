@@ -26,6 +26,11 @@ var _niederlagen := 0
 var _zone_nr := 0
 var _fertig := false
 var _ausweich := 0.0
+## Wird er beim Trinken dauernd gestört, kämpft er erst einmal weiter
+var _schlucke := 0
+var _durst_pause := 0.0
+## Wonach er gerade greift, nur für die Meldung beim Hängen
+var _greift: Node3D
 
 
 func _init() -> void:
@@ -100,6 +105,7 @@ func _physics_process(delta: float) -> void:
 		_seit += delta
 	_tipp_pause -= delta
 	_ausweich -= delta
+	_durst_pause -= delta
 	for a: String in _tipp.keys():
 		_tipp[a] -= delta
 		if _tipp[a] <= 0.0:
@@ -109,7 +115,7 @@ func _physics_process(delta: float) -> void:
 		_lasse_los()
 		return
 	if _seit > OHNE_ZIEL:
-		_ende("HÄNGT in Zone %d bei „%s“, Fistus steht bei %s" % [_zone_nr, _name, Spiel.fistus.global_position if Spiel.fistus else Vector3.ZERO], 1)
+		_ende("HÄNGT in Zone %d bei „%s“, Fistus steht bei %s" % [_zone_nr, _name, Spiel.fistus.global_position if Spiel.fistus else Vector3.ZERO] + _lage(), 1)
 		return
 	if _ganz > HOECHSTENS or _niederlagen >= NIEDERLAGEN:
 		_ende("ABGEBROCHEN nach %d s und %d Niederlagen" % [_ganz, _niederlagen], 1)
@@ -130,6 +136,13 @@ func _physics_process(delta: float) -> void:
 	if get_tree().paused:
 		return
 	_spiele(delta)
+
+
+func _lage() -> String:
+	var f := Spiel.fistus
+	if f == null or not is_instance_valid(_greift):
+		return ""
+	return ", greift nach %s bei %s, im Blick %s, Handlung %s, Boden %.1f" % [_greift.sache.art if _greift is Vorrat.Stueck else str(_greift), _greift.global_position, f.haende.ziel, f.handlung.get("name", "-"), f.boden_zeit]
 
 
 func _ende(text: String, code: int) -> void:
@@ -213,11 +226,25 @@ func _trinken(ziel: Dictionary) -> String:
 	var k := Spiel.koerper
 	if f.handlung.get("name", "") == "konsumieren":
 		return "wartet"
+	if _durst_pause > 0.0:
+		return ""
+	if Spiel.hand == null or not Spiel.hand.voll():
+		_schlucke = 0
 	if Spiel.hand and Spiel.hand.voll() and f.ist_frei() and (k.leben < 75.0 or k.pegel < 60.0 or Spiel.hand.pflicht):
 		_lasse_los()
-		_tippe("konsumieren")
+		if _tipp_pause <= 0.0:
+			_schlucke += 1
+			if _schlucke > 3:
+				_schlucke = 0
+				_durst_pause = 5.0
+				return ""
+			_tippe("konsumieren")
 		return "wartet"
-	if Spiel.kampf.angreifer() == 0 and not ziel.get("boss", false) and (k.pegel < 35.0 or k.leben < 45.0) and Spiel.zone.nummer >= 1 and Spiel.stand.dauerhaft.pflichtbier:
+	# Steht der Gegner schon vor ihm, kommt er an kein Getränk vorbei
+	if ziel.tat == "schlagen" and k.leben >= 30.0 and f.global_position.distance_to(ziel.ziel.global_position) < 2.5:
+		return ""
+	var not_ := k.pegel < 20.0 or k.leben < 30.0
+	if (not_ or Spiel.kampf.angreifer() == 0 and not ziel.get("boss", false)) and (k.pegel < 35.0 or k.leben < 45.0) and Spiel.zone.nummer >= 1 and Spiel.stand.dauerhaft.pflichtbier:
 		var v := _naechstes_getraenk()
 		if v:
 			_benutze(v, get_physics_process_delta_time())
@@ -232,6 +259,12 @@ func _naechstes_getraenk() -> Node3D:
 	for n: Node3D in get_tree().get_nodes_in_group("benutzbar"):
 		if n is Vorrat.Stueck and n.sache.ist_getraenk() and n.sache.voll() and Spiel.zone.erreichbar(n):
 			var d := n.global_position.distance_to(f.global_position)
+			if d < weit:
+				weit = d
+				bester = n
+		elif n is Benutzbar and n.aktiv and n.wort == Texte.text("wort.zapfen"):
+			# Der Weg zum Zapfhahn lohnt sich nur, wenn sonst nichts dasteht
+			var d := n.global_position.distance_to(f.global_position) + 6.0
 			if d < weit:
 				weit = d
 				bester = n
@@ -287,6 +320,7 @@ func _gehe(ort: Vector3, nah: float, delta: float) -> bool:
 
 
 func _benutze(n: Node3D, delta: float) -> void:
+	_greift = n
 	var f := Spiel.fistus
 	var punkt := _punkt(n)
 	if not _gehe(Vector3(punkt.x, n.global_position.y, punkt.z), Werte.zahl("welt", "benutzen.reichweite") * 0.8, delta):

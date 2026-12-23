@@ -178,7 +178,7 @@ Alle Angaben lassen sich verbinden, unbekannte Namen beenden das Spiel mit Code 
 
 | Bild | Angaben |
 |---|---|
-| Drei Zustände der Flasche (L-KAMPF-09) | `--szene=zone2 --moment=flasche`, dann dasselbe mit `--hand=flasche_gruen_ohne_boden` und `--hand=flasche_gruen_zacken`, je mit `--zeit=0.3`. Zu sehen sind danach: ohne Boden, Zackenrand, zerfallen |
+| Drei Zustände der Flasche (L-KAMPF-09) | `--szene=zone2 --moment=flasche`, dann dasselbe mit `--hand=flasche_gruen_ohne_boden` und `--hand=flasche_gruen_zacken`, je mit `--zeit=0.6`. Zu sehen sind danach: ohne Boden, Zackenrand, zerfallen |
 | Blut und Zähne (L-KAMPF-10) | `--szene=zone2 --moment=schwer --zeit=0.2`, ebenso mit `messer` |
 | Neuer Angriff mit Glühbirne (L-KAMPF-12) | `--szene=zone1 --moment=idee_flasche`, `--szene=zone2 --moment=idee_kopfnuss`, `--szene=zone3 --moment=idee_packen`, `--szene=zone4 --moment=idee_raserei` |
 | Schlussparty (L-ENDE-01) | `--szene=party --spielstand=tests/stand_ende.json --zeit=20`, dazu `--ort=party_polonaise`, `party_bar`, `party_schaeden` und `party_fistus` |

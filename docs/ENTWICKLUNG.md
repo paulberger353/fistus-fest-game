@@ -35,7 +35,7 @@ Windows-Build prüfen und packen. Modelle neu erzeugen: `~/werkzeug/blender/blen
 inwine() { env -i HOME="$HOME" DISPLAY=:7 WINEDEBUG=-all WINEDLLOVERRIDES='mscoree,mshtml=' PATH=/opt/wine-stable/bin:/usr/bin:/bin "$@"; }
 inwine timeout 180 wine build/FistusFest.exe --windowed --audio-driver Dummy --resolution 640x360 -- --foto="Z:$PWD/build/wine.png" > build/wine.log 2>&1 < /dev/null
 inwine wineserver -k; kill "$(cat build/xvfb.pid)"; ls -l build/wine.png
-godot --headless --path . -s quellen/lizenz.gd -- build/LIZENZEN.txt && zip -9j build/FistusFest.zip build/FistusFest.exe build/LIZENZEN.txt quellen/Start_ohne_Grafikkarte.bat
+godot --headless --path . -s quellen/lizenz.gd -- build/LIZENZEN.txt && zip -9j build/FistusFest.zip build/FistusFest.exe build/LIZENZEN.txt quellen/Start_ohne_Grafikkarte.bat && zip -9 build/FistusFest.zip werte/*.cfg texte/deutsch.txt
 ```
 **Testversion veröffentlichen:** In `project.godot` (`config/version`) und `export_presets.cfg` (`file_version`, `product_version`) dieselbe neue Versionsnummer eintragen, dort mit angehängtem `.0`, und auf `main` pushen. GitHub baut daraus die Windows-Version und legt sie mit Altershinweis als Release ab ([Ablauf](../.github/workflows/testversion.yml), [Begleittext](../.github/testversion.md)). Meilenstein 1 ist Version 0.1.0, Korrekturen dazu 0.1.1, 0.1.2 und so weiter. Tags von Hand zu pushen ist nicht nötig, sie entstehen mit dem Release.
 ```bash

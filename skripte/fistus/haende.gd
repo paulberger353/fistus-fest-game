@@ -206,4 +206,6 @@ func _zeige() -> void:
 	if name_ == _zeigt:
 		return
 	_zeigt = name_
-	fistus.figur.in_hand(Spiel.hand.netz() if Spiel.hand else null, "Left")
+	# Kaputte Flaschen hält er am Hals, der Bruch zeigt nach oben
+	var kaputt := name_.ends_with("ohne_boden") or name_.ends_with("zacken")
+	fistus.figur.in_hand(Spiel.hand.netz() if Spiel.hand else null, "Left", 0.21 if kaputt else 0.05, kaputt)

@@ -72,7 +72,7 @@ jobs:
       - name: Import und Tests
         run: |
           godot --headless --path . --import
-          godot --headless --path . -s tests/start.gd
+          godot --headless --fixed-fps 60 --path . -s tests/start.gd
 
       - name: Windows-Version bauen
         run: |
@@ -81,6 +81,9 @@ jobs:
           test "$(stat -c %s build/FistusFest.exe)" -gt 50000000
           godot --headless --path . -s quellen/lizenz.gd -- build/LIZENZEN.txt
           zip -9j build/FistusFest.zip build/FistusFest.exe build/LIZENZEN.txt quellen/Start_ohne_Grafikkarte.bat
+          # Werte und Texte liegen offen daneben, dort lassen sie sich zum Ausprobieren ändern
+          zip -9 build/FistusFest.zip werte/*.cfg texte/deutsch.txt
+          unzip -l build/FistusFest.zip
 
       - name: Release anlegen
         run: |

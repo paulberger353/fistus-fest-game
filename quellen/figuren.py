@@ -245,13 +245,13 @@ def animationen():
 
 
 # Deckung in der Ich-Sicht: Fäuste vor den Schultern, unten links und rechts im Bild
-FAEUSTE = dict(LeftUpperArm=rot('y', 20, 'z', -16), LeftLowerArm=rot('z', -106, 'y', -8), RightUpperArm=rot('y', -42, 'z', 17), RightLowerArm=rot('z', 107, 'y', -25))
+FAEUSTE = dict(LeftUpperArm=rot('x', -13, 'y', 9, 'z', -56), LeftLowerArm=rot('x', -47, 'y', -50, 'z', -41), RightUpperArm=rot('x', 2, 'y', 18, 'z', 92), RightLowerArm=rot('x', -64, 'y', 10, 'z', 5))
 
 
 def eigene():
     """Selbst gebaute Clips für alle Figuren (Pflichtenheft, Kapitel 23), Name -> (Schleife, Posen)."""
     a = {}
-    wippe = dict(FAEUSTE, LeftUpperArm=rot('y', 22, 'z', -18), RightUpperArm=rot('y', -44, 'z', 19), Chest=rot('x', -2))
+    wippe = dict(FAEUSTE, LeftUpperArm=rot('x', -13, 'y', 11, 'z', -58), RightUpperArm=rot('x', 2, 'y', 16, 'z', 94), Chest=rot('x', -2))
     a['faeuste_hoch'] = (True, [(0, FAEUSTE), (30, wippe), (60, FAEUSTE)])
     mund = dict(FAEUSTE, LeftUpperArm=rot('y', -26, 'z', -29), LeftLowerArm=rot('z', -134, 'y', 49))
     kipp = dict(mund, Head=rot('x', -20), Neck=rot('x', -4), LeftHand=rot('x', -25))

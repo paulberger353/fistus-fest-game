@@ -535,7 +535,10 @@ func naechstes_ziel() -> Dictionary:
 			for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
 				if k is Gast and k.wuetend:
 					return {"name": "Verfolger hauen", "tat": "schlagen", "ziel": k}
-		return {"name": "Anstellen", "tat": "benutzen", "ziel": anstellen}
+		# Unter Bier rülpst er, und jeder Rülpser ist in der Prüfung ein Fehler
+		if Spiel.koerper.hat("bier"):
+			return {"name": "Bier abklingen lassen", "tat": "warten", "eilig": true}
+		return {"name": "Anstellen", "tat": "benutzen", "ziel": anstellen, "eilig": true}
 	if hawaii.liegt:
 		return {"name": "Hemd nehmen", "tat": "benutzen", "ziel": hawaii}
 	return {"name": "Hawaiigast hauen %d" % int(hawaii.leben / 10.0), "tat": "schlagen", "ziel": hawaii}
