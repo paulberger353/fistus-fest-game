@@ -10,6 +10,19 @@ def mischen(a, b, t):
     return '#%02x%02x%02x' % tuple(round(x + (y - x) * t) for x, y in zip(p, q))
 
 
+def ton(c, f):
+    r, g, b, a = farbe(c) if isinstance(c, str) else c
+    return (min(1, r * f), min(1, g * f), min(1, b * f), a)
+
+
+def rot(*teile):
+    """rot('y', 30, 'z', -20): nacheinander um Achsen der Figur drehen (Grad)."""
+    R = Matrix.Identity(3)
+    for a, w in zip(teile[::2], teile[1::2]):
+        R = Matrix.Rotation(math.radians(w), 3, a.upper()) @ R
+    return R
+
+
 def knittern(b, ab, tiefe, takt=26.0, achse=None):
     """Schiebt die Punkte ab ab nach innen und außen, damit Stoff nicht wie ein Rohr aussieht. achse(p) -> Punkt auf der Mitte."""
     for i in range(ab, len(b.v)):
