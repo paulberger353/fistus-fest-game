@@ -14,6 +14,8 @@ var raucht := 0.0
 var besiegt := false
 ## Nach dem K. o. auf dem Heimweg
 var geht := false
+## Kommt erst durch die Tür bis hierher, bevor er angreift. INF heißt: ist schon da
+var tritt_ein := Vector3.INF
 
 var _seit_pause := 0
 static var _nummer := 0
@@ -63,6 +65,10 @@ func _verhalten(delta: float) -> void:
 	if feierabend:
 		stehe()
 		figur.halte("telefon")
+		return
+	if tritt_ein != Vector3.INF:
+		if laufe_zu(tritt_ein, kampftempo()):
+			tritt_ein = Vector3.INF
 		return
 	if wuetend:
 		kaempfe(delta)

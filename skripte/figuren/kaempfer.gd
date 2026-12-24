@@ -16,6 +16,9 @@ const SCHWERKRAFT := 9.8
 
 ## Bis zu welchem Rechenschritt wer stöhnt
 static var _stoehnende: Array = []
+## Wer in diesem Rechenschritt steht, nach Feldern von 1 m, siehe _nachbarn
+static var _felder := {}
+static var _felder_schritt := -1
 
 ## Nur Figuren mit Namen haben eine Kennung, sie steht im Spielstand
 var kennung := ""
@@ -73,6 +76,8 @@ var _lauftempo := 0.0
 var _schub := Vector3.ZERO
 var _wurf: Treffer
 var _wurf_opfer := []
+## So lange kommt er schon nicht an jemandem vorbei
+var _klemmt := 0.0
 
 
 func _init() -> void:
@@ -279,6 +284,8 @@ func _bewege(delta: float) -> void:
 			schaue_zu(global_position + weg, delta)
 	if direkt != Vector3.ZERO:
 		v = direkt
+	else:
+		v = _halte_abstand(v, delta)
 	velocity = Vector3(v.x + _schub.x, velocity.y - SCHWERKRAFT * delta, v.z + _schub.z)
 	_schub = _schub.move_toward(Vector3.ZERO, delta * maxf(_schub.length() * 5.0, 2.0))
 	if is_on_floor() and velocity.y < 0.0:
@@ -286,6 +293,76 @@ func _bewege(delta: float) -> void:
 	move_and_slide()
 	if figur and kann_handeln():
 		figur.laufe(Vector2(v.x, v.z).length())
+
+
+## Steht aufrecht im Raum, andere gehen um ihn herum
+func braucht_platz() -> bool:
+	return collision_layer & EBENE_FIGUREN != 0 and not (liegt or fliegt or gepackt)
+
+
+## Weicht nicht von der Stelle, wenn ihm jemand zu nah kommt
+func bleibt_stehen() -> bool:
+	return ist_boss
+
+
+## Alle, die in den neun Feldern um ihn herum stehen
+func _nachbarn() -> Array:
+	var schritt := Engine.get_physics_frames()
+	if schritt != _felder_schritt:
+		_felder_schritt = schritt
+		_felder.clear()
+		for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+			var feld := Vector2i(floori(k.global_position.x), floori(k.global_position.z))
+			if not _felder.has(feld):
+				_felder[feld] = []
+			_felder[feld].append(k)
+	var alle := []
+	var hier := Vector2i(floori(global_position.x), floori(global_position.z))
+	for x in range(-1, 2):
+		for z in range(-1, 2):
+			alle.append_array(_felder.get(hier + Vector2i(x, z), []))
+	return alle
+
+
+## Figuren stehen nicht ineinander: Wer läuft, geht außen herum, wer zu dicht steht, rückt ab.
+func _halte_abstand(v: Vector3, delta: float) -> Vector3:
+	if not braucht_platz() or bleibt_stehen():
+		return v
+	var weite := Werte.zahl("figuren", "abstand.weite")
+	var eng := Werte.zahl("figuren", "abstand.eng")
+	var druck := Vector3.ZERO
+	var gebremst := false
+	var selbst_da := false
+	for k: Variant in _nachbarn():
+		if not is_instance_valid(k):
+			continue
+		if k == self:
+			selbst_da = true
+			continue
+		var weg: Vector3 = global_position - k.global_position
+		if absf(weg.y) > 1.0 or not k.braucht_platz():
+			continue
+		weg.y = 0
+		var weit := weg.length()
+		if weit >= weite:
+			continue
+		# Genau aufeinander: Wer in der Liste vorn steht, geht zur einen Seite, der andere zur anderen
+		var richtung := weg / weit if weit > 0.01 else (Vector3.RIGHT if selbst_da else Vector3.LEFT)
+		druck += richtung * (weite - weit) / weite
+		var hin := -v.dot(richtung)
+		if hin <= 0.0 or weit > eng or _klemmt > Werte.zahl("figuren", "abstand.geduld"):
+			continue
+		gebremst = true
+		v += richtung * hin
+		# Trifft er ihn mittig, geht er rechts vorbei
+		if v.length() < hin * 0.5:
+			v += richtung.cross(Vector3.UP) * hin * 0.7
+	# Kommt er zu lange nicht vorbei, drängelt er sich kurz durch
+	if _klemmt > Werte.zahl("figuren", "abstand.geduld"):
+		_klemmt = _klemmt + delta if _klemmt < Werte.zahl("figuren", "abstand.geduld") + 0.5 else 0.0
+	else:
+		_klemmt = _klemmt + delta if gebremst else maxf(_klemmt - delta, 0.0)
+	return v + (druck * Werte.zahl("figuren", "abstand.druck")).limit_length(Werte.zahl("figuren", "abstand.tempo"))
 
 
 ## Cannabis bremst alle Gegner

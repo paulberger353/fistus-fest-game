@@ -68,7 +68,7 @@ Export-Vorlage „Windows" in `export_presets.cfg`: `x86_64`, `embed_pck=true` (
 - **Massenschlägerei** (L-CLUB-06): Nur Figuren nahe an Fistus prügeln mit echtem Skelett. Der Rest ist ein MultiMesh, dessen Netz alle 0,15–0,25 s zwischen vier Haltungen wechselt (`MultiMesh.mesh`). Orte und Farben bleiben dabei erhalten (geprüft), die ganze Schlägerei ist noch nicht erprobt.
 - **Spiegel** (L-DARST-01, L-CLUB-11): Godot hat keinen fertigen Spiegel. Eine zweite Kamera rendert den Raum davor in ein `SubViewport`. Sie steht an der Stelle der Ich-Kamera, gespiegelt an der Glasfläche, und schaut senkrecht aus dem Spiegel heraus: `set_frustum(Höhe des Spiegels, Versatz der Spiegelmitte zur Kamera, Abstand zum Glas, 12)`. Sie hat eine eigene Umgebung mit linearem Tonemapping, ohne Glow, Nebel und SSAO, sonst verblassen die Farben. Das Bild liegt unbeleuchtet und waagerecht umgedreht (`uv1_scale.x = -1`) auf einem `QuadMesh`. Geprüft: Farben im Spiegel weichen höchstens 3 von 255 Stufen ab, Schrift erscheint seitenverkehrt, der Kopf ist nur im Spiegel zu sehen.
 - **Fotos** (L-PUNKT-04): `SubViewport` mit `UPDATE_ONCE`, danach `RenderingServer.frame_post_draw` abwarten und mit `save_jpg` speichern. Es bekommt dieselbe Kantenglättung wie das Hauptbild, sonst übersetzt Godot beim ersten Foto alle Shader neu (ohne Grafikkarte gemessen: 2,3 statt 0,4 s).
-- **Laser** sind leuchtende Geometrie, keine Lichter. Bewegte Lichter ziehen im volumetrischen Nebel Schlieren.
+- **Laser** sind leuchtende Geometrie, keine Lichter. Unter 1 m Abstand zur Kamera sind sie unsichtbar, ab 3 m ganz da, sonst füllt ein Strahl vor dem Auge das halbe Bild. Bewegte Lichter ziehen im volumetrischen Nebel Schlieren.
 - **Sichteffekte** zuerst als Bildschirm-Shader, `CompositorEffect` ist noch als experimentell markiert.
 - **Zeitlupe:** `Engine.time_scale` ändert den Ton nicht, dafür `AudioServer.playback_speed_scale` mitführen.
 - **Geräusche** wie Schläge lassen sich mit wenigen Zeilen Python als WAV erzeugen.
@@ -836,6 +836,7 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 | Treffer von Gegnern untereinander | möglich, halber Schaden |
 | Aufgeben | alle außer Bossen und den Gegnern der großen Prügelei lassen ab, wenn Fistus 6 s lang mehr als 15 m weg ist oder einen Filmriss hat, und gehen zurück an ihren Platz |
 
+- **Abstand:** Aufrechte Figuren stehen nicht ineinander. Unter 0,7 m von Mitte zu Mitte rücken sie ab, näher als 0,58 m läuft keiner auf einen anderen zu, er geht seitlich vorbei (`[abstand]` in `werte/figuren.cfg`, `Kaempfer._halte_abstand`). Kommt jemand 2,5 s nicht weiter, drängelt er sich kurz durch, damit niemand hängen bleibt. Ausgenommen ist, wer fliegt, liegt, gepackt ist, trägt oder huckepack sitzt. Bosse und Gäste an ihrem festen Platz weichen selbst nicht, die anderen gehen um sie herum. Geprüft in `tests/test_abstand.gd`.
 - **Offen** heißt: Ein Gegner wehrt sich kurz nicht. Er ist betäubt, ausgerutscht, streitet, posiert, hält einen Vortrag oder macht Raucherpause. Treffer zählen dann ×1,5. Die Pause zwischen zwei Schlägen zählt nicht als offen.
 - **Taumeln** bricht den laufenden Angriff ab. Bosse taumeln nur bei schwerem Schlag, Kopfnuss, Tritt und Flasche, ihre angesagten schweren Angriffe laufen weiter.
 
@@ -1087,7 +1088,7 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 - **Raucherpause:** nach je drei Angriffen 5 s. Der Roadie steckt sich eine an, sagt seinen Satz und ist offen. In der Pause gehen Schnorren (40 % Erfolg, immer eine Zigarette) und die Frage nach dem Lied.
 - Beim ersten Roadie erklärt die Krawatte, dass es ein Bändchen nur mit Prügel gibt.
 - **Holger:** Leben 120, kämpft nie. Zweimal entkommt er, erst im Lager bleibt er (Kapitel 14). Unter 5 m Abstand rennt er mit 4,8 m/s zum am weitesten entfernten Punkt des Lagers, in der Ecke duckt er sich 3 s hinter das Klemmbrett (Schaden ×0,5) und rennt dann weiter. Nach einem schweren Treffer liegt er 1,5 s und ist offen.
-- Im Lager ruft er alle 12 s zwei neue Roadies durch die Hintertür, höchstens fünf sind gleichzeitig da. Ist er K. o., kommen keine mehr, die übrigen geben auf und rauchen.
+- Im Lager ruft er alle 12 s zwei neue Roadies durch die Hintertür, höchstens fünf sind gleichzeitig da. Sie kommen erst ganz herein und greifen dann an, sonst würfen sie aus dem Gang, wohin Fistus nicht kommt. Ist er K. o., kommen keine mehr, die übrigen geben auf und rauchen.
 
 ## 13. Krawatte und Wahnsinn
 
@@ -2461,7 +2462,7 @@ Zeilen 01 bis 12 sind Meckerer, 13 bis 18 Schläger, 19 bis 24 Ängstliche. Das 
 - `bilder/lachen.png`, 256 × 256 Pixel, durchsichtiger Hintergrund, gezeichnet in `quellen/logo.py` wie das Heul-Emoji: ein Achteck #fdce64 mit 18 Pixel dickem Rand #24082e, die Augen zwei zugekniffene Winkel, der Mund weit offen #5c1a24 mit einer Zahnreihe #f2e9e4, links und rechts eine eckige Träne #84defd.
 - Im Spiel ein `Sprite3D`, 25 cm groß (`pixel_size` 0,00098), unbeleuchtet, immer zur Kamera gedreht, von Wänden und Figuren verdeckt. Die Unterkante schwebt 10 cm über Scheitel oder Kopfbedeckung, beim Kopfstand-Gast über den Füßen. Ab 20 m Abstand ist es ausgeblendet.
 - Es springt auf, sobald der Gast loslacht: in 0,2 s von 0 auf 30 cm, in weiteren 0,1 s zurück auf 25 cm. Danach wippt es einmal je Sekunde 2 cm auf und ab. Hat der Gast eine Sprechblase, steht es links daneben.
-- Geht der Gast in die dichte Menge zurück, bleibt es über seinem Platz und gilt beim nächsten Tausch wieder. Beim Umhauen zerspringt es in sechs gelbe Dreiecke.
+- Wer gelacht hat, geht nicht in die dichte Menge zurück, sondern bleibt mit dem Zeichen stehen (Kapitel 12). Beim Umhauen zerspringt es in sechs gelbe Dreiecke.
 
 **Dichte Menge**
 

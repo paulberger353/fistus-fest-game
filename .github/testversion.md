@@ -8,6 +8,8 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
 
+**Neu in 0.2.1:** Figuren stehen nicht mehr ineinander, auch nicht in der Prügelei. Gerufene Roadies kommen durch die Hintertür ins Lager, statt von draußen zu werfen. Laser blenden nicht mehr als breite Balken vor dem Auge. Die Preise an der Bar sind lesbar.
+
 **Neu in 0.2.0:** Die Grafik ist im ganzen Spiel neu ausgearbeitet: Club, Bühne, Backstage und Vorplatz sind voll eingerichtet, dazu neues Licht, Laser, Pfützen und Discokugel. Fistus, Albrecht, Security, Roadies, Gäste und Menge sehen anders aus. Was du ansiehst, leuchtet auf und zeigt die Taste direkt am Ziel, Zeichen weisen den Weg. Neu sind Leber, Porträt und Bierglas, Hauptmenü, Ladebildschirm, Bilder zur Eröffnung und zu Niederlagen und die Endabrechnung als Kassenbon. Bei Maria darfst du jetzt beliebig oft einsteigen, jede Fahrt gibt 10 Pegel.
 
 **Neu in 0.1.7:** Alle Figuren sprechen ihre Sätze jetzt verständlich, jede mit eigener Stimme. Geräusche sind weicher, nichts pfeift mehr schrill. Auf dem Vorplatz wartet Maria in einem weißen Auto, du darfst einsteigen, der Rausch zeigt sich im Bild. Die Messer-Szene ist ein richtiger Film geworden, matt und rustikal. Im Club steht ein neuer Dauerraucher.
@@ -29,7 +31,7 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 1. Läuft das Spiel überall flüssig, auch auf dem Vorplatz und vor der Bühne? Falls nicht: Welche Stelle, welche Grafikstufe, welche Grafikkarte?
 2. Siehst du immer sofort, was du benutzen kannst, welche Taste gilt und wohin du als Nächstes musst? Verdeckt irgendwo eine Anzeige etwas?
 3. Vorplatz, Club, Klos, Raucherhof, Backstage und Bühne: Schwebt oder flackert etwas, bleibst du an neuen Möbeln hängen?
-4. Fistus in vier Verfallsstufen, Albrecht, Security, Gäste und Menge: Gefallen sie, steckt jemand in jemand anderem?
+4. Fistus in vier Verfallsstufen, Albrecht, Security, Gäste und Menge: Gefallen sie? Halten im Kampf alle Abstand, bleibt jemand hängen?
 5. Leber, Porträt und Bierglas: Ist auf einen Blick klar, wie es Fistus geht?
 6. Hauptmenü, Einstellungen, Pausenmenü, Ladebildschirm und Eröffnung: Alles lesbar und bedienbar?
 7. Kommst du auf allen drei Wegen in den Club: Hawaiihemd und Türprüfung, Aufhetzen der Schlange, Kampf?

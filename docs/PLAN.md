@@ -30,7 +30,9 @@
 
 ## Nächster Schritt
 
-Version 0.2.0 überarbeitet die Grafik im ganzen Spiel und die Bedienung. Teile der Meilensteine 6 bis 12 sind damit optisch vorgezogen, ihr Status bleibt offen, bis auch der Inhalt steht. Sie wartet auf das nächste Testspiel. Danach kommt der Rest von Meilenstein 2. Rückmeldungen unter „Offene Punkte" kommen zuerst.
+Version 0.2.0 überarbeitet die Grafik im ganzen Spiel und die Bedienung. Teile der Meilensteine 6 bis 12 sind damit optisch vorgezogen, ihr Status bleibt offen, bis auch der Inhalt steht. Version 0.2.1 behebt die Fehler, die bei der Prüfung von 0.2.0 auffielen, und wartet auf das Testspiel.
+
+Als Nächstes kommt Version 0.2.2: Harry und das Programmsymbol, siehe „Entschieden am 24.12.2026". Rückmeldungen aus dem Testspiel kommen danach.
 
 Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft. Der genaue Umfang steht in Kapitel 25. Fertige Teile bekommen ein Häkchen, der laufende einen Satz zum Rest.
 
@@ -80,7 +82,7 @@ Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.3, gespielt bis in 
 - [x] Stimmen ersetzen durch erzeugte Sprecherstimmen, jede Figur mit eigener: Männer natürlich tief, Spitzer tief, grummelig und rau, Türsteher tief, Frauen höher (0.1.7)
 - [x] Keine schrillen Geräusche mehr (0.1.7)
 - [x] Neue Figur im Club: Dauerraucher mit Strickmütze in Rot, Gold und Grün, feuerrote, geschwollene Augen (0.1.7)
-- [ ] Name für den Dauerraucher festlegen, bis dahin ohne Namensschild
+- [x] Name für den Dauerraucher: Harry, siehe unten
 - [x] Extra auf dem Vorplatz: Maria sitzt in einem weißen Auto. Einsteigen, Schwarzbild, Filmsequenz der Fahrt in Ich- und Außensicht mit Radio, Aufwachen am Container. Einmal je Anlauf, ohne Wirkung auf den Spielstand (0.1.7)
 - [x] Fahrt mit Maria beliebig oft, je Fahrt +10 Pegel (0.2.0)
 - [x] Messer-Szene 2- bis 3-mal so detailreich, ohne Schriftzug und Gesang, nur die Melodie. Das Messer hat Augen und Mund, die sich bewegen (0.1.7)
@@ -88,13 +90,25 @@ Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.3, gespielt bis in 
 - [x] Fahrt mit Maria: mehr Drogen, schäbiger Wagen, jedes Mittel verändert das Bild auf eigene Art (0.1.7)
 - [x] Rote Blase der Krawatte verdeckt die Tasten neben dem Punkt nicht mehr (0.1.7)
 - [ ] Neue Stimmen und Geräusche selbst anhören, jede Figur einmal
-- [ ] Figuren stecken manchmal ineinander. Beim Messen über 40 s je Zone kamen sich in 0.2.0 nur Gäste im Club kurz unter 0,5 m nah, im Kampf und beim Tragen ist es ungeprüft
+- [x] Figuren stecken manchmal ineinander. In 0.2.0 stand im Kampf fast immer ein Paar ineinander, bis zu 58 s lang. Gemessen in 15 Fällen über 40 bis 60 s kommt das in 0.2.1 höchstens 0,3 s vor (0.2.1)
 - [ ] Backstage, Bühne und Endabrechnung noch einmal selbst durchspielen
 
 Offene Entscheidungen und Prüfungen, 23.12.2026:
 
 - [x] Bierbank steht vor dem Imbiss (0.1.4)
 - [ ] Meilenstein 5: Musik und Töne anhören, Refrain mit dem Vorbild vergleichen, Suche bei Musipedia von Hand (Kapitel 20, `quellen/melodien.txt`)
-- [ ] Wer nach dem Lied gelacht hat: Kapitel 12 lässt ihn stehen, Kapitel 21 schickt ihn in die Menge. Gebaut ist Kapitel 12
+- [x] Wer nach dem Lied gelacht hat, bleibt stehen, siehe unten
+
+Entschieden am 24.12.2026:
+
+- [x] Figuren halten auch im Kampf, in der Prügelei und in der Garderobe Abstand (0.2.1)
+- [x] Gerufene Roadies kommen ganz durch die Hintertür herein (0.2.1)
+- [x] Laser blenden dicht vor der Kamera aus (0.2.1)
+- [x] Die Preistafel hängt vorn an der Theke, nichts verdeckt sie (0.2.1)
+- [x] Wer nach dem Lied gelacht hat, bleibt stehen. Kapitel 21 ist angepasst (0.2.1)
+- [ ] Der Dauerraucher heißt Harry, bekommt ein Namensschild, ein neues Aussehen, eigene Sätze, eine neue Stimme und nickt im Stehen ein (0.2.2)
+- [ ] Programmsymbol nach Kapitel 23 (0.2.2)
+- [ ] Die Titelszene nach Bild 1 kommt mit den Steam-Bildern in Meilenstein 14. Der Menüpunkt „Grafikprobe" und die Platzhalterköpfe entfallen. Die Freigabe der Grafik läuft über das Testspiel. Lastenheft, Pflichtenheft und Meilenstein 2 in dieser Datei anpassen (0.2.2)
+- [x] Fahrt mit Maria bleibt wie in 0.2.0, die Räume behalten ihre Größe
 
 Hierher gehören fehlende Entscheidungen zum Spielinhalt und Rückmeldungen aus Testspielen, je eine Zeile mit Datum.

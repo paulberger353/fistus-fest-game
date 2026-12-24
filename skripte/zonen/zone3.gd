@@ -7,6 +7,8 @@ const LAGERWAND := Color("#5e5848")
 const GARDEROBE := Rect2(11, 1.5, 6, 6)
 const LAGER := Rect2(24, -4, 10, 8)
 const HINTERTUER := Vector3(29, 0, -5.4)
+## Bis hierher kommen gerufene Roadies herein, ehe sie angreifen
+const HEREIN := Vector3(29, 0, -2.9)
 
 enum Schritt { ANKUNFT, FLUR, TUER, GARDEROBE, LAGER, TREPPE }
 
@@ -279,7 +281,9 @@ func _kampf_lager(delta: float) -> void:
 		return
 	holger.sagt(Texte.zufall("holger.ruft"))
 	for i in neue:
-		var r := _roadie(HINTERTUER + Vector3(i * 0.9 - 0.45, 0, 0), 180)
+		var daneben := Vector3(i * 0.9 - 0.45, 0, 0)
+		var r := _roadie(HINTERTUER + daneben, 180)
+		r.tritt_ein = HEREIN + daneben * 1.4
 		lager_leute.append(r)
 		r.werde_wuetend()
 

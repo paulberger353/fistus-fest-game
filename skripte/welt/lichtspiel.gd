@@ -6,6 +6,9 @@ extends Node3D
 const KUGEL := Vector3(0, 5.4, -3)
 const PUNKTE := 150
 const LASER := 8
+## Näher als so viele Meter an der Kamera ist ein Laser unsichtbar, ab LASER_DA ganz da
+const LASER_WEG := 1.0
+const LASER_DA := 3.0
 const SPALTEN := 30
 const ZEILEN := 9
 const PUNKTTAKT := 1.0 / 24.0
@@ -74,7 +77,12 @@ func _ready() -> void:
 		_flecken.set_instance_color(i, TOENE[i % 4].darkened(0.45 + z.randf() * 0.25))
 	var strahl := BoxMesh.new()
 	strahl.size = Vector3(0.014, 0.014, 1.0)
-	_laser = _schwarm(strahl, LASER, _stoff(true))
+	# Dicht vor der Kamera wäre der dünne Strahl ein breiter Balken, dort blendet er aus
+	var laserstoff := _stoff(true)
+	laserstoff.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	laserstoff.distance_fade_min_distance = LASER_WEG
+	laserstoff.distance_fade_max_distance = LASER_DA
+	_laser = _schwarm(strahl, LASER, laserstoff)
 	for i in LASER:
 		_laser.set_instance_color(i, Color("#3fff9a") if i % 2 == 0 else Color("#ff4fb4"))
 	var kachel := BoxMesh.new()

@@ -269,6 +269,11 @@ func _verhalten(delta: float) -> void:
 				_verschwinde()
 
 
+## Wer seinen festen Platz hat, bleibt dort. Die anderen gehen um ihn herum.
+func bleibt_stehen() -> bool:
+	return steht_fest and not gesteuert and not wuetend and tut == Tut.ALLTAG and _lauftempo <= 0.0
+
+
 func abstand_zu(ort: Vector3) -> float:
 	return Vector2(ort.x - global_position.x, ort.z - global_position.z).length()
 

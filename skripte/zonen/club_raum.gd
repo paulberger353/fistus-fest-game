@@ -113,7 +113,12 @@ func _theke() -> void:
 	bau.kasten(Vector3(-11, 0, -3), Vector3(0.7, 1.1, 10), Color("#4a2a20"))
 	bau.kasten(Vector3(-13.3, 0, 2.1), Vector3(3.9, 1.1, 0.3), Color("#4a2a20"))
 	bau.kasten(Vector3(-14.7, 0, -3), Vector3(0.4, 2.4, 9), Color("#2c1a16"))
-	bau.schild(Texte.text("schild.bar"), Vector3(-14.4, 3.1, -3), 90, 0.22, Color("#ffe08a"))
+	# Die Preise hängen vorn an der Gläserstange, dahinter verdecken Lampen und Gläser nichts davon
+	var preise := bau.schild(Texte.text("schild.bar"), Vector3(-10.62, 2.66, 0.5), 90, 0.13, Color("#ffe08a"), true)
+	preise.name = "Preise"
+	preise.outline_size = 0
+	preise.width = 2.7 / preise.pixel_size
+	preise.add_child(Schriftzug.tafel(Bau.textmass(preise), Color("#241a18"), "blech", 7))
 	bau.kasten(Vector3(-13.75, 3.6, -3), Vector3(2.5, 0.2, 14), Color("#2c1c18"))
 
 
