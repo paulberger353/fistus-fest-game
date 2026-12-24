@@ -141,7 +141,7 @@ func _klos() -> void:
 		bau.kasten(Vector3(2.5 + i * 1.8, 0.1, 19.1), Vector3(0.06, 2.0, 1.7), Color("#4a7a80"))
 	bau.kasten(Vector3(8.6, 0.7, 14.5), Vector3(0.5, 0.2, 1.6), Color("#f0f4f4"))
 	zone.add_child(Bau.klotz(Vector3(8.82, 1.2, 14.5), Vector3(0.04, 0.9, 1.6), Color("#c8e0f0"), 0.0, 0.1))
-	bau.schild(Texte.alle("schild.klos")[0], Vector3(8.75, 2.35, 14.5), -90, 0.12)
+	bau.schild(Texte.alle("schild.klos")[0], Vector3(8.72, 2.44, 14.5), -90, 0.12)
 	bau.schild(Texte.alle("schild.klos")[1], Vector3(-0.8, 1.8, 15.3), 90, 0.1)
 	bau.licht(Vector3(4, 2.6, 16), Color("#d8f0ff"), 1.8, 7.0)
 
@@ -154,6 +154,9 @@ func _hof() -> void:
 	bau.sperre(Vector3(22.9, 0, -0.2), Vector3(0.6, 0.9, 0.6))
 	bau.sperre(Vector3(19.8, 0, 0.9), Vector3(0.4, 2.2, 0.4))
 	bau.sperre(Vector3(16.9, 0, 4.4), Vector3(2.4, 0.8, 0.9))
+	bau.sperre(Vector3(19.6, 0, -4.4), Vector3(2.7, 1.0, 0.6))
+	bau.sperre(Vector3(16.8, 0, -4.3), Vector3(1.4, 1.2, 0.8))
+	bau.sperre(Vector3(0.9, 0, 19.35), Vector3(1.6, 0.8, 0.7))
 	bau.sperre(Vector3(21.9, 0, 4.45), Vector3(1.1, 0.9, 0.5))
 	bau.licht(Vector3(17.6, 2.9, -1.5), Color("#ffd9a0"), 2.0, 7.0)
 	bau.licht(Vector3(19.8, 1.9, 0.9), Color("#ff8a3a"), 2.2, 5.0)

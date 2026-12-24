@@ -3,9 +3,10 @@ class_name Einrichtung
 
 
 ## Als Knoten für Zerstoerbar.mit()
-static func hole(name_: String, saat: int, macht: Callable) -> Node3D:
+## weite: ab dieser Entfernung unsichtbar, 0 heißt immer zu sehen
+static func hole(name_: String, saat: int, macht: Callable, schatten := true, weite := 0.0) -> Node3D:
 	var n := Node3D.new()
-	Kulisse.haenge_an(n, Kulisse.hole("moebel_" + name_, saat, macht), true)
+	Kulisse.haenge_an(n, Kulisse.hole("moebel_" + name_, saat, macht), schatten, weite)
 	return n
 
 

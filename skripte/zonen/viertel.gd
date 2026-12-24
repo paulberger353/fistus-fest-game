@@ -106,12 +106,12 @@ func _strasse() -> void:
 		bau.flaeche(Vector2(-45 + i * 4.0, 21.92), Vector2(-43 + i * 4.0, 22.08), STRICH, 0.0, 0.004)
 	for i in 7:
 		bau.flaeche(Vector2(0.4, 18.9 + i * 0.95), Vector2(4.4, 19.4 + i * 0.95), STRICH, 0.0, 0.006)
-	bau.moebel("bus", Vector3(-12.5, 0, 20.1))
-	bau.moebel("auto_taxi", Vector3(8.4, 0, 24.3), 90.0)
-	bau.moebel("auto_flach", Vector3(14.2, 0, 24.3), 90.0)
-	bau.moebel("lieferwagen", Vector3(21.5, 0, 24.2), -90.0)
-	bau.moebel("auto_rot", Vector3(-19.5, 0, 24.3), 90.0)
-	bau.moebel("auto_silber", Vector3(-26.0, 0, 19.8), -90.0)
+	bau.moebel("bus", Vector3(-12.5, 0, 20.1)).add_child(Strassenmoebel.autoteile("bus"))
+	bau.moebel("auto_taxi", Vector3(8.4, 0, 24.3), 90.0).add_child(Strassenmoebel.autoteile("auto_taxi"))
+	bau.moebel("auto_flach", Vector3(14.2, 0, 24.3), 90.0).add_child(Strassenmoebel.autoteile("auto_flach"))
+	bau.moebel("lieferwagen", Vector3(21.5, 0, 24.2), -90.0).add_child(Strassenmoebel.autoteile("lieferwagen"))
+	bau.moebel("auto_rot", Vector3(-19.5, 0, 24.3), 90.0).add_child(Strassenmoebel.autoteile("auto_rot"))
+	bau.moebel("auto_silber", Vector3(-26.0, 0, 19.8), -90.0).add_child(Strassenmoebel.autoteile("auto_silber"))
 	for o: Vector3 in [Vector3(6.2, 0, 17.6), Vector3(-9.2, 0, 26.6)]:
 		bau.moebel("hydrant", o)
 	for o: Vector3 in [Vector3(6.6, 0, 26.1), Vector3(24.6, 0, 26.1), Vector3(-16.4, 0, 26.1)]:
@@ -163,10 +163,10 @@ func _park() -> void:
 
 
 func _lieferhof() -> void:
-	bau.moebel("muellwagen", Vector3(-31.4, 0, 1.2), 0.0)
+	bau.moebel("muellwagen", Vector3(-31.4, 0, 1.2), 0.0).add_child(Strassenmoebel.autoteile("muellwagen"))
 	bau.moebel("container", Vector3(-26.4, 0, -2.9), 0.0, 1.1)
 	bau.moebel("container", Vector3(-23.6, 0, -2.9), 0.0, 1.1)
-	bau.moebel("lieferwagen", Vector3(-22.4, 0, 3.0), 180.0)
+	bau.moebel("lieferwagen", Vector3(-22.4, 0, 3.0), 180.0).add_child(Strassenmoebel.autoteile("lieferwagen"))
 	# Rolltore in der Halle
 	for x: float in [-31.4, -21.6]:
 		for i in 6:

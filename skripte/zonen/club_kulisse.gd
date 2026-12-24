@@ -499,7 +499,9 @@ static func _klos(k: Kulisse) -> void:
 		k.stoff = "hell"
 		k.quader(Vector3(4, 2.86, z), Vector3(1.35, 0.04, 0.09), Color("#e4f6ff"))
 		k.stoff = "matt"
-	k.muell(Rect2(-0.4, 12.6, 8.8, 5.4), 42, 0.012)
+	k.muell(Rect2(-0.4, 12.6, 8.8, 5.4), 90, 0.012)
+	_klodecke(k)
+	_kloecke(k)
 
 
 # --- Raucherhof ---------------------------------------------------------------
@@ -564,6 +566,7 @@ static func _hof(k: Kulisse) -> void:
 		var p := Vector3(k.zufall.randf_range(15.6, 23.6), 0.014, k.zufall.randf_range(-4.5, 4.5))
 		var w := k.zufall.randf() * TAU
 		k.rohr(p, p + Vector3(cos(w), 0, sin(w)) * 0.05, 0.005, Color("#e8dcc8"), 3)
+	_hofecken(k)
 	# Häuser hinter der Mauer
 	for h: Array in [[27.5, -7.0, 5.0, 7.5], [28.5, -1.5, 5.5, 10.0], [27.0, 4.5, 5.0, 6.5], [20.0, -9.0, 7.0, 8.0], [21.0, 9.5, 8.0, 7.0], [26.0, 9.5, 4.0, 9.5]]:
 		_haus(k, Vector3(h[0], 0, h[1]), h[2], h[3])
@@ -575,6 +578,147 @@ static func _hof(k: Kulisse) -> void:
 		k.stelle(Vector3(34 + k.zufall.randf() * 4.0, k.zufall.randf_range(8, 24), k.zufall.randf_range(-22, 22)), -90, 0, 45)
 		k.feld(Vector2.ZERO, Vector2.ONE * k.zufall.randf_range(0.04, 0.12), 0.0, Color("#d8d8ff"))
 	k.stoff = "matt"
+
+
+## Abgehängte Decke mit fehlenden Platten, Rohren und einem Kabel, das herunterhängt
+static func _klodecke(k: Kulisse) -> void:
+	k.stelle(Vector3.ZERO)
+	for i in 13:
+		for j in 10:
+			var a := Vector3(-0.75 + i * 0.75, 2.895, 12.2 + j * 0.78)
+			if (i * 7 + j * 5) % 17 == 0:
+				# Loch: dunkel, dahinter ein Rohr
+				k.viereck(a + Vector3(0, 0, 0.78), a + Vector3(0.75, 0, 0.78), a + Vector3(0.75, 0, 0), a, Color("#15181c"))
+				k.rohr(a + Vector3(0.1, -0.02, 0.4), a + Vector3(0.65, -0.02, 0.4), 0.045, Color("#8a5a3a"), 6)
+				continue
+			var ton := k.schwanke(Color("#8c9aa0"), 0.1)
+			if (i * 3 + j * 11) % 13 == 0:
+				ton = Color("#8a7a58")
+			k.viereck(a + Vector3(0.02, 0, 0.76), a + Vector3(0.73, 0, 0.76), a + Vector3(0.73, 0, 0.02), a + Vector3(0.02, 0, 0.02), ton)
+	# Zwei Platten hängen schief, darunter baumelt ein Kabel
+	for p: Array in [[Vector3(1.9, 2.72, 15.3), 24.0], [Vector3(6.4, 2.75, 16.6), -20.0]]:
+		k.stelle(p[0], 15, 0, p[1])
+		k.quader(Vector3.ZERO, Vector3(0.7, 0.03, 0.72), Color("#97a4a8"))
+	k.stelle(Vector3.ZERO)
+	var vor := Vector3(6.2, 2.9, 16.4)
+	for i in 7:
+		var p := vor + Vector3(sin(i * 1.3) * 0.07, -0.13, cos(i * 1.7) * 0.05)
+		k.rohr(vor, p, 0.014, Color("#1c1c22"), 5)
+		vor = p
+	k.stoff = "hell"
+	k.kugel(vor, 0.022, Color("#ffd060"), 4)
+	k.stoff = "matt"
+
+
+## Alles, was in einem Klo an den Wänden und in den Ecken steht
+static func _kloecke(k: Kulisse) -> void:
+	var weiss := Color("#dfe5e2")
+	# Handtrockner und Tampon-Automat neben der Tür, Kritzeleien und Aufkleber
+	k.stelle(Vector3(8.85, 0, 16), -90)
+	k.quader(Vector3(2.7, 1.2, 0.1), Vector3(0.32, 0.3, 0.2), weiss, 0.04)
+	k.walze(Vector3(2.7, 1.12, 0.14), 0.05, 0.1, STAHL, 7)
+	k.quader(Vector3(3.25, 1.15, 0.09), Vector3(0.42, 0.72, 0.18), Color("#b83a4a"), 0.02)
+	k.feld(Vector2(3.25, 1.68), Vector2(0.3, 0.12), 0.185, Color("#f4e8d0"))
+	for i in 3:
+		k.feld(Vector2(3.12 + i * 0.13, 1.4), Vector2(0.08, 0.2), 0.185, [Color("#f0c040"), Color("#4fb8c8"), Color("#f4e8d0")][i])
+	var toene := [Color("#e05a8a"), Color("#f0b83a"), Color("#2fa8a0"), Color("#6a5ac0"), Color("#d8d0b8"), Color("#e0703a")]
+	for w: Array in [[Vector3(8.85, 0, 16), -90.0, -3.6, 3.5], [Vector3(-0.85, 0, 16), 90.0, -3.4, 3.7], [Vector3(4, 0, 19.85), 180.0, -4.5, 4.5]]:
+		k.stelle(w[0], w[1])
+		for i in 14:
+			var o := Vector2(k.zufall.randf_range(w[2], w[3]), k.zufall.randf_range(0.9, 2.35))
+			if i % 3 == 0:
+				k.klecks(o, Vector2.ONE * k.zufall.randf_range(0.06, 0.1), 0.021, toene[i % 6], 8)
+			else:
+				k.feld(o, Vector2(k.zufall.randf_range(0.1, 0.2), k.zufall.randf_range(0.07, 0.15)), 0.02, toene[i % 6], k.zufall.randf_range(-25, 25))
+				k.feld(o, Vector2(0.06, 0.02), 0.023, Color("#22202a"), k.zufall.randf_range(-25, 25))
+	# Großes Sprühbild über den Pissoirs
+	k.stelle(Vector3(-0.85, 0, 16), 90)
+	for f: Array in [[Vector2(-2.3, 2.1), Color("#e05a8a")], [Vector2(-2.8, 1.95), Color("#4fb8c8")]]:
+		k.klecks(f[0], Vector2(0.46, 0.3), 0.022, Color("#22202a"), 9)
+		k.klecks(f[0], Vector2(0.4, 0.25), 0.026, f[1], 9)
+		k.schliere(f[0] + Vector2(0.1, -0.15), 0.025, 0.5, 0.024, f[1])
+	# Putzeimer mit Wischmopp und Warnaufsteller, Klopapierberg, volle Tonne
+	k.stelle(Vector3(1.4, 0, 19.3))
+	k.drehteil(Vector3.ZERO, [[0.0, 0.15], [0.3, 0.19], [0.3, 0.165], [0.2, 0.15]], Color("#c8a02e"), 10)
+	k.rohr(Vector3(0.05, 0.1, 0.05), Vector3(0.35, 1.5, 0.42), 0.016, Color("#a8804a"), 6)
+	for i in 9:
+		var w := TAU * i / 9.0
+		k.rohr(Vector3(0.05, 0.32, 0.05), Vector3(0.05 + cos(w) * 0.17, 0.18, 0.05 + sin(w) * 0.17), 0.014, Color("#c8c0b0"), 4)
+	k.stelle(Vector3(0.45, 0, 19.35), 20)
+	k.drehteil(Vector3.ZERO, [[0.0, 0.2], [0.62, 0.25], [0.62, 0.22], [0.5, 0.2]], Color("#4a5058"), 9)
+	for i in 16:
+		k.kugel(Vector3(k.zufall.randf_range(-0.16, 0.16), 0.56 + k.zufall.randf() * 0.18, k.zufall.randf_range(-0.16, 0.16)), k.zufall.randf_range(0.05, 0.09), k.schwanke(Color("#dcd8cc"), 0.12), 5)
+	for i in 12:
+		k.kugel(Vector3(k.zufall.randf_range(-0.6, 0.5), 0.04, k.zufall.randf_range(-0.9, -0.2)), k.zufall.randf_range(0.03, 0.06), k.schwanke(Color("#dcd8cc"), 0.12), 5)
+	# Rollen, die sich quer durch den Raum abgewickelt haben
+	k.stelle(Vector3.ZERO)
+	for b: Array in [[Vector3(4.6, 0.014, 17.9), 80.0, 9], [Vector3(6.6, 0.014, 13.2), 160.0, 8]]:
+		var o: Vector3 = b[0]
+		var w: float = deg_to_rad(b[1])
+		for i in b[2]:
+			var q := o + Vector3(cos(w), 0, -sin(w)) * 0.26
+			var r := Vector3(sin(w), 0, cos(w)) * 0.055
+			k.viereck(o - r, o + r, q + r, q - r, k.schwanke(Color("#e6e2d6"), 0.05))
+			o = q
+			w += k.zufall.randf_range(-0.35, 0.35)
+		k.drehteil(o + Vector3(0, 0, 0), [[0.0, 0.055], [0.11, 0.055]], Color("#efece2"), 9)
+	# Flaschen und Becher auf dem Waschtisch
+	k.stelle(Vector3(8.6, 0.902, 14.5), -90)
+	k.flasche(Vector3(-0.72, 0, 0.1), 0.3, 0.04, Color("#3a6a34"), Color("#e0d4b0"), 8)
+	k.flasche(Vector3(0.08, 0, 0.16), 0.28, 0.04, Color("#4a2a16"), Color("#e0d4b0"), 8)
+	k.becher(Vector3(0.7, 0, 0.08))
+	k.becher(Vector3(0.66, 0.035, 0.2), Color("#c4262c"), true, 30)
+
+
+## Raucherhof: Fensterläden, Efeu, Tresen aus Fässern, Aschenbecher, Fahrrad an der Wand
+static func _hofecken(k: Kulisse) -> void:
+	# Efeu wächst über die Mauerkrone
+	for w: Array in [[Vector3(19.5, 0, -4.78), 0.0, [2.2, 3.4, 4.0]], [Vector3(19.5, 0, 4.78), 180.0, [-3.9, -3.2, 1.2]], [Vector3(23.78, 0, 0), -90.0, [-4.4, 4.5, 1.9]]]:
+		k.stelle(w[0], w[1])
+		for x: float in w[2]:
+			for r in 4:
+				var o := Vector2(x + k.zufall.randf_range(-0.3, 0.3), 3.2)
+				for i in 11:
+					var p := o + Vector2(k.zufall.randf_range(-0.12, 0.12), -k.zufall.randf_range(0.1, 0.2))
+					k.feld((o + p) / 2.0, Vector2(o.distance_to(p), 0.014), 0.05, Color("#4a3a24"), rad_to_deg((p - o).angle()))
+					for b in 3:
+						var q := p + Vector2(k.zufall.randf_range(-0.12, 0.12), k.zufall.randf_range(-0.08, 0.08))
+						k.klecks(q, Vector2(0.075, 0.06), 0.055 + b * 0.008, k.schwanke(Color("#4c7038"), 0.3), 5)
+					o = p
+	# Vergittertes Fenster neben der Tür, dahinter Licht
+	k.stelle(Vector3(15.2, 0, 0), 90)
+	for x: float in [-2.9, 2.9]:
+		k.quader(Vector3(x, 1.2, 0.03), Vector3(1.3, 1.25, 0.08), Color("#3a2a26"), 0.02)
+		k.stoff = "hell"
+		k.feld(Vector2(x, 1.83), Vector2(1.1, 1.05), 0.075, Color("#e8a850"))
+		k.stoff = "matt"
+		for i in 5:
+			k.rohr(Vector3(x - 0.44 + i * 0.22, 1.28, 0.12), Vector3(x - 0.44 + i * 0.22, 2.38, 0.12), 0.013, Color("#22202a"), 5)
+		k.quader(Vector3(x, 1.12, 0.1), Vector3(1.45, 0.07, 0.24), Color("#8a7a6a"), 0.015)
+		k.flasche(Vector3(x - 0.4, 1.19, 0.12), 0.27, 0.038, Color("#3a6a34"), Color("#e0d4b0"), 8)
+		k.dose(Vector3(x + 0.3, 1.19, 0.13), Color("#c8a02e"))
+	# Klimagerät mit Rostfahne und Abluftrohr über der Tür
+	k.quader(Vector3(-1.9, 3.3, 0.22), Vector3(0.95, 0.62, 0.42), Color("#a4a8b0"), 0.03)
+	for i in 5:
+		k.feld(Vector2(-2.0, 3.46 + i * 0.075), Vector2(0.55, 0.03), 0.435, Color("#2c2e36"))
+	k.schliere(Vector2(-1.7, 3.28), 0.05, 1.1, 0.045, Color("#7a4a2a"))
+	k.rohr(Vector3(1.8, 2.7, 0.2), Vector3(1.8, 5.3, 0.2), 0.16, STAHL, 9)
+	k.rohr(Vector3(1.8, 2.75, 0.2), Vector3(1.8, 2.6, 0.55), 0.16, STAHL, 9)
+	# Fassreihe mit Brett als Ablage an der Mauer
+	k.stelle(Vector3(19.6, 0, -4.35))
+	for x: float in [-0.95, 0.95]:
+		k.drehteil(Vector3(x, 0, 0), [[0.0, 0.24], [0.08, 0.27], [0.45, 0.31], [0.82, 0.27], [0.9, 0.24]], k.schwanke(Color("#7a5232"), 0.1), 11)
+		for y: float in [0.14, 0.7]:
+			k.drehteil(Vector3(x, y, 0), [[0.0, 0.295], [0.05, 0.3]], Color("#4a4650"), 11)
+	for i in 3:
+		k.quader(Vector3(0, 0.9, -0.19 + i * 0.19), Vector3(2.7, 0.045, 0.17), k.schwanke(Color("#9a6a40"), 0.12), 0.008)
+	k.gelage(Vector3(0, 0.945, 0), Vector2(2.3, 0.4), 12)
+	# Alte Reifen, Besen, Bretter in der Ecke
+	k.stelle(Vector3(16.2, 0, -4.2))
+	for i in 3:
+		k.drehteil(Vector3(0.5 + 0.04 * (i % 2), i * 0.19, 0), [[0.0, 0.22], [0.02, 0.34], [0.16, 0.34], [0.18, 0.22], [0.09, 0.18]], Color("#26242c"), 13)
+	for i in 4:
+		k.rohr(Vector3(1.15 + i * 0.1, 0, 0.1), Vector3(1.25 + i * 0.13, 1.9 - i * 0.2, -0.52), 0.035, k.schwanke(Color("#8a6040"), 0.2), 4)
 
 
 static func _kreis(r: float, n: int) -> PackedVector2Array:

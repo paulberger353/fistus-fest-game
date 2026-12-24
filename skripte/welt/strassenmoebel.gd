@@ -257,3 +257,93 @@ static func baum(art: int) -> Node3D:
 				var f := ton.lightened(k.zufall.randf() * 0.22) if r.y > 0.0 else ton.darkened(k.zufall.randf() * 0.3)
 				k.dreieck(o - q, o + s, o + q, f)
 				k.dreieck(o + q, o + s, o - q, f))
+
+
+## Einzelheiten für die Wagen aus strasse.glb: Türfugen, Griffe, Spiegel, Wischer, Schilder, Rost, Aufkleber.
+## Die Punkte werden auf das Blech geworfen, damit nichts schwebt. Vorn ist +z, beim Bus -x.
+static func autoteile(name_: String) -> Node3D:
+	return Einrichtung.hole("teile_" + name_, name_.length() * 7, func(k: Kulisse) -> void:
+		var netz: Mesh = Sache.hole_netz(name_).mesh
+		var dreiecke := netz.generate_triangle_mesh()
+		var box := netz.get_aabb()
+		var bus := name_ == "bus"
+		# Vom Blech aus gesehen: seite ist die Richtung, aus der man schaut, l läuft längs, y hoch
+		var wurf := func(seite: Vector3, l: float, y: float) -> Dictionary:
+			var quer := Vector3(-seite.z, 0, seite.x)
+			var von := box.get_center() * Vector3(1, 0, 1) + seite * 8.0 + quer * l + Vector3.UP * y
+			return dreiecke.intersect_ray(von, -seite)
+		var linie := func(seite: Vector3, punkte: Array, dick: float, ton: Color) -> void:
+			for i in punkte.size() - 1:
+				var vor := {}
+				for t in 9:
+					var p: Vector2 = punkte[i].lerp(punkte[i + 1], t / 8.0)
+					var h: Dictionary = wurf.call(seite, p.x, p.y)
+					if not h.is_empty() and not vor.is_empty() and h.position.distance_to(vor.position) < 0.35:
+						k.rohr(vor.position, h.position, dick, ton, 4)
+					vor = h
+		var platte := func(seite: Vector3, l: float, y: float, g: Vector2, ton: Color, vor := 0.012) -> void:
+			var h: Dictionary = wurf.call(seite, l, y)
+			if h.is_empty():
+				return
+			var x := Vector3.UP.cross(h.normal).normalized()
+			var hoch: Vector3 = h.normal.cross(x)
+			var o: Vector3 = h.position + h.normal * vor
+			k.viereck(o - x * g.x / 2.0 + hoch * g.y / 2.0, o + x * g.x / 2.0 + hoch * g.y / 2.0, o + x * g.x / 2.0 - hoch * g.y / 2.0, o - x * g.x / 2.0 - hoch * g.y / 2.0, ton)
+		var fuge := Color("#1c1a22")
+		var chrom := Color("#b8bcc8")
+		var vorn := Vector3.LEFT if bus else Vector3.BACK
+		var lang := box.size.x if bus else box.size.z
+		var hoehe := box.size.y
+		for s: float in [-1.0, 1.0]:
+			var seite := vorn.cross(Vector3.UP) * s
+			# Nach vorn ist auf der einen Seite rechts, auf der anderen links
+			var r := signf(Vector3(-seite.z, 0, seite.x).dot(vorn))
+			var tueren: Array = [[0.40, 0.30]] if bus else ([[0.24, -0.02], [-0.02, -0.26]] if name_ != "lieferwagen" and name_ != "muellwagen" else ([[0.30, 0.08]] if name_ == "lieferwagen" else []))
+			for t: Array in tueren:
+				var a: float = t[0] * lang * r
+				var e: float = t[1] * lang * r
+				linie.call(seite, [Vector2(a, hoehe * 0.2), Vector2(a, hoehe * (0.88 if bus else 0.56)), Vector2(e, hoehe * (0.88 if bus else 0.56)), Vector2(e, hoehe * 0.2), Vector2(a, hoehe * 0.2)], 0.009, fuge)
+				var g: Dictionary = wurf.call(seite, lerpf(a, e, 0.82), hoehe * 0.5)
+				if not g.is_empty():
+					k.quader(g.position + g.normal * 0.02 - Vector3.UP * 0.02, Vector3(0.17, 0.035, 0.04) if bus else Vector3(0.04, 0.035, 0.17), chrom, 0.008)
+			# Dreck und Rost am Schweller, eine Beule, Aufkleber
+			for i in (26 if bus else 12):
+				var l := k.zufall.randf_range(-0.45, 0.45) * lang
+				platte.call(seite, l, hoehe * k.zufall.randf_range(0.14, 0.24), Vector2(k.zufall.randf_range(0.08, 0.26), k.zufall.randf_range(0.04, 0.1)), k.schwanke(Color("#5a3a26") if i % 3 else Color("#3a342e"), 0.25), 0.006)
+			platte.call(seite, -0.34 * lang * r, hoehe * 0.42, Vector2(0.2, 0.13), [Color("#f0b83a"), Color("#e05a8a"), Color("#4fb8c8")][name_.length() % 3], 0.008)
+			platte.call(seite, -0.34 * lang * r, hoehe * 0.42, Vector2(0.12, 0.03), fuge, 0.012)
+			# Außenspiegel
+			var m: Dictionary = wurf.call(seite, (0.46 if bus else 0.2) * lang * r, hoehe * (0.68 if bus else 0.6))
+			if not m.is_empty():
+				var o: Vector3 = m.position + m.normal * 0.14
+				k.rohr(m.position, o, 0.018, fuge, 5)
+				k.quader(o - Vector3.UP * 0.07, Vector3(0.1, 0.3, 0.16) if bus else Vector3(0.15, 0.13, 0.08), fuge, 0.02)
+		var breit := box.size.z if bus else box.size.x
+		for richtung: Vector3 in [vorn, -vorn]:
+			# Kennzeichen, Leuchten und Kratzer
+			var y := hoehe * (0.16 if bus else 0.24)
+			platte.call(richtung, 0.0, y, Vector2(0.56, 0.15), fuge, 0.05)
+			platte.call(richtung, 0.0, y, Vector2(0.52, 0.115), Color("#e8e6da"), 0.056)
+			for i in 6:
+				if i != 2:
+					platte.call(richtung, -0.17 + i * 0.075, y, Vector2(0.045, 0.07), fuge, 0.061)
+			k.stoff = "hell"
+			for s: float in [-1.0, 1.0]:
+				if richtung == vorn:
+					platte.call(richtung, s * breit * 0.36, hoehe * (0.27 if bus else 0.37), Vector2(0.17, 0.12), Color("#ffe8b0"), 0.02)
+				else:
+					platte.call(richtung, s * breit * 0.38, hoehe * (0.27 if bus else 0.4), Vector2(0.17, 0.09), Color("#e02a2a"), 0.02)
+			k.stoff = "matt"
+			for i in 5:
+				platte.call(richtung, k.zufall.randf_range(-0.4, 0.4) * breit, hoehe * k.zufall.randf_range(0.2, 0.42), Vector2(k.zufall.randf_range(0.1, 0.3), 0.012), k.schwanke(Color("#6a4a36"), 0.3), 0.006)
+		# Wischer auf der Scheibe
+		for x: float in [-0.22, 0.16]:
+			linie.call(vorn, [Vector2(x * breit, hoehe * (0.5 if bus else 0.62)), Vector2((x + 0.17) * breit, hoehe * (0.66 if bus else 0.8))], 0.012, fuge)
+		if bus:
+			# Zielanzeige über der Scheibe
+			platte.call(vorn, 0.0, hoehe * 0.89, Vector2(1.5, 0.24), fuge, 0.02)
+			k.stoff = "hell"
+			for i in 16:
+				if i % 5 != 4:
+					platte.call(vorn, -0.62 + i * 0.083, hoehe * 0.89, Vector2(0.05, 0.1 + 0.03 * (i % 3)), Color("#ffb03a"), 0.028)
+			k.stoff = "matt", false, 26.0)

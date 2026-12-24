@@ -167,6 +167,7 @@ func _auto(ort: Vector3, modell: String, dreh: float) -> void:
 	var b := bau.sperre(ort, Vector3(2.0, 1.3, 4.1))
 	b.rotation_degrees.y = dreh
 	b.add_child(Sache.hole_netz(modell))
+	b.add_child(Strassenmoebel.autoteile(modell))
 
 
 func _baue_licht() -> void:
