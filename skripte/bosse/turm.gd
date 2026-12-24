@@ -18,9 +18,7 @@ static func neu_turm(kennung_: String) -> Turm:
 	t.groesse = Vector3(1.1, 4.0, 0.9)
 	t.tritte = int(Werte.zahl("welt", "tritte.turm"))
 	t.klang = "turm_kracht"
-	for i in 4:
-		t.mit(Bau.klotz(Vector3(0, i, 0), Vector3(1.1, 0.96, 0.9), Color("#1c1a24")))
-		t.mit(Bau.klotz(Vector3(0, i + 0.18, 0.44), Vector3(0.6, 0.6, 0.06), Color("#3a3648")))
+	t.mit(Einrichtung.boxenturm())
 	return t
 
 

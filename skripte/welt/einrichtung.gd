@@ -190,3 +190,78 @@ static func jackenstaender() -> Node3D:
 			k.stelle(Vector3(cos(w) * 0.2, 0, sin(w) * 0.2), -rad_to_deg(w) + 90)
 			ClubKulisse._jacke(k, Vector3(0, 1.66, 0), [Color("#3a4a6a"), Color("#6a3a4a"), Color("#7a6a3a"), Color("#2c2c34"), Color("#4a6a5a")][i])
 			k.stelle(Vector3.ZERO))
+
+
+## Vier große Boxen übereinander, mit Spanngurten. 1,1 × 4 × 0,9 m, vorn ist +z
+static func boxenturm() -> Node3D:
+	return hole("boxenturm", 3, func(k: Kulisse) -> void:
+		for i in 4:
+			var o := Vector3(k.zufall.randf_range(-0.02, 0.02), i, 0)
+			k.box(o, Vector3(1.1, 0.97, 0.9), Color("#24212c"), [Color("#ff4fb4"), Color("#4fd8ff"), Color("#ffb03a"), Color("#ff4fb4")][i], 1 if i % 2 == 0 else 2)
+			for x: float in [-1.0, 1.0]:
+				for y: float in [0.03, 0.94]:
+					k.quader(o + Vector3(x * 0.52, y - 0.03, 0.42), Vector3(0.1, 0.1, 0.1), Color("#8a90a0"))
+				k.quader(o + Vector3(x * 0.555, 0.42, 0), Vector3(0.02, 0.09, 0.26), Color("#0f0d14"))
+		for x: float in [-0.36, 0.36]:
+			k.quader(Vector3(x, 0, 0.47), Vector3(0.05, 3.97, 0.012), Color("#d8802a"))
+			k.quader(Vector3(x, 3.97, 0), Vector3(0.05, 0.012, 0.95), Color("#d8802a"))
+			k.quader(Vector3(x, 1.4, 0.48), Vector3(0.1, 0.12, 0.04), Color("#8a90a0"))
+		k.quader(Vector3(0, 0.0, 0), Vector3(1.16, 0.05, 0.96), Color("#6a4a2c")))
+
+
+## Bodenbox für die Musiker, schaut schräg nach oben
+static func monitorbox() -> Node3D:
+	return hole("monitorbox", 2, func(k: Kulisse) -> void:
+		var ton := Color("#2c2a36")
+		k.vieleck(PackedVector2Array([Vector2(-0.3, 0.0), Vector2(0.3, 0.0), Vector2(0.3, 0.16), Vector2(-0.3, 0.16)]), 0.2, ton)
+		k.viereck(Vector3(-0.3, 0.16, 0.2), Vector3(-0.3, 0.35, -0.12), Vector3(0.3, 0.35, -0.12), Vector3(0.3, 0.16, 0.2), ton.lightened(0.1))
+		k.quader(Vector3(0, 0, -0.04), Vector3(0.58, 0.34, 0.24), ton)
+		k.lage = Transform3D(Basis(Vector3.RIGHT, atan2(0.32, 0.19) - 0.0), Vector3(0, 0.262, 0.045))
+		k.drehteil(Vector3(-0.08, 0, 0), [[0.0, 0.14], [0.02, 0.13]], ton.darkened(0.5), 12)
+		k.drehteil(Vector3(-0.08, 0.02, 0), [[0.0, 0.05], [0.015, 0.03]], ton.lightened(0.2), 8)
+		k.quader(Vector3(0.17, 0, 0), Vector3(0.16, 0.015, 0.18), ton.darkened(0.5)))
+
+
+## Schlagzeug, vorn ist +z
+static func schlagzeug() -> Node3D:
+	return hole("schlagzeug", 7, func(k: Kulisse) -> void:
+		var rot := Color("#b0413e")
+		var chrom := Color("#a8aeb8")
+		var fell := Color("#e8e0d0")
+		k.matte(Vector3(0, 0.014, 0), Vector2(2.3, 1.9), Color("#4a2a3a"))
+		k.matte(Vector3(0, 0.0155, 0), Vector2(2.1, 1.7), Color("#7a4a3a"))
+		# Liegende Basstrommel
+		k.stelle(Vector3(0, 0.36, 0.15), 0, 90)
+		k.drehteil(Vector3.ZERO, [[0.0, 0.33], [0.42, 0.33]], rot, 14)
+		k.drehteil(Vector3(0, 0.40, 0), [[0.0, 0.35], [0.05, 0.35]], chrom, 14)
+		k.drehteil(Vector3(0, 0.44, 0), [[0.0, 0.32], [0.015, 0.31]], fell, 14)
+		k.stoff = "hell"
+		k.drehteil(Vector3(0, 0.456, 0), [[0.0, 0.17], [0.003, 0.17]], Color("#ff4fb4"), 5)
+		k.stoff = "matt"
+		k.stelle(Vector3.ZERO)
+		# Standtoms, Snare, Hängetoms
+		for t: Array in [[Vector3(-0.62, 0.32, -0.05), 0.2, 0.3], [Vector3(0.64, 0.26, -0.05), 0.24, 0.38], [Vector3(-0.22, 0.74, 0.22), 0.16, 0.2], [Vector3(0.22, 0.74, 0.22), 0.18, 0.22]]:
+			k.stelle(t[0], 0, -10 if t[0].y > 0.6 else 0)
+			k.drehteil(Vector3.ZERO, [[0.0, t[1]], [t[2], t[1]]], rot, 12)
+			for y: float in [0.0, t[2] - 0.03]:
+				k.drehteil(Vector3(0, y, 0), [[0.0, t[1] * 1.06], [0.03, t[1] * 1.06]], chrom, 12)
+			k.drehteil(Vector3(0, t[2], 0), [[0.0, t[1] * 0.97], [0.006, t[1] * 0.96]], fell, 12)
+			for i in 6:
+				var w := TAU * i / 6.0
+				k.rohr(Vector3(cos(w) * t[1] * 1.03, 0.02, sin(w) * t[1] * 1.03), Vector3(cos(w) * t[1] * 1.03, t[2] - 0.02, sin(w) * t[1] * 1.03), 0.009, chrom, 4)
+			k.stelle(Vector3.ZERO)
+		for t: Array in [[-0.62, 0.17], [0.64, 0.2]]:
+			for i in 3:
+				var w := TAU * i / 3.0
+				k.rohr(Vector3(t[0] + cos(w) * t[1], 0.32, -0.05 + sin(w) * t[1]), Vector3(t[0] + cos(w) * t[1] * 1.3, 0.0, -0.05 + sin(w) * t[1] * 1.3), 0.012, chrom, 4)
+		# Becken auf Ständern, eines hat einen Sprung
+		for b: Array in [[Vector3(-0.85, 1.25, 0.25), 0.27, 9.0], [Vector3(0.88, 1.35, 0.2), 0.3, -11.0], [Vector3(-0.98, 0.95, -0.3), 0.2, 0.0]]:
+			var o: Vector3 = b[0]
+			k.rohr(Vector3(o.x, 0.25, o.z), o, 0.013, chrom, 5)
+			for i in 3:
+				var w := TAU * i / 3.0
+				k.rohr(Vector3(o.x, 0.3, o.z), Vector3(o.x + cos(w) * 0.24, 0.0, o.z + sin(w) * 0.24), 0.011, chrom, 4)
+			k.stelle(o, 0, 0, b[2])
+			k.drehteil(Vector3.ZERO, [[0.0, b[1]], [0.01, b[1] * 0.96], [0.03, b[1] * 0.3], [0.055, b[1] * 0.12]], Color("#d0a040"), 14)
+			k.stelle(Vector3.ZERO)
+		k.dreieck(Vector3(-1.12, 1.24, 0.3), Vector3(-0.95, 1.27, 0.27), Vector3(-1.08, 1.25, 0.42), Color("#2a1a1a")))

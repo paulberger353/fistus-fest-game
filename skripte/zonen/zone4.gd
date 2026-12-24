@@ -43,7 +43,11 @@ func _baue() -> void:
 		bau.schild(Texte.alle("schild.zone4")[2], Vector3(x, BODEN + 2.4, -13.5), 0, 0.12, Color("#ffe08a"))
 	_schlagzeug()
 	for x: float in [3, -3]:
-		bau.kasten(Vector3(x, BODEN, -14.5), Vector3(0.6, 0.35, 0.4), Color("#3a3a44"))
+		bau.sperre(Vector3(x, BODEN, -14.5), Vector3(0.6, 0.35, 0.4))
+		var m := Einrichtung.monitorbox()
+		m.position = Vector3(x, BODEN, -14.5)
+		m.rotation.y = PI
+		add_child(m)
 	bau.schild(Texte.alle("schild.zone4")[1], Vector3(3, BODEN + 0.55, -14.5), 180, 0.06)
 	bau.schild(Texte.alle("schild.zone4")[0], Vector3(0, BODEN + 0.9, -16.45), 0, 0.07)
 	_aufsteller = bau.ding("ingo_aufsteller", Vector3(5, BODEN, -19), Vector3(0.6, 1.8, 0.2), 1, "pappe")
@@ -64,16 +68,9 @@ func _baue() -> void:
 ## Schlagzeug mit Trommler, den nichts aus der Ruhe bringt
 func _schlagzeug() -> void:
 	bau.sperre(Vector3(-5, BODEN, -18), Vector3(1.8, 1.4, 1.4))
-	for t: Array in [[Vector3(0, 0, 0.3), 0.7, 0.6], [Vector3(-0.6, 0.45, 0), 0.4, 0.3], [Vector3(0.6, 0.45, 0), 0.4, 0.3]]:
-		var z := CylinderMesh.new()
-		z.top_radius = t[1] / 2.0
-		z.bottom_radius = t[1] / 2.0
-		z.height = t[2]
-		z.material = Bau.farbe(Color("#b0413e"))
-		var m := MeshInstance3D.new()
-		m.mesh = z
-		m.position = Vector3(-5, BODEN + t[2] / 2.0, -18) + t[0]
-		add_child(m)
+	var trommeln := Einrichtung.schlagzeug()
+	trommeln.position = Vector3(-5, BODEN, -18)
+	add_child(trommeln)
 	var f := Figur.spielfigur("chef", Color("#3a3228"))
 	f.position = Vector3(-5, BODEN, -18.7)
 	f.rotation.y = PI

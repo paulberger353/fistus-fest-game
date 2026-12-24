@@ -31,7 +31,17 @@ void fragment() {
 		float t = uhr * 6.28318 * 0.3;
 		uv += vec2(sin(uv.y * 9.0 + t), cos(uv.x * 7.0 + t * 1.1)) * 0.012 * welle;
 	}
+	if (farbton > 0.001) {
+		// Im Trip atmet das Bild und zieht am Rand auseinander
+		vec2 m = uv - 0.5;
+		uv = 0.5 + m * (1.0 - 0.018 * sin(uhr * 1.7) * (0.4 + dot(m, m) * 3.0)) + vec2(sin(uv.y * 8.0 + uhr * 1.6), cos(uv.x * 6.0 + uhr * 1.3)) * 0.004;
+	}
 	vec3 c = texture(bild, uv).rgb;
+	if (farbton > 0.001) {
+		vec2 weg = (uv - 0.5) * dot(uv - 0.5, uv - 0.5) * 0.05;
+		c.r = texture(bild, uv + weg).r;
+		c.b = texture(bild, uv - weg).b;
+	}
 	if (verschwommen > 0.001) {
 		c = vec3(0.0);
 		for (int i = 0; i < 9; i++) {

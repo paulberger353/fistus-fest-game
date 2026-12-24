@@ -10,6 +10,7 @@ var wut := 0.0
 var teil := Teil.UEBERGANG
 var ingos: Array[TripIngo] = []
 var ingo: Ingo
+var welt: Tripwelt
 
 var _rest := 0.0
 ## Wut aus Treffern, die noch nicht verrechnet ist
@@ -54,6 +55,8 @@ func _gehe_ueber(delta: float) -> void:
 	ingo.visible = false
 	ingo.collision_layer = 0
 	Spiel.zone.anzeige.trip = 1.0
+	welt = Tripwelt.new()
+	Spiel.zone.add_child(welt)
 	Ton.musik("trip")
 	var mitte := ingo.global_position
 	for i in 3:
@@ -97,6 +100,8 @@ func _schnitt() -> void:
 	for i in ingos:
 		i.queue_free()
 	ingos.clear()
+	if is_instance_valid(welt):
+		welt.queue_free()
 	Spiel.zone.anzeige.trip = 0.0
 	Ton.musik("")
 	vorbei.emit()
