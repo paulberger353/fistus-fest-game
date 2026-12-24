@@ -42,7 +42,7 @@ static func haenge_an(wurzel: Node, netze_: Dictionary, schatten := false, weite
 	for s: String in netze_:
 		var m := MeshInstance3D.new()
 		m.mesh = netze_[s]
-		m.material_override = Materialien.hole({"matt": "Farbe", "hell": "Leuchten", "glas": "Glas"}[s])
+		m.material_override = Materialien.hole({"matt": "Kulisse", "hell": "Leuchten", "glas": "Glas"}[s])
 		if s != "matt" or not schatten:
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if weite > 0.0:

@@ -139,7 +139,11 @@ func _park() -> void:
 	bau.flaeche(Vector2(25.0, -12), Vector2(28.6, -0.9), kies)
 	for p: Array in [["baum", 22.4, 7.0], ["baum_eiche", 31.4, 12.6], ["baum", 31.6, 5.4], ["baum_eiche", 22.2, -5.2], ["baum", 31.2, -3.4], ["baum_eiche", 31.0, -11.6], ["baum", 22.6, -13.2], ["baum_eiche", 22.4, 13.4]]:
 		var gross := 1.0 + 0.12 * sin(p[1] * 3.0 + p[2])
-		bau.netz(p[0], Vector3(p[1], 0, p[2]), p[2] * 50.0, gross)
+		var b := Strassenmoebel.baum(int(p[1] + p[2]) % 3)
+		b.position = Vector3(p[1], 0, p[2])
+		b.rotation_degrees.y = p[2] * 50.0
+		b.scale = Vector3.ONE * gross
+		bau.zone.add_child(b)
 		bau.sperre(Vector3(p[1], 0, p[2]), Vector3(0.6, 3.0, 0.6))
 	var buesche := []
 	var breite := []
@@ -184,7 +188,6 @@ func _lieferhof() -> void:
 	bau.stapel("lieferhof_kisten", Vector3(-28.6, 0, 9.8), Vector3(1.2, 1.4, 1.2))
 	bau.stapel("lieferhof_kisten_2", Vector3(-27.1, 0, 10.4), Vector3(1.0, 1.0, 1.0), Color("#6a5236"))
 	_tonne("tonne_hof", Vector3(-20.9, 0, 7.4))
-	bau.flaeche(Vector2(-29.6, 3.4), Vector2(-26.6, 5.8), Color("#141826"), 0.0, 0.002).material_override = Bau.farbe(Color("#141826"), 0.0, 0.08)
 
 
 ## Der Club bekommt Fenster, Sockel, Gesims, Rohre und Klimakästen
@@ -199,17 +202,9 @@ func _fassade() -> void:
 
 ## Kleinkram auf dem alten Vorplatz und im Hinterhof
 func _vorplatz() -> void:
-	# Stellplätze, Gullys, Flicken und Pfützen
+	# Stellplätze. Gullys, Flicken und Pfützen liegen in PlatzKulisse
 	for x: float in [7.2, 10.9, 13.2, 16.9]:
 		bau.flaeche(Vector2(x, 2.8), Vector2(x + 0.12, 9.4), STRICH)
-	for p: Vector2 in [Vector2(-1.5, 3.2), Vector2(4.6, 13.8), Vector2(-13.6, 8.4), Vector2(-16.2, -6.0)]:
-		bau.flaeche(p, p + Vector2(0.7, 0.7), Color("#1c1c22"))
-		for i in 3:
-			bau.flaeche(p + Vector2(0.1, 0.12 + i * 0.2), p + Vector2(0.6, 0.18 + i * 0.2), Color("#4a4a54"), 0.0, 0.004)
-	for p: Array in [[-10, 9, 3.2, 1.8], [2, 6, 2.4, 2.6], [11, -2.4, 3.0, 1.6], [-17.6, 9.4, 1.8, 3.2]]:
-		bau.flaeche(Vector2(p[0], p[1]), Vector2(p[0] + p[2], p[1] + p[3]), Color("#2b2b33"))
-	for p: Array in [[-7.4, 5.6, 2.2, 1.2], [3.2, 9.8, 1.4, 1.9], [-13.0, 11.6, 2.6, 1.3], [-18.9, -8.6, 1.2, 1.7]]:
-		bau.flaeche(Vector2(p[0], p[1]), Vector2(p[0] + p[2], p[1] + p[3]), Color("#141826"), 0.0, 0.003).material_override = Bau.farbe(Color("#141826"), 0.0, 0.08)
 	bau.reihe("muellsack", [[Vector3(-15.2, 0, -11.9), 30.0, 1.2], [Vector3(-14.8, 0, -11.3), 110.0, 1.0], [Vector3(-19.2, 0, -12.6), 70.0, 1.3], [Vector3(16.0, 0, -3.0), 20.0]])
 	bau.reihe("offener_karton", [[Vector3(-13.4, 0, -12.9), 20.0], [Vector3(-18.8, 0, -14.8), 60.0, 1.2]])
 	bau.reihe("palette", [[Vector3(-19.0, 0, -14.6), 5.0], [Vector3(-13.0, 0, -9.0), 88.0, 0.9]])

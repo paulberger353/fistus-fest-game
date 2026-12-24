@@ -29,7 +29,7 @@ func _ready() -> void:
 	var menge := Menge.neu(46, [Rect2(-8, -9.5, 14.5, 6.2)], Vector3(-1, 0, -14))
 	add_child(menge)
 	_fistus = Figur.spielfigur("fistus")
-	_fistus.position = Vector3(0.9, 0.02, -0.12)
+	_fistus.position = Vector3(0.9, 0.02, 0.06)
 	_fistus.rotation.y = PI - 0.16
 	add_child(_fistus)
 	Aussehen.wende_an(_fistus, 2, [])

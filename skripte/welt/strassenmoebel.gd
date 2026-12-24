@@ -217,3 +217,43 @@ static func tonne() -> Node3D:
 		k.stelle(Vector3(0, 0, 0.3))
 		k.klecks(Vector2(0.02, 0.5), Vector2(0.2, 0.2), 0.012, Color("#d8b03a"), 7)
 		k.stelle(Vector3.ZERO))
+
+
+## Laubbaum mit Wurzeln, Ästen und einer Krone aus vielen Büscheln, etwa 5 m hoch
+static func baum(art: int) -> Node3D:
+	return Einrichtung.hole("baum_%d" % art, 30 + art, func(k: Kulisse) -> void:
+		var rinde := Color("#5e4030")
+		var laub: Color = [Color("#4e7a34"), Color("#6a8a30"), Color("#3f6e44")][art % 3]
+		var hoch := 1.9 + (art % 3) * 0.25
+		var vor := Vector3.ZERO
+		var dick := 0.24
+		for i in 5:
+			var p := Vector3(sin(i * 0.8 + art) * 0.08, hoch * (i + 1) / 5.0, cos(i * 1.1 + art) * 0.07)
+			k.rohr(vor, p, dick, k.schwanke(rinde, 0.14), 7)
+			vor = p
+			dick *= 0.86
+		for i in 6:
+			var w := TAU * i / 6.0 + art
+			k.rohr(Vector3(cos(w) * 0.12, 0.28, sin(w) * 0.12), Vector3(cos(w) * 0.48, -0.03, sin(w) * 0.48), 0.07, k.schwanke(rinde, 0.14), 5)
+		# Äste und Büschel
+		var buesche := [[Vector3(0, hoch + 1.7, 0), 0.95]]
+		for i in 7:
+			var w := TAU * i / 7.0 + art * 0.7
+			var r := k.zufall.randf_range(0.85, 1.2)
+			var e := Vector3(cos(w) * r, hoch + k.zufall.randf_range(0.45, 1.3), sin(w) * r)
+			k.rohr(vor, vor.lerp(e, 0.9), 0.065, k.schwanke(rinde, 0.14), 5)
+			buesche.append([e, k.zufall.randf_range(0.62, 0.86)])
+		for b: Array in buesche:
+			var m: Vector3 = b[0]
+			var g: float = b[1]
+			var ton := k.schwanke(laub, 0.16)
+			k.drehteil(m + Vector3.DOWN * g * 0.75, [[0.0, g * 0.45], [g * 0.35, g * 0.92], [g * 0.8, g], [g * 1.2, g * 0.72], [g * 1.5, g * 0.22]], ton, 8, Basis(Vector3(k.zufall.randf(), k.zufall.randf(), 0.3).normalized(), k.zufall.randf_range(-0.4, 0.4)))
+			# Einzelne Blätter brechen den Umriss auf
+			for i in 34:
+				var r := Vector3(k.zufall.randfn(), k.zufall.randfn() * 0.8, k.zufall.randfn()).normalized()
+				var o := m + r * g * k.zufall.randf_range(0.92, 1.08)
+				var q := r.cross(Vector3(k.zufall.randf(), 1, k.zufall.randf())).normalized() * k.zufall.randf_range(0.1, 0.19)
+				var s := r * 0.1 + Vector3.DOWN * k.zufall.randf_range(0.04, 0.2)
+				var f := ton.lightened(k.zufall.randf() * 0.22) if r.y > 0.0 else ton.darkened(k.zufall.randf() * 0.3)
+				k.dreieck(o - q, o + s, o + q, f)
+				k.dreieck(o + q, o + s, o - q, f))

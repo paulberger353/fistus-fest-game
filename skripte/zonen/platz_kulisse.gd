@@ -14,7 +14,7 @@ const PFUETZEN := [[Vector2(2.6, -10.4), Vector2(2.3, 1.2), 12.0], [Vector2(8.9,
 
 
 static func stelle_auf(wurzel: Node3D) -> void:
-	for t: Array in [["boden", _boden], ["osten", _osten], ["westen", _westen], ["hof", _hof], ["sueden", _sueden], ["ketten", _ketten]]:
+	for t: Array in [["boden", _boden], ["draussen", _draussen], ["osten", _osten], ["westen", _westen], ["hof", _hof], ["sueden", _sueden], ["ketten", _ketten]]:
 		var k := Node3D.new()
 		k.name = "Kulisse_" + t[0]
 		wurzel.add_child(k)
@@ -27,30 +27,7 @@ static func stelle_auf(wurzel: Node3D) -> void:
 
 ## Eckiges Mosaik aus Asphaltplatten, jede etwas anders, dazu Flicken, Risse, Gullys und Markierung
 static func _boden(k: Kulisse) -> void:
-	var nx := 26
-	var nz := 21
-	var netz := []
-	for i in nx + 1:
-		var spalte := []
-		for j in nz + 1:
-			var p := Vector3(-20.0 + 40.0 * i / nx, 0.003, -16.0 + 32.0 * j / nz)
-			if i > 0 and i < nx:
-				p.x += k.zufall.randf_range(-0.55, 0.55)
-			if j > 0 and j < nz:
-				p.z += k.zufall.randf_range(-0.55, 0.55)
-			spalte.append(p)
-		netz.append(spalte)
-	for i in nx:
-		for j in nz:
-			var a: Vector3 = netz[i][j]
-			var b: Vector3 = netz[i + 1][j]
-			var c: Vector3 = netz[i + 1][j + 1]
-			var d: Vector3 = netz[i][j + 1]
-			var ton := k.schwanke(ASPHALT, 0.13)
-			if k.zufall.randf() < 0.09:
-				ton = ton.darkened(0.28)
-			k.dreieck(a, b, c, ton)
-			k.dreieck(a, c, d, k.schwanke(ton, 0.05))
+	_platten(k, Rect2(-20, -16, 40, 32), ASPHALT)
 	# Flicken mit Teernaht
 	for f: Array in [[Vector3(-1.5, 0.005, 3.2), Vector2(2.6, 1.7), 8.0], [Vector3(4.2, 0.005, -4.0), Vector2(1.8, 2.6), -14.0], [Vector3(-10.6, 0.005, -1.4), Vector2(2.2, 1.4), 24.0], [Vector3(11.4, 0.005, -12.2), Vector2(2.4, 1.3), 4.0], [Vector3(-3.4, 0.005, 10.6), Vector2(3.2, 1.6), -6.0]]:
 		k.matte(f[0], f[1] + Vector2.ONE * 0.12, Color("#1c1a22"), f[2])
@@ -105,6 +82,87 @@ static func _boden(k: Kulisse) -> void:
 		var lang := k.zufall.randf_range(-15.0, 15.0)
 		var p := Vector3(19.7 - weit, 0.008, lang) if seite == 0 else (Vector3(-19.7 + weit, 0.008, lang) if seite == 1 else Vector3(lang * 1.25, 0.008, -15.7 + weit))
 		k.matte(p, Vector2(0.09, 0.055), [Color("#8a5a2a"), Color("#6a4a24"), Color("#a0742e"), Color("#5a5a30")][i % 4], k.zufall.randf() * 180.0)
+
+
+static func _platten(k: Kulisse, f: Rect2, grund: Color) -> void:
+	var nx := roundi(f.size.x / 1.53)
+	var nz := roundi(f.size.y / 1.53)
+	var netz := []
+	for i in nx + 1:
+		var spalte := []
+		for j in nz + 1:
+			var p := Vector3(f.position.x + f.size.x * i / nx, 0.003, f.position.y + f.size.y * j / nz)
+			if i > 0 and i < nx:
+				p.x += k.zufall.randf_range(-0.55, 0.55)
+			if j > 0 and j < nz:
+				p.z += k.zufall.randf_range(-0.55, 0.55)
+			spalte.append(p)
+		netz.append(spalte)
+	for i in nx:
+		for j in nz:
+			var a: Vector3 = netz[i][j]
+			var b: Vector3 = netz[i + 1][j]
+			var c: Vector3 = netz[i + 1][j + 1]
+			var d: Vector3 = netz[i][j + 1]
+			var ton := k.schwanke(grund, 0.13)
+			if k.zufall.randf() < 0.09:
+				ton = ton.darkened(0.28)
+			k.dreieck(a, b, c, ton)
+			k.dreieck(a, c, d, k.schwanke(ton, 0.05))
+
+
+## Park, Lieferhof und Gehwege
+static func _draussen(k: Kulisse) -> void:
+	_platten(k, Rect2(-34, -4, 14, 20), Color("#42403f"))
+	k.muell(Rect2(-33, -3, 12.6, 18), 60, 0.004)
+	k.fliesen(Rect2(-34, 16.15, 68, 2.2), 0.016, Color("#625f68"), 1.1, Color(0, 0, 0, 0), 0.03)
+	k.fliesen(Rect2(-34, 25.65, 68, 2.35), 0.016, Color("#625f68"), 1.1, Color(0, 0, 0, 0), 0.03)
+	k.muell(Rect2(-32, 16.2, 64, 2), 60, 0.02)
+	k.muell(Rect2(-32, 25.8, 64, 2), 40, 0.02)
+	for i in 26:
+		var p := Vector3(k.zufall.randf_range(-33, 33), 0.0065, k.zufall.randf_range(19, 25))
+		var w := k.zufall.randf() * TAU
+		for t in 4:
+			var weg := Vector3(cos(w), 0, sin(w)) * k.zufall.randf_range(0.4, 1.0)
+			var quer := Vector3(-sin(w), 0, cos(w)) * 0.03
+			k.viereck(p - quer, p + quer, p + weg + quer, p + weg - quer, Color("#141218"))
+			p += weg
+			w += k.zufall.randf_range(-0.7, 0.7)
+	for g: Vector3 in [Vector3(-6, 0.0065, 20.2), Vector3(13, 0.0065, 23.6), Vector3(-24, 0.0065, 23.0)]:
+		k.drehteil(g, [[0.0, 0.42], [0.008, 0.4]], Color("#4a4852"), 12)
+		for i in 3:
+			k.matte(g + Vector3.UP * 0.0095, Vector2(0.62, 0.05), Color("#2c2a32"), i * 60.0)
+	# Wiese: helle und dunkle Flecken, Halme, Blumen, Laub. Der Kiesweg bleibt frei
+	var weg_: Array[Rect2] = [Rect2(19.9, -1.0, 8.8, 4.0), Rect2(24.9, 2.8, 3.8, 13.4), Rect2(24.9, -12.2, 3.8, 11.6)]
+	var frei := func(p: Vector2) -> bool: return not weg_.any(func(r: Rect2) -> bool: return r.has_point(p))
+	for i in 90:
+		var p := Vector2(k.zufall.randf_range(20.6, 33.4), k.zufall.randf_range(-15.2, 15.4))
+		if frei.call(p):
+			k.lache(Vector3(p.x, 0.0022 + i * 0.00001, p.y), minf(k.zufall.randf_range(0.5, 1.3), 1.2), k.schwanke(Color("#34543a"), 0.3), 8)
+	for r: Rect2 in weg_:
+		k.matte(Vector3(r.get_center().x, 0.0075, r.get_center().y), r.size - Vector2.ONE * 0.2, Color("#94845f"))
+		for i in 70:
+			k.matte(Vector3(k.zufall.randf_range(r.position.x + 0.2, r.end.x - 0.2), 0.0085, k.zufall.randf_range(r.position.y + 0.2, r.end.y - 0.2)), Vector2.ONE * k.zufall.randf_range(0.05, 0.14), k.schwanke(Color("#a89a76"), 0.3), i * 37.0)
+	var halm := func(o: Vector3, h: float, ton: Color) -> void:
+		var r := Vector3(k.zufall.randf_range(-0.3, 0.3), 1, k.zufall.randf_range(-0.3, 0.3)) * h
+		var w := k.zufall.randf() * TAU
+		var q := Vector3(cos(w), 0, sin(w)) * 0.022
+		k.dreieck(o - q, o + r, o + q, ton)
+		k.dreieck(o + q, o + r, o - q, ton)
+	for i in 420:
+		var p := Vector2(k.zufall.randf_range(20.4, 33.6), k.zufall.randf_range(-15.4, 15.6))
+		if not frei.call(p):
+			continue
+		var ton := k.schwanke(Color("#4f7a3e"), 0.3)
+		for h in 5:
+			halm.call(Vector3(p.x + k.zufall.randf_range(-0.12, 0.12), 0, p.y + k.zufall.randf_range(-0.12, 0.12)), k.zufall.randf_range(0.12, 0.3), ton)
+		if i % 6 == 0:
+			var h := k.zufall.randf_range(0.2, 0.3)
+			k.rohr(Vector3(p.x, 0, p.y), Vector3(p.x, h, p.y), 0.008, Color("#4f7a3e"), 3)
+			k.drehteil(Vector3(p.x, h, p.y), [[0.0, 0.015], [0.02, 0.06], [0.035, 0.02]], [Color("#ff8ac0"), Color("#ffd860"), Color("#f0f0ff"), Color("#a08aff")][i / 6 % 4], 6)
+	for i in 160:
+		k.matte(Vector3(k.zufall.randf_range(20.4, 33.6), 0.0095, k.zufall.randf_range(-15.4, 15.6)), Vector2(0.12, 0.07), [Color("#b07a2a"), Color("#8a4a24"), Color("#c0943a")][i % 3], k.zufall.randf() * 180.0)
+	k.muell(Rect2(21, -14, 12, 28), 34, 0.01)
 
 
 ## Glatte dunkle Flächen, in denen sich Neon und Laternen spiegeln
@@ -282,8 +340,8 @@ static func _westen(k: Kulisse) -> void:
 	k.stelle(Vector3(-20.15, 0, 0), -90)
 	_mauer(k, -3.8, 15.8, 5.0, Color("#6e5248"), Color("#7c766e"), [[10.5, 4.6, 3.4]])
 	k.stelle(Vector3(-32, 0, -3.85))
-	_mauer(k, -11.0, 11.8, 6.0, Color("#6a5450"), Color("#7c7670"))
-	for x: float in [-6.0, -1.0, 4.5]:
+	_mauer(k, -2.0, 11.9, 6.0, Color("#6a5450"), Color("#7c7670"), [[0.6, 3.1, 3.15], [10.4, 2.9, 3.15]])
+	for x: float in [1.0, 4.5]:
 		_fenster(k, Vector2(x, 4.2), Vector2(1.3, 1.0), x > 0.0, Color("#a8d8ff"))
 	_fallrohr(k, 8.0, 5.9)
 	_klima(k, Vector2(1.8, 2.6))

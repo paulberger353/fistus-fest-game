@@ -56,7 +56,12 @@ static func _bauen(name_: String) -> Material:
 			s.emission_energy_multiplier = 0.35
 			s.roughness = 0.22
 			return s
-	return _shader("res://shader/farbe.gdshader")
+	var f := _shader("res://shader/farbe.gdshader")
+	if name_ == "Kulisse":
+		# Wände und Einrichtung ohne den farbigen Saum, damit sich die Figuren abheben
+		f.set_shader_parameter("kante", 0.12)
+		f.set_shader_parameter("saum", 0.12)
+	return f
 
 
 static func _shader(pfad: String) -> ShaderMaterial:
