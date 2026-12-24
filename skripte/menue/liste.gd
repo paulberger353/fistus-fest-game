@@ -16,13 +16,29 @@ static func gestalte(b: Button, gross := 34) -> void:
 	b.add_theme_font_size_override("font_size", gross)
 	for art: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(art, Flaechen.HELL)
-	b.add_theme_stylebox_override("normal", Flaechen.kasten(Color("#2c1846"), Color("#4a2c6e")))
-	b.add_theme_stylebox_override("hover", Flaechen.kasten(Color("#4a1f5e"), Flaechen.PINK))
-	b.add_theme_stylebox_override("pressed", Flaechen.kasten(Color("#7a1f5e"), Flaechen.GELB))
-	b.add_theme_stylebox_override("focus", Flaechen.kasten(Color("#4a1f5e"), Flaechen.PINK))
+	b.add_theme_color_override("font_hover_color", Color("#2a0f24"))
+	b.add_theme_color_override("font_focus_color", Color("#2a0f24"))
+	b.add_theme_color_override("font_pressed_color", Color("#2a0f24"))
+	b.add_theme_color_override("font_hover_pressed_color", Color("#2a0f24"))
+	b.add_theme_stylebox_override("normal", _brett(Color("#3a2030"), Color("#8a5a4a"), 0.0))
+	b.add_theme_stylebox_override("hover", _brett(Flaechen.GELB, Color("#fff0c0"), 0.06))
+	b.add_theme_stylebox_override("pressed", _brett(Color("#ff8a3a"), Color("#fff0c0"), 0.06))
+	b.add_theme_stylebox_override("focus", _brett(Flaechen.GELB, Color("#fff0c0"), 0.06))
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.mouse_entered.connect(b.grab_focus)
 	b.focus_entered.connect(func() -> void: Ton.spiele("menue_wahl", null, "trinken", "Geraeusche"))
+
+
+## Schräges Schild mit Kante und Schlagschatten
+static func _brett(farbe: Color, rand: Color, schraeg: float) -> StyleBoxFlat:
+	var k := Flaechen.kasten(farbe, rand, 7, 3)
+	k.skew = Vector2(schraeg, 0)
+	k.border_width_bottom = 8
+	k.border_color = rand if schraeg == 0.0 else farbe.darkened(0.35)
+	k.shadow_color = Color(0, 0, 0, 0.45)
+	k.shadow_size = 5
+	k.shadow_offset = Vector2(4, 6)
+	return k
 
 
 static func knopf(text: String, tat: Callable, breite := BREITE, hoehe := HOEHE) -> Button:

@@ -75,6 +75,7 @@ func _regler(l: Liste, name_: String, von: float, bis: float, schritt: float) ->
 	r.name = name_
 	r.custom_minimum_size = Vector2(300, 40)
 	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_forme(r)
 	r.min_value = von
 	r.max_value = bis
 	r.step = schritt
@@ -91,6 +92,27 @@ func _regler(l: Liste, name_: String, von: float, bis: float, schritt: float) ->
 	z.add_child(t)
 	z.add_child(r)
 	l.add_child(z)
+
+
+## Dicke Schiene, gelb gefüllt, mit einem Kronkorken zum Ziehen
+static func _forme(r: HSlider) -> void:
+	for a: Array in [["slider", Color("#2a1626")], ["grabber_area", Flaechen.GELB], ["grabber_area_highlight", Color("#ffd873")]]:
+		var k := Flaechen.kasten(a[1], Color("#8a5a4a"), 6, 2)
+		k.content_margin_top = 9
+		k.content_margin_bottom = 9
+		r.add_theme_stylebox_override(a[0], k)
+	var g := GradientTexture2D.new()
+	g.width = 34
+	g.height = 34
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(1.0, 0.5)
+	g.gradient = Gradient.new()
+	g.gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	g.gradient.offsets = PackedFloat32Array([0.0, 0.6, 0.85, 0.99])
+	g.gradient.colors = PackedColorArray([Color("#fff4dc"), Color("#c8303a"), Color("#1a0d18"), Color(0, 0, 0, 0)])
+	for n: String in ["grabber", "grabber_highlight"]:
+		r.add_theme_icon_override(n, g)
 
 
 # --- Tasten ---------------------------------------------------------------

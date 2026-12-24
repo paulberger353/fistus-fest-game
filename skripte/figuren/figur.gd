@@ -80,6 +80,7 @@ static func spielfigur(name_: String, tonung := Color.WHITE, schildtext := "") -
 	if not schildtext.is_empty():
 		f.schild = Label3D.new()
 		f.schild.text = schildtext
+		f.schild.font = Flaechen.schrift("blase")
 		f.schild.font_size = 48
 		f.schild.pixel_size = 0.0035
 		f.schild.outline_size = 14

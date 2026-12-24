@@ -17,7 +17,7 @@ func _ready() -> void:
 	if Spiel.szene:
 		Spiel.szene.process_mode = Node.PROCESS_MODE_DISABLED
 	var h := ColorRect.new()
-	h.color = Color("#140a24", 0.85)
+	h.color = Color("#140a24", 0.66)
 	h.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(h)
 	zeige_haupt()
@@ -32,6 +32,7 @@ func _wechsle(neu: Control) -> void:
 
 func zeige_haupt() -> void:
 	var l := Liste.new()
+	l.add_child(_kopf())
 	l.punkt(Texte.text("menue.weiter"), schliesse)
 	var party: Party = Spiel.zone.get("party") if Spiel.laeuft() else null
 	if party and Spiel.gesehen(Party.KENNUNG):
@@ -51,6 +52,19 @@ func zeige_haupt() -> void:
 			Spiel.ins_menue(), zeige_haupt)))
 	_wechsle(l.mitte())
 	l.waehle()
+
+
+## Logo und darunter, was gerade zu tun ist
+func _kopf() -> Control:
+	var k := VBoxContainer.new()
+	k.add_theme_constant_override("separation", 6)
+	var logo := TextureRect.new()
+	logo.texture = load("res://bilder/logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(620, 270)
+	k.add_child(logo)
+	return k
 
 
 func _unhandled_input(e: InputEvent) -> void:
