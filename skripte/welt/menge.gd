@@ -2,13 +2,19 @@ class_name Menge
 extends Node3D
 ## Dichte Menge aus einfachen, wippenden Figuren ohne Kollision. Sie kann in andere Flächen ausweichen.
 
-const HEMDEN: Array[Color] = [Color("#7a2f6b"), Color("#2f5f8a"), Color("#b0413e"), Color("#3f7d5a"), Color("#c58b2f"), Color("#4a3f8f"), Color("#8f8aa5")]
+## Dieselben gedämpften Hemden wie bei den Gästen, damit der Tausch nicht auffällt
+const HEMDEN := Gast.HEMDEN
+## menge1.glb bis menge6.glb sehen aus wie diese Gäste
+const VORBILDER := ["gast_01", "gast_05", "gast_09", "gast_15", "gast_19", "gast_22"]
 
 var flaechen: Array[Rect2] = []
 var hoehe := 0.0
 ## Dorthin schauen alle
 var blick := Vector3.ZERO
 var _netze: Array[MultiMesh] = []
+## Nummer in der Menge -> Netz und Platz darin
+var _art: Array[int] = []
+var _nummer: Array[int] = []
 var _orte: Array[Vector3] = []
 var _ziele: Array[Vector3] = []
 var _rest := 0.0
@@ -55,7 +61,14 @@ func _platz(_i: int, in_: Array[Rect2]) -> Vector3:
 
 
 func _ready() -> void:
-	for art in 2:
+	var je: Array[int] = []
+	je.resize(VORBILDER.size())
+	for i in _orte.size():
+		_art.append(VORBILDER.find(Mengentausch.modell(i)))
+		_nummer.append(je[_art[i]])
+		je[_art[i]] += 1
+		_hemden.append(_z.randi() % HEMDEN.size())
+	for art in VORBILDER.size():
 		var vorlage: Node = load("res://modelle/menge%d.glb" % (art + 1)).instantiate()
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -63,12 +76,7 @@ func _ready() -> void:
 		mm.use_custom_data = true
 		mm.mesh = vorlage.find_children("*", "MeshInstance3D", true, false)[0].mesh
 		vorlage.free()
-		mm.instance_count = (_orte.size() + 1 - art) / 2
-		for i in mm.instance_count:
-			_hemden.append(_z.randi() % HEMDEN.size())
-			var h := HEMDEN[_hemden[-1]].srgb_to_linear()
-			mm.set_instance_color(i, Color.WHITE)
-			mm.set_instance_custom_data(i, Color(h.r, h.g, h.b, _z.randf()))
+		mm.instance_count = je[art]
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		var s := ShaderMaterial.new()
@@ -78,6 +86,10 @@ func _ready() -> void:
 		mi.add_to_group("menge")
 		add_child(mi)
 		_netze.append(mm)
+	for i in _orte.size():
+		var h := HEMDEN[_hemden[i]].srgb_to_linear()
+		_netze[_art[i]].set_instance_color(_nummer[i], Color.WHITE)
+		_netze[_art[i]].set_instance_custom_data(_nummer[i], Color(h.r, h.g, h.b, _z.randf()))
 	_stelle(1.0)
 
 
@@ -89,7 +101,7 @@ func _stelle(anteil: float) -> void:
 
 func _setze(i: int, p: Vector3) -> void:
 	var weg := blick - p
-	_netze[i % 2].set_instance_transform(i / 2, Transform3D(Basis(Vector3.UP, atan2(weg.x, weg.z) + dreh(i)), p + Vector3.UP * hoehe))
+	_netze[_art[i]].set_instance_transform(_nummer[i], Transform3D(Basis(Vector3.UP, atan2(weg.x, weg.z) + dreh(i)), p + Vector3.UP * hoehe))
 
 
 # --- Für den Tausch gegen echte Gäste -------------------------------------
@@ -108,7 +120,7 @@ func dreh(i: int) -> float:
 
 ## Nummer der Hemdfarbe in HEMDEN
 func hemd(i: int) -> int:
-	return _hemden[i / 2 + (0 if i % 2 == 0 else _netze[0].instance_count)]
+	return _hemden[i]
 
 
 func laeuft_gerade() -> bool:
@@ -117,7 +129,7 @@ func laeuft_gerade() -> bool:
 
 func verstecke(i: int) -> void:
 	_weg[i] = true
-	_netze[i % 2].set_instance_transform(i / 2, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), _orte[i] + Vector3.DOWN * 5.0))
+	_netze[_art[i]].set_instance_transform(_nummer[i], Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), _orte[i] + Vector3.DOWN * 5.0))
 
 
 func zeige(i: int) -> void:

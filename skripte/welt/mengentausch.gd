@@ -3,7 +3,7 @@ extends Node
 ## Tauscht Figuren der dichten Menge gegen echte Gäste, solange Fistus nah ist, und wieder zurück.
 ## Wer dabei etwas abbekommen hat, bleibt ein normaler Gast. Pflichtenheft, Kapitel 12.
 
-## Passende Gäste zu menge1 (kurze Haare) und menge2 (lange Haare), dazu ihr Anteil an der ganzen Menge in Prozent
+## Wer in der Menge steht (Menge.VORBILDER), abwechselnd aus beiden Listen, dazu der Anteil an der ganzen Menge in Prozent
 const MODELLE := [{"gast_05": 17, "gast_15": 25, "gast_22": 12}, {"gast_01": 17, "gast_09": 16, "gast_19": 13}]
 
 var menge: Menge

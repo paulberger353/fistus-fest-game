@@ -63,8 +63,12 @@ modelle/maria_figuren.glb maria.py
 modelle/maria_innen.glb maria.py
 modelle/maria_wagen.glb maria.py
 modelle/maurice.glb figuren.py
-modelle/menge1.glb figuren.py
-modelle/menge2.glb figuren.py
+modelle/menge1.glb menge.py
+modelle/menge2.glb menge.py
+modelle/menge3.glb menge.py
+modelle/menge4.glb menge.py
+modelle/menge5.glb menge.py
+modelle/menge6.glb menge.py
 modelle/raucher.glb figuren.py
 modelle/rausch.glb rausch.py
 modelle/requisiten.glb requisiten.py

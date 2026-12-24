@@ -575,7 +575,7 @@ def gast_oberteil(b):
         b.platte(1.345, 34, (.046, .030, .008), F(3.0), 0, ab + .001)
     if p.get('spruch'):
         text, wo = p['spruch']
-        b.schrift(text, 1.30 if wo else 1.235 if art == 'tank' else 1.275, wo, .066 if wo else .056, (38 if wo else 34 if art == 'jacke' else 46) / len(text), .015 if wo else .013, F(3.2) if art != 'jacke' else '#4a3a4a', (.036 if art == 'jacke' else .030) + ab, luecke=.32)
+        b.schrift(text, 1.30 if wo else 1.235 if art == 'tank' else 1.275, wo, .066 if wo else .056, (38 if wo else 26 if art == 'jacke' else 46) / len(text), .015 if wo else .013, F(3.2) if art != 'jacke' else '#4a3a4a', (.036 if art == 'jacke' else .030) + ab, luecke=.32)
     if p.get('schulterstreifen'):
         for v in (1, -1):
             b.band([(1.43, v * 62, .010), (1.24, v * 74, .010), (1.08, v * 78, .010), (saum + .01, v * 80, .010)], .028, .005, F(2.8))
@@ -1130,7 +1130,7 @@ GAESTE = (
     G(21, 'f', 'normal', '#d99a78', 'zopf_tief', '#c79a55', 'bluse', 'halb', '#3a3a44', muster='laengs_dunkel', kragen=True, knopfleiste=True, nase=1.5),
     G(22, 'm', 'normal', '#b87a58', 'pony_kurz', '#8a5a2e', 'shirt', 'kurz', '#2f3f5a', ausschnitt='rund', buendchen=True, aufdruck='geist', locker=True, brille='rund'),
     G(23, 'm', 'dünn', '#e8b898', 'duenn', '#8a5a2e', 'hemd', 'lang', '#5a5048', muster='karo', kragen=True, offen=False, knopfleiste=True, knoepfe=7, unterteil='hochwasser', nase=1.5, adamsapfel=True, hals=.015),
-    G(24, 'm', 'dick', '#8a5a3c', 'glatze', None, 'jacke', 'lang', '#3a3a44', unten='#b8b0a4', ausschnitt='rund', ohren=1.6, braue='#2d2018', bauch=.95, spruch=('NEIN', 0)),
+    G(24, 'm', 'dick', '#8a5a3c', 'glatze', None, 'jacke', 'lang', '#3a3a44', unten='#b8b0a4', ausschnitt='rund', ohren=1.6, braue='#2d2018', bauch=.95, spruch=('OH', 0)),
 )
 
 

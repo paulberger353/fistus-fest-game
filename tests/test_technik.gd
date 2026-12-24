@@ -43,14 +43,19 @@ func test_figuren() -> void:
 				dreiecke += m.mesh.get_faces().size() / 3
 			elif m.get_parent() is BoneAttachment3D:
 				lauf.pruefe(m.mesh.get_faces().size() / 3 <= MAX_DREIECKE_JE_HAND, "%s hat %d Dreiecke" % [m.name, m.mesh.get_faces().size() / 3])
-		var grenze: int = {"fistus": MAX_DREIECKE_JE_FIGUR, "gast": MAX_DREIECKE_JE_FIGUR, "chef": 5000, "kante": 5000}.get(paar[0], 3500)
+		var grenze: int = {"fistus": MAX_DREIECKE_JE_FIGUR, "chef": 5000, "kante": 5000}.get(paar[0], 3500)
 		lauf.pruefe(dreiecke > 500 and dreiecke <= grenze, "%s hat %d Dreiecke" % [paar[0], dreiecke])
 		f.free()
+	for i in Menge.VORBILDER.size():
+		var szene: Node = load("res://modelle/menge%d.glb" % (i + 1)).instantiate()
+		var netz: Mesh = szene.find_children("*", "MeshInstance3D", true, false)[0].mesh
+		lauf.pruefe(netz.get_faces().size() / 3 <= 1800, "menge%d hat %d Dreiecke" % [i + 1, netz.get_faces().size() / 3])
+		szene.free()
 
 
 ## Nur die Gäste haben Flächen in der Hemdfarbe, alle anderen Modelle bleiben, wie sie sind.
 func test_deckende_farben() -> void:
-	for d in ["fistus", "gast", "chef", "kante", "security", "security_2", "roadie_1", "roadie_2", "roadie_3", "haende", "menge1", "menge2", "requisiten", "strasse"]:
+	for d in ["fistus", "gast", "chef", "kante", "security", "security_2", "roadie_1", "roadie_2", "roadie_3", "haende", "menge1", "menge2", "menge3", "menge4", "menge5", "menge6", "requisiten", "strasse"]:
 		var szene: Node = load("res://modelle/%s.glb" % d).instantiate()
 		var klein := 1.0
 		for m: MeshInstance3D in szene.find_children("*", "MeshInstance3D", true, false):
