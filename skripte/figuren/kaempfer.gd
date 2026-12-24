@@ -60,6 +60,8 @@ var steht_auf := false
 var letzter_angriff := ""
 ## Was die Figur in der Hand hält, Beute für Fistus
 var sache: Sache
+## In dieser Hand hält er sie
+var sache_seite := "Right"
 
 ## So lange sieht er noch zu etwas anderem hin, und wohin
 var abgelenkt := 0.0

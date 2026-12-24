@@ -168,7 +168,7 @@ build/        Exporte, nicht in Git
 | `--eingaben=<datei>` | spielt Eingaben ab. Je Zeile Sekunde, Aktion aus Kapitel 7 und `an` oder `aus`, etwa `1.5 schlagen an`. Die Maus dreht um Grad nach rechts und nach unten, verteilt auf eine Dauer in Sekunden: `2.0 maus 30 -5 0.4`. Zufall und Bildfolge sind dabei fest, derselbe Film entsteht also immer gleich |
 | `--steam=<bild>` | Titelszene in der Fassung für den Shop mit dem Ausschnitt aus `tests/steam.cfg` (Kapitel 5) |
 | `--ohne_musik` | Geräusche und Stimmen ja, Musik nein, für Filmaufnahmen |
-| `--bogen=<name>` | Kontaktbogen, alles nebeneinander in gleichem Licht und beschriftet: `fistus` (vier Stufen), `krawatte`, `gaeste`, `figuren`, `kleidung`, `schilder`, `anzeigen` (15 Zustände aus Kapitel 19) |
+| `--bogen=<name>` | Kontaktbogen mit `--foto=PFAD`, alles nebeneinander in gleichem Licht und beschriftet (`skripte/werkzeug/kontaktbogen.gd`). Gibt es schon: `fistus` (vier Stufen, dazu je Stufe der Kopf ohne Hintergrund als `PFAD_stufe_1.png` bis `_4.png`) und jedes Modell mit seinem Dateinamen, etwa `raucher` (vier Seiten, Kopf, Füße). Mit `--clip=<bewegung>` und `--zeit=<sekunden>` steht es in dieser Haltung. Später: `krawatte`, `gaeste`, `figuren`, `kleidung`, `schilder`, `anzeigen` (15 Zustände aus Kapitel 19) |
 | `--ansicht=ego`, `--ansicht=titel` | nur Probeszene, gibt es schon |
 | `--stufe=<name>` | Grafikstufe, gibt es schon |
 | `--messen` | misst 20 s lang die Bildrate, gibt es schon |
@@ -1077,7 +1077,7 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 
 - **Winge** (`skripte/figuren/winge.gd`) steht im Imbisswagen, 7 s am Grill, 5,5 s an der Klappe mit Bier, schwankt die ganze Zeit. Ist Fistus unter 9 m, ruft er alle 8 bis 15 s einen Satz mit „Alleweil!". Er hat keine Kollision und gehört nicht zur Gruppe `figuren`, also kein Hinweis, kein Treffer, kein Zeuge.
 - **Maurice** (`skripte/figuren/maurice.gd`, Gang in `watschelgang.gd`): Leben 30, kommt einmal je Besuch im Club ab 60 % Pegel, nicht während der großen Prügelei oder im Kampf gegen Albrecht. Er geht eine Runde um die Tanzfläche und bleibt ab und zu stehen, um Fistus anzustarren. Er wehrt sich wie ein Meckerer nur mit Worten.
-- **Der Dauerraucher** (`skripte/figuren/raucher.gd`, Kennung `raucher`) steht in der Chill-Ecke, zieht alle 4 bis 7 s am Joint und bläst Rauch aus. Wehrt sich nur mit Worten, Leben wie ein Meckerer. Ohne Namensschild, bis der Name feststeht.
+- **Harry, der Dauerraucher** (`skripte/figuren/raucher.gd`, Kennung `raucher`) steht in der Chill-Ecke, zieht alle 4 bis 7 s am Joint in der linken Hand und bläst Rauch aus. Alle 20 bis 40 s nickt er im Stehen ein (`einnicken`): Er sackt zusammen, schreckt nach 3,5 s hoch und redet weiter. Wer ihn dabei beklaut oder beleidigt, weckt ihn. Ist Fistus unter 8 m, sagt er alle 10 bis 16 s einen seiner acht Sätze aus A.10. Je ein eigener Satz kommt, wenn ihm jemand den Joint abnimmt und wenn er getroffen wird (höchstens alle 3 s). Die gemeinsamen Sätze der Gäste sagt er nur als Antwort auf Anmachen, Schnorren, Lied und Anpinkeln. Wehrt sich nur mit Worten, Leben wie ein Meckerer, Namensschild „Harry".
 - **Stillstehen und Punktlandung** (`skripte/zonen/ostereier.gd`): je einmal pro Besuch im Club. Die Punktlandung gilt, wenn der letzte Schluck rechnerisch auf 99 bis 101 % führt, wer darüber hinaus trinkt, geht leer aus.
 - **Loses „'s"** (`skripte/welt/baumelt.gd`): Kennung `schild_lose`, bleibt im Spielstand abgeworfen.
 - Werte in `werte/zonen.cfg`, Abschnitt `ostereier`, Punkte in `werte/punkte.cfg`. Test: `tests/test_ostereier.gd`.
@@ -2065,7 +2065,7 @@ Jede Suche bekommt eine Zeile in `quellen/melodien.txt`: Datum, Stück, Suche, E
 | `detlef` | DJ Detlef | 133 Hz |
 | `holger` | Holger | 133 Hz |
 | `roadie` | Roadies | 97 Hz |
-| `raucher` | Dauerraucher, tief, träge | 87 Hz |
+| `raucher` | Harry, tief, heiser, brüchig, schleppend | 84 Hz |
 | `leopold` | Leopold von Schnöselburg | 108 Hz |
 | `bernd` | Bio-Bernd | 94 Hz |
 | `greta` | Greta Grün | 233 Hz |
@@ -2299,13 +2299,13 @@ Maßstab sind die beiden Referenzbilder. Flächen und Klarheit kommen aus Bild 2
 |---|---|
 | Fistus (Kopf 2.500, Körper 3.500) | 6.000 |
 | Jannik, Kai, Albrecht, Detlef | 5.000 |
-| Figuren mit Namen | 4.000 |
+| Figuren mit Namen | 5.100 |
 | Gäste, Security, Roadies | 3.500 |
-| Dichte Menge | 1.500, wirft keinen Schatten |
+| Dichte Menge | 1.800, wirft keinen Schatten |
 | Einrichtung groß / klein | 1.500 / 300 |
 | Discokugel | 2.500 |
 
-Gezählt wird, was gleichzeitig zu sehen ist: Von vier Köpfen, vier Handformen oder drei Zuständen einer Flasche zählt je eine Fassung. `gast`, `menge1`, `menge2` und die Pillen aus der Probeszene liegen darüber und werden ersetzt. Wie viele Skelette rechnen dürfen, steht in Kapitel 3.
+Gezählt wird, was gleichzeitig zu sehen ist: Von vier Köpfen, vier Handformen oder drei Zuständen einer Flasche zählt je eine Fassung. Die Grenzen für Figuren mit Namen und für die Menge gelten so seit der Grafikrunde 0.2.0, die Bildrate hat Luft (PLAN.md). Die Pillen aus der Probeszene liegen darüber und werden ersetzt. Wie viele Skelette rechnen dürfen, steht in Kapitel 3.
 
 ### Fistus (L-GRAFIK-03, L-DARST-01)
 
@@ -2400,7 +2400,7 @@ Merkmale siehe Lastenheft, Kapitel 8. Hier Größe, Bau und Grundfarben im Model
 | `ralle` (Modell `spitzer`) | 1,76 m, 5,5 | alt, schmal | Hemd kariert in Rot und Schwarz, Hosenträger, Hose braun, Tuch #e8e2d2, Haare weiß |
 | `winge` | 1,80 m, 5,5 | Bauch | Schürze und Mütze hell mit Flecken, Hemd blau gestreift |
 | `maurice` | 1,80 m, 5,5 | normal | Shirt grau, Hose blau, Hut in Tarnfarben |
-| `raucher` | 1,82 m, 5,5 | dünn | Haut #2c1b14, Mütze und Shirt in #c8281e, #e8b020, #2f8a3a und Schwarz, Zöpfe #2a1a12, Augäpfel #e8180c, Lider geschwollen, Hose #4f5a35 |
+| `raucher` (Harry) | 1,82 m, 5,5 | abgemagert, Buckel | Haut #cbb7a4, Haare #241a15, Bart #2a201a (5 cm), Augäpfel #e8180c, Lider geschwollen, Augenringe lila, Unterhemd #b0a68c mit Flecken und Löchern, Jeans #46566a mit offenen Knien und Dreck, links ein aufgerissener Schuh #4a3a2c mit Klebeband, rechts barfuß |
 | `holger` | 1,62 m, 5,5 | schmal | Weste #6b6a45, Hemd #8fa0a8, Headset #1a1a22, Bändchen bunt |
 | `bjoern` | 1,83 m, 6 | schlank | Anzug #f2efe8, Hemd #2a2a34, Socken #3f7d5a und #d89c25, Haare #2d2018 |
 | `paar_1`, `paar_2` | 1,80 m und 1,68 m, 6 | schlank | Shirts #d34d32 mit weißem Pfeil, Hosen #2f3f5a |
@@ -2700,7 +2700,7 @@ Fistus in Stufe 4 schlägt in der Pose `titelpose` mit der rechten Faust in die 
 | – drei rote Becher / drei Flaschen / Dose | 13, 63 und 33, 83 und 37, 92 / 1, 65 und 15, 70 und 24, 75 / 47, 94 |
 | Logo, nur im Steam-Bild | 11–41, 2–35 |
 
-Dazwischen steht die dichte Menge. Figuren, die es in Meilenstein 2 noch nicht gibt, sind Platzhalter aus `gast` und `chef` an derselben Stelle. Ihre Modelle kommen mit Meilenstein 7 hinein.
+Dazwischen steht die dichte Menge. Die Titelszene entsteht in Meilenstein 14 zusammen mit den Bildern für Steam, dann gibt es alle Modelle.
 
 ### Vergleich mit den Vorlagen
 
@@ -2717,7 +2717,7 @@ Dazwischen steht die dichte Menge. Figuren, die es in Meilenstein 2 noch nicht g
 
 Für Vorplatz, Klos, Raucherhof, Backstage und Bühne gilt nur: mittlere Helligkeit mindestens 14, hellste 10 % mindestens 40, damit nichts absäuft.
 
-Dazu kommt die Sichtprüfung: Figur, Licht, Menge und Tiefe wirken wie aus derselben Welt wie die Vorlagen. Danach braucht die Grafik eine Freigabe von Hand (Kapitel 25).
+Dazu kommt die Sichtprüfung: Figur, Licht, Menge und Tiefe wirken wie aus derselben Welt wie die Vorlagen. Die Grafik selbst wird im Testspiel freigegeben (Kapitel 25).
 
 **Was der Probeszene noch fehlt:** alles ist zu lila und zu gleichmäßig hell. Fistus' Kopf ist zu klein und zu schmal, Augen und Haarzacken zu klein, die Brauen verschwinden. Der Faust fehlen Knöchel und Fugen, dem Hemd Falten und Fleckenformen. Die Menge ist zu bunt und zu deutlich, der Chef zu schmal, der Raum zu leer.
 
@@ -3159,6 +3159,7 @@ Die drei Dateien liegen schon in `modelle/`. Neu übertragen wird nur, wenn sich
 | `einwerfen` | 0,7 | oben | 4 | Pille und Pilz: linke Hand wirft es in den Mund, Kopf ruckt zurück |
 | `schniefen` | 1,2 | oben | 4 | Kokain: linker Handrücken unter die Nase, Kopf fährt daran entlang und ruckt hoch |
 | `rauchen` | 1,5 | oben | 3 | linke Hand führt Joint oder Zigarette zum Mund, Zug, Ausatmen. Danach steckt sie im Mund. Auch Gäste und Roadies |
+| `einnicken` | 5,0 | ganz | 3 | Harry im Stehen: Kopf fällt, fängt sich, dann sacken Rumpf und Knie zusammen. Bei 3,55 s schreckt er hoch, Arme zur Seite, schaut sich um und steht wieder |
 | `bong` | 2,5 | ganz | 4 | über den Tisch gebeugt, beide Hände am Rohr, danach Husten |
 | `zapfen` | 1,6 | ganz | 3 | Kopf schräg unter dem Hahn, rechte Hand am Griff |
 | `schnippen` | 0,4 | oben | 3 | rechte Hand nimmt die Glut aus dem Mund und schnippt sie bei 0,25 s nach vorn |
@@ -3317,7 +3318,7 @@ Alle aus Blender-Skripten, Vorgaben in Kapitel 21.
 |---|---|---|
 | Logo, vier Zonentitel, Heul-Emoji, Lach-Zeichen | `quellen/logo.py`, Vielecke mit Pillow gezeichnet | `bilder/*.png` |
 | Titelbild beim Start | Kopie von `docs/referenz/bild1_rot.png` durch `quellen/logo.py`, liegt schon da. Die Nutzungsrechte an beiden Vorlagen sind geklärt, auch kommerziell | `bilder/titelbild.png` |
-| Programmsymbol | Fistus' Kopf in Stufe 4 ohne Joint aus dem Kontaktbogen, mit Pillow als ICO in 16, 32, 48, 64, 128 und 256 Pixeln. Eintragen als `application/icon` in `export_presets.cfg` und als `config/icon` in `project.godot` | `bilder/icon.ico`, `bilder/icon.png` |
+| Programmsymbol | `quellen/symbol.py`: Fistus' Kopf in Stufe 4 ohne Joint aus dem Kontaktbogen (`--bogen=fistus`), freigestellt mit dunklem Rand, mit Pillow als ICO in 16, 32, 48, 64, 128 und 256 Pixeln. Steht als `application/icon` in `export_presets.cfg` und als `config/icon` in `project.godot` | `bilder/icon.ico`, `bilder/icon.png` |
 | Shop-Bilder, Screenshots, Film | `quellen/shop.py`, siehe Kapitel 5 | `docs/steam/`, Film in `build/steam/` |
 | Schilder, Plakate, Aufdrucke | Schrift in der Welt nach Kapitel 21, Plakate dazu aus Vielecken | in den Szenen |
 | Symbole der Anzeigen | im Code gezeichnet (`_draw`) | – |
@@ -3615,7 +3616,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | ID | Abgenommen, wenn | Weg | M |
 |---|---|---|---|
 | L-GRAFIK-01 | Kein Figurenmaterial benutzt eine Textur, Dreiecke bleiben unter den Grenzen aus Kapitel 21. Neben Bild 2 wirken Flächen, Umrisse und Gesichter wie aus derselben Welt | T, B | 2 |
-| L-GRAFIK-02 | Die Titelszene erreicht alle Messwerte aus Kapitel 21 und wirkt neben Bild 1 stimmig | B, S | 2 |
+| L-GRAFIK-02 | Die Titelszene erreicht alle Messwerte aus Kapitel 21 und wirkt neben Bild 1 stimmig | B, S | 14 |
 | L-GRAFIK-03 | Ein Bogen der vier Stufen zeigt alle Merkmale der Tabelle in Kapitel 21. Stufe 4 entspricht Bild 1. Von Hand freigegeben | B, S | 2 |
 | L-GRAFIK-04 | Bilder aus dem Club zeigen alle genannten Dinge und erreichen die Messwerte der Ich-Sicht | B | 7 |
 | L-GRAFIK-05 | Nahaufnahmen der Tische zeigen alle neun Dinge | B | 7 |
@@ -3694,13 +3695,12 @@ Aus späteren Meilensteinen vorgezogen: 24 verschiedene Gäste, die Modelle von 
 
 Nicht dabei: Fotos und Titel, bis 0.1.2 auch Schnorren, Lied, Ausziehen, Feuer, Erscheinungen und Lallen.
 
-### 2: Grafikprobe
+### 2: Grafik der Figuren
 
-- Fistus endgültig mit vier Köpfen, Händen, Hemd und Flecken-Shader, der Gast im Hawaiihemd, ein Stück Club: Tisch voller Zeug, Tanzfläche mit Discokugel und Lasern, Backstage-Tür mit Albrecht (Modell darf vorläufig sein), Menge aus zwei der sechs neuen Modelle. Dazu das Programmsymbol.
-- **Modelle:** `fistus`, `hawaii`, `broesel`. Aus `requisiten` alles, was in der Titelszene auf dem Tisch liegt, aus `moebel` `tisch`, `sofa`, `lampe`, `lichterkette`, `fass`, `djpult` und `discokugel`, aus `buehne` `turm` und `scheinwerfer`. `gast` und `chef` werden mit eigenem Netz für den Kopf und seinen Verformungen und in den Grenzen aus Kapitel 21 neu erzeugt, sie stehen bis Meilenstein 10 für alle fehlenden Figuren. Die zwei neuen Modelle der Menge sind `menge_1` und `menge_4`. Sie ersetzen `menge1` und `menge2` überall, die alten Dateien werden gelöscht.
-- Die Titelszene stellt Bild 1 nach, Lage und Farben nach Kapitel 21.
-- Belege: Titelszene neben Bild 1, Bogen der vier Stufen neben Bild 2 (Stufe 1) und Bild 1 (Stufe 4), eine Ich-Sicht. Messwerte aus Kapitel 21 bestehen.
-- Im Hauptmenü gibt es bis zur Freigabe den Punkt „Grafikprobe": Man läuft durch das Stück Club, dabei misst die Anzeige die Bildrate.
+- Fistus endgültig mit vier Köpfen, Händen, Hemd und Flecken-Shader, der Gast im Hawaiihemd, Albrecht, Gäste und dichte Menge in den Grenzen aus Kapitel 21. Dazu das Programmsymbol.
+- Belege: Bogen der vier Stufen (`--bogen=fistus`) neben Bild 2 (Stufe 1) und Bild 1 (Stufe 4), dazu eine Ich-Sicht aus dem Club.
+- Die Freigabe der Grafik läuft über das Testspiel, einen eigenen Menüpunkt gibt es dafür nicht (Entscheidung vom 24.12.2026).
+- **Nicht dabei:** die Titelszene nach Bild 1 mit ihren Messwerten, sie kommt in Meilenstein 14. Eigene Netze für die Köpfe von `gast` und `chef` entfallen.
 
 ### 3: Klauen, Gäste, Schandtaten, Punkte
 
@@ -3708,7 +3708,7 @@ Sehen und Ablenken, Petzen, Zeugen, Nachschub an Gästen, Ärger-System mit Raus
 
 **Modelle:** aus `requisiten` die Flaschen in allen Zuständen, `zigarette`, `kippe`, `feuerloescher`, `schlagstock`, `gluehbirne`, `zahn`, `scherbe` und das räudige Essen, aus `kleidung` der Regenschirm, aus `moebel` `muelleimer`, aus `aussen` `standaschenbecher`. Security ist noch `chef`.
 
-**Bleibt für später:** Bio-Bernd und Greta kämpfen erst in den Meilensteinen 6 und 7, die Bewegungen `liegen_bauch`, `liegen_verdreht` und `zapfen` kommen mit ihren Zonen. Die Menge tauscht mit `menge1` und `menge2`, bis Meilenstein 2 und 7 die neuen liefern.
+**Bleibt für später:** Bio-Bernd und Greta kämpfen erst in den Meilensteinen 6 und 7, die Bewegungen `liegen_bauch`, `liegen_verdreht` und `zapfen` kommen mit ihren Zonen. Die Menge tauscht mit `menge1` bis `menge6`.
 
 ### 4: Rausch und Wahnsinn
 
@@ -3716,7 +3716,7 @@ Bild- und Toneffekte aller Substanzen, Pillen, Mischungen, Kotzen, Überschäume
 
 **Modelle:** `krawatte`, `kopf_glatt`, `konfetti`, `augenpaar`, übrige Drogen aus `requisiten`, aus `kleidung` die fünf Fundstücke (Pylon, Brautschleier, Taucherbrille, Klobrille, Schwimmflügel).
 
-**Bleibt für später:** Wer Fistus ansieht, dreht den Kopf. Eigene Augenbewegungen brauchen die Verformungen der endgültigen Köpfe (Meilenstein 2, 6 und 7). Der Kasten „Aus Mitleid" gehört zu Meilenstein 10, die Haltungen an den Aufwach-Orten kommen mit ihren Zonen.
+**Bleibt für später:** Wer Fistus ansieht, dreht den Kopf. Eigene Augenbewegungen brauchen die Verformungen der endgültigen Köpfe (Meilenstein 6 und 7). Der Kasten „Aus Mitleid" gehört zu Meilenstein 10, die Haltungen an den Aufwach-Orten kommen mit ihren Zonen.
 
 ### 5: Musik, Stimmen, Geräusche
 
@@ -3730,7 +3730,7 @@ Alle Stücke, Stimmen und Geräusche aus Kapitel 20 an ihren Stellen, angehört 
 
 ### 7: Zone 2, Teil 1
 
-`zone2`, `moebel` außer Backstage, `buehne` außer den Teilen aus Meilenstein 10 (man sieht sie von der Tanzfläche aus, L-CLUB-04), der Rest von `requisiten` für den Club, `runa`, `ralle`, `konstantin`, `vivi`, `baertiger`, `security`, `ingo`, `broesel` endgültig, sechs Figuren der dichten Menge. Alle Platzhalter der Titelszene werden ersetzt. Alle zehn Bereiche, Wunschliste, Spiegel, Durchsagen, Aufwach-Orte, Eröffnungsszene.
+`zone2`, `moebel` außer Backstage, `buehne` außer den Teilen aus Meilenstein 10 (man sieht sie von der Tanzfläche aus, L-CLUB-04), der Rest von `requisiten` für den Club, `runa`, `ralle`, `konstantin`, `vivi`, `baertiger`, `security`, `ingo`, `broesel` endgültig, sechs Figuren der dichten Menge. Alle zehn Bereiche, Wunschliste, Spiegel, Durchsagen, Aufwach-Orte, Eröffnungsszene.
 
 ### 8: Zone 2, Teil 2
 
@@ -3763,9 +3763,10 @@ Werte nach den Testspielen, Spielzeit, Bildrate, Durchsicht aller Texte und Quel
 Gebaut wird in dieser Reihenfolge, Vorgaben in Kapitel 5 und 22 („Shopseite"):
 
 1. Version 1.0.0 ohne Messanzeige und ohne die Ordner `werte` und `texte` neben der EXE. Ab 1.0 legt der Ablauf auf GitHub das Release nur als Entwurf an, öffentlich sieht es niemand.
-2. `quellen/shop.py`, `tests/steam.cfg` und die Shop-Fassung der Titelszene, daraus alle Bilder und Icons.
-3. Acht Screenshots, die Eingaben für den Film und der Film selbst, 60 s.
-4. `quellen/steam/app_build.vdf` und eine Probe des Uploads, danach die Probe der Steam-Cloud.
-5. Texte der Shopseite an den Stand des Spiels anpassen, Systemanforderungen mit den Messwerten aus Meilenstein 13 vergleichen.
+2. Die Titelszene `szenen/titel.tscn` nach Bild 1, Lage, Licht, Discokugel und Laser nach Kapitel 21. Sie besteht die Messwerte (`quellen/vergleich.py`, L-GRAFIK-02) und wirkt neben Bild 1 stimmig.
+3. `quellen/shop.py`, `tests/steam.cfg` und die Shop-Fassung der Titelszene, daraus alle Bilder und Icons.
+4. Acht Screenshots, die Eingaben für den Film und der Film selbst, 60 s.
+5. `quellen/steam/app_build.vdf` und eine Probe des Uploads, danach die Probe der Steam-Cloud.
+6. Texte der Shopseite an den Stand des Spiels anpassen, Systemanforderungen mit den Messwerten aus Meilenstein 13 vergleichen.
 
-Von Hand auf der Steamworks-Seite: Konto, Gebühr, App-ID, Startoption, Pfade der Cloud, Fragebogen, Eintragen von Bildern und Texten, Freigabe. Ohne Konto geht alles außer den Proben in Schritt 4.
+Von Hand auf der Steamworks-Seite: Konto, Gebühr, App-ID, Startoption, Pfade der Cloud, Fragebogen, Eintragen von Bildern und Texten, Freigabe. Ohne Konto geht alles außer den Proben in Schritt 5.

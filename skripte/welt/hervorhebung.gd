@@ -112,7 +112,7 @@ static func netze(n: Node3D) -> Array[MeshInstance3D]:
 	elif n is Kaempfer:
 		if n.figur == null:
 			return []
-		wurzel = n.figur.sache_in_hand("Right") if not n.liegt and n.sache else n.figur.skelett
+		wurzel = n.figur.sache_in_hand(n.sache_seite) if not n.liegt and n.sache else n.figur.skelett
 	var liste: Array[MeshInstance3D] = []
 	if wurzel == null:
 		return liste

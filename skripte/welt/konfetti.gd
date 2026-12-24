@@ -3,6 +3,9 @@ class_name Konfetti
 
 
 static func platze(ort: Vector3, farben: Array[Color] = [Color("#ff3fae")]) -> void:
+	# Beim Zonenwechsel ist die Zone schon weg
+	if Spiel.zone == null:
+		return
 	Ton.spiele("konfetti_platzt", ort)
 	var vorlage := Sache.hole_netz("konfetti")
 	for ton in farben:

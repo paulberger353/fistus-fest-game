@@ -3,10 +3,11 @@ config_version=5
 [application]
 
 config/name="Fistus Fest"
-config/version="0.2.1"
+config/version="0.2.2"
 run/main_scene="res://szenen/start.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/show_image=false
+config/icon="res://bilder/icon.png"
 
 [autoload]
 

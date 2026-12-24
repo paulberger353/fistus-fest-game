@@ -38,7 +38,7 @@ func test_leuchten() -> void:
 	for s: Node3D in lauf.get_nodes_in_group("benutzbar"):
 		if s is Vorrat.Stueck and s.sache.voll() and s.global_position.distance_to(Spiel.fistus.global_position) < 24.0 and ueber.call(s) == null:
 			vergessen.append(s.sache.art)
-		if s is Gast and s.sache and s.sache.voll() and s.abstand(Spiel.fistus) < 24.0 and s.figur.sache_in_hand("Right").material_overlay == null:
+		if s is Gast and s.sache and s.sache.voll() and s.abstand(Spiel.fistus) < 24.0 and s.figur.sache_in_hand(s.sache_seite).material_overlay == null:
 			vergessen.append("Hand: " + s.sache.art)
 	lauf.pruefe(vergessen.is_empty(), "Nichts vergessen: %s" % [vergessen])
 	lauf.pruefe("depth_test_disabled" in FileAccess.get_file_as_string("res://shader/entzug.gdshader"), "Auch durch Wände")

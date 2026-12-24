@@ -28,6 +28,29 @@ func test_herkunft_jeder_datei() -> void:
 		lauf.pruefe(FileAccess.file_exists("res://quellen/" + skript), "Skript %s gibt es" % skript)
 
 
+## Das Programmsymbol gibt es in sechs Größen, eingetragen im Projekt und im Export
+func test_programmsymbol() -> void:
+	var ico := FileAccess.get_file_as_bytes("res://bilder/icon.ico")
+	var groessen: Array[int] = []
+	for i in ico.decode_u16(4):
+		var ab := 6 + i * 16
+		var laenge := ico.decode_u32(ab + 8)
+		var anfang := ico.decode_u32(ab + 12)
+		var b := Image.new()
+		var gut := b.load_png_from_buffer(ico.slice(anfang, anfang + laenge)) == OK
+		groessen.append(b.get_width())
+		lauf.pruefe(gut and b.get_width() == b.get_height() and b.get_width() % 256 == ico[ab], "Symbol %d × %d lässt sich lesen" % [b.get_width(), b.get_height()])
+		lauf.pruefe(b.get_pixel(0, 0).a < 0.1 and b.get_pixel(b.get_width() / 2, b.get_width() / 2).a > 0.9, "Der Kopf ist freigestellt")
+	groessen.sort()
+	lauf.pruefe(groessen == [16, 32, 48, 64, 128, 256], "Sechs Größen im Symbol: %s" % [groessen])
+	lauf.pruefe(ProjectSettings.get_setting("application/config/icon") == "res://bilder/icon.png", "Symbol steht in project.godot")
+	var export := ConfigFile.new()
+	export.load("res://export_presets.cfg")
+	lauf.pruefe(export.get_value("preset.0.options", "application/icon") == "res://bilder/icon.ico", "Symbol steht im Export")
+	lauf.pruefe(export.get_value("preset.0.options", "application/modify_resources"), "Der Export trägt es in die EXE ein")
+	lauf.pruefe((load("res://bilder/icon.png") as Texture2D).get_size() == Vector2(256, 256), "icon.png hat 256 Pixel")
+
+
 func _dateien() -> Array[String]:
 	var aus: Array[String] = []
 	var offen: Array[String] = []

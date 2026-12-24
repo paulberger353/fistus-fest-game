@@ -236,14 +236,14 @@ class Gastbau(Bau):
         self.p = p
         self.frau = p['wer'] == 'f'
         self.sx = {'dünn': .90, 'normal': 1.0, 'dick': 1.20}[p['bau']] * (.90 if self.frau else 1.0) * p.get('schultern', 1)
-        self.glied = {'dünn': .80, 'normal': 1.0, 'dick': 1.15}[p['bau']] * (.90 if self.frau else 1.0)
+        self.glied = {'dünn': .80, 'normal': 1.0, 'dick': 1.15}[p['bau']] * (.90 if self.frau else 1.0) * p.get('mager', 1)
         self.voll = p.get('bauch', 1.0 if p['bau'] == 'dick' else 0.0)
         self.boss = False
 
     def mass(self, z):
         g = 'f' if self.frau else 'm'
         a, b = weich(z, RUMPF[g]), weich(z, BAUCH[g])
-        d = .87 if self.p['bau'] == 'dünn' else 1.0
+        d = (.87 if self.p['bau'] == 'dünn' else 1.0) * (1 + (self.p.get('mager', 1) - 1) * weich(z, ((.80, .8), (1.12, 1.0), (1.36, .35))))
         return tuple((u + (v - u) * self.voll) * d for u, v in zip(a, b))
 
     def auf(self, z, w, ab=0.0):
@@ -639,7 +639,7 @@ def gast_arme(b):
 
 def gast_beine(b):
     p, haut = b.p, b.p['haut']
-    m = {'dünn': .82, 'normal': 1.0, 'dick': 1.18}[p['bau']] * (.95 if b.frau else 1.0)
+    m = {'dünn': .82, 'normal': 1.0, 'dick': 1.18}[p['bau']] * (.95 if b.frau else 1.0) * (1 + (p.get('mager', 1) - 1) * .6)
     dick = b.voll > .6
     hose, schuhe = p['hose'], p.get('schuh', '#cfc8bc' if p['nr'] % 2 else ('#4a342a', '#34343e', '#6a4a30')[p['nr'] // 2 % 3])
     sohle = '#eceae4' if p['nr'] % 2 else '#18181e'
@@ -688,10 +688,11 @@ def gast_beine(b):
             return (v * (weit + (.112 - weit) * t), y, z)
         halb = {o: .5, u: .5}
         if art == 'lang' or art == 'hochwasser':
-            unten = .07 if art == 'lang' else .20
+            unten = p.get('beinenden', {}).get(v, .07 if art == 'lang' else .20)
             w = p.get('beinweite', 1.0)
-            if art == 'hochwasser':
-                b.loft([(x(.06, .012), .040, .044, u), (x(.24, .012), .046, .050, u)], '#8f3a34')
+            if unten > .10:
+                strumpf = p.get('strumpf', haut if art == 'lang' else '#8f3a34')
+                b.loft([(x(.06, .012), .040 * p.get('mager', 1), .044 * p.get('mager', 1), u), (x(unten + .04, .012), .046 * p.get('mager', 1), .050 * p.get('mager', 1), u)], strumpf)
             ab = len(b.v)
             rohr(b, [(x(unten, .012), .060 * m * w, .068 * m * w, u, 1.0, ton(hose, .62)), (x(unten + .030, .012), .060 * m * w, .067 * m * w, u, 1.04), (x(unten + .075, .012), .054 * m * w, .060 * m * w, u, .93), (x(.27, .012), .061 * m * w, .069 * m * w, u, 1.0), (x(.37, .012), .061 * m, .071 * m, u, .96),
                      (x(.455, .002), .067 * m, .076 * m, {o: .25, u: .75}, 1.06), (x(.51), .064 * m, .072 * m, {o: .55, u: .45}, .91), (x(.57), .072 * m, .081 * m, {o: .9, u: .1}, 1.04), (x(.70), .083 * m, .094 * m, o, 1.0), (x(.83), .089 * m, .104 * m, {o: .75, 'Hips': .25}, .94), (x(.92), .080 * m, .104 * m, {o: .4, 'Hips': .6})],
@@ -709,6 +710,9 @@ def gast_beine(b):
                 b.loft([(x(.665), .092 * m, .100 * m, o, .35, ton(hose, 1.5)), (x(.69), .092 * m, .100 * m, o), (x(.80), .092 * m, .104 * m, o), (x(.92), .082 * m, .104 * m, {o: .4, 'Hips': .6})], hose)
             if p.get('socken'):
                 b.loft([(x(.07, .012), .045, .050, u), (x(p.get('sockenhoehe', .17), .014), .053 * m + .002, .058 * m + .002, u)], p['socken'])
+        if p.get('fuesse'):
+            p['fuesse'](b, v, fu)
+            continue
         art_ = p.get('schuhart', 'turn' if p['nr'] % 2 else 'leder')
         akzent = p.get('schuhakzent', ('#b8402e', '#2f6fb0', '#3f7d5a', '#8a8f98')[p['nr'] // 2 % 4]) if art_ == 'turn' else None
         schuh(b, v, fu, schuhe, sohle, art_, .94 if b.frau else 1.0, 1.0, akzent, '#e8e2d6' if art_ == 'turn' else ton(schuhe, 1.9))
@@ -722,6 +726,13 @@ def gastkopf(b):
     wa = (1.07 if dick else .97 if frau else 1.0) * (1 + (ki - 1) * .35)
     vorn = -.108
     f0, f1 = schaedel(b, h, .97 if frau else 1.0, ki)
+    if p.get('eingefallen'):
+        # Wangen und Schläfen nach innen, Jochbeine stehen vor
+        for i in range(ab, len(b.v)):
+            q = b.v[i]
+            k = max(0, min(1, (abs(q.x) - .035) / .035)) * (1 if q.y < .03 else .25)
+            tief = math.exp(-((q.z - 1.642) / .034) ** 2) * .024 + math.exp(-((q.z - 1.800) / .040) ** 2) * .008 - math.exp(-((q.z - 1.706) / .022) ** 2) * .008
+            b.v[i] = Vector((q.x - math.copysign(tief * k * p['eingefallen'], q.x), q.y + max(0, tief) * k * .5, q.z))
     if dick or p.get('doppelkinn'):
         q = 1.0 if p.get('doppelkinn') else .55
         b.loft([((0, -.030, 1.528), .058 * (1 + q * .3), .050 + .012 * q, {'Neck': .4, g: .6}, .4), ((0, -.036, 1.560), .074 * (1 + q * .3), .056 + .018 * q, g, .4), ((0, -.030, 1.592), .076 * ki, .066, g, .4)], ton(h, .90))
@@ -967,6 +978,24 @@ def gast_haare(b):
             b.kasten((v * .117, -.030, 1.752), (.022, .058, .092), c, g, spitz=(.9, 1))
         for i in range(4):
             straehne(((i - 1.5) * .040, .030, 1.900), ((i - 1.5) * .3, -1, .10), .110, .015, hell if i % 2 else c)
+    elif art == 'zottel':
+        # Fettiges, dünnes Haar klebt am Kopf, oben licht, einzelne Büschel stehen ab
+        b.loft([((0, .058, 1.650), .092, .054, g, .3), ((0, .046, 1.700), .111, .078, g, .3), ((0, .036, 1.768), .115, .090, g, .3), ((0, .030, 1.838), .110, .092, g, .3), ((0, .024, 1.884), .084, .080, g, .3), ((0, .018, 1.900), .050, .056, g, .3)], dunkel)
+        ab = len(b.v)
+        for i in range(17):
+            w = math.radians(56 + i * 248 / 16)
+            x_, y_ = math.sin(w), -math.cos(w)
+            q, l = Vector((x_ * .113, .024 + y_ * .100, 1.806 - .034 * (i % 3))), random.uniform(.11, .27)
+            keil(b, q, (x_ * random.uniform(.0, .30) + random.uniform(-.22, .22), y_ * random.uniform(.0, .25), -1), l, random.uniform(.018, .034), .010, (c, hell, dunkel)[i % 3], g, (0, 0, 0))
+        # Die Spitzen liegen am Hals und stehen beim Nicken nicht nach oben
+        for i in range(ab, len(b.v)):
+            if b.v[i].z < 1.70:
+                b.gew[i] = {'Head': .25, 'Neck': .45, 'Chest': .30} if b.v[i].z < 1.62 else {'Head': .60, 'Neck': .40}
+        for i in range(13):
+            w = -2.6 + i * .43
+            keil(b, (math.sin(w) * .080, .024 - math.cos(w) * .078, 1.872), (math.sin(w) * .8 + random.uniform(-.4, .4), -math.cos(w) * .8, random.uniform(.1, 1.1)), random.uniform(.045, .092), .021, .010, (hell, c)[i % 2], g, (0, 0, -.3))
+        for x_, r_, l_ in ((-.040, -.45, .075), (-.012, -.15, .100), (.020, .30, .070), (.046, .50, .085)):
+            keil(b, (x_, -.080, 1.884), (r_, -.34, -.95), l_, .015, .007, c, g, (0, 0, 0))
     elif art == 'duenn':
         b.loft([((0, .060, 1.650), .096, .056, g, .3), ((0, .044, 1.710), .115, .080, g, .3), ((0, .040, 1.780), .117, .088, g, .3), ((0, .046, 1.840), .108, .078, g, .3), ((0, .052, 1.878), .080, .058, g, .3)], c)
         for i in range(6):
@@ -1233,31 +1262,160 @@ def maurice_kopf(b, vorn, ar):
             b.kasten((v * .124, .012 + d, 1.872), (.012, .010, .010), '#1c1c18', g)
 
 
-def raucher_extra(b):
-    # Holzperlenkette
-    for i in range(-5, 6):
-        z, w = 1.405 - .075 * math.cos(math.radians(i * 16)), i * 7.5
-        b.punkt(z, w, .012, farbe(REGGAE[i % 3]), 6, .018)
+DRECK = ('#4c4336', '#3c352b', '#5a5040')
 
 
-def raucher_kopf(b, vorn, ar):
-    """Dicke Strickmütze in Ringen, darunter verfilzte Zöpfe. Lider und Tränensäcke sind geschwollen."""
-    g = 'Head'
-    random.seed(4)
-    ringe = [(1.800, .119, .122, .010), (1.826, .126, .130, .014), (1.856, .138, .144, .024), (1.890, .142, .150, .036), (1.924, .130, .140, .048), (1.952, .100, .110, .056), (1.970, .050, .056, .060)]
-    for i in range(len(ringe) - 1):
-        (z0, x0, y0, m0), (z1, x1, y1, m1) = ringe[i], ringe[i + 1]
-        b.loft([((0, m0, z0), x0, y0, g), ((0, m1, z1), x1, y1, g)], ('#17171d', *REGGAE, '#17171d', REGGAE[0])[i], n=12)
-    for w in (*range(62, 180, 17), *range(-62, -180, -17)):
-        a = math.radians(w)
-        x, y, l = math.sin(a) * .114, .012 - math.cos(a) * .114, random.uniform(.24, .36)
-        d = random.uniform(.013, .017)
-        fuss = {g: .5, 'UpperChest': .5}
-        b.loft([((x, y, 1.812), d, d, g), ((x * 1.16, y * 1.14 + .004, 1.70), d * 1.1, d * 1.1, g), ((x * 1.22, y * 1.24 + .008, 1.815 - l * .72), d, d, fuss), ((x * 1.20, y * 1.26 + .008, 1.815 - l), d * .6, d * .6, fuss)], ton('#2a1a12', random.uniform(.8, 1.5)), n=5)
+def harry_fuesse(b, v, g):
+    """Links ein alter Schuh, vorn aufgerissen. Rechts nackt und dreckig."""
+    haut, x = b.p['haut'], v * .115
+    P = lambda dx, y, z: (x + v * dx, y, z)
+    def zehen(y, z, n, col, lang, dreck):
+        for i in range(n):
+            dx, r = -.034 + i * .0165, (.0135, .0105, .0098, .0090, .0080)[i]
+            vorn = y - lang + i * .0065
+            b.loft([(P(dx, y + .012, z), r * .9, r * .85, g), (P(dx * 1.05, vorn - r * .5, z - .002), r * .9, r * .75, g)], col[i % len(col)], X, Z, n=5)
+            b.kasten(P(dx * 1.05, vorn - .001, z + r * .72), (r * 1.2, r * 1.1, .003), dreck, g)
+    if v > 0:
+        ab = len(b.f)
+        schuh(b, v, g, '#4a3a2c', '#8a7f6c', 'leder', 1.02, 1.0, None, '#7a6a50')
+        # Die Kappe klafft: dunkles Loch, Zehen schauen heraus, die Sohle hängt herunter
+        b.loft([(P(0, -.118, .040), .044, .020, g), (P(0, -.176, .034), .036, .014, g)], '#15100c', X, Z, n=8)
+        zehen(-.158, .040, 4, (mischen(haut, '#6a5238', .35), mischen(haut, '#5a4430', .5)), .034, '#3a2c1c')
+        b.loft([(P(0, -.120, .010), .046, .006, g), (P(.002, -.176, .010), .043, .005, g), (P(.006, -.222, .004), .030, .004, g)], '#75694f', X, Z, n=6)
+        for i, dx in enumerate((-.036, -.018, .004, .024, .040)):
+            b.zacke(P(dx, -.128, .054 - abs(dx) * .3), (dx * 8, -.8, .75 - .3 * (i % 2)), .010, .026 + .008 * (i % 2), ('#5a4836', '#3a2c20')[i % 2], g, 3)
+        # Klebeband hält den Rest zusammen
+        b.loft([(P(0, -.066, .046), .052, .046, g), (P(0, -.092, .042), .053, .040, g)], '#8d9094', X, Z, n=8)
+        strich(b, [P(.012, -.030, .104), P(.040, -.052, .088), P(.066, -.050, .040), P(.080, -.085, .008)], .006, (v * .6, -.3, 1), '#7a6a50', g, spitz=False)
+        return
+    dunkel = mischen(haut, '#4a3826', .55)
+    b.loft([(P(0, .078, .030), .026, .026, g), (P(0, .050, .040), .034, .038, g), (P(0, .004, .052), .034, .046, g), (P(-.002, -.050, .040), .040, .034, g), (P(-.004, -.106, .026), .046, .022, g), (P(-.004, -.128, .020), .043, .016, g)], mischen(haut, '#4e3e2c', .66), X, Z, n=8)
+    b.loft([(P(0, .080, .007), .028, .007, g), (P(0, .010, .007), .036, .007, g), (P(-.003, -.060, .007), .043, .007, g), (P(-.004, -.128, .007), .046, .007, g)], '#2c2218', X, Z, n=6)
+    zehen(-.126, .018, 5, (mischen(haut, '#5a4a38', .45), dunkel), .036, '#1e1610')
+    random.seed(12)
+    for i in range(6):
+        y, dx = random.uniform(-.115, .05), random.uniform(-.026, .026)
+        z = .052 + .046 * (1 - abs(y) / .06) * .9 if abs(y) < .045 else .066 - (abs(y) - .045) * .42
+        b.kasten(P(dx, y, z - abs(dx) * .35), (random.uniform(.012, .026), random.uniform(.012, .030), .008), DRECK[i % 3], g, rot=rot('z', random.uniform(0, 90), 'y', v * dx * 900))
+
+
+def harry_extra(b):
+    """Flecken und Löcher im Unterhemd, Schlüsselbeine, zerrissene Knie, Dreck auf Hose und Armen."""
+    haut, hemd, hose = b.p['haut'], b.p['fest'], b.p['hose']
+    random.seed(21)
+    def lache(z, w, r, c, n):
+        # Mehrere Kleckse über- und nebeneinander wirken wie ein eingetrockneter Fleck
+        for i in range(n):
+            spritzer(b, z + random.uniform(-.7, .7) * r, w + random.uniform(-.7, .7) * r * 330, r * random.uniform(.55, 1.0), mischen(hemd, c, random.uniform(.72, 1.0)), .0112 + .0006 * i, 6)
+    for z, w, r, c, n in ((1.27, 16, .058, '#7d6c3a', 4), (1.13, -14, .062, '#5e4e36', 4), (1.03, 26, .058, '#4e4434', 4), (1.33, -20, .020, '#6e2a22', 3), (1.05, -48, .050, '#5a4e3a', 2), (1.27, 90, .055, '#857238', 2), (1.27, -90, .055, '#857238', 2), (1.20, 176, .070, '#6a5c40', 3), (1.03, 196, .055, '#4e4434', 2)):
+        lache(z, w, r, c, n)
+    # Löcher: Haut mit dunklem Rand
+    for z, w, r in ((1.165, 30, .023), (1.045, -30, .028), (1.12, 172, .026)):
+        spritzer(b, z, w, r * 1.3, ton(hemd, .42), .0145, 7)
+        spritzer(b, z, w, r, haut, .0170, 7)
+    # Fransen am Saum
+    for i in range(11):
+        q = b.auf(.952, i * 32.7 + 6, .013)
+        b.zacke(q, (0, 0, -1), .010, random.uniform(.016, .045), ton(hemd, .8 if i % 2 else .6), 'Hips', 3)
+    # Schlüsselbeine und Rippen am Ausschnitt
     for v in (1, -1):
-        r = farbe('#7a2620')
-        b.loft([((v * .049, vorn - .004, 1.716), .022, .010, g, .4), ((v * .049, vorn - .010, 1.727), .031, .017, g, .4), ((v * .049, vorn - .002, 1.737), .028, .012, g, .4)], r, n=8)
-        b.loft([((v * .049, vorn - .010, 1.763), .031, .018, g, .4), ((v * .049, vorn - .008, 1.775), .032, .020, g, .4), ((v * .049, vorn + .004, 1.787), .024, .012, g, .4)], r, n=8)
+        strich(b, [b.auf(1.462, v * 12, .004), b.auf(1.468, v * 34, .006), b.auf(1.478, v * 58, .005)], .011, (0, -1, .5), haut, 'UpperChest', 1.10)
+        strich(b, [b.auf(1.448, v * 12, .003), b.auf(1.453, v * 34, .004), b.auf(1.462, v * 58, .003)], .010, (0, -1, .3), haut, 'UpperChest', .60)
+        for z in (1.420,):
+            strich(b, [b.auf(z, v * 5, .002), b.auf(z + .004, v * 17, .002), b.auf(z + .010, v * 27, .002)], .006, (0, -1, 0), haut, 'UpperChest', .70)
+    m = .82 * (1 + (b.p['mager'] - 1) * .6)
+    for s, v in (('Left', 1), ('Right', -1)):
+        o, u = s + 'UpperLeg', s + 'LowerLeg'
+        x = lambda z: v * (.088 + .024 * (.93 - z) / .84)
+        knie = {o: .45, u: .55}
+        def riss(z, br, h, g, y, faeden):
+            """Loch in der Hose: dunkler Rand, Haut, helle Fäden quer, Fransen oben und unten"""
+            n = 9
+            for f, c, tiefe in ((1.22, ton(hose, .45), 0), (1.0, mischen(haut, '#6a5238', .22), .004)):
+                rand = []
+                for i in range(n):
+                    a = math.tau * i / n
+                    dx, dz = math.cos(a) * br * f * random.uniform(.85, 1.1), math.sin(a) * h * f * random.uniform(.8, 1.15)
+                    rand.append((x(z) + dx, y - tiefe + abs(dx) * abs(dx) * 9, z + dz))
+                b.plaettchen(rand, (0, -1, 0), c, g)
+            for i in range(faeden):
+                dz = h * (.75 - 1.5 * i / max(1, faeden - 1))
+                strich(b, [(x(z) - br * .95, y - .003, z + dz), (x(z), y - .009, z + dz - .006), (x(z) + br * .95, y - .003, z + dz + .003)], .0045, (0, -1, 0), '#b9c0c4', g, 1, False)
+        riss(.505, .044, .044 if v > 0 else .034, knie, -.084 * m, 4)
+        riss(.690, .026, .020, o, -.101 * m, 2) if v > 0 else riss(.640, .036, .026, o, -.096 * m, 3)
+        riss(.330, .026, .030, u, -.066 * m, 2) if v > 0 else None
+        # Dreck
+        for i in range(8):
+            z, a = random.uniform(.24, .84), random.uniform(-1.4, 1.4)
+            r = (.062 + .030 * (z - .2)) * m * 1.04
+            mitte = Vector((x(z) + math.sin(a) * r, -math.cos(a) * r * 1.10, z))
+            nach = Vector((math.sin(a), -math.cos(a), 0))
+            quer = nach.cross(Z)
+            gr = random.uniform(.030, .058)
+            b.plaettchen([mitte + nach * .004 + quer * math.cos(math.tau * k / 6) * gr * random.uniform(.7, 1.1) + Z * math.sin(math.tau * k / 6) * gr * random.uniform(.8, 1.4) for k in range(6)], nach, mischen(hose, DRECK[i % 3], random.uniform(.7, 1.0)), knie if .42 < z < .58 else o if z > .5 else u)
+        # Fransen am Hosenbein
+        ende = b.p['beinenden'].get(v, .07)
+        for i in range(7):
+            a = math.tau * i / 7
+            b.zacke((x(ende) + math.cos(a) * .058 * m, .012 + math.sin(a) * .066 * m, ende + .006), (math.cos(a) * .2, math.sin(a) * .2, -1), .012, random.uniform(.018, .050), (ton(hose, .62), '#8f9aa2')[i % 2], u, 3)
+        # Schmutz an den Armen
+        r = .052 * b.glied
+        for i in range(4):
+            d = random.uniform(.30, .50)
+            a = random.uniform(0, math.tau)
+            nach = Vector((0, math.cos(a), math.sin(a)))
+            mitte = Vector((v * (.19 * b.sx + d), 0, 1.45)) + nach * (r * weich(d, ((.27, .90), (.35, .99), (.53, .72))) + .002)
+            quer = nach.cross(X)
+            gr = random.uniform(.013, .026)
+            b.plaettchen([mitte + X * math.cos(math.tau * k / 6) * gr * 1.6 + quer * math.sin(math.tau * k / 6) * gr * .8 for k in range(6)], nach, mischen(haut, DRECK[i % 3], .6), s + 'LowerArm')
+
+
+def harry_kopf(b, vorn, ar):
+    """Augenringe, geschwollene Lider, tiefe Falten und ein struppiger Bart von etwa 5 cm."""
+    g, h = 'Head', b.p['haut']
+    falte = ton(h, .50)
+    random.seed(9)
+    for i, br in enumerate((.070, .092, .080, .056)):
+        strich(b, [(-br / 2, vorn + .001, 1.806 + i * .013), (random.uniform(-.01, .01), vorn - .003, 1.803 + i * .013 + .003 * (i % 2)), (br / 2, vorn + .001, 1.807 + i * .013)], .0055, (0, -1, 0), falte, g)
+    for v in (1, -1):
+        # Lider rot und dick, darunter dunkle Ringe in zwei Stufen
+        b.loft([((v * .049, vorn - .006, 1.771), .029, .015, g, .4), ((v * .049, vorn + .002, 1.784), .025, .011, g, .4)], '#a8605a', n=7)
+        b.loft([((v * .049, vorn - .005, 1.723), .025, .010, g, .4), ((v * .049, vorn - .004, 1.733), .027, .011, g, .4)], '#a04a46', n=7)
+        b.loft([((v * .052, vorn + .005, 1.697), .020, .007, g, .4), ((v * .050, vorn - .001, 1.710), .033, .012, g, .4), ((v * .049, vorn + .001, 1.725), .034, .011, g, .4)], '#4a3846', n=7)
+        strich(b, [(v * .022, vorn - .010, 1.712), (v * .046, vorn - .008, 1.698), (v * .076, vorn + .012, 1.706)], .007, (0, -1, -.2), '#6e5460', g)
+        # Krähenfüße
+        for i in range(3):
+            b.kasten((v * .082, vorn + .009, 1.752 + (i - 1) * .011), (.016, .008, .0035), falte, g, rot=rot('y', v * (1 - i) * 20, 'z', v * 30))
+        # Schatten in der eingefallenen Wange, Falte von der Nase zum Mund
+        strich(b, [(v * .084, -.062, 1.690), (v * .078, -.080, 1.668), (v * .062, -.100, 1.648)], .022, (v * .8, -1, 0), '#77625a', g)
+        strich(b, [(v * .026, vorn - .010, 1.684), (v * .044, vorn - .006, 1.662), (v * .050, vorn - .002, 1.640)], .008, (v * .3, -1, 0), falte, g)
+    # Dreck im Gesicht
+    for x, z, r, c in ((.066, 1.700, .011, 0), (-.058, 1.822, .015, 1), (-.080, 1.690, .012, 2), (.030, 1.838, .010, 0)):
+        y = vorn + .001 + max(0, abs(x) - .045) * .75
+        b.plaettchen([(x + math.cos(math.tau * k / 6) * r, y - .003 + (abs(x + math.cos(math.tau * k / 6) * r) - abs(x)) * .75, z + math.sin(math.tau * k / 6) * r * .7) for k in range(6)], (x * 6, -1, 0), mischen(h, DRECK[c], .55), g)
+    # Bart: Büschel in verschiedenen Längen, dazwischen graue
+    col = b.p['bartfarbe_']
+    farben = (col, ton(col, 1.7), ton(col, .7), '#6a635c')
+    b.loft([((0, -.034, 1.556), .050, .056, g, .35), ((0, -.022, 1.606), .090, .092, g, .35), ((0, .000, 1.664), .094, .082, g, .35)], ton(col, .8), oben=False)
+    for z, n, r, l in ((1.640, 7, .092, .036), (1.606, 7, .090, .052), (1.572, 6, .070, .062)):
+        for i in range(n):
+            w = math.radians((i - (n - 1) / 2) * 152 / (n - 1)) + random.uniform(-.06, .06)
+            if z > 1.62 and abs(w) < .72:
+                continue
+            q = Vector((math.sin(w) * r, -.006 - math.cos(w) * r, z))
+            keil(b, q, (math.sin(w) * .6 + random.uniform(-.22, .22), -math.cos(w) * .55, -1), l * random.uniform(.75, 1.2), .022, .015, farben[random.choice((0, 0, 1, 2, 0, 3))], g, (random.uniform(-.2, .2), .15, -.1))
+    for v in (1, -1):
+        for i in range(3):
+            keil(b, (v * (.008 + i * .018), vorn - .014 + i * .003, 1.664 - i * .003), (v * (.35 + i * .22), -.25, -1), random.uniform(.020, .030), .017, .012, farben[(i + (v > 0)) % 4], g)
+
+
+def spritzer(b, z, w, r, c, ab, k=7):
+    """Unregelmäßiger Fleck auf dem Stoff"""
+    m, R = b.auf(z, w, ab), b.lage(z, w)
+    o = b._punkt(m + R @ Z * .0035, rumpfgewicht(z))
+    rand = [b._punkt(m + R @ Vector((math.cos(math.tau * i / k), math.sin(math.tau * i / k), 0)) * r * random.uniform(.65, 1.15), rumpfgewicht(z)) for i in range(k)]
+    for i in range(k):
+        b._flaeche([rand[i], rand[(i + 1) % k], o], farbe(c) if isinstance(c, str) else c, 'Farbe')
 
 
 def winge_extra(b):
@@ -1276,12 +1434,7 @@ def winge_extra(b):
     # Taschentuch, Fett, Ketchup und Senf
     random.seed(8)
     for z, w, r, c in ((1.27, 8, .026, '#a8322e'), (1.235, 13, .012, '#a8322e'), (1.17, -20, .034, '#8a6a42'), (1.10, 18, .030, '#c99a2e'), (1.075, 26, .013, '#c99a2e'), (1.04, -10, .040, '#8a6a42'), (1.00, 34, .024, '#a8322e'), (1.02, -42, .026, '#6a4a30'), (1.31, -14, .014, '#6a4a30'), (1.14, -2, .012, '#a8322e')):
-        m, R = b.auf(z, w, .0250), b.lage(z, w)
-        k = 7
-        o = b._punkt(m + R @ Z * .0035, rumpfgewicht(z))
-        rand = [b._punkt(m + R @ Vector((math.cos(math.tau * i / k), math.sin(math.tau * i / k), 0)) * r * random.uniform(.65, 1.15), rumpfgewicht(z)) for i in range(k)]
-        for i in range(k):
-            b._flaeche([rand[i], rand[(i + 1) % k], o], farbe(c), 'Farbe')
+        spritzer(b, z, w, r, c, .0250)
 
 
 def winge_kopf(b, vorn, ar):
@@ -1447,12 +1600,10 @@ def N(name, wer, bau, haut, frisur, haar, oberteil, aermel, hose, **k):
     return dict(dict(nr=2, art='meckerer'), name=name, wer=wer, bau=bau, haut=haut, frisur=frisur, haar=haar, oberteil=oberteil, aermel=aermel, hose=hose, **k)
 
 
-REGGAE = ('#c8281e', '#e8b020', '#2f8a3a')
-
 # Farben sind fest, nichts hat Alpha 0
 NAMEN = (
-    N('raucher', 'm', 'dünn', '#2c1b14', 'glatze', '#1c120d', 'shirt', 'kurz', '#4f5a35', fest='#2f8a3a', muster='reifen', karo=(*REGGAE, '#1c1c1f'), ausschnitt='rund', locker=True, aermelweite=1.2, beinweite=1.2,
-      extra=raucher_extra, kopf_extra=raucher_kopf, bart='kinn', bartfarbe='#1c120d', braue='#120b08', nase=1.15, schuh='#8a6a42', gesicht=dict(auge={1: 1.22, -1: 1.22}, augapfel='#e8180c', lid={1: .30, -1: .22}, blick={1: (0, -.002), -1: (0, -.002)}, braue_w={1: -8, -1: -8}, braue_z={1: .022, -1: .022}, mund='laecheln')),
+    N('raucher', 'm', 'dünn', '#cbb7a4', 'zottel', '#241a15', 'unterhemd', 'kein', '#46566a', fest='#b0a68c', muster='fest_rippen', mager=.74, muskel=.88, schultern=1.03, buckel=.052, beinweite=1.16, beinenden={-1: .20}, strumpf='#a08a72', fuesse=harry_fuesse, eingefallen=1.0, kiefer=.90, nase=1.25, adamsapfel=True, hals=.012,
+      extra=harry_extra, kopf_extra=harry_kopf, bart='eigener', bartfarbe_='#2a201a', braue='#2a1e18', brauenhoehe=.015, guertel='#3a3a34', gesicht=dict(auge={1: 1.16, -1: 1.16}, augapfel='#e8180c', iris='#3a2418', lid={1: .50, -1: .34}, blick={1: (.004, -.006), -1: (-.003, -.003)}, braue_w={1: -14, -1: -10}, braue_z={1: .012, -1: .015}, mund='schief')),
     N('spitzer', 'm', 'normal', '#dca488', 'alt', '#e4e0d8', 'hemd', 'hoch', '#5a4028', fest='#7a3a28', muster='karo_fest', karo=('#8f4630', '#6a3a26', '#3e2418'), aermelstreifen=('#8f4630', '#5a3022'),
       bauch=.52, buckel=.050, kragen='#8f4630', knopfleiste=True, guertel='#4a3420', nase=1.3, ohren=1.25, kopf_extra=spitzer_kopf, extra=spitzer_extra, brauenhoehe=.020, schuh='#3a2a20', gesicht=dict(lid={1: .15, -1: .15})),
     N('greta', 'f', 'normal', '#f0c4a4', 'zoepfe', '#e2c678', 'shirt', 'kurz', '#2f5f9a', fest='#e0b030', muster='fest', saum=.94, ausschnitt='rund', extra=greta_extra, kopf_extra=greta_kopf, schuh='#6b4a2e', braue='#c09a50', guertel='#24497a',

@@ -218,7 +218,7 @@ func _process(_delta: float) -> void:
 
 func _zeige_sache() -> void:
 	_angezeigt = sache
-	figur.in_hand(sache.netz() if sache else null, "Right")
+	figur.in_hand(sache.netz() if sache else null, sache_seite)
 
 
 # --- Alltag ---------------------------------------------------------------

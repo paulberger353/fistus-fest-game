@@ -416,7 +416,7 @@ Vorlagen: [Bild 1](referenz/bild1_rot.png) (zugleich Titelbild des Spiels, für 
 | Spitzer | alter Mann um die 70, weiße Haare mit Geheimratsecken und kahler Stelle am Hinterkopf, kariertes Hemd, Hosenträger, braune Hose, Geschirrtuch über der Schulter |
 | Winge | Schnauzbart, rote Nase, Papiermütze, fleckige Schürze über gestreiftem Hemd |
 | Maurice | unauffälliges T-Shirt und Jeans, Hut mit Tarnmuster, komischer Blick, sehr komischer Gang |
-| Der Dauerraucher (Name offen) | dunkelhäutig, Strickmütze und Shirt in Rot, Gold, Grün und Schwarz, verfilzte Zöpfe, feuerrote, geschwollene Augen, Joint in der Hand |
+| Harry, der Dauerraucher | etwa 55, blass, dürr und abgemagert, eingefallenes, faltiges Gesicht, dunkle, fettige Haare, ungepflegter Bart von etwa 5 cm, feuerrote, geschwollene Augen mit dunklen Ringen, fleckiges Unterhemd, zerrissene, dreckige Jeans, nur ein Schuh, der vorn aufgerissen ist, der andere Fuß nackt und dreckig, Joint in der Hand. Bewusst klischeehaft obdachlos |
 | Holger | klein, Headset, Klemmbrett, Weste mit vielen Taschen, beide Arme voller Bändchen |
 | Till | weißer Anzug, zwei verschiedene Socken, keine Schuhe |
 | Knutschendes Pärchen | gleiche T-Shirts mit Pfeilen aufeinander |
@@ -430,7 +430,7 @@ Vorlagen: [Bild 1](referenz/bild1_rot.png) (zugleich Titelbild des Spiels, für 
 Sie geben nur Punkte, zählen nicht als „verschiedene Schandtaten" und werden im Spiel nirgends erklärt:
 
 - **Maurice** taucht ab 60 % Pegel im Club auf und geht mit einem unmöglichen Gang um die Tanzfläche. Sein Name erscheint erst, wenn man ihn ansieht. Der erste Treffer und ein K. o. oder Tod geben Punkte, und die Musik wird kurz lauter.
-- **Der Dauerraucher** steht in der Chill-Ecke neben der Bong, raucht ohne Pause und bleibt dabei freundlich und entspannt. Seinen Joint kann man ihm abnehmen, dann hat er nichts mehr zu ziehen.
+- **Harry, der Dauerraucher,** steht in der Chill-Ecke neben der Bong und raucht ohne Pause. Er ist schwer drogenabhängig und komplett kaputt, man soll sich fragen, was mit dem los ist. Alle 20 bis 40 Sekunden nickt er im Stehen ein, sackt zusammen, schreckt hoch und redet weiter. Er bleibt an seinem Platz und wehrt sich nur mit Worten. Seinen Joint kann man ihm abnehmen, dann hat er nichts mehr zu ziehen.
 - **Das „'s" abwerfen:** Eine Flasche an das lose Stück vom Clubschild, und es scheppert herunter.
 - **Stillstehen:** Wer 8 s reglos auf der Tanzfläche steht, den starren alle an.
 - **Punktlandung:** Landet der Pegel mit dem letzten Schluck genau auf 100 %, gibt es Konfetti.
@@ -738,6 +738,7 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 - **Vivi Vibes (Influencerin):** „Leute, der ist komplett echt!" / „Mach das nochmal, da war mein Finger drauf!" / „Fünftausend Zuschauer! Schlag bitte mehr links!"
 - **Spitzer (Barkeeper):** immer sauer, auch ohne Anlass. „Hinter der Theke bin nur ich!" / „Der Zapfhahn ist kein Schnuller!" / „Finger weg, oder du trinkst den Aufwischeimer!" / „Noch so ein Ding, und du fliegst! Durchs Fenster!" / „Was willst du? Nein!" / „Glotz nicht so, davon wird das Bier auch nicht voller!" / „Vierzig Jahre Theke, und dann kommst ausgerechnet du!" / „Noch einer mit Durst. Ich könnt kotzen!" / „Trinkgeld nennst du das? Das ist ein Hosenknopf!" / „Musik nennt der das! Mir faulen die Ohren ab!" / „Früher haben die Leute wenigstens woanders hingekotzt!" / „Lehn dich da nicht an! Die Theke hält auch nur aus Trotz!"
 - **Winge (Imbiss):** baut in jeden Satz sein „Alleweil!" ein. „Alleweil! Die Wurst ist noch gut. Die war schon immer so." / „Frisch vom Grill, alleweil! Frisch vom Boden, auch alleweil!" / „Alleweil! Erst ein Bier, dann die Wurst, dann noch ein Bier." / „Ich schwanke nicht, der Wagen steht schief. Alleweil!" / „Rost ist auch nur Röstaroma. Alleweil!" / „Alleweil! *hicks* Wer hat den Grill bewegt?" / „Gesundheitsamt? Alleweil! Stellt euch hinten an!" / „Senf? Alleweil! Ketchup? Alleweil! Serviette? Nein."
+- **Harry (Chill-Ecke):** von selbst, wenn Fistus in der Nähe ist: „Crack is wie Kaffee. Nur ohne Kaffee. Und ohne Wohnung." / „Heroin nur am Wochenende. Is heute Wochenende? Is immer Wochenende." / „Ich bin seit neun Tagen wach. Oder tot. Einer von uns beiden." / „Mein Arzt gibt mir noch zwei Wochen. Das war 2019." / „Ich hatte mal Zähne. Die liegen beim Dealer. Als Pfand." / „Siehst du den kleinen Mann auch? Gut. Der schuldet mir Geld." / „Leck mal an der Wand. Die war früher besser." / „Das is nich mein Arm. Meiner war länger." Joint weg: „Macht nix. Hab noch einen im Ohr. Wo is mein Ohr?" Getroffen: „Ey! Du hast meine Leber geweckt!"
 - **Till, Gründer (VIP):** „Wir sind quasi Carsharing, nur für Socken." / „Ich hab 'ne Vision. Oder das ist das Koks." / „Lass uns das mal bilateral einnehmen."
 - **Holger (Tourmanager):** „WO IST DEIN BÄNDCHEN?" / „OHNE BÄNDCHEN KEIN SCHLAGEN!" / „ICH BRAUCHE HIER MEHR LEUTE! MIT BÄNDCHEN!"
 - **Roadies:** „Vorsicht, schwer! *wirft Kabeltrommel*" / „Pause. Fünf Minuten. Hau mich nachher weiter." / „Dafür bin ich nicht versichert."

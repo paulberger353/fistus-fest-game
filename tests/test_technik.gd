@@ -53,6 +53,34 @@ func test_figuren() -> void:
 		szene.free()
 
 
+## L-GRAFIK-01: Farbe steckt in den Ecken, nie in einer Textur, und die Dreiecke bleiben unter den Grenzen aus Kapitel 21
+func test_figuren_ohne_textur() -> void:
+	var grenzen := {"fistus": 6000, "chef": 5000, "kante": 5000, "kai": 5000, "detlef": 5000, "greta": 5100, "holger": 5100, "spitzer": 5100, "winge": 5100, "maurice": 5100, "raucher": 5100,
+		"gast": 3500, "security": 3500, "security_2": 3500, "roadie_1": 3500, "roadie_2": 3500, "roadie_3": 3500}
+	for nr in range(1, 25):
+		grenzen["gast_%02d" % nr] = 3500
+	for nr in range(1, 7):
+		grenzen["menge%d" % nr] = 1800
+	for name_: String in grenzen:
+		var f: Node3D = load("res://modelle/%s.glb" % name_).instantiate() if name_.begins_with("menge") else Figur.spielfigur(name_)
+		var dreiecke := 0
+		var glatt := true
+		var gefaerbt := true
+		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
+			if m.visible and not m.get_parent() is BoneAttachment3D:
+				dreiecke += m.mesh.get_faces().size() / 3
+			for i in m.mesh.get_surface_count():
+				var stoff := m.get_active_material(i)
+				if stoff is BaseMaterial3D:
+					glatt = glatt and stoff.albedo_texture == null
+				elif stoff is ShaderMaterial:
+					glatt = glatt and not "sampler2D" in stoff.shader.code
+				gefaerbt = gefaerbt and m.mesh.surface_get_arrays(i)[Mesh.ARRAY_COLOR] != null
+		lauf.pruefe(glatt and gefaerbt, "%s kommt ohne Textur aus" % name_)
+		lauf.pruefe(dreiecke > 500 and dreiecke <= grenzen[name_], "%s hat %d von %d Dreiecken" % [name_, dreiecke, grenzen[name_]])
+		f.free()
+
+
 ## Nur die Gäste haben Flächen in der Hemdfarbe, alle anderen Modelle bleiben, wie sie sind.
 func test_deckende_farben() -> void:
 	for d in ["fistus", "gast", "chef", "kante", "security", "security_2", "roadie_1", "roadie_2", "roadie_3", "haende", "menge1", "menge2", "menge3", "menge4", "menge5", "menge6", "requisiten", "strasse"]:

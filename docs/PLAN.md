@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 0 | Grundgerüst mit Probeszene, Tests und Windows-Build, Version 0.0.1 | – | fertig |
 | 1 | Alle vier Zonen von Anfang bis Ende spielbar, Platzhalter-Grafik | ALLG 1, 4 · START 2, 3 · ZONE 1–6, 8–11 · GEGN 4 · KLAU 1–6 · WERT 1–7 · KAMPF 1, 2, 4–9, 12–14 · SUBST 1 · DARST 4 · MENU 5, 7 · TECH 6 | gebaut |
-| 2 | Grafikprobe: Fistus, ein Gast, ein Stück Club neben den Vorlagen. **Danach Freigabe der Grafik** | GRAFIK 1–3 | in Arbeit: Fistus, Albrecht, Gäste, Menge und alle Räume sind gebaut, es fehlen die Titelszene nach Bild 1, der Menüpunkt „Grafikprobe" und die Belege |
+| 2 | Grafik der Figuren: Fistus, Gäste, Albrecht, Menge, Programmsymbol. **Freigabe der Grafik im Testspiel** | GRAFIK 1, 3 | gebaut |
 | 3 | Klauen, Gäste, Schandtaten und Punkte vollständig | STORY 4 · CLUB 9 · GAST 1, 7, 8 · GEGN 1, 5 · KLAU 7 · ASO 1, 2, 4, 5, 7–10, 13 · PUNKT 3 · KAMPF 10, 11 · HUMOR 2, 5, 6 | gebaut |
 | 4 | Rausch, Wahnsinn, Krawatte, Lallen | KRAW 1–4 · ASO 3 · SUBST 2–9 · WAHN 1–7 · BLACK 5, 6 · KAMPF 3 · DARST 2 | gebaut |
 | 5 | Musik, Stimmen, Geräusche | STORY 2, 5 · DARST 3 · MUSIK 1, 2 | gebaut |
@@ -16,7 +16,7 @@
 | 11 | Schlussparty, Schlussgag, Endabrechnung | STORY 3 · ZONE 12 · ENDE 1–5 · PUNKT 2, 4 · DARST 6 · MUSIK 3 | offen |
 | 12 | Menüs, Anzeigen, Logo, Stufe Niedrig | ZONE 13 · DARST 1, 5 · MENU 1–4, 8 · GRAFIK 8 · TECH 4 | offen |
 | 13 | Feinschliff: Werte, Leistung, Fehler | ALLG 2, 3, 5 · GRAFIK 9 · TECH 1, 3, 5 · HUMOR 3, 4 | offen |
-| 14 | Steam-Fassung | TECH 2, 7 | offen |
+| 14 | Titelszene nach Bild 1, Steam-Fassung | GRAFIK 2 · TECH 2, 7 | offen |
 
 - Was je Meilenstein gebaut wird, was noch fehlen darf und welche Kapitel dafür zu lesen sind, steht im [Pflichtenheft](PFLICHTENHEFT.md), Kapitel 25, die Abnahme je Anforderung in Kapitel 24.
 - Status: offen, in Arbeit (mit Rest in einem Satz), gebaut (wartet auf das Testspiel), abgenommen.
@@ -32,17 +32,17 @@
 
 Version 0.2.0 überarbeitet die Grafik im ganzen Spiel und die Bedienung. Teile der Meilensteine 6 bis 12 sind damit optisch vorgezogen, ihr Status bleibt offen, bis auch der Inhalt steht. Version 0.2.1 behebt die Fehler, die bei der Prüfung von 0.2.0 auffielen, und wartet auf das Testspiel.
 
-Als Nächstes kommt Version 0.2.2: Harry und das Programmsymbol, siehe „Entschieden am 24.12.2026". Rückmeldungen aus dem Testspiel kommen danach.
+Version 0.2.2 bringt Harry und das Programmsymbol. Von Meilenstein 2 ist damit nur noch das Testspiel offen. Als Nächstes kommen die Rückmeldungen daraus.
 
 Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft. Der genaue Umfang steht in Kapitel 25. Fertige Teile bekommen ein Häkchen, der laufende einen Satz zum Rest.
 
 - [ ] 1. Rückmeldungen aus dem Testspiel
 - [x] 2. Fistus endgültig: vier Köpfe, Hände, Hemd, Flecken-Shader (21, 23)
-- [ ] 3. Gast im Hawaiihemd, Albrecht, `gast` und `chef` mit eigenem Netz für den Kopf (21, 23). Neu gebaut sind alle drei, das eigene Netz für den Kopf fehlt
-- [ ] 4. Gegenstände, Möbel und Bühnenteile der Titelszene, Menge aus `menge_1` und `menge_4` (21, 23). Räume und Menge sind fertig, die Titelszene fehlt
-- [ ] 5. Titelszene nach Bild 1 mit Licht, Discokugel und Lasern, Messwerte bestehen (21)
-- [ ] 6. Menüpunkt „Grafikprobe" mit Anzeige der Bildrate, Programmsymbol (3, 21, 25)
-- [ ] 7. Belege, Test zu L-GRAFIK-01, drei ganze Selbstläufe, Abnahme, Testliste (24, 25). Selbstläufe und Version 0.2.0 sind erledigt
+- [x] 3. Gast im Hawaiihemd, Albrecht, Gäste und dichte Menge (21, 23)
+- [x] 4. Räume voll eingerichtet (21, 23)
+- [x] 5. Programmsymbol (23)
+- [x] 6. Bogen der vier Stufen, Test zu L-GRAFIK-01, drei ganze Selbstläufe, Testliste (24, 25)
+- [ ] 7. Freigabe der Grafik im Testspiel (24)
 
 ## Offene Punkte
 
@@ -81,7 +81,7 @@ Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.3, gespielt bis in 
 - [x] Bong ließ sich kaum nehmen, der Zielpunkt saß am Fuß. Jetzt zählt die ganze Höhe, auch bei Zapfhahn und Shake (0.1.6)
 - [x] Stimmen ersetzen durch erzeugte Sprecherstimmen, jede Figur mit eigener: Männer natürlich tief, Spitzer tief, grummelig und rau, Türsteher tief, Frauen höher (0.1.7)
 - [x] Keine schrillen Geräusche mehr (0.1.7)
-- [x] Neue Figur im Club: Dauerraucher mit Strickmütze in Rot, Gold und Grün, feuerrote, geschwollene Augen (0.1.7)
+- [x] Neue Figur im Club: Dauerraucher mit feuerroten, geschwollenen Augen (0.1.7), neues Aussehen in 0.2.2
 - [x] Name für den Dauerraucher: Harry, siehe unten
 - [x] Extra auf dem Vorplatz: Maria sitzt in einem weißen Auto. Einsteigen, Schwarzbild, Filmsequenz der Fahrt in Ich- und Außensicht mit Radio, Aufwachen am Container. Einmal je Anlauf, ohne Wirkung auf den Spielstand (0.1.7)
 - [x] Fahrt mit Maria beliebig oft, je Fahrt +10 Pegel (0.2.0)
@@ -106,9 +106,10 @@ Entschieden am 24.12.2026:
 - [x] Laser blenden dicht vor der Kamera aus (0.2.1)
 - [x] Die Preistafel hängt vorn an der Theke, nichts verdeckt sie (0.2.1)
 - [x] Wer nach dem Lied gelacht hat, bleibt stehen. Kapitel 21 ist angepasst (0.2.1)
-- [ ] Der Dauerraucher heißt Harry, bekommt ein Namensschild, ein neues Aussehen, eigene Sätze, eine neue Stimme und nickt im Stehen ein (0.2.2)
-- [ ] Programmsymbol nach Kapitel 23 (0.2.2)
-- [ ] Die Titelszene nach Bild 1 kommt mit den Steam-Bildern in Meilenstein 14. Der Menüpunkt „Grafikprobe" und die Platzhalterköpfe entfallen. Die Freigabe der Grafik läuft über das Testspiel. Lastenheft, Pflichtenheft und Meilenstein 2 in dieser Datei anpassen (0.2.2)
+- [x] Der Dauerraucher heißt Harry, bekommt ein Namensschild, ein neues Aussehen, eigene Sätze, eine neue Stimme und nickt im Stehen ein (0.2.2)
+- [x] Programmsymbol nach Kapitel 23 (0.2.2)
+- [x] Die Titelszene nach Bild 1 kommt mit den Steam-Bildern in Meilenstein 14. Der Menüpunkt „Grafikprobe" und die Platzhalterköpfe entfallen. Die Freigabe der Grafik läuft über das Testspiel. Lastenheft, Pflichtenheft und Meilenstein 2 in dieser Datei sind angepasst (0.2.2)
 - [x] Fahrt mit Maria bleibt wie in 0.2.0, die Räume behalten ihre Größe
+- [ ] Dreiecke: Figuren mit Namen dürfen jetzt 5.100 statt 4.000 haben, die Menge 1.800 statt 1.500. So sind sie seit 0.2.0 gebaut, der neue Test zu L-GRAFIK-01 prüft es. Einwand? Dann werden Greta, Holger, Spitzer, Winge und Harry wieder gröber
 
 Hierher gehören fehlende Entscheidungen zum Spielinhalt und Rückmeldungen aus Testspielen, je eine Zeile mit Datum.

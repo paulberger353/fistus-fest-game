@@ -58,7 +58,7 @@ func _suche() -> Dictionary:
 			was = n.sache.substanz() if n.sache.voll() else ""
 		elif n is Kaempfer and n.sache and n.figur and n.sache.voll() and not (n.liegt and n.durchsucht):
 			was = n.sache.substanz()
-			wurzel = n.figur.sache_in_hand("Right")
+			wurzel = n.figur.sache_in_hand(n.sache_seite)
 		if was.is_empty() or was == "zigarette" or wurzel == null:
 			continue
 		var stark: bool = Werte.wort("substanzen", was + ".art") in ["alkohol", "droge"]

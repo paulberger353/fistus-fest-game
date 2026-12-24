@@ -455,6 +455,22 @@ Alleweil! *hicks* Wer hat den Grill bewegt?
 Gesundheitsamt? Alleweil! Stellt euch hinten an!
 Senf? Alleweil! Ketchup? Alleweil! Serviette? Nein.
 
+[harry]
+Crack is wie Kaffee. Nur ohne Kaffee. Und ohne Wohnung.
+Heroin nur am Wochenende. Is heute Wochenende? Is immer Wochenende.
+Ich bin seit neun Tagen wach. Oder tot. Einer von uns beiden.
+Mein Arzt gibt mir noch zwei Wochen. Das war 2019.
+Ich hatte mal Zähne. Die liegen beim Dealer. Als Pfand.
+Siehst du den kleinen Mann auch? Gut. Der schuldet mir Geld.
+Leck mal an der Wand. Die war früher besser.
+Das is nich mein Arm. Meiner war länger.
+
+[harry.joint_weg]
+Macht nix. Hab noch einen im Ohr. Wo is mein Ohr?
+
+[harry.getroffen]
+Ey! Du hast meine Leber geweckt!
+
 [konstantin.prahlt]
 Weißt du, wer mein Vater ist?!
 Papa hat dreihundert Quadratmeter. Nur Garage.

@@ -35,7 +35,7 @@ func _suche() -> Dictionary:
 			if n.ist_offen():
 				wurzel = n.figur
 			elif n.sache and n.sache.voll() and not (n.liegt and n.durchsucht):
-				wurzel = n.figur.sache_in_hand("Right")
+				wurzel = n.figur.sache_in_hand(n.sache_seite)
 		if wurzel == null:
 			continue
 		if wurzel is MeshInstance3D:

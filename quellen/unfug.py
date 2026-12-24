@@ -131,6 +131,16 @@ def clips():
     zug = dict(mund, Head=rot('x', -6), Chest=rot('x', -3))
     aus = dict(FAEUSTE, Head=rot('x', -16), Neck=rot('x', -4), LeftUpperArm=rot('y', 40, 'z', -20), LeftLowerArm=rot('z', -80, 'y', 20))
     a['rauchen'] = (False, [(0, RUHE), (10, mund), (24, zug), (32, aus), (45, RUHE)])
+    # Harry nickt im Stehen ein: Kopf fällt, fängt sich, sackt in die Knie, kippt fast um, schreckt hoch und schaut sich um
+    def sack(vor, kopf, knie, seite=0, **k):
+        t = math.radians(knie)
+        return dict(dict(RUHE, Spine=rot('x', vor * .55, 'y', seite), Chest=rot('x', vor * .45, 'y', seite * .5), Neck=rot('x', kopf * .3), Head=rot('x', kopf * .7, 'y', -seite),
+                         LeftUpperArm=rot('y', 78, 'x', -4 - vor * .7), RightUpperArm=rot('y', -78, 'x', -4 - vor * .7), LeftLowerArm=rot('z', -10), RightLowerArm=rot('z', 10),
+                         LeftUpperLeg=rot('x', -knie, 'y', -4), RightUpperLeg=rot('x', -knie, 'y', 4), LeftLowerLeg=rot('x', knie * 2), RightLowerLeg=rot('x', knie * 2), LeftFoot=rot('x', -knie), RightFoot=rot('x', -knie),
+                         _hips=(0, 0, -.82 * (1 - math.cos(t)))), **k)
+    schreck = dict(LeftUpperArm=rot('y', 22, 'z', -30), RightUpperArm=rot('y', -30, 'z', 24), LeftLowerArm=rot('z', -52, 'y', -30), RightLowerArm=rot('z', 46, 'y', 34))
+    a['einnicken'] = (False, [(0, RUHE), (18, sack(5, 26, 3)), (26, sack(2, 6, 1)), (48, sack(14, 44, 9, 2)), (72, sack(34, 62, 22, 5)), (94, sack(46, 68, 32, 10)), (102, sack(52, 70, 37, 14)),
+                              (107, sack(-14, -20, 2, 0, **schreck)), (112, sack(-8, -8, 6, 0, **dict(schreck, Head=rot('z', 34)))), (124, sack(0, 0, 3, 0, Head=rot('z', -32, 'x', 4))), (136, sack(4, 6, 1, 0, Head=rot('z', 8, 'x', 6))), (150, RUHE)])
     rmund = dict(RUHE, RightUpperArm=rot('y', 26, 'z', 29), RightLowerArm=rot('z', 134, 'y', -49))
     a['schnippen'] = (False, [(0, rmund), (4, dict(rmund, RightUpperArm=rot('y', 22, 'z', 34), RightLowerArm=rot('z', 120, 'y', -40))),
                               (8, dict(RUHE, RightUpperArm=rot('y', 8, 'z', 62), RightLowerArm=rot('z', 18), Chest=rot('z', 6))), (12, RUHE)])

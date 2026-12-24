@@ -16,6 +16,14 @@ func _los() -> void:
 		get_tree().root.add_child(t)
 		t.beginne()
 		return
+	if not Aufruf.wert("bogen").is_empty():
+		if not Kontaktbogen.gibt_es(Aufruf.wert("bogen")) or Aufruf.wert("foto").is_empty():
+			_unbekannt("bogen")
+			return
+		var b := Kontaktbogen.new()
+		b.name_ = Aufruf.wert("bogen")
+		get_tree().root.add_child(b)
+		return
 	var szene := Aufruf.wert("szene")
 	var ort := {}
 	var weitere: Array[Dictionary] = []

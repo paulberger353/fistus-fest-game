@@ -196,7 +196,8 @@ func _zeichne_glas(k: Koerper) -> void:
 	draw_colored_polygon(glas, Color("#3b3148", 0.92))
 	if voll > 0.01:
 		var y := lerpf(-6.0, -112.0, voll)
-		var welle := sin(_uhr * 2.6) * 3.0
+		# Fast leer schwappt es weniger, sonst reicht die Welle unter den Boden
+		var welle := sin(_uhr * 2.6) * minf(3.0, (-5.0 - y) * 0.8)
 		var breit := func(h: float) -> float: return lerpf(34.0, 42.0, -h / 122.0)
 		draw_colored_polygon(PackedVector2Array([Vector2(-breit.call(y), y + welle), Vector2(breit.call(y), y - welle), Vector2(33, -5), Vector2(-33, -5)]), Flaechen.GELB if k.pegel < 90.0 else Color("#ee8a2a"))
 		draw_colored_polygon(PackedVector2Array([Vector2(-breit.call(y), y + welle), Vector2(-breit.call(y) + 16, y + welle), Vector2(-18, -5), Vector2(-33, -5)]), Color(1, 0.93, 0.6, 0.45))

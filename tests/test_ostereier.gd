@@ -145,8 +145,11 @@ func test_dauerraucher() -> void:
 	var z := await _neu(2)
 	var r := z.raucher as Raucher
 	lauf.pruefe(r != null and r.kennung == "raucher", "Er steht im Club")
+	lauf.pruefe(r.name_text == "Harry", "Er heißt Harry")
+	var schild := r.find_children("*", "Label3D", true, false).filter(func(l: Label3D) -> bool: return l.text == "Harry" and l.is_in_group("namen"))
+	lauf.pruefe(schild.size() == 1, "Sein Name steht auf dem Schild")
 	lauf.pruefe(Sprecher.fuer(r) == "raucher", "Er hat eine eigene Stimme")
-	lauf.pruefe(r.raucht(), "Er hält einen Joint")
+	lauf.pruefe(r.raucht() and r.figur.sache_in_hand("Left") != null, "Er hält einen Joint, mit links führt er ihn zum Mund")
 	var ort := r.global_position
 	var qualm := false
 	for i in 90:
@@ -165,4 +168,114 @@ func test_dauerraucher() -> void:
 	r.nimm_treffer(Treffer.neu(Spiel.fistus, "schwer", 500.0))
 	await Arena.warte(lauf, 0.3)
 	lauf.pruefe(r.liegt, "Er lässt sich umhauen wie jeder Gast")
+	await _weg(z)
+
+
+## Von selbst sagt er nur seine acht Sätze, alles andere nur als Antwort
+func test_harry_redet() -> void:
+	var z := await _neu(2)
+	var r := z.raucher as Raucher
+	var saetze: Array[String] = []
+	var hoere := func(wer: Node, text: String, _dauer: float) -> void:
+		if wer == r:
+			saetze.append(text)
+	Ereignisse.sprechblase.connect(hoere)
+	var eigene := Texte.alle("harry")
+	lauf.pruefe(eigene.size() == 8 and Texte.alle("harry.joint_weg").size() == 1 and Texte.alle("harry.getroffen").size() == 1, "Er hat zehn eigene Sätze")
+	Spiel.fistus.global_position = r.global_position + Vector3(-1.4, 0.02, -1.4)
+	r.redet_von = 0.5
+	r.redet_bis = 1.0
+	r._redepause = 0.1
+	for i in 120:
+		r._bis_zum_einnicken = 30.0
+		await Arena.warte(lauf, 0.1)
+		if saetze.size() >= 10:
+			break
+	lauf.pruefe(saetze.size() >= 8 and saetze.all(func(t: String) -> bool: return t in eigene), "In der Nähe redet er von selbst, nur eigene Sätze: %s" % [saetze])
+	r.redet_von = 900.0
+	r.redet_bis = 900.0
+	r._redepause = 900.0
+
+	saetze.clear()
+	Spiel.fistus.anquatschen.mache_an(r)
+	lauf.pruefe(saetze.size() == 1 and saetze[0] in Texte.alle("gast.anmachen"), "Auf eine Anmache antwortet er wie die anderen: %s" % [saetze])
+	saetze.clear()
+	Spiel.fistus.anquatschen.bettle(r, Texte.alle("fistus.schnorren")[0])
+	lauf.pruefe(saetze.size() == 1 and saetze[0] in Texte.alle("gast.schnorren_nein") + Texte.alle("gast.schnorren_ja"), "Aufs Schnorren auch: %s" % [saetze])
+	saetze.clear()
+	Spiel.fistus.anquatschen.spiele_vor(r)
+	lauf.pruefe(saetze.size() == 1 and saetze[0] in Texte.alle("gast.lied") + Texte.alle("gast.lied_kennt"), "Aufs Lied auch: %s" % [saetze])
+	saetze.clear()
+	r.angepinkelt()
+	lauf.pruefe(saetze.size() == 1 and saetze[0] in Texte.alle("gast.angepinkelt"), "Aufs Anpinkeln auch: %s" % [saetze])
+
+	r.tut = Gast.Tut.ALLTAG
+	for i in 6:
+		saetze.clear()
+		r.sache = Sache.neu("joint")
+		r.beklaut("joint")
+		lauf.pruefe(saetze == [Texte.alle("harry.joint_weg")[0]], "Joint weg, Satz 9: %s" % [saetze])
+	for i in 6:
+		saetze.clear()
+		r._aua = 0.0
+		r.leben = r.leben_max
+		r.nimm_treffer(Treffer.neu(Spiel.fistus, "leicht", 1.0))
+		lauf.pruefe(saetze == [Texte.alle("harry.getroffen")[0]], "Getroffen, Satz 10: %s" % [saetze])
+	Ereignisse.sprechblase.disconnect(hoere)
+	await _weg(z)
+
+
+## Alle 20 bis 40 Sekunden sackt er im Stehen zusammen, schreckt hoch und redet weiter
+func test_harry_nickt_ein() -> void:
+	var z := await _neu(2)
+	var r := z.raucher as Raucher
+	Spiel.fistus.global_position = r.global_position + Vector3(-1.4, 0.02, -1.4)
+	var ort := r.global_position
+	var kopf := func() -> float: return (r.figur.skelett.global_transform * r.figur.skelett.get_bone_global_pose(r.figur.skelett.find_bone("Head")).origin).y - r.global_position.y
+	var hoch: float = kopf.call()
+	var nach := []
+	var hoere := func(wer: Node, text: String, _dauer: float) -> void:
+		if wer == r:
+			nach.append([r.nickt(), text])
+	Ereignisse.sprechblase.connect(hoere)
+	var zeit := 0.0
+	var beginn: Array[float] = []
+	var tief := 9.0
+	var wach := 0.0
+	var vorher := false
+	while zeit < 95.0 and beginn.size() < 3:
+		await Arena.warte(lauf, 0.1)
+		zeit += 0.1
+		if r.nickt() and not vorher:
+			beginn.append(zeit)
+			nach.clear()
+		vorher = r.nickt()
+		if r.nickt():
+			tief = minf(tief, kopf.call())
+			if r._nickt < 0.9:
+				wach = maxf(wach, kopf.call())
+	lauf.pruefe(beginn.size() == 3, "Er nickt immer wieder ein: %s" % [beginn])
+	for i in beginn.size():
+		var pause := beginn[i] - (beginn[i - 1] if i > 0 else 0.0)
+		lauf.pruefe(pause > 19.0 and pause < 41.0, "Pause bis zum Einnicken: %.1f s" % pause)
+	lauf.pruefe(tief < hoch - 0.35, "Er sackt zusammen: Kopf von %.2f auf %.2f m" % [hoch, tief])
+	lauf.pruefe(wach > hoch - 0.12, "Er schreckt wieder hoch: %.2f m" % wach)
+	for i in 60:
+		if not nach.is_empty():
+			break
+		await Arena.warte(lauf, 0.1)
+	lauf.pruefe(not nach.is_empty() and nach[0][1] in Texte.alle("harry"), "Danach redet er weiter: %s" % [nach])
+	while r.nickt():
+		await Arena.warte(lauf, 0.1)
+	r._bis_zum_einnicken = 0.0
+	await Arena.warte(lauf, 3.1)
+	var unten: float = kopf.call()
+	r.beklaut("joint")
+	var oben := 0.0
+	for i in 8:
+		await Arena.warte(lauf, 0.1)
+		oben = maxf(oben, kopf.call())
+	lauf.pruefe(unten < hoch - 0.3 and oben > hoch - 0.12 and not r.nickt(), "Wer ihn im Schlaf beklaut, weckt ihn: %.2f auf %.2f m, sonst %.2f" % [unten, oben, hoch])
+	lauf.pruefe(r.global_position.distance_to(ort) < 0.5 and not r.liegt, "Er bleibt dabei an seinem Platz stehen")
+	Ereignisse.sprechblase.disconnect(hoere)
 	await _weg(z)

@@ -38,7 +38,7 @@ const SAETZE := {
 	"holger": ["holger.frage", "holger.ruft", "holger.flucht", "holger.boden"],
 	"security": ["security.meckern", "security.rauswurf", "security.schlagstock", "security.loeschen", "security.abgehaengt", "security.einmarsch"],
 	"roadie": ["roadie.trommel", "roadie.pause", "roadie.kampf"],
-	"raucher": ["gast.meckerer"] + ANGEQUATSCHT,
+	"raucher": ["harry", "harry.joint_weg", "harry.getroffen"] + ANGEQUATSCHT,
 	"mann_1": ["gast.meckerer"] + GAST,
 	"mann_4": ["gast.meckerer"] + GAST,
 	"frau_1": ["gast.meckerer"] + GAST,
