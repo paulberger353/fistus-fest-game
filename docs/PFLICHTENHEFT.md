@@ -1753,9 +1753,9 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 
 | Anzeige | Anker | Rechteck | Verhalten |
 |---|---|---|---|
-| Porträt | unten Mitte | 870, 880, 180 × 180 | Fistus' 3D-Kopf in einem kleinen eigenen Bild, 15-mal je Sekunde. Zeigt Stufe, Blut, Schielen ab 60 % Pegel, verzieht sich bei Treffern |
-| Leber (Leben) | unten Mitte | 724, 950, 130 × 110 | von rosigem #b5524a über Braun zu Schwarz. Unter 25 Leben zittert sie und tropft |
-| Bierglas (Pegel) | unten Mitte | 1066, 930, 90 × 130 | füllt sich mit #f3b23c und Schaum, bei 0 % ist es leer und wackelt. Über 100 % quillt Schaum 25 hoch über den Rand, daneben bei 1170, 890, 280 × 48 blinkt die Taste für den Finger in den Hals |
+| Porträt | unten Mitte | 876, 868, 168 × 168 | Fistus' 3D-Kopf in einem kleinen eigenen Bild, 15-mal je Sekunde. Zeigt Stufe, Blut, Schielen ab 60 % Pegel, verzieht sich bei Treffern |
+| Leber (Leben) | unten Mitte | 714, 926, 146 × 104 | von rosigem #b5524a über Braun zu Schwarz. Unter 25 Leben zittert sie und tropft |
+| Bierglas (Pegel) | unten Mitte | 1060, 902, 130 × 136 mit Henkel | füllt sich mit #f3b23c und Schaum, bei 0 % ist es leer und wackelt. Über 100 % quillt Schaum 25 hoch über den Rand, daneben bei 1170, 890, 280 × 48 blinkt die Taste für den Finger in den Hals |
 | Blase | unten Mitte | 1172, 960, 90 × 100 | erscheint ab 50 % Harndrang, füllt sich, wird bei 100 % rot |
 | Dampf (Wut) | unten Mitte | 800, 820, 68 × 80 und 1052, 820, 68 × 80 | aus den Ohren des Porträts ab 50 %. Bei voller Wut pfeift es, die Taste steht daneben bei 1130, 826, 280 × 48, im Trip stattdessen im Mittelfeld |
 | Zielpunkt | Mitte | 19 breit, als Ring 46 | heller Punkt, auf Benutzbarem ein gelber Ring, vor einem Gegner rot. Er liegt vor allen anderen Anzeigen (Kapitel 7), bei der Türprüfung und auf der Schlussparty aus |
@@ -1774,9 +1774,11 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 | Glühbirne | oben Mitte | 900, 0, 120 × 280 | nur beim neuen Angriff, so lange sind Boss-Leiste und Hinweis zum Benutzen ausgeblendet (Kapitel 10) |
 | Türprüfung | unten Mitte | Antworten 510, 600, 900 × 180, Wasserwaage 780, 800, 360 × 40 | Antworten mit 1 bis 3 und Zeitbalken, die Frage schwebt über dem Türsteher und endet über y 580. Die Krawatte schweigt so lange, ihr Hinweis kommt vor der ersten Frage (Kapitel 14) |
 | Losreißen | unten Mitte | 780, 750, 360 × 78 | oben Taste und „Losreißen!" in 28, darunter der Balken, 360 × 28 bei y 800. Die Krawatte schweigt so lange (Kapitel 12) |
-| Hinweis zum Benutzen | Mitte | rechts neben dem Zielpunkt | Taste und Wort, bei Zeugen das Auge. Vor einem Gegner Schlagen, Treten, Beleidigen, Packen |
+| Hinweis zum Benutzen | am Ziel | über dem angesehenen Ding | gelbe Taste, Handlung groß, darunter der Name, bei Zeugen das Auge. Das Ding selbst leuchtet dezent auf. Vor einem Gegner Schlagen, Treten, Beleidigen, Packen |
 | Tasten zur Lage | unten Mitte | wächst nach oben | nur wenn es etwas bewirkt: Trinken und Werfen mit etwas in der Hand, Ausweichen im Kampf, Pinkeln ab 50 % Harndrang, Raserei bei voller Wut |
-| Grundtasten | unten rechts | wächst nach oben | dauerhaft, was fast immer geht: Gehen, Umsehen, Rennen, Ausweichen, Schlagen, Treten, Pinkeln, Beleidigen und F1. F1 zeigt alle Tasten und merkt sich das |
+| Grundtasten | unten Mitte | eine Zeile am unteren Rand, F1 klappt sie nach oben auf | dauerhaft, was fast immer geht: Gehen, Umsehen, Rennen, Ausweichen, Schlagen, Treten, Pinkeln, Beleidigen und F1. F1 zeigt alle Tasten und merkt sich das |
+| Wegweiser | in der Welt | über dem Ziel, außerhalb des Bildes ein Pfeil am Rand | Raute mit Metern für die Aufgabe, rote Winkel für Gegner, eigene Zeichen für Türen, Heilung und Waffen. Aus der Nähe fast durchsichtig, nie über der Boss-Leiste |
+| Namen | in der Welt | über dem Kopf | nur bis 7 m und wenn Fistus hinsieht, im Kampf und in Szenen aus |
 | Aufgabe | oben links | 36, 36, 410 breit | was als Nächstes zu tun ist. Im Club mit Zähler: verschiedene Schandtaten und Wahnsinn bis Stufe 3 in Prozent, danach Tanzfläche, große Prügelei, Albrecht, Tür |
 | Fremde Sprechblasen | über dem Kopf | höchstens 460 × 130 | Schrift 26, höchstens vier Zeilen (Kapitel 17) |
 | Sprechblasen am Bildrand | links oder rechts, Mitte | 360 × 130 bei x 40 oder 1520, y 310, 450 und 590 | für Sprecher außerhalb des Bilds, von oben nach unten vergeben |
@@ -3306,7 +3308,7 @@ Alle aus Blender-Skripten, Vorgaben in Kapitel 21.
 - **Hände:** Alle Figuren mit Skelett haben dieselben vier Handformen wie Fistus, nur in normaler Größe, Albrecht nach Kapitel 21.
 - **Umgekipptes** wird nur gedreht, **Verbranntes** bekommt das Material Ruß. Ein zweites Netz `<name>_kaputt` haben `holztor` (Bretter gebrochen), `buffet` (Platten und Matsch am Boden), `box_kurz` und `turm` (Membranen eingetreten), `portraet` (Loch in der Leinwand), `pappaufsteller` (zerfetzt, Ende des Trips) und `discokugel` (Lager).
 - Der Pappaufsteller ist eine flache Platte mit Detlefs Umriss aus denselben Farben, hinten braune Pappe.
-- **Platzhalter bis zur endgültigen Grafik:** Es gibt schon `fistus`, `gast`, `chef`, `menge1`, `menge2` und `requisiten`. Fehlende Figuren sind `gast` oder `chef`, umgefärbt, skaliert und mit einem Namensschild über dem Kopf. Fehlende Dinge sind einfache Körper in der richtigen Größe. Ein Bild nach Kapitel 24 darf Platzhalter zeigen, solange das Kriterium sie nicht nennt. Zonen bestehen aus einfachen Kästen in den Maßen aus Kapitel 14. Die Positionen der Dinge stehen in den Zonenskripten und gelten weiter, wenn später die Modelle kommen.
+- **Platzhalter bis zur endgültigen Grafik:** Es gibt schon `fistus`, `gast`, `chef`, `kante`, `security`, `security_2`, `roadie_1` bis `roadie_3`, `menge1` bis `menge6` und `requisiten`. Fehlende Figuren sind `gast` oder `chef`, umgefärbt, skaliert und mit einem Namensschild über dem Kopf. Fehlende Dinge sind einfache Körper in der richtigen Größe. Ein Bild nach Kapitel 24 darf Platzhalter zeigen, solange das Kriterium sie nicht nennt. Zonen bestehen aus einfachen Kästen in den Maßen aus Kapitel 14. Die Positionen der Dinge stehen in den Zonenskripten und gelten weiter, wenn später die Modelle kommen.
 
 ### Bilder, Musik und Ton
 
@@ -3682,12 +3684,12 @@ Vom Müllcontainer bis zur Statistik spielbar, zusammen 20–40 Minuten. Es zäh
 | Zone 2 | zwei Security-Leute stehen da. Wer einen schlägt, hat beide und zwei weitere aus dem Eingang gegen sich, sonst kein Ärger-System. Spitzer verhält sich vollständig nach Kapitel 12. Große Prügelei in beiden Varianten, mit den 20 prügelnden Gästen aus Kapitel 14 als `gast`, die Ränder der dichten Menge prügeln noch nicht. Vorher wirft Albrecht Fistus nur ohne Schaden zurück, danach Kampf mit drei Phasen und Shake, ohne Blenden |
 | Zone 3 | Roadies, Holger mit beiden Fluchten, Tills Tisch |
 | Zone 4 | Detlef mit drei Phasen, Pult und Lautsprecherturm. Trip nur mit Farbwechsel und drei Detlefs |
-| Szenen | Eröffnung als Texttafel: „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!", Detlefs Durchsage aus A.13, dann Scheppern im Dunkeln. Niederlagen als Texttafel. Erstes Erwischtwerden: Schwarzblende mit „Recycling." und „Restmüll, du Idiot!", danach steht Fistus am Container. Beginn der großen Prügelei: 1 s Stille, dann der Satz des Einmarschs als Sprechblase, ohne Kamerafahrt. Messer-Szene einfach: Gesicht, vier Fehlgriffe per Taste, Messer, Texte. Ende: Fistus legt auf, 30 s Tanzfläche mit der Außenkamera und den Abschaltungen der Schlussparty, nur gehen und tanzen, dann Punkte und Statistik |
+| Szenen | Eröffnung kurz, seit 0.2.0 mit zwei Bildern auf der Bühne (`Filmbild`): „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!", Detlefs Durchsage aus A.13, dann Scheppern im Dunkeln. Niederlagen als Bild mit Ausrede: Container, Klo oder Kiste. Erstes Erwischtwerden: Bild vom Container mit „Recycling." und „Restmüll, du Idiot!", danach steht Fistus am Container. Beginn der großen Prügelei: 1 s Stille, dann der Satz des Einmarschs als Sprechblase, ohne Kamerafahrt. Messer-Szene einfach: Gesicht, vier Fehlgriffe per Taste, Messer, Texte. Ende: Fistus legt auf, 30 s Tanzfläche mit der Außenkamera und den Abschaltungen der Schlussparty, nur gehen und tanzen, dann Rang, Punkte und Statistik als Kassenbon mit Stempel |
 | Krawatte | rote Textblasen, Sätze aus A.6 und Hinweise zu allem, was es schon gibt |
 | Ton | Kenney-Geräusche und alle Musikstücke. Sie liegen schon in `musik/`, hier werden sie nur an ihren Stellen abgespielt, noch ohne Dämpfung je Raum |
-| Menü | schlichte Liste mit allen Punkten, Pausenmenü, Ladebildschirm mit Balken, einfache Anzeigen aus Balken und Zahlen |
+| Menü | Liste mit allen Punkten, Pausenmenü. Seit 0.2.0 sitzt Fistus dahinter auf dem Sofa vor dem tanzenden Club (`Titelraum`), der Ladebildschirm füllt ein Bierglas, die Anzeigen sind Porträt, Leber und Bierglas |
 
-Aus späteren Meilensteinen vorgezogen: 24 verschiedene Gäste, die Modelle von Spitzer, Greta, Kai, Detlef, Holger, Winge und Maurice, Imbisswagen, Clubhaus und Leuchtschild. Bio-Bernd, Vivi und Leopold tragen noch Gastmodelle, Jannik und Albrecht `chef`. Mit Version 0.1.3 kamen die Meilensteine 3, 4 und 5 dazu, die Tabelle oben beschreibt den Stand davor.
+Aus späteren Meilensteinen vorgezogen: 24 verschiedene Gäste, die Modelle von Spitzer, Greta, Kai, Detlef, Holger, Winge und Maurice, Imbisswagen, Clubhaus und Leuchtschild. Mit 0.2.0 kamen dazu: eigene Modelle für Jannik, Security und Roadies, Albrecht und Fistus neu, sechs Leute in der dichten Menge (`menge1` bis `menge6`), alle Räume voll eingerichtet. Bio-Bernd, Vivi und Leopold tragen noch Gastmodelle. Mit Version 0.1.3 kamen die Meilensteine 3, 4 und 5 dazu, die Tabelle oben beschreibt den Stand davor.
 
 Nicht dabei: Fotos und Titel, bis 0.1.2 auch Schnorren, Lied, Ausziehen, Feuer, Erscheinungen und Lallen.
 

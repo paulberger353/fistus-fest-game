@@ -8,7 +8,9 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
 
-**Neu in 0.1.7:** Alle Figuren sprechen ihre Sätze jetzt verständlich, jede mit eigener Stimme. Geräusche sind weicher, nichts pfeift mehr schrill. Auf dem Vorplatz wartet Maria in einem weißen Auto, einmal je Anlauf darfst du einsteigen, der Rausch zeigt sich im Bild. Die Messer-Szene ist ein richtiger Film geworden, matt und rustikal. Im Club steht ein neuer Dauerraucher.
+**Neu in 0.2.0:** Die Grafik ist im ganzen Spiel neu ausgearbeitet: Club, Bühne, Backstage und Vorplatz sind voll eingerichtet, dazu neues Licht, Laser, Pfützen und Discokugel. Fistus, Albrecht, Security, Roadies, Gäste und Menge sehen anders aus. Was du ansiehst, leuchtet auf und zeigt die Taste direkt am Ziel, Zeichen weisen den Weg. Neu sind Leber, Porträt und Bierglas, Hauptmenü, Ladebildschirm, Bilder zur Eröffnung und zu Niederlagen und die Endabrechnung als Kassenbon. Bei Maria darfst du jetzt beliebig oft einsteigen, jede Fahrt gibt 10 Pegel.
+
+**Neu in 0.1.7:** Alle Figuren sprechen ihre Sätze jetzt verständlich, jede mit eigener Stimme. Geräusche sind weicher, nichts pfeift mehr schrill. Auf dem Vorplatz wartet Maria in einem weißen Auto, du darfst einsteigen, der Rausch zeigt sich im Bild. Die Messer-Szene ist ein richtiger Film geworden, matt und rustikal. Im Club steht ein neuer Dauerraucher.
 
 **Neu in 0.1.6:** Bong, Zapfhahn und Shake lassen sich von unten bis oben anvisieren. Die Bong ist nach einem Zug 60 Sekunden leer.
 
@@ -22,15 +24,15 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 - **Unfug:** Zigaretten und Feuer, Mülleimer durchwühlen, Leute ausziehen, nasse Hose, Blut und Flecken.
 - **Rausch:** Jede Substanz sieht anders aus, dazu Mischungen, Kotzen, Filmriss, Erscheinungen, Lallen und die redende Krawatte.
 
-**Bitte testen** (Räume und einige Figuren sind noch Platzhalter):
+**Bitte testen:**
 
-1. Kannst du dich durchgehend umsehen, auch im Club, nach Alt+Tab und nach Esc? Falls nicht: Was ist direkt davor passiert?
-2. Clubhaus, Schild und Imbisswagen: Gefallen sie, ist die Schrift gut lesbar?
-3. Schau beim Gehen, Schlagen, Trinken und Pinkeln an dir herunter: Siehst du genau, was Fistus tut? Kommt immer rechtzeitig die passende Taste? Zu lange warten: Hose nass, Gäste halten Abstand?
-4. Kommst du auf allen drei Wegen in den Club: Hawaiihemd und Türprüfung, Aufhetzen der Schlange, Kampf?
-5. Benimm dich im Club daneben, bis zwei dich packen: Landest du im Klo, und gelingt das Losreißen?
-6. Bier, Schnaps, Cannabis, Kokain, Pilze und Pillen: Ist jede Wirkung klar zu sehen und zu hören? Ist das Lallen bei 90 % noch lustig?
-7. Werd wahnsinnig: Sind die Erscheinungen unheimlich bis albern? Nervt die Krawatte, oder ist sie witzig? Wird Fistus mit jeder Stufe wilder, bleibt das Blut comichaft?
-8. Stimmen, Geräusche und Musik: Passt jede Stimme zur Figur, ist jeder Satz zu verstehen, ist noch etwas zu schrill? Ist der Techno draußen dumpf und drinnen laut?
-9. Prügelei, Messer-Szene, Albrecht, Backstage, Detlef: Schaffbar und bis zur Endabrechnung spielbar? Bitte die Minuten je Zone notieren.
-10. Extras: Bei Maria einsteigen (Rausch gut zu erkennen, läuft der Film flüssig?). Mit über 60 % Pegel im Club nach Maurice suchen, eine Flasche an das lose „'s" werfen, 8 Sekunden reglos auf der Tanzfläche stehen, genau 100 % Pegel treffen.
+1. Läuft das Spiel überall flüssig, auch auf dem Vorplatz und vor der Bühne? Falls nicht: Welche Stelle, welche Grafikstufe, welche Grafikkarte?
+2. Siehst du immer sofort, was du benutzen kannst, welche Taste gilt und wohin du als Nächstes musst? Verdeckt irgendwo eine Anzeige etwas?
+3. Vorplatz, Club, Klos, Raucherhof, Backstage und Bühne: Schwebt oder flackert etwas, bleibst du an neuen Möbeln hängen?
+4. Fistus in vier Verfallsstufen, Albrecht, Security, Gäste und Menge: Gefallen sie, steckt jemand in jemand anderem?
+5. Leber, Porträt und Bierglas: Ist auf einen Blick klar, wie es Fistus geht?
+6. Hauptmenü, Einstellungen, Pausenmenü, Ladebildschirm und Eröffnung: Alles lesbar und bedienbar?
+7. Kommst du auf allen drei Wegen in den Club: Hawaiihemd und Türprüfung, Aufhetzen der Schlange, Kampf?
+8. Prügelei, Messer-Szene, Albrecht, Backstage, Detlef mit dem neuen Trip: Schaffbar bis zum Kassenbon? Bitte die Minuten je Zone notieren.
+9. Mehrmals bei Maria mitfahren: Steigt der Pegel jedes Mal um 10?
+10. Verlier einmal in jeder Zone: Passt das Bild zur Niederlage?

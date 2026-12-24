@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 0 | Grundgerüst mit Probeszene, Tests und Windows-Build, Version 0.0.1 | – | fertig |
 | 1 | Alle vier Zonen von Anfang bis Ende spielbar, Platzhalter-Grafik | ALLG 1, 4 · START 2, 3 · ZONE 1–6, 8–11 · GEGN 4 · KLAU 1–6 · WERT 1–7 · KAMPF 1, 2, 4–9, 12–14 · SUBST 1 · DARST 4 · MENU 5, 7 · TECH 6 | gebaut |
-| 2 | Grafikprobe: Fistus, ein Gast, ein Stück Club neben den Vorlagen. **Danach Freigabe der Grafik** | GRAFIK 1–3 | offen |
+| 2 | Grafikprobe: Fistus, ein Gast, ein Stück Club neben den Vorlagen. **Danach Freigabe der Grafik** | GRAFIK 1–3 | in Arbeit: Fistus, Albrecht, Gäste, Menge und alle Räume sind gebaut, es fehlen die Titelszene nach Bild 1, der Menüpunkt „Grafikprobe" und die Belege |
 | 3 | Klauen, Gäste, Schandtaten und Punkte vollständig | STORY 4 · CLUB 9 · GAST 1, 7, 8 · GEGN 1, 5 · KLAU 7 · ASO 1, 2, 4, 5, 7–10, 13 · PUNKT 3 · KAMPF 10, 11 · HUMOR 2, 5, 6 | gebaut |
 | 4 | Rausch, Wahnsinn, Krawatte, Lallen | KRAW 1–4 · ASO 3 · SUBST 2–9 · WAHN 1–7 · BLACK 5, 6 · KAMPF 3 · DARST 2 | gebaut |
 | 5 | Musik, Stimmen, Geräusche | STORY 2, 5 · DARST 3 · MUSIK 1, 2 | gebaut |
@@ -30,19 +30,24 @@
 
 ## Nächster Schritt
 
-Version 0.1.7 enthält die Rückmeldungen und die vorgezogenen Meilensteine 3, 4 und 5. Sie wartet auf das nächste Testspiel. Danach kommt Meilenstein 2, die Grafikprobe. Rückmeldungen unter „Offene Punkte" kommen zuerst.
+Version 0.2.0 überarbeitet die Grafik im ganzen Spiel und die Bedienung. Teile der Meilensteine 6 bis 12 sind damit optisch vorgezogen, ihr Status bleibt offen, bis auch der Inhalt steht. Sie wartet auf das nächste Testspiel. Danach kommt der Rest von Meilenstein 2. Rückmeldungen unter „Offene Punkte" kommen zuerst.
 
 Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft. Der genaue Umfang steht in Kapitel 25. Fertige Teile bekommen ein Häkchen, der laufende einen Satz zum Rest.
 
 - [ ] 1. Rückmeldungen aus dem Testspiel
-- [ ] 2. Fistus endgültig: vier Köpfe, Hände, Hemd, Flecken-Shader (21, 23)
-- [ ] 3. Gast im Hawaiihemd, Albrecht, `gast` und `chef` mit eigenem Netz für den Kopf (21, 23)
-- [ ] 4. Gegenstände, Möbel und Bühnenteile der Titelszene, Menge aus `menge_1` und `menge_4` (21, 23)
+- [x] 2. Fistus endgültig: vier Köpfe, Hände, Hemd, Flecken-Shader (21, 23)
+- [ ] 3. Gast im Hawaiihemd, Albrecht, `gast` und `chef` mit eigenem Netz für den Kopf (21, 23). Neu gebaut sind alle drei, das eigene Netz für den Kopf fehlt
+- [ ] 4. Gegenstände, Möbel und Bühnenteile der Titelszene, Menge aus `menge_1` und `menge_4` (21, 23). Räume und Menge sind fertig, die Titelszene fehlt
 - [ ] 5. Titelszene nach Bild 1 mit Licht, Discokugel und Lasern, Messwerte bestehen (21)
 - [ ] 6. Menüpunkt „Grafikprobe" mit Anzeige der Bildrate, Programmsymbol (3, 21, 25)
-- [ ] 7. Belege, Test zu L-GRAFIK-01, drei ganze Selbstläufe, Abnahme, Testliste, Version 0.2.0 (24, 25)
+- [ ] 7. Belege, Test zu L-GRAFIK-01, drei ganze Selbstläufe, Abnahme, Testliste (24, 25). Selbstläufe und Version 0.2.0 sind erledigt
 
 ## Offene Punkte
+
+Aus der Grafikrunde vom 24.12.2026, Version 0.2.0:
+
+- [ ] Bildrate auf dem Testrechner neu messen, die Grafik ist deutlich dichter. Übersicht des Vorplatzes: 922.000 Primitive, 591 Zeichenaufrufe
+- [ ] Gäste, Kai und Detlef sind besser, aber noch nicht 2- bis 3-mal so detailliert
 
 Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.0:
 
@@ -63,7 +68,7 @@ Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.0:
 - [x] Schon geplante Teile vorziehen: Meilensteine 3, 4 und 5 (0.1.3)
 - [x] Bildrate auch bei vielen Figuren: Bewegungen werden nur gerechnet, wo man sie sieht (0.1.3)
 - [x] Bildrate auf dem Testrechner, 1920 × 1080, Stufe Mittel, RTX 4060 Laptop: Vorplatz 272 im Schnitt, schwächste 1 % 154, Club etwa 200 bis 300. Luft für mehr Grafik
-- [ ] Club, Backstage und Bühne größer und mit mehr Einzelheiten, soweit nicht in den Meilensteinen 7 bis 10 geplant
+- [x] Club, Backstage und Bühne mit viel mehr Einzelheiten (0.2.0). Die Grundrisse blieben gleich
 
 Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.3, gespielt bis in den Club:
 
@@ -83,7 +88,7 @@ Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.3, gespielt bis in 
 - [x] Fahrt mit Maria: mehr Drogen, schäbiger Wagen, jedes Mittel verändert das Bild auf eigene Art (0.1.7)
 - [x] Rote Blase der Krawatte verdeckt die Tasten neben dem Punkt nicht mehr (0.1.7)
 - [ ] Neue Stimmen und Geräusche selbst anhören, jede Figur einmal
-- [ ] Figuren stecken manchmal ineinander, dazu kleine Unstimmigkeiten im Bild. Kommt mit der Ausarbeitung der Grafik
+- [ ] Figuren stecken manchmal ineinander. Beim Messen über 40 s je Zone kamen sich in 0.2.0 nur Gäste im Club kurz unter 0,5 m nah, im Kampf und beim Tragen ist es ungeprüft
 - [ ] Backstage, Bühne und Endabrechnung noch einmal selbst durchspielen
 
 Offene Entscheidungen und Prüfungen, 23.12.2026:
