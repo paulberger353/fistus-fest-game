@@ -280,17 +280,13 @@ func ding(kennung: String, ort: Vector3, groesse: Vector3, tritte := 1, klang :=
 ## Runder Stehtisch, 1,1 m hoch
 func stehtisch(kennung: String, ort: Vector3) -> Zerstoerbar:
 	var z := ding(kennung, ort, Vector3(0.7, 1.1, 0.7))
-	z.mit(klotz(Vector3(0, 1.05, 0), Vector3(0.7, 0.05, 0.7), Color("#5a3a28")))
-	z.mit(klotz(Vector3.ZERO, Vector3(0.1, 1.05, 0.1), Color("#333038")))
-	z.mit(klotz(Vector3.ZERO, Vector3(0.5, 0.04, 0.5), Color("#333038")))
+	z.mit(Einrichtung.stehtisch(hash(kennung) % 97))
 	return z
 
 
 func tisch(kennung: String, ort: Vector3, groesse: Vector3, ton := Color("#6b4630"), tritte := 2) -> Zerstoerbar:
 	var z := ding(kennung, ort, groesse, tritte)
-	z.mit(klotz(Vector3(0, groesse.y - 0.05, 0), Vector3(groesse.x, 0.05, groesse.z), ton))
-	for x: float in [-1, 1]:
-		z.mit(klotz(Vector3(x * (groesse.x / 2.0 - 0.06), 0, 0), Vector3(0.06, groesse.y - 0.05, groesse.z * 0.8), ton.darkened(0.3)))
+	z.mit(Einrichtung.tisch(groesse, ton))
 	return z
 
 
@@ -313,8 +309,6 @@ func bierbank(kennung: String, ort: Vector3, dreh := 0.0) -> Zerstoerbar:
 func stapel(kennung: String, ort: Vector3, groesse: Vector3, ton := Color("#54432f")) -> Zerstoerbar:
 	var z := Kistenstapel.neu_stapel(kennung, groesse)
 	z.position = ort
-	for i in 3:
-		var h := groesse.y / 3.0
-		z.mit(klotz(Vector3((i % 2) * 0.08 - 0.04, h * i, 0), Vector3(groesse.x - 0.1, h - 0.03, groesse.z - 0.1), ton.lightened(i * 0.06)))
+	z.mit(Einrichtung.stapel(groesse, ton, hash(kennung) % 97))
 	fest.add_child(z)
 	return z

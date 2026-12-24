@@ -111,9 +111,10 @@ func _zeige_ziel(f: Fistus, z: Node3D, gegner: Kaempfer) -> void:
 
 ## Namen über den Köpfen nur bei dem, den man aus der Nähe ansieht, und nie doppelt zur Tafel am Ding
 func _zeige_namen(f: Fistus, z: Node3D) -> void:
+	var blick := -f.kamera.global_basis.z
 	for n: Label3D in get_tree().get_nodes_in_group("namen"):
 		var weg := n.global_position - f.augen()
-		n.visible = not (z and z.is_ancestor_of(n)) and weg.length() < 7.0 and rad_to_deg(weg.angle_to(-f.kamera.global_basis.z)) < 16.0
+		n.visible = not (z and z.is_ancestor_of(n)) and weg.length() < 7.0 and absf(rad_to_deg(Vector2(weg.x, weg.z).angle_to(Vector2(blick.x, blick.z)))) < 14.0 and rad_to_deg(weg.angle_to(blick)) < 40.0
 
 
 ## Stehen gerade Tasten neben dem Zielpunkt?

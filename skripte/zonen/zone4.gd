@@ -47,7 +47,7 @@ func _baue() -> void:
 	bau.schild(Texte.alle("schild.zone4")[1], Vector3(3, BODEN + 0.55, -14.5), 180, 0.06)
 	bau.schild(Texte.alle("schild.zone4")[0], Vector3(0, BODEN + 0.9, -16.45), 0, 0.07)
 	_aufsteller = bau.ding("ingo_aufsteller", Vector3(5, BODEN, -19), Vector3(0.6, 1.8, 0.2), 1, "pappe")
-	_aufsteller.mit(Bau.klotz(Vector3.ZERO, Vector3(0.6, 1.8, 0.05), Color("#e8a050")))
+	_aufsteller.mit(Einrichtung.aufsteller())
 	var ort := Vector3(7.3, BODEN, -17.4)
 	bau.sperre(ort, Vector3(0.4, 0.3, 0.3))
 	bau.netz("bierkasten", ort)

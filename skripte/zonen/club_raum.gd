@@ -2,8 +2,8 @@ class_name ClubRaum
 extends RefCounted
 ## Der Club-Raum für Zone 2, Zone 4 und die Schlussparty: Halle, Bühne, Tanzfläche, Theke, Klos, Raucherhof.
 
-const LILA := Color("#4a2b63")
-const DUNKEL := Color("#2b1b33")
+const LILA := Color("#33201f")
+const DUNKEL := Color("#2b1b1c")
 const PLATTEN: Array[Color] = [Color("#ff3fae"), Color("#29c8d6"), Color("#8a4bff"), Color("#ffb03a"), Color("#3f2a5a"), Color("#3f2a5a")]
 
 var zone: Zone
@@ -12,6 +12,7 @@ var platten: MultiMesh
 var kugel: Node3D
 var fass: Node3D
 var ingo_schild: Label3D
+var lichtspiel: Lichtspiel
 ## Durchgänge: Eingang, Klos, Raucherhof, Backstage
 var backstage: Tuer
 var tuermer: Array[Zerstoerbar] = []
@@ -24,8 +25,8 @@ func _init(zone_: Zone) -> void:
 
 
 func baue() -> void:
-	zone.umwelt = bau.umgebung(Color("#140a24"), Color("#8a65c0"), 1.05, 0.014)
-	zone.umwelt.volumetric_fog_emission = Color("#2a1050")
+	zone.umwelt = bau.umgebung(Color("#0c0a1c"), Color("#94788c"), 0.85, 0.012)
+	zone.umwelt.volumetric_fog_emission = Color("#301420")
 	zone.umwelt.volumetric_fog_emission_energy = 0.2
 	bau.boden(Vector2(-15, -12), Vector2(15, 12), DUNKEL)
 	zone.boden_klang(Rect2(-6, -8, 12, 10), "schritt_leuchtboden")
@@ -35,12 +36,12 @@ func baue() -> void:
 	bau.boden(Vector2(15, -5), Vector2(24, 5), Color("#3a3a42"))
 	bau.boden(Vector2(-14, 12), Vector2(-10, 15), DUNKEL)
 	# Halle 30 × 24, 7 m hoch
-	bau.wand(Vector2(-15, -12), Vector2(-15, 12), 7.0, Color("#3d2456"))
-	bau.wand(Vector2(15, -12), Vector2(15, 12), 7.0, Color("#3a2a58"), [[0.0, 1.8, 2.4]])
+	bau.wand(Vector2(-15, -12), Vector2(-15, 12), 7.0, LILA)
+	bau.wand(Vector2(15, -12), Vector2(15, 12), 7.0, LILA, [[0.0, 1.8, 2.4]])
 	bau.wand(Vector2(-15, 12), Vector2(15, 12), 7.0, LILA, [[-12.0, 1.8, 2.4], [4.0, 1.4, 2.3]])
 	bau.wand(Vector2(-15, -12), Vector2(-8, -12), 7.0, LILA)
 	bau.wand(Vector2(8, -12), Vector2(15, -12), 7.0, LILA, [[11.0, 1.6, 2.4]])
-	zone.add_child(Bau.klotz(Vector3(0, 7, 0), Vector3(30.3, 0.2, 24.3), Color("#1c1028")))
+	zone.add_child(Bau.klotz(Vector3(0, 7, 0), Vector3(30.3, 0.2, 24.3), Color("#171216")))
 	for i in 6:
 		zone.add_child(Bau.klotz(Vector3(0, 6.5, -10 + i * 4), Vector3(29.6, 0.4, 0.3), Color("#2c1b2c")))
 	_buehne()
@@ -49,19 +50,21 @@ func baue() -> void:
 	_klos()
 	_hof()
 	_deko()
+	ClubKulisse.stelle_auf(zone)
+	lichtspiel = Lichtspiel.neu(bau)
+	zone.add_child(lichtspiel)
 
 
 func _buehne() -> void:
 	bau.kasten(Vector3(0, 0, -16), Vector3(16, 1.0, 8), Color("#2a1a3c"))
-	bau.wand(Vector2(-8, -20), Vector2(8, -20), 8.0, Color("#33204a"))
-	bau.wand(Vector2(-8, -20), Vector2(-8, -12), 8.0, Color("#33204a"))
-	bau.wand(Vector2(8, -20), Vector2(8, -12), 8.0, Color("#33204a"))
-	zone.add_child(Bau.klotz(Vector3(0, 8, -16), Vector3(16.3, 0.2, 8.3), Color("#1c1028")))
-	zone.add_child(Bau.klotz(Vector3(0, 0.94, -11.97), Vector3(16, 0.06, 0.05), Color("#ff3fae"), 2.0))
+	bau.wand(Vector2(-8, -20), Vector2(8, -20), 8.0, Color("#241820"))
+	bau.wand(Vector2(-8, -20), Vector2(-8, -12), 8.0, Color("#241820"))
+	bau.wand(Vector2(8, -20), Vector2(8, -12), 8.0, Color("#241820"))
+	zone.add_child(Bau.klotz(Vector3(0, 8, -16), Vector3(16.3, 0.2, 8.3), Color("#171216")))
 	bau.netz("djpult", Vector3(0, 1.0, -17.2), 0, 1.3)
 	ingo_schild = bau.schild(Texte.alle("schild.buehne")[0], Vector3(0, 5.6, -19.7), 0, 1.3, Color("#ff3fae"), true)
 	for x: float in [-1, 1]:
-		bau.schild(Texte.alle("schild.buehne")[1 if x < 0 else 2], Vector3(x * 6.6, 4.5, -13.6), 0, 0.25, Color("#ffe08a"), true)
+		bau.schild(Texte.alle("schild.buehne")[1 if x < 0 else 2], Vector3(x * 6.7, 3.4, -12.05), 0, 0.22, Color("#ffe08a"), true)
 	bau.strahler(Vector3(0, 7.0, -12.5), Vector3(0, 1, -16.6), Color("#ffc67a"), 14.0, 26.0, 14.0, true).add_to_group("hauptlicht")
 
 
@@ -107,18 +110,11 @@ func schritt(delta: float) -> void:
 
 
 func _theke() -> void:
-	bau.kasten(Vector3(-11, 0, -3), Vector3(0.7, 1.1, 10), Color("#5a2f3a"))
-	zone.add_child(Bau.klotz(Vector3(-11, 1.1, -3), Vector3(0.9, 0.05, 10.1), Color("#8a5a48")))
-	bau.kasten(Vector3(-13.3, 0, 2.1), Vector3(3.9, 1.1, 0.3), Color("#5a2f3a"))
-	bau.kasten(Vector3(-14.7, 0, -3), Vector3(0.4, 2.4, 9), Color("#3a2030"))
-	for i in 18:
-		var n := bau.netz(["schnaps", "gin", "flasche_braun"][i % 3], Vector3(-14.42, 1.3 + (i % 2) * 0.55, -7 + i * 0.47))
-		n.visibility_range_end = 22.0
-	for y: float in [1.27, 1.82]:
-		zone.add_child(Bau.klotz(Vector3(-14.45, y, -3), Vector3(0.3, 0.03, 9), Color("#6a4030")))
+	bau.kasten(Vector3(-11, 0, -3), Vector3(0.7, 1.1, 10), Color("#4a2a20"))
+	bau.kasten(Vector3(-13.3, 0, 2.1), Vector3(3.9, 1.1, 0.3), Color("#4a2a20"))
+	bau.kasten(Vector3(-14.7, 0, -3), Vector3(0.4, 2.4, 9), Color("#2c1a16"))
 	bau.schild(Texte.text("schild.bar"), Vector3(-14.4, 3.1, -3), 90, 0.22, Color("#ffe08a"))
-	bau.kasten(Vector3(-13.75, 3.6, -3), Vector3(2.5, 0.2, 14), Color("#33204a"))
-	zone.add_child(Bau.klotz(Vector3(-12.5, 3.8, -3), Vector3(0.06, 0.9, 14), Color("#5a4a70")))
+	bau.kasten(Vector3(-13.75, 3.6, -3), Vector3(2.5, 0.2, 14), Color("#2c1c18"))
 
 
 func _klos() -> void:
@@ -126,7 +122,7 @@ func _klos() -> void:
 	tropft.position = Vector3(4, 1, 16)
 	zone.add_child(tropft)
 	Ton.schleife("umgebung_klo", tropft, "Umgebung", 9.0)
-	var fliese := Color("#a8c4c8")
+	var fliese := Color("#7f8f88")
 	bau.wand(Vector2(-1, 12), Vector2(-1, 20), 3.0, fliese)
 	bau.wand(Vector2(9, 12), Vector2(9, 20), 3.0, fliese)
 	bau.wand(Vector2(-1, 20), Vector2(9, 20), 3.0, fliese)
@@ -151,31 +147,49 @@ func _klos() -> void:
 
 
 func _hof() -> void:
-	bau.wand(Vector2(15, -5), Vector2(24, -5), 3.2, Color("#6a4238"))
-	bau.wand(Vector2(15, 5), Vector2(24, 5), 3.2, Color("#6a4238"))
-	bau.wand(Vector2(24, -5), Vector2(24, 5), 3.2, Color("#6a4238"))
+	bau.wand(Vector2(15, -5), Vector2(24, -5), 3.2, Color("#4a2e28"))
+	bau.wand(Vector2(15, 5), Vector2(24, 5), 3.2, Color("#4a2e28"))
+	bau.wand(Vector2(24, -5), Vector2(24, 5), 3.2, Color("#4a2e28"))
 	bau.schild(Texte.text("schild.raucherhof"), Vector3(23.8, 2.2, 0), -90, 0.2)
-	bau.licht(Vector3(19.5, 3.0, 0), Color("#ffd9a0"), 2.2, 8.0)
+	bau.sperre(Vector3(22.9, 0, -0.2), Vector3(0.6, 0.9, 0.6))
+	bau.sperre(Vector3(19.8, 0, 0.9), Vector3(0.4, 2.2, 0.4))
+	bau.sperre(Vector3(16.9, 0, 4.4), Vector3(2.4, 0.8, 0.9))
+	bau.sperre(Vector3(21.9, 0, 4.45), Vector3(1.1, 0.9, 0.5))
+	bau.licht(Vector3(17.6, 2.9, -1.5), Color("#ffd9a0"), 2.0, 7.0)
+	bau.licht(Vector3(19.8, 1.9, 0.9), Color("#ff8a3a"), 2.2, 5.0)
+	bau.licht(Vector3(22.7, 1.4, -0.2), Color("#ff7a2a"), 2.4, 5.0)
 
 
 func _deko() -> void:
 	bau.schild(Texte.alle("schild.garderobe")[0], Vector3(-8.6, 2.4, 11.75), 180, 0.16)
 	bau.kasten(Vector3(-8.6, 0, 11.4), Vector3(2.6, 1.0, 0.5), Color("#4a3040"))
 	var st := bau.ding("jackenstaender", Vector3(-14, 0, 8.6), Vector3(0.5, 1.7, 0.5), 1, "metall_kippt")
-	st.mit(Bau.klotz(Vector3.ZERO, Vector3(0.08, 1.7, 0.08), Color("#888890")))
-	st.mit(Bau.klotz(Vector3(0, 0.8, 0), Vector3(0.6, 0.8, 0.4), Color("#5a3a6a")))
+	st.mit(Einrichtung.jackenstaender())
 	var auf := bau.ding("aufsteller", Vector3(-9.8, 0, 9.4), Vector3(0.6, 1.8, 0.2), 1, "pappe")
-	auf.mit(Bau.klotz(Vector3.ZERO, Vector3(0.6, 1.8, 0.05), Color("#e8a050")))
+	auf.mit(Einrichtung.aufsteller())
 	for i in 7:
 		zone.add_child(Bau.klotz(Vector3(-12.75 + i * 0.25, 0.1, 12), Vector3(0.2, 2.3, 0.02), Color(0.7, 0.85, 0.9, 0.5)))
 	bau.kasten(Vector3(-12, 0, 13.2), Vector3(3.6, 2.6, 0.2), Color("#4a3550"))
-	bau.licht(Vector3(-12, 3.2, 8), Color("#ff9ae0"), 1.8, 7.0)
-	bau.licht(Vector3(-12.6, 3.0, -3), Color("#ffb060"), 2.4, 8.0)
-	bau.licht(Vector3(-5, 4.2, -7), Color("#a02bff"), 3.4, 11.0)
-	bau.licht(Vector3(6, 4.2, -7), Color("#ff2fa0"), 2.8, 10.0)
-	bau.licht(Vector3(11.5, 3.6, -8), Color("#1fd6c8"), 3.0, 8.0)
-	bau.licht(Vector3(12.5, 2.4, 8), Color("#ffab4a"), 2.4, 7.0)
-	bau.licht(Vector3(0, 4.6, 6), Color("#e07aff"), 2.6, 11.0)
+	# Fässer und Kisten aus der Kulisse
+	bau.sperre(Vector3(-11.9, 0, -11.35), Vector3(3.4, 1.0, 0.7))
+	bau.sperre(Vector3(14.2, 0, -11.2), Vector3(1.1, 1.5, 0.9))
+	bau.sperre(Vector3(8.7, 0, -11.4), Vector3(0.8, 1.1, 0.7))
+	bau.sperre(Vector3(14.6, 0, 5.5), Vector3(0.4, 1.4, 1.3))
+	# Warme Inseln: Eingang, Theke, Tische, Chill-Ecke. Farbe nur an der Tanzfläche
+	bau.licht(Vector3(-12, 3.0, 8.4), Color("#ffb070"), 2.2, 7.5)
+	bau.licht(Vector3(-12.6, 2.9, -5.5), Color("#ffa850"), 2.6, 6.5)
+	bau.licht(Vector3(-12.6, 2.9, 0.2), Color("#ffa850"), 2.6, 6.5)
+	bau.licht(Vector3(-13.6, 5.2, -3), Color("#ff9a5a"), 1.8, 6.5)
+	bau.licht(Vector3(-4, 4.4, -6), Color("#b04aff"), 2.2, 9.0)
+	bau.licht(Vector3(5, 4.4, -6), Color("#ff4fa0"), 2.2, 9.0)
+	bau.licht(Vector3(9.5, 3.6, -6.5), Color("#2fb8c8"), 1.8, 7.0)
+	bau.licht(Vector3(12.4, 2.4, 8.4), Color("#ffab4a"), 2.6, 6.5)
+	for x: float in [-3.0, 3.0]:
+		bau.licht(Vector3(x, 2.6, 4.8), Color("#ffbc70"), 2.4, 6.0)
+	bau.licht(Vector3(-8.6, 2.5, 7.4), Color("#ffbc70"), 1.8, 5.0)
+	# Albrecht steht im Licht, sonst verschwindet er vor seiner Tür
+	bau.strahler(Vector3(10.2, 5.2, -7.2), Vector3(11, 1.0, -10.6), Color("#ffd9a0"), 9.0, 26.0, 9.0)
+	bau.licht(Vector3(11, 2.9, -11.0), Color("#ffb060"), 1.6, 4.0)
 
 
 ## Vorhandene Einrichtung des Clubs: Stehtische, Buffet, Bierpong, Chill-Ecke, Fass
@@ -189,19 +203,20 @@ func moebel() -> void:
 	# Er kippt immer auf die Tanzfläche
 	eimer.fallrichtung = Vector3(0.25, 0, -0.97)
 	bau.fest.add_child(eimer)
-	var b := bau.tisch("buffet", Vector3(-9, 0, 7.0), Vector3(3.0, 0.85, 0.9), Color("#d8c8b0"))
+	var b := bau.ding("buffet", Vector3(-9, 0, 7.0), Vector3(3.0, 0.85, 0.9), 2)
+	b.mit(Einrichtung.buffet(b.groesse))
 	b.art = "buffet"
 	b.klang = "buffet_kippt"
 	b.anpinkelbar = true
-	for i in 6:
-		b.mit(Bau.klotz(Vector3(-1.2 + i * 0.48, 0.85, 0), Vector3(0.36, 0.1, 0.5), [Color("#c0683a"), Color("#e0d090"), Color("#7aa050")][i % 3]))
 	zone.add_child(Vorrat.neu("buffet", Vector3(-7.0, 0.02, 7.6), false).platz(["pizza"], Vector3.ZERO))
-	bau.tisch("bierpong", Vector3(-9, 0, -1.4), Vector3(0.9, 0.78, 2.4), Color("#3a5a8a"))
+	var pong := bau.ding("bierpong", Vector3(-9, 0, -1.4), Vector3(0.9, 0.78, 2.4), 2)
+	pong.mit(Einrichtung.bierpong(pong.groesse))
 	bau.schild(Texte.alle("schild.spiele")[0], Vector3(-9, 2.2, -1.4), 90, 0.14)
 	# Chill-Ecke
 	bau.sperre(Vector3(13.6, 0, 8.4), Vector3(0.9, 0.8, 2.2))
 	bau.netz("sofa", Vector3(13.6, 0, 8.4), -90)
-	var tisch := bau.tisch("chilltisch", Vector3(11.8, 0, 8.4), Vector3(0.8, 0.5, 1.3), Color("#6a4630"), 2)
+	var tisch := bau.ding("chilltisch", Vector3(11.8, 0, 8.4), Vector3(0.8, 0.5, 1.3), 2)
+	tisch.mit(Einrichtung.chilltisch(tisch.groesse))
 	tisch.vorrat = Vorrat.neu("chill", Vector3(11.8, 0.5, 8.4)).platz(["tuetchen"], Vector3(-0.2, 0, -0.45)).platz(["tuetchen"], Vector3(0.15, 0, -0.5)).platz(["pille"], Vector3(-0.2, 0, 0.0)).platz(["pille"], Vector3(0.2, 0, -0.05)).platz(["joint"], Vector3(-0.1, 0, 0.4)).platz(["pilz"], Vector3(0.2, 0, 0.45), Werte.zahl("welt", "nachschub.chill_pilz"))
 	zone.add_child(tisch.vorrat)
 	bau.netz("lampe", Vector3(14.2, 0, 10.4), 0, 2.2)

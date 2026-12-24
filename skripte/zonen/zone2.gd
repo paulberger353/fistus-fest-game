@@ -57,7 +57,7 @@ func _baue() -> void:
 	backstage = Tuer.neu(Vector3(11, 0, -12), 1.6, 2.4)
 	backstage.verschlossen = not _broesel_besiegt()
 	add_child(backstage)
-	bau.schild(Texte.text("schild.tuer"), Vector3(11, 2.75, -11.8), 0, 0.2, Color("#ffe08a"))
+	bau.schild(Texte.text("schild.tuer"), Vector3(11, 3.6, -11.78), 0, 0.24, Color("#ffe08a"))
 	bau.boden(Vector2(9, -15), Vector2(13, -12), Color("#281c30"))
 	theke = Vorrat.neu("theke", Vector3(-11, 1.15, -4.6))
 	for i in 4:
