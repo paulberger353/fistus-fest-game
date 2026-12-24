@@ -169,6 +169,10 @@ func _setze_laser() -> void:
 		var lang := 26.0
 		if d.y < 0.0:
 			lang = minf(lang, (von.y - 0.03) / -d.y)
+		# Kein Strahl leuchtet durch die Wände des Saals
+		lang = minf(lang, (11.9 - von.z) / d.z)
+		if absf(d.x) > 0.01:
+			lang = minf(lang, (14.8 - von.x * signf(d.x)) / absf(d.x))
 		var x := d.cross(Vector3.UP).normalized()
 		_laser.set_instance_transform(i, Transform3D(Basis(x, x.cross(d), d * lang), von + d * lang / 2.0))
 

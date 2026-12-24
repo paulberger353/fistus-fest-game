@@ -11,6 +11,8 @@ void fragment() {
 	bool weiss = min(COLOR.r, min(COLOR.g, COLOR.b)) > 0.97;
 	float w = UV.y > 2.5 ? UV.x : 1.0;
 	ALBEDO = (weiss ? hemd : COLOR.rgb) * w;
+	// Etwas Eigenlicht, sonst säuft die Menge zwischen den Farbstrahlern ab
+	EMISSION = ALBEDO * 0.16;
 	ROUGHNESS = 0.8;
 	RIM = 0.5;
 	RIM_TINT = 0.3;
