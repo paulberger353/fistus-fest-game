@@ -44,7 +44,7 @@ func _baue() -> void:
 	schritt = "schritt_asphalt"
 	boden_klang(Rect2(4.5, -15, 3, 7), "schritt_teppich")
 	ausgang = Vector3(-14, 0, 15.0)
-	umwelt = bau.umgebung(Color("#0d0a24"), Color("#8f95cc"), 1.0, 0.006)
+	umwelt = bau.umgebung(Color("#100b26"), Color("#9a90b8"), 0.82, 0.006)
 	bau.boden(Vector2(-20, -16), Vector2(20, 16), Color("#34343e"))
 	bau.boden(Vector2(4, -19), Vector2(8, -16), Color("#281c30"))
 	var haus := Color("#5a4668")
@@ -65,6 +65,7 @@ func _baue() -> void:
 	_baue_hinterhof()
 	_baue_vorplatz()
 	_baue_licht()
+	PlatzKulisse.stelle_auf(self)
 	tuer = Tuer.neu(TUER, 2.2, 3.2)
 	tuer.verschlossen = true
 	tuer.geoeffnet.connect(func() -> void: _neon.modulate = Color("#40ff60"))
@@ -74,15 +75,16 @@ func _baue() -> void:
 
 
 func _baue_hinterhof() -> void:
-	var c := Color("#3f6b4a")
-	bau.kasten(Vector3(-17, 0, -11.4), Vector3(2.4, 1.25, 1.5), c)
-	add_child(Bau.klotz(Vector3(-17, 1.25, -11.9), Vector3(2.4, 0.08, 0.6), c.darkened(0.3)))
+	bau.sperre(Vector3(-17, 0, -11.4), Vector3(2.4, 1.25, 1.5))
+	var tonne := Strassenmoebel.container()
+	tonne.position = Vector3(-17, 0, -11.4)
+	add_child(tonne)
 	bau.tafel(Texte.alle("schild.hinterhof")[0], Vector3(-17, 0.82, -10.62), 0, 0.2, Color("#f3efe9"), Color("#2c3a34"))
 	bau.tafel(Texte.alle("schild.hinterhof")[1], Vector3(-16.9, 0.46, -10.61), 0, 0.12, Color("#8a1a1c"), Color("#b08a56"), "pappe").rotation_degrees.z = -4.0
 	bau.kasten(Vector3(-15, 0, -16), Vector3(1.2, 2.2, 0.5), Color("#4a4a55"))
 	bau.tafel(Texte.alle("schild.hinterhof")[2], Vector3(-15, 2.5, -15.8), 0, 0.14, Color("#f3efe9"), Color("#7a2a26"), "blech", 3.0)
 	bau.stapel("hof_kisten", Vector3(-13.2, 0, -14.6), Vector3(1.0, 1.2, 1.0))
-	bau.ding("hof_tonne", Vector3(-19.2, 0, -5.2), Vector3(0.6, 1.0, 0.6), 1, "muelleimer_kippt").mit(Bau.klotz(Vector3.ZERO, Vector3(0.6, 1.0, 0.6), Color("#3c4044")))
+	bau.ding("hof_tonne", Vector3(-19.2, 0, -5.2), Vector3(0.6, 1.0, 0.6), 1, "muelleimer_kippt").mit(Strassenmoebel.tonne())
 	if Spiel.stand.dauerhaft.pflichtbier:
 		lage = Lage.VORPLATZ
 		return
@@ -100,22 +102,23 @@ func _baue_vorplatz() -> void:
 	# Dixis
 	for i in 2:
 		var d := bau.ding("dixi_%d" % (i + 1), Vector3(-17.5, 0, 3.0 + i * 2.2), Vector3(1.2, 2.3, 1.2), int(Werte.zahl("welt", "tritte.box")), "dixi_kippt", "dixi")
-		d.mit(Bau.klotz(Vector3.ZERO, Vector3(1.2, 2.3, 1.2), Color("#2f7fb0")))
-		d.mit(Bau.klotz(Vector3(0.6, 0.1, 0), Vector3(0.05, 1.9, 0.8), Color("#d8e4ea")))
+		d.mit(Strassenmoebel.dixi())
 		if i == 1:
 			_dixi = d
-	_dixi.nimm_mit(bau.tafel(Texte.alle("schild.dixi")[0], Vector3(-16.85, 1.92, 5.2), 90, 0.1, Color("#1f3f56"), Color("#e2dcc8"), "papier", 1.0))
+	_dixi.nimm_mit(bau.tafel(Texte.alle("schild.dixi")[0], Vector3(-16.84, 1.78, 5.2), 90, 0.1, Color("#1f3f56"), Color("#e2dcc8"), "papier", 1.0))
 	# Lastenrad und Klapptisch
 	var rad := bau.ding("lastenrad", Vector3(-4, 0, 0.6), Vector3(0.7, 1.1, 2.0), int(Werte.zahl("welt", "tritte.tisch")), "lastenrad_kippt")
-	rad.mit(Bau.klotz(Vector3(0, 0.3, -0.5), Vector3(0.7, 0.6, 0.9), Color("#4f8a4a")))
-	rad.mit(Bau.klotz(Vector3(0, 0.5, 0.5), Vector3(0.08, 0.6, 1.0), Color("#303030")))
+	rad.mit(Strassenmoebel.lastenrad())
 	rad.nimm_mit(bau.tafel(Texte.alle("schild.lastenrad")[0], Vector3(-4, 1.4, -0.1), 180, 0.14, Color("#2a211c"), Color("#b08a56"), "pappe", 1.5))
 	rad.mit(Bau.klotz(Vector3(0, 0.5, -0.66), Vector3(0.05, 1.05, 0.04), Color("#7a5a38")))
 	bau.tisch("klapptisch", Vector3(-5.8, 0, 0.8), Vector3(1.4, 0.77, 0.7), Color("#d8d0b8")).mit(Bau.klotz(Vector3(-0.2, 0.77, 0), Vector3(0.22, 0.012, 0.3), Color("#f3efe9")))
 	# Bushaltestelle
-	bau.kasten(Vector3(-4, 0, 14.6), Vector3(4.0, 2.4, 0.15), Color("#607080"))
-	bau.kasten(Vector3(-4, 0, 13.9), Vector3(2.6, 0.45, 0.5), Color("#8a6a40"))
-	add_child(Bau.klotz(Vector3(-4, 2.4, 14.0), Vector3(4.2, 0.1, 1.5), Color("#405060")))
+	bau.sperre(Vector3(-4, 0, 14.6), Vector3(4.0, 2.4, 0.15))
+	bau.sperre(Vector3(-4, 0, 13.9), Vector3(2.6, 0.45, 0.5))
+	var halt := Strassenmoebel.haltestelle()
+	halt.position = Vector3(-4, 0, 14.6)
+	add_child(halt)
+	bau.licht(Vector3(-4, 2.1, 13.6), Color("#ffe0b0"), 1.4, 4.0)
 	bau.tafel(Texte.alle("schild.bus")[1], Vector3(-4, 1.75, 14.5), 180, 0.12, Color("#fff0c8"), Color("#8a2a6a"), "papier", 1.75)
 	# Autos, das mit den Kästen Bier zuerst
 	_auto(Vector3(9, 0, 6.9), "auto_rot", 0.0)
@@ -127,7 +130,7 @@ func _baue_vorplatz() -> void:
 	_auto(Vector3(9.4, 0, 12.2), "auto_taxi", 90.0)
 	maria_auto = MariaAuto.neu(self, Vector3(1.0, 0, 5.8), 155.0)
 	add_child(maria_auto)
-	bau.tafel(Texte.alle("schild.parkplatz")[1], Vector3(12, 1.7, 15.82), 180, 0.2, Color("#f3efe9"), Color("#2a4a7a"), "blech", 4.4)
+	bau.tafel(Texte.alle("schild.parkplatz")[1], Vector3(12, 1.45, 15.76), 180, 0.2, Color("#f3efe9"), Color("#2a4a7a"), "blech", 4.4)
 	kofferraum = Vorrat.neu("kofferraum", Vector3(9, 0.8, 4.35))
 	kofferraum.immer_bier = true
 	for i in 4:
@@ -137,8 +140,7 @@ func _baue_vorplatz() -> void:
 	add_child(Bau.klotz(Vector3(9, 0.68, 4.4), Vector3(1.6, 0.1, 0.7), Color("#2a2020")))
 	for i in 3:
 		var s := bau.ding("campingstuhl_%d" % (i + 1), Vector3(6.4, 0, 4.0 + i * 1.5), Vector3(0.6, 0.8, 0.6), 1, "metall_kippt")
-		s.mit(Bau.klotz(Vector3(0, 0.4, 0), Vector3(0.6, 0.06, 0.6), Color("#2f8a80")))
-		s.mit(Bau.klotz(Vector3(-0.28, 0.4, 0), Vector3(0.05, 0.5, 0.6), Color("#2f8a80")))
+		s.mit(Strassenmoebel.campingstuhl(i))
 	# Imbiss
 	Imbisswagen.neu(bau, Vector3(17.6, 0, -7))
 	var t := bau.stehtisch("imbisstisch", Vector3(14, 0, -7))
@@ -176,10 +178,12 @@ func _baue_licht() -> void:
 	mond.add_to_group("hauptlicht")
 	add_child(mond)
 	bau.licht(Vector3(6, 4.2, -13.5), Color("#ff4fb8"), 4.0, 9.0)
-	bau.licht(Vector3(-15, 3.4, -9), Color("#ffb060"), 1.6, 8.0)
+	bau.licht(Vector3(-15, 3.4, -9), Color("#ffb060"), 3.4, 9.0)
+	bau.licht(Vector3(13.5, 3.6, 8.5), Color("#ffb878"), 2.6, 9.0)
+	bau.licht(Vector3(-17.5, 3.0, 11), Color("#ff9a6a"), 2.2, 8.0)
 	for p: Vector3 in [Vector3(-7, 4.6, 12), Vector3(8, 4.6, 1.5), Vector3(-12, 4.6, 2)]:
 		bau.moebel("laterne", Vector3(p.x, 0, p.z))
-		bau.licht(p, Color("#ffd9a0"), 2.6, 11.0)
+		bau.licht(p, Color("#ffc27a"), 5.2, 12.0)
 
 
 func _bevoelkere() -> void:
