@@ -1,0 +1,307 @@
+class_name Filmbild
+extends SubViewportContainer
+## Kleine 3D-Kulisse hinter den Texttafeln: eigene Welt, eigenes Licht, ohne Kollision und ohne laufende Zone.
+## Arten: „lied" und „durchsage" (Eröffnung), „container", „klo" und „kiste" (Niederlagen), „abrechnung".
+
+const ARTEN := ["lied", "durchsage", "container", "klo", "kiste", "abrechnung"]
+
+var art := ""
+var _buehne: SubViewport
+var _welt: Node3D
+var _kamera: Camera3D
+var _figuren: Array[Figur] = []
+var _deckel: Node3D
+var _uhr := 0.0
+var _von := Vector3.ZERO
+var _nach := Vector3.ZERO
+var _ziel := Vector3.ZERO
+
+
+static func neu(art_: String) -> Filmbild:
+	var f := Filmbild.new()
+	f.art = art_
+	f.name = "Filmbild"
+	f.stretch = true
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	f.process_mode = Node.PROCESS_MODE_ALWAYS
+	return f
+
+
+func _ready() -> void:
+	_buehne = SubViewport.new()
+	_buehne.own_world_3d = true
+	_buehne.msaa_3d = get_viewport().msaa_3d
+	_buehne.handle_input_locally = false
+	add_child(_buehne)
+	_welt = Node3D.new()
+	_buehne.add_child(_welt)
+	_kamera = Camera3D.new()
+	_welt.add_child(_kamera)
+	call("_" + art)
+	if _kamera:
+		_kamera.make_current()
+	_bewege(0.0)
+
+
+func _process(delta: float) -> void:
+	_bewege(delta)
+
+
+func _bewege(delta: float) -> void:
+	if not _kamera:
+		return
+	_uhr += delta
+	for f in _figuren:
+		f.laufe(0.0)
+	var t := 1.0 - exp(-_uhr * 0.35)
+	var wackel := Vector3(sin(_uhr * 1.3), sin(_uhr * 1.7), 0) * 0.012
+	_kamera.look_at_from_position(_von.lerp(_nach, t) + wackel, _ziel)
+	if _deckel:
+		# Klappt zu, federt einmal nach
+		var zu := clampf(_uhr / 0.35, 0.0, 1.0)
+		var feder := absf(sin((_uhr - 0.35) * 14.0)) * exp(-(_uhr - 0.35) * 5.0) * 0.25 if _uhr > 0.35 else 0.0
+		_deckel.rotation.x = -lerpf(1.7, 0.42, zu * zu) - feder
+
+
+func _blick(von: Vector3, nach: Vector3, ziel: Vector3, weite: float) -> void:
+	_von = von
+	_nach = nach
+	_ziel = ziel
+	_kamera.fov = weite
+
+
+func _luft(himmel: Color, grund: Color, kraft: float) -> void:
+	var u := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = himmel
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = grund
+	e.ambient_light_energy = kraft
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.tonemap_white = 3.0
+	e.glow_enabled = true
+	e.glow_intensity = 0.6
+	e.glow_hdr_threshold = 1.0
+	e.fog_enabled = true
+	e.fog_light_color = himmel.lightened(0.08)
+	e.fog_density = 0.02
+	e.ssao_enabled = Einstellungen.werte.grafikstufe != "niedrig"
+	u.environment = e
+	_welt.add_child(u)
+
+
+func _strahl(von: Vector3, nach: Vector3, ton: Color, kraft: float, winkel := 32.0, schatten := false) -> void:
+	var s := SpotLight3D.new()
+	s.light_color = ton
+	s.light_energy = kraft
+	s.spot_range = 14.0
+	s.spot_angle = winkel
+	s.shadow_enabled = schatten
+	_welt.add_child(s)
+	s.look_at_from_position(von, nach, Vector3.RIGHT if absf(von.x - nach.x) + absf(von.z - nach.z) < 0.01 else Vector3.UP)
+
+
+func _lampe(ort: Vector3, ton: Color, kraft: float, weite: float) -> void:
+	var o := OmniLight3D.new()
+	o.position = ort
+	o.light_color = ton
+	o.light_energy = kraft
+	o.omni_range = weite
+	_welt.add_child(o)
+
+
+func _figur(name_: String, ort: Vector3, dreh: float, haltung: String, stufe := 1) -> Figur:
+	var f := Figur.spielfigur(name_)
+	f.position = ort
+	f.rotation.y = dreh
+	_welt.add_child(f)
+	if name_ == "fistus":
+		Aussehen.wende_an(f, stufe, [])
+	f.grundhaltung = haltung
+	_figuren.append(f)
+	return f
+
+
+func _netz(name_: String, ort: Vector3, dreh := 0.0, gross := 1.0) -> void:
+	var n := Sache.hole_netz(name_)
+	n.position = ort
+	n.rotation_degrees.y = dreh
+	n.scale = Vector3.ONE * gross
+	_welt.add_child(n)
+
+
+func _teil(n: Node3D, ort: Vector3, dreh := 0.0) -> void:
+	n.position = ort
+	n.rotation_degrees.y = dreh
+	_welt.add_child(n)
+
+
+## Die Ecke aus dem Hauptmenü, dort sitzt Fistus nach dem Fest wieder
+func _abrechnung() -> void:
+	_kamera.queue_free()
+	_kamera = null
+	_welt.add_child(Titelraum.new())
+
+
+# --- Eröffnung -------------------------------------------------------------
+
+## Bühne des Clubs mit Pult, Türmen, Leuchtwand und Menge
+func _saal() -> void:
+	_luft(Color("#140a1c"), Color("#94708c"), 0.5)
+	Kulisse.haenge_an(_welt, Kulisse.hole("film_buehne", 21, func(k: Kulisse) -> void:
+		k.dielen(Rect2(-7, -4, 14, 5), 0.0, Color("#4a3236"))
+		k.quader(Vector3(0, -1.0, 1.05), Vector3(14, 1.0, 0.1), Color("#2a1a26"))
+		k.dielen(Rect2(-9, 1.1, 18, 12), -1.0, Color("#5c3a30"))
+		k.quader(Vector3(0, -1, -4.3), Vector3(16, 7, 0.2), Color("#2c1c2c"))
+		for i in 40:
+			var x := -7.0 + i * 0.36
+			if absf(x) > 3.6:
+				k.rohr(Vector3(x, 0, -3.9 + 0.08 * (i % 2)), Vector3(x, 5, -3.9 + 0.08 * (i % 2)), 0.17, k.schwanke(Color("#7a2438"), 0.12), 6)
+		k.stoff = "hell"
+		for x in 22:
+			var hoch := 2 + int(absf(sin(x * 1.3 + 0.4)) * 8.0)
+			for y in 10:
+				k.feld(Vector2(-3.4 + x * 0.324, 0.5 + y * 0.27), Vector2(0.28, 0.22), -4.1, Color("#ff5fae").lerp(Color("#ffc060"), y / 9.0) if y < hoch else Color("#2a1430"))
+		k.stoff = "matt"
+		k.traverse(Vector3(-7, 4.3, 0.4), Vector3(7, 4.3, 0.4), 0.35)
+		k.traverse(Vector3(-7, 4.5, -2.6), Vector3(7, 4.5, -2.6), 0.35)
+		for i in 7:
+			k.scheinwerfer(Vector3(-4.8 + i * 1.6, 4.1, 0.4), Vector3((i - 3) * 0.8, 0, -2), [Color("#ff6ac0"), Color("#6ad0ff"), Color("#ffc060")][i % 3], 1.2)
+		k.muell(Rect2(-5, -2, 10, 2.8), 60, 0.005)
+		for f: Array in [[-1.0, 0.31], [-0.82, 0.29], [1.05, 0.33]]:
+			k.flasche(Vector3(f[0] * 2.2, 0, 0.55), f[1], 0.042, Color("#3a6a34"), Color("#e0d4b0"), 8)))
+	for x: float in [-5.2, 5.2]:
+		_teil(Einrichtung.boxenturm(), Vector3(x, 0, -1.2))
+	for x: float in [-2.6, 2.6]:
+		_teil(Einrichtung.monitorbox(), Vector3(x, 0, 0.5), 180)
+	_teil(Einrichtung.schlagzeug(), Vector3(-3.6, 0, -2.6))
+	_netz("djpult", Vector3(0, 0, -1.8), 0, 1.3)
+	var menge := Menge.neu(60, [Rect2(-6.5, 1.8, 13, 7)], Vector3(0, 0, -2))
+	menge.position.y = -1.0
+	_welt.add_child(menge)
+	_lampe(Vector3(-3.5, 3, 0), Color("#ff4fb4"), 3.5, 6.5)
+	_lampe(Vector3(3.5, 3, 0), Color("#4fb8ff"), 3.5, 6.5)
+	_lampe(Vector3(0, 2.6, 5.5), Color("#ff9a5a"), 3.0, 8.0)
+
+
+func _lied() -> void:
+	_saal()
+	_figur("fistus", Vector3(0.1, 0, -0.35), PI + 0.1, "faeuste_hoch")
+	_figur("detlef", Vector3(2.0, 0, -1.5), PI + 0.7, "arme_verschraenkt")
+	_strahl(Vector3(0.6, 4.2, 2.6), Vector3(0.1, 1.0, -0.4), Color("#ffe0b0"), 16.0, 20.0, true)
+	_strahl(Vector3(3.4, 4.0, 1.4), Vector3(2.0, 1.2, -1.5), Color("#ffb0e0"), 8.0, 20.0)
+	_blick(Vector3(-1.5, 0.55, 3.6), Vector3(-0.9, 0.75, 2.7), Vector3(0.35, 1.25, -0.8), 48.0)
+
+
+func _durchsage() -> void:
+	_saal()
+	_figur("detlef", Vector3(1.0, 0, -0.5), PI - 0.85, "auslachen")
+	_netz("mikrofonstaender", Vector3(1.55, 0, 0.1), 20)
+	_figur("fistus", Vector3(-0.75, 0, -0.55), PI - 0.75, "stehen")
+	_strahl(Vector3(2.2, 4.2, 2.8), Vector3(1.0, 1.2, -0.5), Color("#ffe0b0"), 17.0, 20.0, true)
+	_strahl(Vector3(-2.6, 4.0, 1.8), Vector3(-0.75, 1.0, -0.5), Color("#8ac8ff"), 7.0, 18.0)
+	_blick(Vector3(-0.4, 1.7, 3.2), Vector3(0.0, 1.55, 2.3), Vector3(0.2, 1.15, -0.6), 48.0)
+
+
+# --- Niederlagen -----------------------------------------------------------
+
+func _container() -> void:
+	_luft(Color("#17123a"), Color("#6a6a9c"), 0.55)
+	Kulisse.haenge_an(_welt, Kulisse.hole("film_hof", 22, func(k: Kulisse) -> void:
+		k.dielen(Rect2(-7, -3, 14, 9), 0.0, Color("#33313c"), 1.4, 1.7)
+		k.quader(Vector3(0, 0, -2.35), Vector3(14, 6, 0.2), Color("#3a2a34"))
+		k.stelle(Vector3(0, 0, -2.24))
+		k.mauer(Vector2(-6, 0), Vector2(6, 4.6), Color("#7a4238"))
+		k.stelle(Vector3(0, 0, -2.18))
+		k.plakat(Vector2(-2.6, 1.8), Vector2(0.8, 1.15), Color("#d8b03a"), Color("#a02848"), 1, 5)
+		k.plakat(Vector2(2.7, 1.7), Vector2(0.75, 1.0), Color("#2f8a94"), Color("#f0c040"), 2, -7)
+		k.stelle(Vector3.ZERO)
+		k.muell(Rect2(-4, -1.6, 8, 6), 130, 0.006)
+		k.lache(Vector3(1.6, 0.012, 1.5), 0.9, Color("#1c2038"), 11)
+		for f: Array in [[-2.1, -1.0, 0.33], [-1.75, 0.4, 0.3], [2.0, -0.4, 0.31]]:
+			k.flasche(Vector3(f[0], 0, f[1]), f[2], 0.042, Color("#3a6a34"), Color("#e0d4b0"), 8)))
+	_teil(Strassenmoebel.container(), Vector3(0, 0, -0.9))
+	_netz("muellsack", Vector3(1.9, 0, -1.3), 30, 1.2)
+	_netz("muellsack", Vector3(2.5, 0, -0.9), 130, 1.0)
+	_netz("offener_karton", Vector3(-2.3, 0, -1.4), 20)
+	# Nur die Beine schauen noch heraus
+	var f := _figur("fistus", Vector3(0.15, 2.68, -1.2), 0.5, "jubeln", 3)
+	f.rotation.x = PI - 0.25
+	_strahl(Vector3(2.6, 4.6, 2.8), Vector3(0, 0.9, -0.9), Color("#ffc070"), 20.0, 30.0, true)
+	_lampe(Vector3(-3.4, 2.6, 0.6), Color("#ff4fb4"), 3.0, 6.0)
+	_blick(Vector3(-1.6, 1.3, 4.6), Vector3(-1.0, 1.4, 3.7), Vector3(0, 1.15, -0.9), 44.0)
+
+
+func _klo() -> void:
+	_luft(Color("#0e1420"), Color("#8aa0b0"), 0.5)
+	Kulisse.haenge_an(_welt, Kulisse.hole("film_klo", 23, func(k: Kulisse) -> void:
+		k.fliesen(Rect2(-3, -1.5, 6, 6), 0.0, Color("#8aa4aa"), 0.36, Color("#4c6470"), 0.04)
+		k.quader(Vector3(0, 0, -1.6), Vector3(6, 3.2, 0.15), Color("#54666e"))
+		k.stelle(Vector3(0, 0, -1.52))
+		k.wandfliesen(Vector2(-3, 0), Vector2(3, 1.7), Color("#c8d4d4"), 0.2, 0.05)
+		k.plakat(Vector2(-0.6, 2.15), Vector2(0.5, 0.62), Color("#d8b03a"), Color("#a02848"), 1, 6)
+		k.stelle(Vector3.ZERO)
+		for x: float in [-1.15, 1.15]:
+			k.quader(Vector3(x, 0.15, -0.6), Vector3(0.05, 2.1, 1.8), Color("#3f6f78"), 0.01)
+			k.quader(Vector3(x, 0, 0.28), Vector3(0.09, 2.3, 0.09), Color("#2f545c"))
+		# Schüssel mit Spülkasten und Brille
+		var weiss := Color("#e4e4dc")
+		k.drehteil(Vector3(0, 0, -0.75), [[0.0, 0.17], [0.12, 0.13], [0.24, 0.17], [0.4, 0.27], [0.42, 0.27], [0.42, 0.19], [0.25, 0.1]], weiss, 12)
+		k.quader(Vector3(0, 0.42, -1.3), Vector3(0.5, 0.42, 0.2), weiss, 0.03)
+		k.quader(Vector3(0, 0.84, -1.3), Vector3(0.54, 0.05, 0.24), weiss.lightened(0.1), 0.015)
+		k.rohr(Vector3(0, 0.8, -1.42), Vector3(0, 2.4, -1.42), 0.025, Color("#a8803a"), 6)
+		k.lache(Vector3(0.35, 0.012, -0.1), 0.6, Color("#5f94a0"), 11)
+		k.lache(Vector3(-0.6, 0.014, 0.5), 0.35, Color("#c8a83a"), 9)
+		k.drehteil(Vector3(0.75, 0, -1.1), [[0.0, 0.06], [0.11, 0.06], [0.11, 0.02], [0.0, 0.02]], Color("#f0ece0"), 9)
+		k.quader(Vector3(0.75, 0.003, -0.7), Vector3(0.11, 0.004, 0.75), Color("#f0ece0"))
+		k.muell(Rect2(-1.1, -0.5, 2.2, 2.6), 46, 0.006)
+		for f: Array in [[-0.85, -1.0, 0.33], [-0.7, -0.75, 0.3], [0.95, 0.4, 0.31]]:
+			k.flasche(Vector3(f[0], 0, f[1]), f[2], 0.042, Color("#6a4a1c"), Color("#e0d4b0"), 8)))
+	var f := _figur("fistus", Vector3(0.02, 0, 0.05), 0.0, "stehen", 3)
+	f.spiele("kotzen", Werte.zahl("szenen", "dauer.niederlage") + 1.0)
+	_strahl(Vector3(0.6, 3.0, 1.0), Vector3(0, 0.4, -0.6), Color("#d8f0ff"), 5.0, 42.0, true)
+	_lampe(Vector3(-1.8, 1.8, 1.6), Color("#ffb060"), 1.6, 4.0)
+	_lampe(Vector3(1.9, 1.4, 0.6), Color("#ff4fb4"), 1.6, 3.5)
+	_blick(Vector3(1.5, 1.7, 2.7), Vector3(1.15, 1.45, 2.1), Vector3(0, 0.62, -0.45), 46.0)
+
+
+func _kiste() -> void:
+	_luft(Color("#141018"), Color("#8c8070"), 0.5)
+	var ton := Color("#33303c")
+	Kulisse.haenge_an(_welt, Kulisse.hole("film_kiste", 24, func(k: Kulisse) -> void:
+		k.dielen(Rect2(-5, -3, 10, 8), 0.0, Color("#4c463e"), 1.2, 1.6)
+		k.quader(Vector3(0, 0, -2.6), Vector3(10, 4, 0.2), Color("#565844"))
+		# Offene Kiste aus Wänden mit Kanten aus Blech
+		for x: float in [-0.95, 0.95]:
+			k.quader(Vector3(x, 0.14, -0.5), Vector3(0.06, 0.8, 1.1), ton)
+			k.quader(Vector3(x, 0.92, -0.5), Vector3(0.09, 0.05, 1.16), Color("#a0a4b0"))
+		for z: float in [-1.03, 0.03]:
+			k.quader(Vector3(0, 0.14, z), Vector3(1.94, 0.8, 0.06), ton)
+			k.quader(Vector3(0, 0.92, z), Vector3(1.99, 0.05, 0.09), Color("#a0a4b0"))
+			for x: float in [-0.95, 0.95]:
+				k.quader(Vector3(x, 0.14, z), Vector3(0.1, 0.8, 0.1), Color("#8a8e9a"))
+				k.walze(Vector3(x * 0.85, 0, z * 0.8), 0.07, 0.14, Color("#1c1c22"), 8)
+		k.quader(Vector3(0, 0.14, -0.5), Vector3(1.9, 0.05, 1.1), Color("#1c1820"))
+		for x: float in [-0.5, 0.5]:
+			k.quader(Vector3(x, 0.66, 0.075), Vector3(0.16, 0.2, 0.04), Color("#c0c4d0"), 0.01)
+		k.quader(Vector3(0, 0.34, 0.07), Vector3(0.6, 0.24, 0.01), Color("#e8dcb0"))
+		for s: Array in [[Vector3(-3.0, 0, -1.7), 1.1], [Vector3(2.9, 0, -1.8), 1.3]]:
+			for i in 3:
+				k.quader(s[0] + Vector3(0.06 * (i % 2), i * 0.62, 0), Vector3(1.3, 0.6, 0.8), k.schwanke(Color("#8a6a42"), 0.2), 0.02)
+				k.quader(s[0] + Vector3(0.06 * (i % 2), i * 0.62 + 0.24, 0.41), Vector3(1.32, 0.09, 0.02), Color("#6a4e2e"))
+		k.muell(Rect2(-2.5, 0.2, 5, 3), 60, 0.006)))
+	_deckel = Node3D.new()
+	_deckel.position = Vector3(0, 0.97, -1.03)
+	_welt.add_child(_deckel)
+	Kulisse.haenge_an(_deckel, Kulisse.hole("film_deckel", 25, func(k: Kulisse) -> void:
+		k.quader(Vector3(0, 0, 0.54), Vector3(1.98, 0.2, 1.12), ton.lightened(0.05), 0.02)
+		for z: float in [0.0, 1.08]:
+			k.quader(Vector3(0, -0.01, z), Vector3(2.02, 0.06, 0.07), Color("#a0a4b0"))
+		k.quader(Vector3(0.3, 0.2, 0.5), Vector3(0.5, 0.01, 0.3), Color("#c2342c"))), true)
+	_figur("fistus", Vector3(-0.5, 0.3, -0.5), PI + 1.57, "boden_sitzen", 3)
+	_strahl(Vector3(1.8, 3.6, 2.6), Vector3(0, 0.8, -0.5), Color("#ffe0a8"), 17.0, 32.0, true)
+	_lampe(Vector3(-2.6, 2.2, 1.0), Color("#8a6aff"), 2.4, 5.0)
+	_lampe(Vector3(0.4, 1.9, 1.7), Color("#ffb070"), 1.8, 3.4)
+	_blick(Vector3(-1.3, 1.5, 3.4), Vector3(-0.8, 1.35, 2.6), Vector3(0, 0.85, -0.4), 44.0)

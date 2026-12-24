@@ -18,6 +18,7 @@ var flaeche: Control
 var _taste_frei := false
 var _gehalten := 0.0
 var _schwarz: ColorRect
+var _kulisse: Filmbild
 var _hinweis: Label
 
 
@@ -64,6 +65,17 @@ func _baue_flaeche() -> void:
 			r.anchor_top = 0.0 if oben else 0.88
 			r.anchor_bottom = 0.12 if oben else 1.0
 			flaeche.add_child(r)
+
+
+## Stellt eine Kulisse hinter Balken und Text, leer nimmt sie wieder weg
+func zeige_bild(art: String) -> void:
+	if _kulisse:
+		_kulisse.queue_free()
+		_kulisse = null
+	if not art.is_empty():
+		_kulisse = Filmbild.neu(art)
+		flaeche.add_child(_kulisse)
+		flaeche.move_child(_kulisse, 1)
 
 
 ## 0 zeigt das Spiel, 1 ist ganz schwarz

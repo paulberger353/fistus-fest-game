@@ -1,6 +1,6 @@
 class_name Containerwurf
 extends Zwischenszene
-## Zum ersten Mal erwischt: Schwarzblende, zwei Sätze, danach steht Fistus am Container.
+## Zum ersten Mal erwischt: Bild vom Container, zwei Sätze, danach steht Fistus am Container.
 
 var _teile: Array[Dictionary] = []
 var _text: Label
@@ -14,9 +14,10 @@ func _init() -> void:
 
 func _spiele() -> void:
 	schwarz(1.0)
+	zeige_bild("container")
 	_teile = Texte.dialog(Texte.text("tuersteher.container"))
 	_text = Flaechen.text("", 48)
-	Flaechen.setze(_text, Flaechen.Anker.MITTE, 360, 440, 1200, 200)
+	Flaechen.setze(_text, Flaechen.Anker.MITTE, 360, 740, 1200, 190)
 	flaeche.add_child(_text)
 	Ton.spiele("container_aufprall")
 
