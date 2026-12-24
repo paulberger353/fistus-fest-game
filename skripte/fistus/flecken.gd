@@ -4,6 +4,8 @@ extends Node
 
 const HOSE := Color("#2e2c36")
 const KRAWATTE := Color("#c2141c")
+## Größte eingebackene Helligkeit, ebenso in flecken.gdshader
+const HELL := 1.5
 const RUMPF := ["Spine", "Chest", "UpperChest", "LeftShoulder", "RightShoulder", "LeftUpperArm", "RightUpperArm"]
 
 static var _netze := {}
@@ -54,6 +56,8 @@ static func _mit_orten(netz: Mesh, haut: Skin, hand: bool) -> ArrayMesh:
 	for s in netz.get_surface_count():
 		var stoff := netz.surface_get_material(s)
 		var teile := netz.surface_get_arrays(s)
+		if stoff == null or stoff.resource_name != "Flecken":
+			_helligkeit(teile)
 		if not hand:
 			teile = Hosenfleck.schneide(teile, haut)
 		var ecken: PackedVector3Array = teile[Mesh.ARRAY_VERTEX]
@@ -83,6 +87,17 @@ static func _mit_orten(netz: Mesh, haut: Skin, hand: bool) -> ArrayMesh:
 			stoff.resource_name = "Flecken"
 		neu.surface_set_material(s, stoff)
 	return neu
+
+
+## Die eingebackene Helligkeit wandert aus der Texturkoordinate ins Alpha, denn dort stehen gleich die Orte.
+static func _helligkeit(teile: Array) -> void:
+	if teile[Mesh.ARRAY_COLOR] == null:
+		return
+	var farben: PackedColorArray = teile[Mesh.ARRAY_COLOR]
+	var licht: PackedVector2Array = teile[Mesh.ARRAY_TEX_UV] if teile[Mesh.ARRAY_TEX_UV] else PackedVector2Array()
+	for i in farben.size():
+		farben[i].a = (licht[i].x if i < licht.size() and licht[i].y > 2.5 else 1.0) / HELL
+	teile[Mesh.ARRAY_COLOR] = farben
 
 
 static func gleich(ton: Color, netz: Color) -> bool:

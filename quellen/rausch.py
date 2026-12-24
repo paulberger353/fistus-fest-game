@@ -3,6 +3,7 @@ Maße der Köpfe und Kleidung wie an der stehenden Figur. Aufruf: blender -b --p
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from figuren import *
+from fistus import *
 
 ZIEL = sys.argv[sys.argv.index('--') + 1]
 leeren()
@@ -98,47 +99,13 @@ b.kasten((0, -.02, .112), (.016, .016, .03), '#fff0d8')
 b.objekt('schwimmfluegel')
 
 # ---------- Fistus' Köpfe je Stufe (Kapitel 21) ----------
-STUFEN = (dict(auge='#f2e9e4', auge_r=.032, ringe='#a44d57', nase='#d98a70', luecke=(), zacken=16, saat=2, pulver=False, braue_w=2),
-          dict(auge='#f0c9c4', auge_r=.034, ringe='#8d3947', nase='#d96553', luecke=(2,), zacken=20, saat=3, pulver=False, braue_w=-3),
-          dict(auge='#e99a98', auge_r=.037, ringe='#7c3b58', nase='#d96553', luecke=(2, 12, 14), zacken=26, saat=5, pulver=True, braue_w=-8),
-          dict(auge='#e7797e', auge_r=.042, ringe='#5c283f', nase='#d77060', luecke=(1, 2, 4, 12, 14), zacken=30, saat=6, pulver=True, braue_w=-16))
-SCHWEISS = (0, 0, 4, 9)
-STOPPELN = (0, 60, 120, 160)
-ADERN = (3, 5, 9, 14)
-# Pupille in Anteilen des Augapfels, seine linke und rechte
-PUPILLE = ((.36, .36), (.46, .46), (.60, .60), (.82, .66))
-for i, s in enumerate(STUFEN):
+for i in range(4):
     b = Bau()
-    p = dict(FISTUS, **s)
-    kopf(b, dict(p, joint=False, stoppeln=False))
-    zufall = random.Random(3)
-    n = 0
-    while n < STOPPELN[i]:
-        x, z = zufall.uniform(-.088, .088), zufall.uniform(1.582, 1.672)
-        if abs(x) < .056 and 1.610 < z < 1.655:
-            continue
-        y = (-.095 if z > 1.61 else -.074) + max(0, abs(x) - .066)
-        b.kasten((x, y, z), (.0038, .010, .0042), '#5b4030')
-        n += 1
-    ar = p['auge_r']
-    for v, gross in ((1, PUPILLE[i][0]), (-1, PUPILLE[i][1])):
-        m = Vector((v * .050, -.102, 1.752))
-        dx, dz = p['blick'][v]
-        # Iris oliv, in Stufe 4 bleibt fast nur Pupille
-        b.kugel(m + Vector((dx, -ar * .80, dz)), ar * max(.62, gross + .06), '#5c3d24', None, 10, 6, skal=(1, .52, 1))
-        b.kugel(m + Vector((dx, -ar * .92, dz)), ar * gross, '#141014', None, 10, 6, skal=(1, .55, 1))
-        for j in range(ADERN[i]):
-            w = 2 * math.pi * (j + .3 * v) / ADERN[i] + .4
-            r = ar * .84
-            q = m + Vector((math.cos(w) * r, -math.sqrt(ar * ar - r * r) - .0006, math.sin(w) * r))
-            b.kasten(q, (ar * .34, .0016, ar * .055), '#c4303a', rot=Matrix.Rotation(-w, 3, 'Y') @ Matrix.Rotation(-.55, 3, 'Z'))
-        if i == 0:
-            # Müde: Das Oberlid hängt über einem Drittel
-            b.kasten(m + Vector((0, -ar * .42, ar * .68)), (ar * 2.1, ar * 1.25, ar * .76), '#c98a72', spitz=(.8, .8))
-    for j in range(SCHWEISS[i]):
-        x = (-.07, .06, -.095, .088, .02, -.04, .1, -.1, .045)[j]
-        b.kugel((x, -.112 if abs(x) < .08 else -.075, (1.80, 1.79, 1.71, 1.69, 1.815, 1.70, 1.76, 1.65, 1.68)[j]), .007, '#d8ecf4', None, 6, 4, skal=(1, .7, 1.7))
-    b.objekt('kopf_stufe_%d' % (i + 1))
+    kopf_fistus(b, i)
+    # Stück Hals, falls der Körper keinen zeigt
+    b.loft([((0, .008, 1.500), .050, .052, None), ((0, .006, 1.600), .052, .054, None)], HAUT_)
+    print('KOPF', i + 1, fein.dreiecke(b))
+    fein.objekt(b, 'kopf_stufe_%d' % (i + 1), weite=.045, kraft=.70, streuung=.045, saat=i)
 # Der Joint im Mundwinkel, in Szenen immer dabei
 b = Bau()
 d = Vector((.55, -.8, .10)).normalized()

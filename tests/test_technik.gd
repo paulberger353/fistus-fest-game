@@ -2,6 +2,7 @@ extends RefCounted
 ## Prüft das Grundgerüst: Projekteinstellungen, Modelle, Grafikstufen, Messung und Probeszene.
 
 const MAX_DREIECKE_JE_FIGUR := 6000
+const MAX_DREIECKE_JE_HAND := 2000
 
 var lauf: SceneTree
 
@@ -38,8 +39,10 @@ func test_figuren() -> void:
 		var dreiecke := 0
 		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
 			# Von den Händen ist je Seite immer nur eine Haltung zu sehen
-			if m.visible:
+			if m.visible and not m.get_parent() is BoneAttachment3D:
 				dreiecke += m.mesh.get_faces().size() / 3
+			elif m.get_parent() is BoneAttachment3D:
+				lauf.pruefe(m.mesh.get_faces().size() / 3 <= MAX_DREIECKE_JE_HAND, "%s hat %d Dreiecke" % [m.name, m.mesh.get_faces().size() / 3])
 		lauf.pruefe(dreiecke > 500 and dreiecke <= MAX_DREIECKE_JE_FIGUR, "%s hat %d Dreiecke" % [paar[0], dreiecke])
 		f.free()
 

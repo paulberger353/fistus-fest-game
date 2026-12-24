@@ -19,6 +19,8 @@ class Bau:
 
     def __init__(self):
         self.v, self.gew, self.f, self.ff, self.fm = [], [], [], [], []
+        # Helligkeit je Fläche, fein.py legt sie im zweiten Kanal ab und lässt die Farbe unberührt
+        self.t, self.ft = 1.0, []
 
     def _punkt(self, p, g):
         self.v.append(Vector(p))
@@ -29,6 +31,18 @@ class Bau:
         self.f.append(idx)
         self.ff.append(farbe(col) if isinstance(col, str) else col)
         self.fm.append(mat)
+        self.ft.append(self.t)
+
+    def plaettchen(self, punkte, nach, col, g=None, mat='Farbe'):
+        """Einzelne Fläche knapp über einer anderen, nur von der Seite nach zu sehen."""
+        p = [Vector(q) for q in punkte]
+        n = Vector()
+        for i in range(len(p)):
+            n += p[i].cross(p[(i + 1) % len(p)])
+        if n.dot(Vector(nach)) < 0:
+            p.reverse()
+        self._flaeche([self._punkt(q, g) for q in p], col, mat)
+        return self
 
     def loft(self, ringe, col, u=X, v=Y, ch=0.35, n=0, mat='Farbe', unten=True, oben=True):
         """ringe: (mitte, ru, rv, knochen[, ch[, farbe]]). n=0: Kasten mit gebrochenen Kanten, sonst n-Eck."""
@@ -105,7 +119,8 @@ class Bau:
             p.material_index = namen.index(m)
         bm = bmesh.new()
         bm.from_mesh(me)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        # Einzelne Plättchen liegen schon richtig herum, bei ihnen gibt es kein Innen und Außen
+        bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if any(len(v.link_faces) > 1 for v in f.verts)])
         bm.to_mesh(me)
         bm.free()
         ca = me.color_attributes.new('Farbe', 'FLOAT_COLOR', 'CORNER')

@@ -146,7 +146,7 @@ static func _koerpernetz(vorlage: Mesh, haut: Skin, stufe: int, nur_krawatte: bo
 		for v in orte.size():
 			if _ist(farben[v], [KRAWATTE]):
 				orte[v] = _lockere(orte[v], stufe)
-			elif _ist(farben[v], HEMD) and orte[v].y < 0.93 and absf(orte[v].x) < 0.25:
+			elif _ist(farben[v], HEMD) and orte[v].y < 1.0 and absf(orte[v].x) < 0.25:
 				orte[v] = _haenge_heraus(orte[v], stufe)
 		a[Mesh.ARRAY_VERTEX] = orte
 		a[Mesh.ARRAY_INDEX] = reihe
@@ -167,7 +167,8 @@ static func _lockere(o: Vector3, stufe: int) -> Vector3:
 static func _haenge_heraus(o: Vector3, stufe: int) -> Vector3:
 	var weit: Vector2 = HAENGT[stufe - 1]
 	var tief := lerpf(weit.x, weit.y, smoothstep(-0.08, 0.08, o.x))
-	return Vector3(o.x * (1.0 + tief), o.y - tief, o.z * (1.0 + tief * 1.6))
+	# Knapp über dem Gürtel bauscht es nur nach außen, damit es über ihn fällt
+	return Vector3(o.x * (1.0 + tief), o.y - (tief if o.y < 0.93 else 0.0), o.z * (1.0 + tief * 1.6))
 
 
 ## Kleine Sechsecke knapp über dem Stoff, jeder Fleck bewegt sich mit seiner Stelle.
@@ -180,6 +181,8 @@ static func _beflecke(a: Array, alt: PackedInt32Array, hemd: PackedInt32Array, z
 	var knochen: PackedInt32Array = a[Mesh.ARRAY_BONES]
 	var gewichte: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
 	var reihe: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var licht: PackedVector2Array = a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV] else PackedVector2Array()
+	var mit_licht := not licht.is_empty()
 	var je := knochen.size() / orte.size()
 	var summe := PackedFloat32Array()
 	var gesamt := 0.0
@@ -203,6 +206,8 @@ static func _beflecke(a: Array, alt: PackedInt32Array, hemd: PackedInt32Array, z
 			orte.append(mitte + n * 0.004 + (q * cos(winkel) + r * sin(winkel)) * gross * zufall.randf_range(0.65, 1.2))
 			normalen.append(n)
 			farben.append(farbe)
+			if mit_licht:
+				licht.append(licht[alt[d]])
 			for j in je:
 				knochen.append(knochen[alt[d] * je + j])
 				gewichte.append(gewichte[alt[d] * je + j])
@@ -214,4 +219,6 @@ static func _beflecke(a: Array, alt: PackedInt32Array, hemd: PackedInt32Array, z
 	a[Mesh.ARRAY_COLOR] = farben
 	a[Mesh.ARRAY_BONES] = knochen
 	a[Mesh.ARRAY_WEIGHTS] = gewichte
+	if mit_licht:
+		a[Mesh.ARRAY_TEX_UV] = licht
 	a[Mesh.ARRAY_INDEX] = reihe

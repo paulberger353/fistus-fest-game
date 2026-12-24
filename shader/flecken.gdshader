@@ -17,6 +17,8 @@ uniform vec3 kotzfarbe : source_color = vec3(0.55, 0.58, 0.20);
 uniform vec3 nassfarbe : source_color = vec3(0.090, 0.086, 0.106);
 uniform vec3 randfarbe : source_color = vec3(0.353, 0.322, 0.212);
 instance uniform vec4 toenung : source_color = vec4(1.0);
+// Eingebackene Helligkeit steht hier in COLOR.a, geteilt durch diesen Wert (flecken.gd)
+const float HELL = 1.5;
 
 vec3 zufall(vec3 p) {
 	p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
@@ -56,7 +58,8 @@ void fragment() {
 		if (UV.y > 0.5) { grund = randfarbe; }
 		else { grund = nassfarbe; rau = 0.2; }
 	}
-	ALBEDO = grund * toenung.rgb;
+	float w = COLOR.a * HELL;
+	ALBEDO = grund * toenung.rgb * w * mix(vec3(1.0), vec3(1.0, 0.90, 1.08), clamp((1.0 - w) * 1.4, 0.0, 1.0));
 	ROUGHNESS = rau;
 	SPECULAR = rau < 0.3 ? 0.7 : 0.35;
 	RIM = saum;

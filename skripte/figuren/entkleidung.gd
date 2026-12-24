@@ -48,12 +48,13 @@ class Arbeit:
 	var _knochen: PackedInt32Array
 	var _gewichte: PackedFloat32Array
 	var _reihen: PackedInt32Array
+	var _licht: PackedVector2Array
 	var _je := 4
 	var _namen := {}
 	var _haut: Color
 	var _unterhose: Color
 	var _torso := {}
-	var _neu := {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "b": PackedInt32Array(), "w": PackedFloat32Array()}
+	var _neu := {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "b": PackedInt32Array(), "w": PackedFloat32Array(), "uv": PackedVector2Array()}
 
 	func _init(sk: Skeleton3D, haut_: Skin, teile: Array, unterhose: Color) -> void:
 		_sk = sk
@@ -64,6 +65,7 @@ class Arbeit:
 		_knochen = teile[Mesh.ARRAY_BONES]
 		_gewichte = teile[Mesh.ARRAY_WEIGHTS]
 		_je = _knochen.size() / _ecken.size()
+		_licht = teile[Mesh.ARRAY_TEX_UV] if teile[Mesh.ARRAY_TEX_UV] else PackedVector2Array()
 		_reihen = teile[Mesh.ARRAY_INDEX] if teile[Mesh.ARRAY_INDEX] else PackedInt32Array(range(_ecken.size()))
 		for i in haut_.get_bind_count():
 			_namen[i] = String(haut_.get_bind_name(i)) if not String(haut_.get_bind_name(i)).is_empty() else sk.get_bone_name(haut_.get_bind_bone(i))
@@ -132,6 +134,7 @@ class Arbeit:
 		teile_neu[Mesh.ARRAY_COLOR] = _neu.c
 		teile_neu[Mesh.ARRAY_BONES] = _neu.b
 		teile_neu[Mesh.ARRAY_WEIGHTS] = _neu.w
+		teile_neu[Mesh.ARRAY_TEX_UV] = _neu.uv
 		return teile_neu
 
 	## Strümpfe liegen am Bein an und sind keine Hose, erkennbar an einer anderen Farbe
@@ -139,7 +142,7 @@ class Arbeit:
 		return absf(_farben[e[0]].get_luminance() - hosenfarbe.srgb_to_linear().get_luminance()) > 0.02
 
 	func _punkt(i: int) -> Dictionary:
-		return {"v": _ecken[i], "c": _farben[i], "b": _knochen.slice(i * _je, (i + 1) * _je), "w": _gewichte.slice(i * _je, (i + 1) * _je)}
+		return {"v": _ecken[i], "c": _farben[i], "b": _knochen.slice(i * _je, (i + 1) * _je), "w": _gewichte.slice(i * _je, (i + 1) * _je), "uv": _licht[i] if i < _licht.size() else Vector2.ZERO}
 
 	## Farbe mit Alpha 0 heißt: so lassen, wie sie ist
 	func _dreieck(p: Array, farbe: Color) -> void:
@@ -152,6 +155,7 @@ class Arbeit:
 			_neu.c.append(q.c if farbe.a <= 0.0 else farbe)
 			_neu.b.append_array(q.b)
 			_neu.w.append_array(q.w)
+			_neu.uv.append(q.get("uv", Vector2.ZERO))
 
 	## Oberhalb der Kante eine Farbe, darunter die andere oder gar nichts
 	func _schneide(p: Array, kante: float, oben: Color, unten: Color, behalten: bool) -> void:
@@ -184,7 +188,7 @@ class Arbeit:
 	func _zwischen(p: Dictionary, q: Dictionary, kante: float) -> Dictionary:
 		var t: float = inverse_lerp(p.v.y, q.v.y, kante)
 		var naeher := p if t < 0.5 else q
-		return {"v": p.v.lerp(q.v, t), "c": p.c, "b": naeher.b, "w": naeher.w}
+		return {"v": p.v.lerp(q.v, t), "c": p.c, "b": naeher.b, "w": naeher.w, "uv": p.get("uv", Vector2.ZERO)}
 
 	## Das Bein ist schlanker als das Hosenbein
 	func _schmaler(q: Dictionary) -> Dictionary:

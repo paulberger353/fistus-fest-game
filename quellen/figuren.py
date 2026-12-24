@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Vector, Matrix
 from bau import *
+import fein
 
 ZIEL = sys.argv[sys.argv.index('--') + 1]
 BPS = 30
@@ -357,13 +358,16 @@ def hawaii(c1, c2, c3):
     return f
 
 
-def figur(name, p, anims, fleck=None, statisch=None):
+def figur(name, p, anims, fleck=None, statisch=None, bauen=None, fein_=None):
     leeren()
-    b = Bau()
-    koerper(b, p)
-    kleidung(b, p)
-    kopf(b, p)
-    if p.get('muster'):
+    b = Gastbau(p) if bauen else Bau()
+    if bauen:
+        bauen(b, p)
+    else:
+        koerper(b, p)
+        kleidung(b, p)
+        kopf(b, p)
+    if p.get('muster') and not bauen:
         random.seed(7)
         for _ in range(p['muster'][1]):
             # kleine Blüten bzw. Flecken auf Vorder- und Rückseite des Hemds
@@ -379,7 +383,7 @@ def figur(name, p, anims, fleck=None, statisch=None):
                 b.kasten((x + math.cos(w) * r, -v * br, z + math.sin(w) * r), (r * 1.5, .008, r * 1.5), c, kn, rot=rot('y', math.degrees(-w)), spitz=(.6, 1))
             if p['muster'][2] > 1:
                 b.kasten((x, -v * (br + .002), z), (p['muster'][3] * 1.1, .009, p['muster'][3] * 1.1), '#ffe27a', kn)
-    ob = b.objekt(name)
+    ob = fein.objekt(b, name, **(fein_ or {}))
     sk = skelett(name + '_skelett', p.get('sx', 1))
     ob.parent = sk
     mod = ob.modifiers.new('Skelett', 'ARMATURE')
@@ -396,8 +400,9 @@ def figur(name, p, anims, fleck=None, statisch=None):
         neu.name = name
         exportieren(os.path.join(ZIEL, name + '.glb'))
     else:
-        animieren(sk, anims)
-        exportieren(os.path.join(ZIEL, name + '.glb'), True)
+        if anims:
+            animieren(sk, anims)
+        exportieren(os.path.join(ZIEL, name + '.glb'), bool(anims))
     print('FIGUR', name, 'Flächen', len(b.f), 'Dreiecke', sum(len(f) - 2 for f in b.f))
 
 
@@ -579,7 +584,7 @@ class Gastbau(Bau):
     def splitter(self, ab, farben, nur=None):
         """Zerlegt Vierecke ab Fläche ab in Dreiecke mit zufälligen Farben: Glitzer und Tarnflecken."""
         f, ff, fm = self.f[ab:], self.ff[ab:], self.fm[ab:]
-        del self.f[ab:], self.ff[ab:], self.fm[ab:]
+        del self.f[ab:], self.ff[ab:], self.fm[ab:], self.ft[ab:]
         for idx, c, m in zip(f, ff, fm):
             if nur is not None and c != nur or len(idx) != 4:
                 self._flaeche(idx, c, m)
@@ -1710,10 +1715,15 @@ if __name__ == '__main__':
             if p['nr'] in nummern:
                 gast(p)
         sys.exit()
+    if '--fistus' in sys.argv:
+        import fistus
+        figur('fistus', dict(fistus.MASS), ('ruhe', 'schlag', 'titelpose'), bauen=fistus.koerper_fistus, fein_=fistus.FEIN)
+        sys.exit()
     bibliothek('bewegung_4.glb')
     if NUR_BEWEGUNG:
         sys.exit()
-    figur('fistus', FISTUS, ('ruhe', 'schlag', 'titelpose'))
+    import fistus
+    figur('fistus', dict(fistus.MASS), ('ruhe', 'schlag', 'titelpose'), bauen=fistus.koerper_fistus, fein_=fistus.FEIN)
     figur('gast', GAST, ('ruhe', 'umfallen'))
     figur('chef', CHEF, ('drohen',))
     figur('menge1', MENGE, (), statisch='jubeln')
