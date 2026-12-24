@@ -64,6 +64,12 @@ func _ready() -> void:
 	_boss_feld.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Flaechen.setze(_boss_feld, Flaechen.Anker.OBEN_MITTE, 610, 24, 700, 64)
 	_oben.add_child(_boss_feld)
+	var grund := Panel.new()
+	grund.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	grund.add_theme_stylebox_override("panel", Flaechen.kasten(Color(Flaechen.DUNKEL, 0.72), Flaechen.DUNKEL, 12))
+	grund.position = Vector2(-18, -10)
+	grund.size = Vector2(736, 86)
+	_boss_feld.add_child(grund)
 	_boss_name = Flaechen.text("", 28, "titel")
 	_boss_name.size = Vector2(700, 36)
 	_boss_feld.add_child(_boss_name)

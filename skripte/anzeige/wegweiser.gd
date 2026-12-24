@@ -91,7 +91,10 @@ func _draw() -> void:
 				p.y = maxf(p.y, 190.0)
 				_raute(p, 13.0 * g, ton)
 				_schrift(p + Vector2(0, 34.0 * g), "%d m" % roundi(weit), ton)
-			"gegner": _winkel(p, 15.0 * g, ton)
+			"gegner":
+				# Nicht über Namen und Leiste des Bosses
+				p.y = maxf(p.y, 124.0)
+				_winkel(p, 15.0 * g, ton)
 			"tuer": _winkel(p, 11.0 * g, ton)
 			"zu": _schloss(p, 9.0 * g, ton)
 			"heilt": _kreuz(p, 11.0 * g, ton)

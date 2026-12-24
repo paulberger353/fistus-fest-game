@@ -112,9 +112,13 @@ func _zeige_ziel(f: Fistus, z: Node3D, gegner: Kaempfer) -> void:
 ## Namen über den Köpfen nur bei dem, den man aus der Nähe ansieht, und nie doppelt zur Tafel am Ding
 func _zeige_namen(f: Fistus, z: Node3D) -> void:
 	var blick := -f.kamera.global_basis.z
+	# Im Kampf stehen die Namen der Bosse schon oben an der Leiste, der Rest stört nur
+	var kampf := Spiel.kampf.laeuft()
 	for n: Label3D in get_tree().get_nodes_in_group("namen"):
 		var weg := n.global_position - f.augen()
-		n.visible = not (z and z.is_ancestor_of(n)) and weg.length() < 7.0 and absf(rad_to_deg(Vector2(weg.x, weg.z).angle_to(Vector2(blick.x, blick.z)))) < 14.0 and rad_to_deg(weg.angle_to(blick)) < 40.0
+		n.visible = not kampf and not (z and z.is_ancestor_of(n)) and weg.length() < 7.0 and absf(rad_to_deg(Vector2(weg.x, weg.z).angle_to(Vector2(blick.x, blick.z)))) < 14.0 and rad_to_deg(weg.angle_to(blick)) < 40.0
+		# Aus der Nähe wird die Schrift nicht größer als aus drei Metern
+		n.pixel_size = 0.0035 * clampf(weg.length() / 3.0, 0.3, 1.2)
 
 
 ## Stehen gerade Tasten neben dem Zielpunkt?
