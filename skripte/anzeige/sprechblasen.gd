@@ -113,8 +113,8 @@ func _process(delta: float) -> void:
 	_spaeter = _spaeter.filter(func(s: Dictionary) -> bool: return s.rest > 0.0)
 	_eigene_rest -= delta
 	_eigene.visible = _eigene_rest > 0.0
-	# Über den Balken, sonst verdeckt ein langer Satz die Wut
-	_eigene.position = Vector2(size.x / 2.0 - 710.0 + (520.0 - _eigene.size.x), size.y - 225.0 - _eigene.size.y)
+	# Links über Leber und Porträt
+	_eigene.position = Vector2(size.x / 2.0 - 750.0 + (520.0 - _eigene.size.x), size.y - 175.0 - _eigene.size.y)
 	_krawatte_rest -= delta
 	_krawatte.visible = _krawatte_rest > 0.0
 	var tief := 310.0 if Spiel.kampf.laeuft() or tasten_da else 440.0

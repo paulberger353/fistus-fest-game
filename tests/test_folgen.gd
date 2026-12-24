@@ -26,8 +26,10 @@ func test_leuchten() -> void:
 	Spiel.koerper.steht_still = false
 	Spiel.koerper.pegel = 0.0
 	await Arena.warte(lauf, 0.6)
+	# Nur das Leuchten im Entzug zählt, die Hervorhebung in der Nähe hat einen anderen Shader
 	var ueber := func(n: Node) -> Material:
-		return n.find_children("*", "MeshInstance3D", true, false)[0].material_overlay
+		var m: ShaderMaterial = n.find_children("*", "MeshInstance3D", true, false)[0].material_overlay
+		return m if m and m.shader.resource_path == "res://shader/entzug.gdshader" else null
 	lauf.pruefe(Spiel.koerper.entzug > 0 and ueber.call(nah) != null, "Bier leuchtet")
 	lauf.pruefe(ueber.call(essen) != null and ueber.call(essen).get_shader_parameter("staerke") < ueber.call(nah).get_shader_parameter("staerke") / 2.0, "Essen deutlich schwächer")
 	lauf.pruefe(ueber.call(leer) == null and ueber.call(weit) == null, "Leeres und Fernes nicht")

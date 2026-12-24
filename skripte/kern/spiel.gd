@@ -74,6 +74,7 @@ func _exit_tree() -> void:
 	Flecken.leeren()
 	Teilchen.leeren()
 	Bau.leeren()
+	Kulisse.leeren()
 	Kloschuessel.leeren()
 
 

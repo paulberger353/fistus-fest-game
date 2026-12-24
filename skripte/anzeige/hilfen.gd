@@ -17,21 +17,32 @@ var _hat_ziel := false
 var _hand: Tastenliste
 var _uebersicht: Tastenliste
 var _aufgabe: PanelContainer
+var _tafel: Zieltafel
+var _wegweiser: Wegweiser
+var _status: Statusanzeige
+var rueckmeldung: Rueckmeldung
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wegweiser = Wegweiser.new()
+	add_child(_wegweiser)
+	_status = Statusanzeige.new()
+	add_child(_status)
 	_uebersicht = Tastenliste.new()
-	_uebersicht.gross = 22
 	_uebersicht.unterlegt = true
 	add_child(_uebersicht)
 	_hand = Tastenliste.new()
-	_hand.gross = 26
+	_hand.gross = 23
 	add_child(_hand)
 	_ziel = Tastenliste.new()
-	_ziel.gross = 30
+	_ziel.gross = 24
 	add_child(_ziel)
+	_tafel = Zieltafel.new()
+	add_child(_tafel)
+	rueckmeldung = Rueckmeldung.new()
+	add_child(rueckmeldung)
 	_aufgabe = Flaechen.blase(24, Color("#1a1020", 0.72), Flaechen.HELL)
 	_aufgabe.position = Vector2(36, 36)
 	add_child(_aufgabe)
@@ -52,6 +63,11 @@ func zeige(f: Fistus) -> void:
 	var gegner := _im_visier(f) if frei else null
 	var z := f.haende.ziel if is_instance_valid(f.haende.ziel) else null
 	_punkt.zeige(z != null, gegner != null)
+	_punkt.position.x = size.x / 2.0 - 40.0 + rueckmeldung.ruetteln()
+	var delta := get_process_delta_time()
+	_wegweiser.zeige(f, frei, delta)
+	rueckmeldung.zeige(f, delta)
+	_zeige_namen(f, z)
 	_zeige_ziel(f, z, gegner)
 	_zeige_hand(f, frei)
 	_zeige_uebersicht(f)
@@ -72,13 +88,15 @@ func _im_visier(f: Fistus) -> Kaempfer:
 
 
 func _zeige_ziel(f: Fistus, z: Node3D, gegner: Kaempfer) -> void:
+	var k := get_viewport().get_camera_3d()
+	if z and k:
+		var ort: Vector3 = z.griffpunkt() if z.has_method("griffpunkt") else z.global_position
+		var punkt := size / 2.0 if k.is_position_behind(ort) else k.unproject_position(ort)
+		var tasten: Array = [_taste("benutzen")] + ([_taste("treten")] if z is Holztor and Spiel.stand.dauerhaft.pflichtbier else [])
+		_tafel.zeige(tasten, f.haende.wort, Dingname.von(z), f.haende.wort_halten, Spiel.zone.zeuge() != null and z is not Holztor and z is not Tuer, punkt, size)
+	else:
+		_tafel.visible = false
 	var zeilen := []
-	if z:
-		var beobachtet := Spiel.zone.zeuge() != null
-		if not f.haende.wort_halten.is_empty():
-			zeilen.append([[_taste("benutzen")], f.haende.wort_halten, Flaechen.GELB])
-		if not f.haende.wort.is_empty():
-			zeilen.append([[_taste("benutzen")] + ([_taste("treten")] if z is Holztor and Spiel.stand.dauerhaft.pflichtbier else []), f.haende.wort + ("   (o)" if beobachtet and z is not Holztor else ""), Flaechen.GELB])
 	if gegner:
 		zeilen.append([[_taste("schlagen")], Texte.text("steuerung.schlagen"), Flaechen.HELL])
 		zeilen.append([[_taste("treten")], Texte.text("steuerung.treten"), Flaechen.HELL])
@@ -87,8 +105,15 @@ func _zeige_ziel(f: Fistus, z: Node3D, gegner: Kaempfer) -> void:
 		if Spiel.kann("packen") and not f.angriffe.gepackter:
 			zeilen.append([[_taste("packen")], Texte.text("steuerung.packen"), Flaechen.HELL])
 	_ziel.zeige(zeilen)
-	_hat_ziel = not zeilen.is_empty()
-	_ziel.position = (size / 2.0 + Vector2(58, -_ziel.size.y / 2.0 + 30)).round()
+	_hat_ziel = not zeilen.is_empty() or _tafel.visible
+	_ziel.position = (size / 2.0 + Vector2(58, -_ziel.size.y / 2.0 + 24)).round()
+
+
+## Namen über den Köpfen nur bei dem, den man aus der Nähe ansieht, und nie doppelt zur Tafel am Ding
+func _zeige_namen(f: Fistus, z: Node3D) -> void:
+	for n: Label3D in get_tree().get_nodes_in_group("namen"):
+		var weg := n.global_position - f.augen()
+		n.visible = not (z and z.is_ancestor_of(n)) and weg.length() < 7.0 and rad_to_deg(weg.angle_to(-f.kamera.global_basis.z)) < 16.0
 
 
 ## Stehen gerade Tasten neben dem Zielpunkt?
@@ -118,7 +143,8 @@ func _zeige_hand(f: Fistus, frei: bool) -> void:
 	if frei and Spiel.koerper.drang >= 50.0:
 		zeilen.append([[_taste("pinkeln")], Texte.text("steuerung.pinkeln"), Flaechen.GELB])
 	_hand.zeige(zeilen)
-	_hand.position = Vector2(size.x / 2.0 - _hand.size.x / 2.0, size.y - _hand.size.y - 26.0).round()
+	# Rechts über Glas und Blase, die Hand daneben bleibt frei
+	_hand.position = Vector2(size.x / 2.0 + 118.0, size.y - _hand.size.y - 190.0).round()
 
 
 func _zeige_uebersicht(f: Fistus) -> void:
@@ -138,8 +164,11 @@ func _zeige_uebersicht(f: Fistus) -> void:
 	if alle:
 		zeilen.append([["Esc"], Texte.text("steuerung.pause"), Flaechen.HELL])
 	zeilen.append([["F1"], Texte.text("steuerung.ausblenden" if alle else "steuerung.zeigen"), Flaechen.HELL])
+	# Sonst eine schmale Zeile ganz unten, mit F1 die volle Liste rechts
+	_uebersicht.quer = not alle
+	_uebersicht.gross = 24 if alle else 17
 	_uebersicht.zeige(zeilen)
-	_uebersicht.position = Vector2(size.x - _uebersicht.size.x - 30.0, size.y - _uebersicht.size.y - 30.0).round()
+	_uebersicht.position = (Vector2(size.x - _uebersicht.size.x - 30.0, 210.0) if alle else Vector2((size.x - _uebersicht.size.x) / 2.0, size.y - _uebersicht.size.y - 1.0)).round()
 
 
 static func _taste(aktion: String) -> String:
@@ -151,15 +180,19 @@ static func _taste(aktion: String) -> String:
 class Tastenliste extends Control:
 	var gross := 26
 	var unterlegt := false
+	## Alles nebeneinander in einer Zeile
+	var quer := false
 	var _zeilen := []
 	var _spalte := 0.0
+	var _art := false
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func zeige(zeilen: Array) -> void:
-		if zeilen == _zeilen:
+		if zeilen == _zeilen and quer == _art:
 			return
+		_art = quer
 		_zeilen = zeilen
 		_spalte = 0.0
 		var wort := 0.0
@@ -171,7 +204,18 @@ class Tastenliste extends Control:
 			wort = maxf(wort, _text_breit(z[1]))
 		var rand := 14.0 if unterlegt else 0.0
 		size = Vector2(_spalte + wort + 14.0 + rand * 2.0, zeilen.size() * _hoch() + rand * 2.0)
+		if quer:
+			var lang := 24.0
+			for z: Array in zeilen:
+				lang += _stueck(z)
+			size = Vector2(lang - 8.0, _hoch() + 4.0)
 		queue_redraw()
+
+	func _stueck(z: Array) -> float:
+		var b := _text_breit(z[1]) + 26.0
+		for t: String in z[0]:
+			b += _breit(t) + 4.0
+		return b
 
 	func _hoch() -> float:
 		return gross * 1.62
@@ -184,6 +228,9 @@ class Tastenliste extends Control:
 
 	func _draw() -> void:
 		if _zeilen.is_empty():
+			return
+		if quer:
+			_zeichne_quer()
 			return
 		var rand := 14.0 if unterlegt else 0.0
 		if unterlegt:
@@ -207,6 +254,20 @@ class Tastenliste extends Control:
 			draw_string_outline(s, ort, z[1], HORIZONTAL_ALIGNMENT_LEFT, -1, gross, 9, Color(Flaechen.DUNKEL, farbe.a))
 			draw_string(s, ort, z[1], HORIZONTAL_ALIGNMENT_LEFT, -1, gross, farbe)
 			y += _hoch()
+
+	func _zeichne_quer() -> void:
+		draw_style_box(Flaechen.kasten(Color("#1a1020", 0.55), Color(0, 0, 0, 0), 10, 0), Rect2(Vector2.ZERO, size))
+		var s := Flaechen.schrift("blase")
+		var x := 12.0
+		for z: Array in _zeilen:
+			var farbe: Color = z[2]
+			for t: String in z[0]:
+				var w := _breit(t)
+				draw_style_box(Flaechen.kasten(Color(Flaechen.HELL, farbe.a * 0.92), Color(0, 0, 0, 0), 5, 0), Rect2(x, 4.0, w, _hoch() - 4.0))
+				draw_string(s, Vector2(x, 2.0 + _hoch() / 2.0 + gross * 0.35), t, HORIZONTAL_ALIGNMENT_CENTER, w, gross, Color(Flaechen.DUNKEL, farbe.a))
+				x += w + 4.0
+			draw_string(s, Vector2(x + 3.0, 2.0 + _hoch() / 2.0 + gross * 0.35), z[1], HORIZONTAL_ALIGNMENT_LEFT, -1, gross, farbe)
+			x += _text_breit(z[1]) + 26.0
 
 
 ## Großer Punkt. Auf etwas Benutzbarem öffnet er sich zum gelben Ring, vor einem Gegner wird er rot.

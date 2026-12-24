@@ -185,6 +185,7 @@ func _stelle_fistus_auf() -> void:
 	krawatte = Krawatte.new()
 	add_child(krawatte)
 	add_child(Entzugsleuchten.new())
+	add_child(Hervorhebung.new())
 	add_child(Pilzleuchten.new())
 	add_child(Trugbilder.new())
 	var f := Fistus.new()
@@ -193,6 +194,20 @@ func _stelle_fistus_auf() -> void:
 	Spiel.fistus = f
 	add_child(f)
 	add_child(zeugen)
+
+
+## Wohin die goldene Marke zeigt, INF ohne Marke. Vorgabe ist das, was auch der Testspieler als Nächstes tut.
+func wegziel() -> Vector3:
+	var z := naechstes_ziel()
+	if z.get("tat", "") in ["warten", "halten", "taste", "pruefung"]:
+		return Vector3.INF
+	if z.has("ort"):
+		return z.ort + Vector3.UP * 1.5
+	var n: Node3D = z.get("ziel")
+	# Wer gerade kämpft, hat schon sein rotes Zeichen
+	if not is_instance_valid(n) or (n is Gegner and n.wuetend) or (n is Boss and n.kampf_laeuft):
+		return Vector3.INF
+	return n.kopf() + Vector3.UP * 0.45 if n is Kaempfer else n.global_position + Vector3.UP * 1.6
 
 
 func _baue() -> void:

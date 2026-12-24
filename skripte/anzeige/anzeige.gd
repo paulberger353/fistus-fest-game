@@ -1,12 +1,11 @@
 class_name Anzeige
 extends CanvasLayer
-## Alle Anzeigen im Spiel, für den ersten Durchlauf aus Balken und Zahlen. Rechtecke nach Kapitel 19.
+## Alle Anzeigen im Spiel, Rechtecke nach Kapitel 19. Leben, Pegel und der Rest um das Porträt: Statusanzeige.
 
 var bild: ShaderMaterial
 var blasen: Sprechblasen
 var trip := 0.0
 var _oben: Control
-var _balken := {}
 var _punkte: Label
 var _taten: Array[Dictionary] = []
 var _taten_text: Label
@@ -55,16 +54,12 @@ func _ready() -> void:
 	_bogen = Bogen.new()
 	_bogen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_oben.add_child(_bogen)
-	_baue_balken("wut", 870, Color("#e8562c"))
-	_baue_balken("drang", 916, Color("#e8d23c"))
-	_baue_balken("pegel", 962, Flaechen.GELB)
-	_baue_balken("leben", 1008, Color("#c8443c"))
 	_punkte = _setze_text("", 44, "maschine", Flaechen.Anker.OBEN_RECHTS, 1560, 36, 320, 48, HORIZONTAL_ALIGNMENT_RIGHT)
-	_taten_text = _setze_text("", 22, "maschine", Flaechen.Anker.OBEN_RECHTS, 1240, 180, 640, 112, HORIZONTAL_ALIGNMENT_RIGHT)
+	_taten_text = _setze_text("", 24, "maschine", Flaechen.Anker.OBEN_RECHTS, 1240, 180, 640, 112, HORIZONTAL_ALIGNMENT_RIGHT)
 	_taten_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_oben.add_child(Kombianzeige.new())
 	_oben.add_child(Losreissen.new())
-	_raserei = _setze_text("", 28, "blase", Flaechen.Anker.UNTEN_MITTE, 1130, 826, 280, 48, HORIZONTAL_ALIGNMENT_LEFT)
+	_raserei = _setze_text("", 28, "blase", Flaechen.Anker.UNTEN_MITTE, 1064, 770, 280, 48, HORIZONTAL_ALIGNMENT_LEFT)
 	_boss_feld = Control.new()
 	_boss_feld.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Flaechen.setze(_boss_feld, Flaechen.Anker.OBEN_MITTE, 610, 24, 700, 64)
@@ -110,15 +105,6 @@ func _setze_text(inhalt: String, gross: int, art: String, anker: Flaechen.Anker,
 	Flaechen.setze(l, anker, x, y, b, h)
 	_oben.add_child(l)
 	return l
-
-
-func _baue_balken(name_: String, y: float, farbe: Color) -> void:
-	var f := Fuellbalken.new()
-	f.farbe = farbe
-	f.titel = Texte.text("anzeige." + name_)
-	Flaechen.setze(f, Flaechen.Anker.UNTEN_LINKS, 36, y, 330, 38)
-	_oben.add_child(f)
-	_balken[name_] = f
 
 
 func _baue_mitte() -> void:
@@ -172,15 +158,9 @@ func _process(delta: float) -> void:
 	_oben.visible = not szene
 	_bildeffekte(delta, k, f)
 	if szene or f == null:
+		get_tree().set_group("namen", "visible", false)
 		return
-	_balken.leben.zeige(k.leben / 100.0, "%d" % ceili(k.leben))
-	_balken.pegel.zeige(k.pegel / 100.0, "%d %%" % roundi(k.pegel))
-	_balken.drang.visible = k.drang >= 50.0
-	_balken.drang.farbe = Color("#d8301c") if k.drang >= 100.0 else Color("#e8d23c")
-	_balken.drang.zeige(k.drang / 100.0, "%d" % roundi(k.drang))
 	var raserei := Spiel.kann("raserei")
-	_balken.wut.visible = raserei
-	_balken.wut.zeige(k.wut / 100.0, "%d" % roundi(k.wut))
 	_raserei.text = Texte.tastenname_fuer("raserei") if raserei and k.wut >= 100.0 else ""
 	_punkte.text = str(Spiel.stand.punkte)
 	for t in _taten:
@@ -225,33 +205,6 @@ func _bildeffekte(delta: float, k: Koerper, f: Fistus) -> void:
 func _gleite(name_: String, ziel: float, delta: float) -> void:
 	var w: Variant = bild.get_shader_parameter(name_)
 	bild.set_shader_parameter(name_, move_toward(float(w) if w != null else 0.0, ziel, delta))
-
-
-## Waagerechter Balken mit Namen und Zahl
-class Fuellbalken extends Control:
-	var farbe := Color.WHITE
-	var titel := ""
-	var _wert := -1.0
-	var _text := ""
-
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func zeige(wert: float, text_: String) -> void:
-		if is_equal_approx(wert, _wert) and text_ == _text:
-			return
-		_wert = clampf(wert, 0.0, 1.0)
-		_text = text_
-		queue_redraw()
-
-	func _draw() -> void:
-		draw_style_box(Flaechen.kasten(Color("#1a1020", 0.8), Flaechen.DUNKEL, 10, 4), Rect2(Vector2.ZERO, size))
-		if _wert > 0.0:
-			draw_style_box(Flaechen.kasten(farbe, farbe.lightened(0.25), 7, 2), Rect2(4, 4, maxf((size.x - 8.0) * _wert, 14.0), size.y - 8.0))
-		var s := Flaechen.schrift("blase")
-		for p: Array in [[titel, HORIZONTAL_ALIGNMENT_LEFT], [_text, HORIZONTAL_ALIGNMENT_RIGHT]]:
-			draw_string_outline(s, Vector2(14, 27), p[0], p[1], size.x - 28.0, 24, 8, Flaechen.DUNKEL)
-			draw_string(s, Vector2(14, 27), p[0], p[1], size.x - 28.0, 24, Flaechen.HELL)
 
 
 class Kerbenleiste extends Control:

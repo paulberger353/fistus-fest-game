@@ -316,6 +316,15 @@ func _hinterhof(delta: float) -> void:
 		lage = Lage.VORPLATZ
 
 
+## Vor dem Club gibt es mehrere Wege hinein, verraten wird nur die Tür.
+func wegziel() -> Vector3:
+	if lage == Lage.HINTERHOF:
+		return super()
+	if lage in [Lage.PRUEFUNG, Lage.KAMPF] and not tuer.offen:
+		return Vector3.INF
+	return anstellen.global_position + Vector3.UP * 1.6 if hat_hemd() and not tuer.offen and lage != Lage.OFFEN else tuer.global_position + Vector3.UP * 2.0
+
+
 func aufgabe() -> String:
 	if lage == Lage.HINTERHOF:
 		if Spiel.stand.dauerhaft.pflichtbier:

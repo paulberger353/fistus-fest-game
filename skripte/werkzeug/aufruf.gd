@@ -36,13 +36,18 @@ static func nimmt_auf() -> bool:
 
 ## Speichert ein Bild, gibt die Kennzahlen aus und beendet das Spiel.
 static func fotografieren(szene: Node) -> void:
+	szene.get_tree().quit(0 if await knipse(szene, wert("foto")) else 1)
+
+
+## Speichert ein Bild und gibt die Kennzahlen aus. Falsch, wenn eine Obergrenze überschritten ist.
+static func knipse(szene: Node, pfad: String, name_ := "") -> bool:
 	var baum := szene.get_tree()
 	for i in 8:
 		await baum.process_frame
 	await RenderingServer.frame_post_draw
-	var fehler := szene.get_viewport().get_texture().get_image().save_png(wert("foto"))
+	var fehler := szene.get_viewport().get_texture().get_image().save_png(pfad)
 	var aufrufe := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 	var primitive := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
-	print("Zeichenaufrufe: %d von %d  Primitive: %d von %d  Treiber: %s auf %s" % [aufrufe, MAX_ZEICHENAUFRUFE, primitive, MAX_PRIMITIVE,
+	print("%sZeichenaufrufe: %d von %d  Primitive: %d von %d  Treiber: %s auf %s" % [name_ + " " if name_ else "", aufrufe, MAX_ZEICHENAUFRUFE, primitive, MAX_PRIMITIVE,
 		RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name()])
-	baum.quit(1 if fehler != OK or aufrufe > MAX_ZEICHENAUFRUFE or primitive > MAX_PRIMITIVE else 0)
+	return fehler == OK and aufrufe <= MAX_ZEICHENAUFRUFE and primitive <= MAX_PRIMITIVE

@@ -519,6 +519,13 @@ func _bei_schandtat(_art: String, ort: Vector3, opfer: Node) -> void:
 
 
 ## Der Weg an Albrecht vorbei: Krawall, große Prügelei, dann er selbst
+## Beim Krawall sucht er sich seine Opfer selbst, da gibt es keine Marke.
+func wegziel() -> Vector3:
+	if backstage.offen or broesel.liegt or Spiel.stand.merker.pruegelei_gewonnen or (_pruegelei_faellig() and not pruegelei.laeuft):
+		return super()
+	return Vector3.INF
+
+
 func aufgabe() -> String:
 	var d := Spiel.stand.dauerhaft
 	if broesel.liegt:

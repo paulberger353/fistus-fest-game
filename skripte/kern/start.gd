@@ -18,14 +18,19 @@ func _los() -> void:
 		return
 	var szene := Aufruf.wert("szene")
 	var ort := {}
+	var weitere: Array[Dictionary] = []
 	if not Aufruf.wert("ort").is_empty():
 		var c := ConfigFile.new()
 		c.load("res://tests/fotos.cfg")
-		if not c.has_section(Aufruf.wert("ort")):
-			_unbekannt("ort")
-			return
-		for k in c.get_section_keys(Aufruf.wert("ort")):
-			ort[k] = c.get_value(Aufruf.wert("ort"), k)
+		for name_ in Aufruf.wert("ort").split(","):
+			if not c.has_section(name_):
+				_unbekannt("ort")
+				return
+			var o := {"name": name_}
+			for k in c.get_section_keys(name_):
+				o[k] = c.get_value(name_, k)
+			weitere.append(o)
+		ort = weitere.pop_front()
 		szene = ort.szene
 	var boss := Aufruf.wert("boss").get_slice(":", 0)
 	if not boss.is_empty():
@@ -53,6 +58,7 @@ func _los() -> void:
 		seed(7)
 	var helfer := Vorfuehrung.new()
 	helfer.ort = ort
+	helfer.weitere = weitere
 	helfer.szene = besonders
 	helfer.boss = Aufruf.wert("boss")
 	get_tree().root.add_child(helfer)

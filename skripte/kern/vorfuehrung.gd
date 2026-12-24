@@ -8,6 +8,8 @@ const HANDLUNG := {"pinkeln": "pinkeln", "trinken": "konsumieren", "greifen": "b
 const ANGRIFF := {"kopfnuss": "kopfnuss", "flasche": "flasche", "dose": "flasche", "becher": "flasche", "schwingen": "packen", "gepackten_werfen": "packen", "raserei": "raserei"}
 
 var ort := {}
+## Weitere Standpunkte derselben Zone: --ort=a,b,c mit --foto=ORDNER/ macht ein Bild je Standpunkt
+var weitere: Array[Dictionary] = []
 var boss := ""
 ## Szene von Fistus, etwa kotzen oder filmriss_dixi
 var szene := ""
@@ -65,8 +67,27 @@ func _ready() -> void:
 		await _warte(0.05)
 	if not Aufruf.wert("foto").is_empty():
 		get_tree().paused = true
-		Aufruf.fotografieren(zone)
+		if not weitere.is_empty() or Aufruf.wert("foto").ends_with("/"):
+			await _serie(zone)
+		else:
+			Aufruf.fotografieren(zone)
 	queue_free()
+
+
+func _serie(zone: Zone) -> void:
+	var gut := true
+	weitere.push_front(ort)
+	for i in weitere.size():
+		ort = weitere[i]
+		if i > 0:
+			get_tree().paused = false
+			RenderingServer.render_loop_enabled = false
+			_stelle_kamera(zone)
+			await _warte(0.6)
+			RenderingServer.render_loop_enabled = true
+			get_tree().paused = true
+		gut = await Aufruf.knipse(zone, Aufruf.wert("foto").path_join(ort.name + ".png"), ort.name) and gut
+	get_tree().quit(0 if gut else 1)
 
 
 func _warte(sekunden: float) -> void:
@@ -108,6 +129,8 @@ func _stelle_kamera(zone: Zone) -> void:
 		c.make_current()
 		zone.anzeige.visible = false
 		return
+	zone.anzeige.visible = true
+	Spiel.fistus.kamera.make_current()
 	Spiel.fistus.global_position = ort.kamera
 	Spiel.fistus.schaue_an(ort.blick)
 

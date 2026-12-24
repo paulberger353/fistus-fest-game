@@ -85,6 +85,9 @@ static func spielfigur(name_: String, tonung := Color.WHITE, schildtext := "") -
 		f.schild.outline_size = 14
 		f.schild.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		f.schild.position.y = 2.12
+		# Sichtbar macht ihn Hilfen, wenn Fistus nah genug hinsieht. In Zwischenszenen bleibt er aus
+		f.schild.visible = false
+		f.schild.add_to_group("namen")
 		f.add_child(f.schild)
 	return f
 
