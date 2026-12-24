@@ -18,7 +18,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
-	_aufbauen("chef", Color("#8a8f9c"), 1.139)
+	_aufbauen("kante", Color.WHITE, 1.139)
 	_leuchten = OmniLight3D.new()
 	_leuchten.light_color = Color("#ffe08a")
 	_leuchten.light_energy = 6.0

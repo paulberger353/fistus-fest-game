@@ -36,7 +36,7 @@ func _ready() -> void:
 	leben_max = Werte.zahl(DATEI, "broesel.leben")
 	leben = leben_max
 	kerben = [Werte.zahl(DATEI, "broesel.phase_2"), Werte.zahl(DATEI, "broesel.phase_3")]
-	figur = Figur.spielfigur("chef", Color("#4a4a58"), name_text)
+	figur = Figur.spielfigur("chef", Color.WHITE, name_text)
 	figur.scale = Vector3.ONE * 1.17
 	figur.grundhaltung = "arme_verschraenkt"
 	add_child(figur)

@@ -358,9 +358,9 @@ def hawaii(c1, c2, c3):
     return f
 
 
-def figur(name, p, anims, fleck=None, statisch=None, bauen=None, fein_=None):
+def figur(name, p, anims, fleck=None, statisch=None, bauen=None, fein_=None, klasse=None):
     leeren()
-    b = Gastbau(p) if bauen else Bau()
+    b = (klasse or Gastbau)(p) if bauen else Bau()
     if bauen:
         bauen(b, p)
     else:
@@ -1719,13 +1719,19 @@ if __name__ == '__main__':
         import fistus
         figur('fistus', dict(fistus.MASS), ('ruhe', 'schlag', 'titelpose'), bauen=fistus.koerper_fistus, fein_=fistus.FEIN)
         sys.exit()
+    kerle_ = next((a.split('=')[1:] for a in sys.argv if a.split('=')[0] == '--kerle'), None)  # --kerle oder --kerle=chef,security
+    if kerle_ is not None:
+        import kerle
+        kerle.baue(kerle_[0].split(',') if kerle_ else None)
+        sys.exit()
     bibliothek('bewegung_4.glb')
     if NUR_BEWEGUNG:
         sys.exit()
     import fistus
     figur('fistus', dict(fistus.MASS), ('ruhe', 'schlag', 'titelpose'), bauen=fistus.koerper_fistus, fein_=fistus.FEIN)
     figur('gast', GAST, ('ruhe', 'umfallen'))
-    figur('chef', CHEF, ('drohen',))
+    import kerle
+    kerle.baue()
     figur('menge1', MENGE, (), statisch='jubeln')
     figur('menge2', MENGE2, (), statisch='jubeln')
     for p in GAESTE + NAMEN:

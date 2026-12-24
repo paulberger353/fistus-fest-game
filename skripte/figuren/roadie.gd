@@ -2,6 +2,9 @@ class_name Roadie
 extends Gegner
 ## Roadie im Backstage: Kabeltrommel aus der Ferne, Mikrofonständer aus der Nähe, nach drei Angriffen Pause.
 
+## Kommen abwechselnd dran
+const MODELLE := ["roadie_1", "roadie_2", "roadie_3"]
+
 ## Raucht nur noch: besiegt oder Holger liegt
 var feierabend := false
 ## Greift an, sobald er Fistus sieht
@@ -13,6 +16,7 @@ var besiegt := false
 var geht := false
 
 var _seit_pause := 0
+static var _nummer := 0
 
 
 static func neu(ort: Vector3) -> Roadie:
@@ -30,7 +34,8 @@ static func neu(ort: Vector3) -> Roadie:
 
 func _ready() -> void:
 	super()
-	figur = Figur.spielfigur("chef", Color("#3a3228"))
+	_nummer += 1
+	figur = Figur.spielfigur(MODELLE[_nummer % MODELLE.size()])
 	figur.scale = Vector3.ONE * 0.98
 	figur.grundhaltung = "arme_verschraenkt"
 	add_child(figur)

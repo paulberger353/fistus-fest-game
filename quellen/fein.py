@@ -35,13 +35,13 @@ def ohne_verborgene(b, name):
         u = n.orthogonal().normalized()
         v = n.cross(u)
         innen = True
-        for q in [p.center] + [p.center.lerp(me.vertices[k].co, .88) for k in p.vertices]:
+        for q in [p.center] + [p.center.lerp(me.vertices[k].co, .84) for k in p.vertices]:
             treffer = 0
             for r in RICHTUNGEN[::2]:
                 d = u * r.x + v * r.y + n * r.z
                 _, m, _, weg = baum.ray_cast(q + n * .0012, d, .5)
                 treffer += weg is not None and m.dot(d) > 0
-            if treffer < 12:
+            if treffer < 11:
                 innen = False
                 break
         if not innen:

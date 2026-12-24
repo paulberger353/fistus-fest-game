@@ -71,7 +71,7 @@ func _schlagzeug() -> void:
 	var trommeln := Einrichtung.schlagzeug()
 	trommeln.position = Vector3(-5, BODEN, -18)
 	add_child(trommeln)
-	var f := Figur.spielfigur("chef", Color("#3a3228"))
+	var f := Figur.spielfigur("roadie_2")
 	f.position = Vector3(-5, BODEN, -18.7)
 	f.rotation.y = PI
 	f.grundhaltung = "sitzen_reden"

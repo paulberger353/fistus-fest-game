@@ -2,6 +2,9 @@ class_name Security
 extends Gegner
 ## Security im Club. Was er zu tun hat, sagt ihm Aerger: meckern, hinauswerfen oder zuschlagen.
 
+## Kommen abwechselnd dran
+const MODELLE := ["security", "security_2"]
+
 signal geschlagen
 ## Der Griff sitzt, jetzt könnten zwei ihn tragen
 signal gegriffen
@@ -23,6 +26,7 @@ var haltung := "tragen"
 var kommt_dazu := false
 
 var _eigener_stock := false
+static var _nummer := 0
 var _bleibt := 0.0
 var _ist_da := false
 var _verloren := 0.0
@@ -43,7 +47,8 @@ static func neu(stock: bool) -> Security:
 func _ready() -> void:
 	super()
 	gibt_auf = not welle
-	figur = Figur.spielfigur("chef", Color("#30303c"))
+	_nummer += 1
+	figur = Figur.spielfigur(MODELLE[_nummer % MODELLE.size()])
 	figur.scale = Vector3.ONE * 1.03
 	figur.grundhaltung = "arme_verschraenkt"
 	add_child(figur)

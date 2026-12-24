@@ -121,6 +121,26 @@ class Bau:
         bm.from_mesh(me)
         # Einzelne Plättchen liegen schon richtig herum, bei ihnen gibt es kein Innen und Außen
         bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if any(len(v.link_faces) > 1 for v in f.verts)])
+        # Offene Schalen (Hemd, Lid, Bauch) sollen immer vom eigenen Schwerpunkt weg zeigen
+        fertig = set()
+        for f in bm.faces:
+            if f in fertig:
+                continue
+            insel, offen, stapel = [], False, [f]
+            fertig.add(f)
+            while stapel:
+                g = stapel.pop()
+                insel.append(g)
+                for e in g.edges:
+                    offen = offen or len(e.link_faces) == 1
+                    for h in e.link_faces:
+                        if h not in fertig:
+                            fertig.add(h)
+                            stapel.append(h)
+            if offen and len(insel) > 2:
+                m = sum((g.calc_center_median() for g in insel), Vector()) / len(insel)
+                if sum(g.normal.dot(g.calc_center_median() - m) * g.calc_area() for g in insel) < 0:
+                    bmesh.ops.reverse_faces(bm, faces=insel)
         bm.to_mesh(me)
         bm.free()
         ca = me.color_attributes.new('Farbe', 'FLOAT_COLOR', 'CORNER')

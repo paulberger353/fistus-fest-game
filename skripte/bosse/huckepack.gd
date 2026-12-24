@@ -27,7 +27,7 @@ func _ready() -> void:
 	super()
 	leben_max = Werte.zahl(DATEI, "huckepack.leben")
 	leben = leben_max
-	figur = Figur.spielfigur("chef", Color("#8a8f9c"), "")
+	figur = Figur.spielfigur("kante")
 	figur.scale = Vector3.ONE * 1.139
 	add_child(figur)
 	_reiter = Figur.spielfigur("kai", Color.WHITE, Texte.text("boss.huckepack"))

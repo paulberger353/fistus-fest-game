@@ -11,7 +11,13 @@ bilder/zeiger_schaum.png zeiger.py
 modelle/bewegung_4.glb figuren.py
 modelle/bewegung_leute.glb leute.py
 modelle/bewegung_unfug.glb unfug.py
-modelle/chef.glb figuren.py
+modelle/chef.glb kerle.py
+modelle/kante.glb kerle.py
+modelle/roadie_1.glb kerle.py
+modelle/roadie_2.glb kerle.py
+modelle/roadie_3.glb kerle.py
+modelle/security.glb kerle.py
+modelle/security_2.glb kerle.py
 modelle/detlef.glb figuren.py
 modelle/film_messer.glb film_messer.py
 modelle/film_messer_hand_griff.glb film_messer.py

@@ -499,7 +499,7 @@ func test_liegende() -> void:
 
 ## L-ASO-05: Bei allen 24 Gästen kommt eine einfarbige Unterhose zum Vorschein, das Oberteil bleibt, nichts ist nackt
 func test_ausziehen_modelle() -> void:
-	for name_: String in Gast.MODELLE.keys() + ["chef", "detlef", "spitzer", "greta", "maurice", "raucher"]:
+	for name_: String in Gast.MODELLE.keys() + ["chef", "kante", "security", "security_2", "roadie_1", "roadie_2", "roadie_3", "detlef", "spitzer", "greta", "maurice", "raucher"]:
 		var figur := Figur.spielfigur(name_)
 		lauf.root.add_child(figur)
 		var vorher := _farben(figur, 1.10, 9.0)
