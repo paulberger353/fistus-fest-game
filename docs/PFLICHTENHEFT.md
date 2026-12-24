@@ -1514,7 +1514,7 @@ Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen E
 
 ### Fahrt mit Maria
 
-Auf dem Vorplatz steht ein weißer kompakter Geländewagen ohne Marke und Schriftzug, darin sitzt Maria. „Einsteigen" geht einmal je Lauf, erst nach einer Niederlage oder einem Neustart der Zone wieder. Gesperrt ist es im Hinterhof, bei der Türprüfung, im Kampf, bei Verfolgung und während anderer Szenen. Die Fahrt hat keinen Nutzen: Pegel, Leben, Wahnsinn, Punkte, Schandtaten und Fortschritt bleiben gleich.
+Auf dem Vorplatz steht ein weißer kompakter Geländewagen ohne Marke und Schriftzug, darin sitzt Maria, etwa 20 Jahre alt. „Einsteigen" geht beliebig oft. Gesperrt ist es im Hinterhof, bei der Türprüfung, im Kampf, bei Verfolgung und während anderer Szenen. Jede Fahrt gibt +10 Pegel (`pegel` im Abschnitt `maria`), auch übersprungen. Leben, Wahnsinn, Punkte, Schandtaten und Fortschritt bleiben gleich.
 
 - **Ablauf:** schwarz mit Tür und Motor, Wagen auf nächtlicher Straße, beide durch die Scheibe, Radio an, Schnaps, Dosenbier auf einen Zug, Joint, Schnaps daneben verschüttet, bunte Pillen aus der Bonbondose, Pulver vom Armaturenbrett, Pilze aus der Papiertüte, Duftbaum und Radioknopf singen ihn an, Feiern mit zwei Flaschen, Augen fallen zu. Danach wacht Fistus am Mülleimer `muelleimer_vorplatz` auf, brennt es dort, an `muelleimer_imbiss`. Acht Einstellungen sind von außen, sieben mit seinen Augen gesehen. Die Zeiten stehen in `werte/szenen.cfg`, Abschnitt `maria`.
 - **Maria fährt** und nimmt selbst nichts, sie singt, lacht, wippt mit und schüttelt über ihn den Kopf.

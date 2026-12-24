@@ -77,6 +77,7 @@ Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.3, gespielt bis in 
 - [x] Neue Figur im Club: Dauerraucher mit Strickmütze in Rot, Gold und Grün, feuerrote, geschwollene Augen (0.1.7)
 - [ ] Name für den Dauerraucher festlegen, bis dahin ohne Namensschild
 - [x] Extra auf dem Vorplatz: Maria sitzt in einem weißen Auto. Einsteigen, Schwarzbild, Filmsequenz der Fahrt in Ich- und Außensicht mit Radio, Aufwachen am Container. Einmal je Anlauf, ohne Wirkung auf den Spielstand (0.1.7)
+- [x] Fahrt mit Maria beliebig oft, je Fahrt +10 Pegel (0.2.0)
 - [x] Messer-Szene 2- bis 3-mal so detailreich, ohne Schriftzug und Gesang, nur die Melodie. Das Messer hat Augen und Mund, die sich bewegen (0.1.7)
 - [x] Messer-Szene wirkte zu glänzend: jetzt matt und rustikal, altes fleckiges Messer mit Holzgriff, trübes warmes Licht, Filmkorn (0.1.7)
 - [x] Fahrt mit Maria: mehr Drogen, schäbiger Wagen, jedes Mittel verändert das Bild auf eigene Art (0.1.7)

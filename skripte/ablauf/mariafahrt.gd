@@ -1,7 +1,7 @@
 class_name Mariafahrt
 extends Zwischenszene
-## Fistus steigt bei Maria ein, trinkt, raucht, zieht und wacht am Mülleimer auf. Ohne Nutzen und ohne Folgen:
-## Pegel, Leben, Punkte und Kleidung bleiben, wie sie waren. Die Bilder der Fahrt stellt die Fahrtbuehne.
+## Fistus steigt bei Maria ein, trinkt, raucht, zieht und wacht am Mülleimer auf. Jede Fahrt hebt den Pegel,
+## Leben, Punkte und Kleidung bleiben, wie sie waren. Die Bilder der Fahrt stellt die Fahrtbuehne.
 
 const AUFWACHEN := ["muelleimer_vorplatz", "muelleimer_imbiss"]
 ## Herzschläge je Sekunde beim Pulver, so schnell wie in filmfahrt.gdshader
@@ -198,10 +198,11 @@ func _raeume_ton() -> void:
 	_klang = []
 
 
-## Gilt auch beim Überspringen: Er steht am Mülleimer, sonst ist alles wie vorher.
+## Gilt auch beim Überspringen: Er steht am Mülleimer und hat mehr Pegel, sonst ist alles wie vorher.
 func _ergebnis() -> void:
 	_bild.disable_3d = false
 	_raeume_ton()
+	Spiel.koerper.pegel = minf(Spiel.koerper.pegel + _wert("pegel"), Werte.zahl("fistus", "pegel.hoechstens"))
 	if platz == null:
 		_stelle_platz()
 	platz.raeume_auf()

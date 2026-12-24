@@ -1,7 +1,7 @@
 class_name MariaAuto
 extends Node3D
-## Marias weißer Wagen auf dem Vorplatz. Wer einsteigt, fährt einmal je Lauf mit (skripte/ablauf/mariafahrt.gd).
-## Ohne Nutzen und ohne Folgen. Der Wagen zeigt nach +z, die Fahrerin sitzt bei +x.
+## Marias weißer Wagen auf dem Vorplatz. Maria ist etwa 20. Wer einsteigt, fährt mit (skripte/ablauf/mariafahrt.gd),
+## so oft er will. Jede Fahrt gibt Pegel. Der Wagen zeigt nach +z, die Fahrerin sitzt bei +x.
 
 const RAEDER := [Vector3(0.79, 0.345, 1.33), Vector3(-0.79, 0.345, 1.33), Vector3(0.79, 0.345, -1.34), Vector3(-0.79, 0.345, -1.34)]
 const LENKRAD := Vector3(0.37, 0.84, 0.16)
@@ -13,8 +13,6 @@ const LENKRAD_NEIGUNG := 25.0
 var zone: Zone
 var maria: Sitzfigur
 var tuer: Benutzbar
-## Bleibt bis zum Neustart der Zone, denn dann entsteht der Wagen neu
-var gefahren := false
 
 var _lenkrad: Basis
 var _uhr := 0.0
@@ -77,6 +75,7 @@ func _ready() -> void:
 	var schild := Label3D.new()
 	schild.name = "Schild"
 	schild.text = Texte.text("maria.name")
+	schild.font = Flaechen.schrift("blase")
 	schild.font_size = 48
 	schild.pixel_size = 0.0035
 	schild.outline_size = 14
@@ -174,10 +173,10 @@ func _bewege(delta: float) -> void:
 	maria.richte_aus()
 
 
-## Nur einmal, nicht in Prüfung, Kampf oder einer anderen Szene
+## Beliebig oft, nicht in Prüfung, Kampf oder einer anderen Szene
 func darf_einsteigen() -> bool:
 	var f := Spiel.fistus
-	if gefahren or f == null or Spiel.szene != null or zone == null:
+	if f == null or Spiel.szene != null or zone == null:
 		return false
 	return zone.lage in [zone.Lage.VORPLATZ, zone.Lage.FREI, zone.Lage.OFFEN] and not zone._verfolgt() and f.ist_frei() and not f.in_pruefung and f.angriffe.gepackter == null
 
@@ -185,7 +184,6 @@ func darf_einsteigen() -> bool:
 func _steige_ein() -> void:
 	if not darf_einsteigen():
 		return
-	gefahren = true
 	Mariafahrt.new().starte(zone)
 
 

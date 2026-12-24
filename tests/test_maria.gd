@@ -1,5 +1,5 @@
 extends RefCounted
-## Fahrt mit Maria auf dem Vorplatz: ein Extra ohne Folgen, einmal je Lauf (Pflichtenheft, Kapitel 16)
+## Fahrt mit Maria auf dem Vorplatz: ein Extra, beliebig oft, je Fahrt +10 Pegel (Pflichtenheft, Kapitel 16)
 
 var lauf: SceneTree
 var _taten: Array = []
@@ -57,16 +57,22 @@ func test_fahrt() -> void:
 	lauf.pruefe(f.kamera.current and f.sicht.visible, "Er sieht wieder mit seinen Augen")
 	lauf.pruefe(Spiel.maus_soll() == Input.MOUSE_MODE_CAPTURED, "Die Maus ist gefangen")
 	var jetzt := _werte()
+	lauf.pruefe(is_equal_approx(jetzt.pegel, vorher.pegel + 10.0), "Die Fahrt gibt 10 Pegel: %.1f statt %.1f" % [jetzt.pegel, vorher.pegel])
+	vorher.erase("pegel")
 	for n: String in vorher:
 		lauf.pruefe(vorher[n] == jetzt[n], "%s bleibt gleich" % n)
 	lauf.pruefe(_taten.is_empty(), "Keine Schandtat")
 	lauf.pruefe(f.ist_frei(), "Er kann sich bewegen")
-	# Nur einmal je Lauf
+	# So oft er will
 	f.global_position = a.tuer.global_position + a.global_basis.x * 0.9
 	await Arena.warte(lauf, 0.2)
-	lauf.pruefe(a.tuer.hinweis(f).is_empty(), "Ein zweites Mal geht es nicht")
+	lauf.pruefe(a.tuer.hinweis(f) == Texte.text("wort.einsteigen"), "Ein zweites Mal geht auch")
+	var davor := Spiel.koerper.pegel
 	a.tuer.benutze(f)
-	lauf.pruefe(Spiel.szene == null, "Auch nicht mit der Taste")
+	lauf.pruefe(Spiel.szene is Mariafahrt, "Die zweite Fahrt beginnt")
+	Spiel.szene.ende()
+	await lauf.process_frame
+	lauf.pruefe(Spiel.szene == null and absf(Spiel.koerper.pegel - davor - 10.0) < 0.1, "Und gibt wieder 10 Pegel: %.1f nach %.1f" % [Spiel.koerper.pegel, davor])
 	Ereignisse.schandtat.disconnect(_hoere)
 	await Zonenlauf.weg(z, lauf)
 	# Niederlage und Neustart bauen die Zone neu
