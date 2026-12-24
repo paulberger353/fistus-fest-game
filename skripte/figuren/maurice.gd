@@ -34,6 +34,8 @@ func _ready() -> void:
 	figur.grundhaltung = "stehen"
 	figur.skelett.add_child(Watschelgang.neu(self))
 	figur.schild.visible = false
+	# Bei ihm entscheidet nur angeschaut()
+	figur.schild.remove_from_group("namen")
 
 
 func _verhalten(delta: float) -> void:

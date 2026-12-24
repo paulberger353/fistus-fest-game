@@ -2,7 +2,8 @@ extends Zone
 ## Backstage: Flur, VIP-Raum, Ingos Garderobe und Lager. Holger flieht zweimal. Pflichtenheft, Kapitel 14.
 
 const HOEHE := 3.5
-const WAND := Color("#4a4550")
+const WAND := Color("#666c74")
+const LAGERWAND := Color("#5e5848")
 const GARDEROBE := Rect2(11, 1.5, 6, 6)
 const LAGER := Rect2(24, -4, 10, 8)
 const HINTERTUER := Vector3(29, 0, -5.4)
@@ -33,7 +34,7 @@ func _baue() -> void:
 	ausgang = Vector3(0.4, 0, 0)
 	foto_platz = Vector3(20.5, 0.02, 0)
 	foto_blick = 90.0
-	umwelt = bau.umgebung(Color("#0c0a10"), Color("#b0a090"), 0.8, 0.01)
+	umwelt = bau.umgebung(Color("#0c0a10"), Color("#a4a8b0"), 0.85, 0.01)
 	_raeume()
 	boden_klang(Rect2(4, -8.5, 8, 7), "schritt_teppich")
 	boden_klang(GARDEROBE, "schritt_teppich")
@@ -41,34 +42,43 @@ func _baue() -> void:
 	_vip()
 	_garderobe()
 	_lager()
+	BackstageRaum.baue(self, "backstage_flur", 31, BackstageRaum.flur)
+	BackstageRaum.baue(self, "backstage_vip", 32, BackstageRaum.vip)
+	BackstageRaum.baue(self, "backstage_garderobe", 33, BackstageRaum.garderobe)
+	BackstageRaum.baue(self, "backstage_portraet", 34, BackstageRaum.portraet, false)
+	BackstageRaum.baue(self, "backstage_sofa", 35, BackstageRaum.sofa)
+	BackstageRaum.baue(self, "backstage_lager", 36, BackstageRaum.lager)
+	for t: Tuer in [vip, garderobe]:
+		var blatt: Node3D = t.get_child(0)
+		BackstageRaum.baue(blatt, "backstage_tuerblatt", 37, BackstageRaum.tuerblatt.bind(1.2, 2.2), false)
 	Ton.schleife("umgebung_backstage" if Ton.gibt_es("umgebung_backstage") else "umgebung_club", self)
 
 
 func _raeume() -> void:
-	bau.boden(Vector2(-0.3, -1.5), Vector2(24, 1.5), Color("#55505a"))
-	bau.boden(Vector2(4, -8.5), Vector2(12, -1.5), Color("#4a2430"))
-	bau.boden(Vector2(11, 1.5), Vector2(17, 7.5), Color("#40304a"))
-	bau.boden(Vector2(24, -4), Vector2(34, 4), Color("#4c4a48"))
+	bau.boden(Vector2(-0.3, -1.5), Vector2(24, 1.5), Color("#4a4a4c"))
+	bau.boden(Vector2(4, -8.5), Vector2(12, -1.5), Color("#4a2844"))
+	bau.boden(Vector2(11, 1.5), Vector2(17, 7.5), Color("#5a4032"))
+	bau.boden(Vector2(24, -4), Vector2(34, 4), Color("#48443e"))
 	bau.boden(Vector2(27, -7), Vector2(31, -4), Color("#2a2828"))
 	bau.wand(Vector2(-0.3, -1.5), Vector2(24, -1.5), HOEHE, WAND, [[8.0, 1.2, 2.2]])
 	bau.wand(Vector2(-0.3, 1.5), Vector2(24, 1.5), HOEHE, WAND, [[14.0, 1.2, 2.2]])
 	bau.wand(Vector2(-0.3, -1.5), Vector2(-0.3, 1.5), HOEHE, WAND)
-	bau.wand(Vector2(24, -4), Vector2(24, 4), HOEHE, WAND, [[0.0, 1.6, 2.4]])
+	bau.wand(Vector2(24, -4), Vector2(24, 4), HOEHE, LAGERWAND, [[0.0, 1.6, 2.4]])
 	for r: Rect2 in [Rect2(4, -8.5, 8, 7), Rect2(11, 1.5, 6, 6)]:
-		var ton := Color("#5a2a3a") if r.position.y < 0.0 else Color("#5a4a68")
+		var ton := Color("#5a2c46") if r.position.y < 0.0 else Color("#6e4650")
 		bau.wand(r.position, Vector2(r.position.x, r.end.y), HOEHE, ton)
 		bau.wand(Vector2(r.end.x, r.position.y), r.end, HOEHE, ton)
 		var z := r.position.y if r.position.y < 0.0 else r.end.y
 		bau.wand(Vector2(r.position.x, z), Vector2(r.end.x, z), HOEHE, ton)
-	bau.wand(Vector2(24, -4), Vector2(34, -4), HOEHE, WAND, [[29.0, 1.4, 2.3]])
-	bau.wand(Vector2(24, 4), Vector2(34, 4), HOEHE, WAND)
-	bau.wand(Vector2(34, -4), Vector2(34, 4), HOEHE, WAND)
+	bau.wand(Vector2(24, -4), Vector2(34, -4), HOEHE, LAGERWAND, [[29.0, 1.4, 2.3]])
+	bau.wand(Vector2(24, 4), Vector2(34, 4), HOEHE, LAGERWAND)
+	bau.wand(Vector2(34, -4), Vector2(34, 4), HOEHE, LAGERWAND)
 	for w: Array in [[Vector2(27, -7), Vector2(31, -7)], [Vector2(27, -7), Vector2(27, -4)], [Vector2(31, -7), Vector2(31, -4)]]:
 		bau.wand(w[0], w[1], HOEHE, Color("#1c1a1a"))
 	for d: Array in [[Vector3(12, HOEHE, 0), Vector3(24.6, 0.2, 3.3)], [Vector3(8, HOEHE, -5), Vector3(8.3, 0.2, 7)], [Vector3(14, HOEHE, 4.5), Vector3(6.3, 0.2, 6)], [Vector3(29, HOEHE, -1.5), Vector3(10.3, 0.2, 11.3)]]:
 		add_child(Bau.klotz(d[0], d[1], Color("#26222a")))
-	vip = Tuer.neu(Vector3(8, 0, -1.5), 1.2, 2.2, 0, Color("#7a2f3a"))
-	garderobe = Tuer.neu(Vector3(14, 0, 1.5), 1.2, 2.2, 0, Color("#8a6a2a"))
+	vip = Tuer.neu(Vector3(8, 0, -1.5), 1.2, 2.2, 0, Color("#54453e"))
+	garderobe = Tuer.neu(Vector3(14, 0, 1.5), 1.2, 2.2, 0, Color("#54453e"))
 	lager = Tuer.neu(Vector3(24, 0, 0), 1.6, 2.4, 90, Color("#4a5a50"))
 	lager.verschlossen = true
 	for t: Tuer in [vip, garderobe, lager]:
@@ -81,13 +91,15 @@ func _raeume() -> void:
 
 
 func _flur() -> void:
-	bau.stapel("flurkisten_1", Vector3(4, 0, -0.75), Vector3(1.4, 1.7, 1.3))
-	bau.stapel("flurkisten_2", Vector3(12, 0, 0.75), Vector3(1.2, 1.7, 1.3))
-	bau.stapel("flurkisten_3", Vector3(18, 0, -0.75), Vector3(1.4, 1.7, 1.3))
+	for d: Array in [["flurkisten_1", Vector3(4, 0, -0.75), Vector3(1.4, 1.7, 1.3)], ["flurkisten_2", Vector3(12, 0, 0.75), Vector3(1.2, 1.7, 1.3)], ["flurkisten_3", Vector3(18, 0, -0.75), Vector3(1.4, 1.7, 1.3)]]:
+		BackstageRaum.kleide(bau.stapel(d[0], d[1], d[2]), "backstage_" + d[0], BackstageRaum.flightstapel.bind(d[2]))
 	_kasten(Vector3(1.6, 0, 1.1))
 	for x: float in [2.5, 9.5, 16.0, 22.0]:
-		add_child(Bau.klotz(Vector3(x, 3.35, 0), Vector3(1.2, 0.08, 0.2), Color("#fff0c8"), 2.0))
-		bau.licht(Vector3(x, 3.0, 0), Color("#ffe0b0"), 2.0, 6.5)
+		var netz := Kulisse.haenge_an(self, Kulisse.hole("backstage_roehre", 1, BackstageRaum.roehre))[0]
+		netz.position = Vector3(x, 3.3, 0)
+		var licht := bau.licht(Vector3(x, 2.95, 0), Color("#d4f2e0"), 1.9, 6.5)
+		if x == 16.0:
+			add_child(Flackern.neu(netz, 1.25, 0.35, Vector2(4.0, 9.0), licht))
 	bau.schild(Texte.alle("schild.flur")[0], Vector3(4, 2.3, -1.32), 0, 0.14)
 	bau.schild(Texte.alle("schild.flur")[1], Vector3(18, 2.3, -1.32), 0, 0.14)
 	bau.schild(Texte.alle("schild.flur")[2], Vector3(23.8, 2.8, 0), -90, 0.25, Color("#ffe08a"))
@@ -106,8 +118,8 @@ func _kasten(ort: Vector3, wo := "kasten", zahl := 4) -> void:
 
 func _vip() -> void:
 	bau.sperre(Vector3(8, 0, -7.7), Vector3(2.2, 0.8, 0.9))
-	bau.netz("sofa", Vector3(8, 0, -7.7))
-	var t := bau.tisch("bjoerntisch", Vector3(8, 0, -5.8), Vector3(1.8, 0.5, 0.9), Color("#6a4630"))
+	var t := bau.tisch("bjoerntisch", Vector3(8, 0, -5.8), Vector3(1.8, 0.5, 0.9))
+	BackstageRaum.kleide(t, "backstage_bjoerntisch", BackstageRaum.vip_tisch)
 	t.vorrat = Vorrat.neu("bjoern", Vector3(8, 0.5, -5.8))
 	var arten := []
 	for a: Array in [["tuetchen", 4], ["pille", 4], ["pilz", 3], ["joint", 2], ["schnaps", 2]]:
@@ -116,39 +128,37 @@ func _vip() -> void:
 	for i in arten.size():
 		t.vorrat.platz([arten[i]], Vector3(-0.72 + (i % 5) * 0.36, 0, -0.28 + (i / 5) * 0.28))
 	add_child(t.vorrat)
-	bau.netz("lampe", Vector3(11, 0, -7.6), 0, 2.2)
 	bau.schild(Texte.alle("schild.vip")[0], Vector3(8, 2.6, -1.32), 0, 0.12, Color("#ffe08a"))
-	bau.kasten(Vector3(4.6, 0.8, -5), Vector3(0.08, 1.2, 1.6), Color("#f0f0ea"))
+	bau.sperre(Vector3(4.6, 0.8, -5), Vector3(0.08, 1.2, 1.6))
 	bau.schild(Texte.alle("schild.vip")[1], Vector3(4.68, 1.4, -5), 90, 0.12, Color("#303040"))
-	bau.licht(Vector3(8, 2.8, -5), Color("#ff9a7a"), 2.4, 7.0)
+	bau.licht(Vector3(8, 2.7, -4.6), Color("#ff86a4"), 2.6, 7.0)
+	bau.licht(Vector3(8, 2.4, -7.6), Color("#ff3fae"), 1.1, 4.0)
+	bau.licht(Vector3(11.3, 1.5, -7.7), Color("#ffb060"), 0.9, 3.5)
+	bau.licht(Vector3(5.2, 2.4, -3.0), Color("#d870ff"), 2.4, 5.0)
 
 
 func _garderobe() -> void:
-	bau.kasten(Vector3(16.6, 0, 4.5), Vector3(0.5, 0.8, 2.2), Color("#6a4a5a"))
+	bau.sperre(Vector3(16.6, 0, 4.5), Vector3(0.5, 0.8, 2.2))
 	add_child(Vorrat.neu("garderobe", Vector3(16.5, 0.82, 4.5)).platz(["tuetchen"], Vector3(0, 0, -0.5)).platz(["tuetchen"], Vector3(0, 0, 0)).platz(["schnaps"], Vector3(0, 0, 0.5)))
-	add_child(Bau.klotz(Vector3(16.82, 0.95, 4.5), Vector3(0.04, 1.2, 2.0), Color("#c8e0f0"), 0.0, 0.1))
-	for i in 5:
-		add_child(Bau.klotz(Vector3(16.78, 2.2, 3.7 + i * 0.4), Vector3(0.08, 0.08, 0.08), Color("#fff0c0"), 3.0))
-	add_child(Bau.klotz(Vector3(14, 0.4, 7.32), Vector3(2.0, 3.0, 0.06), Color("#c9a040")))
-	add_child(Bau.klotz(Vector3(14, 0.5, 7.28), Vector3(1.8, 2.8, 0.04), Color("#ff3fae"), 0.3))
 	bau.schild(Texte.alle("schild.ingo")[0], Vector3(14, 2.45, 1.32), 180, 0.12, Color("#ffe08a"))
 	bau.schild(Texte.alle("schild.ingo")[2], Vector3(16.75, 1.7, 4.5), -90, 0.1, Color("#c03050"))
-	bau.stapel("shirtkisten", Vector3(11.9, 0, 6.6), Vector3(1.2, 1.4, 1.0), Color("#8a7048"))
+	BackstageRaum.kleide(bau.stapel("shirtkisten", Vector3(11.9, 0, 6.6), Vector3(1.2, 1.4, 1.0)), "backstage_shirtkisten", BackstageRaum.shirtstapel.bind(Vector3(1.2, 1.4, 1.0)))
 	bau.schild(Texte.alle("schild.ingo")[1], Vector3(11.9, 0.9, 6.08), 180, 0.07, Color("#302820"))
-	bau.licht(Vector3(14, 2.9, 4.5), Color("#ffb0d8"), 2.6, 7.0)
+	bau.licht(Vector3(14, 2.9, 4.2), Color("#ffd2a8"), 1.7, 7.0)
+	bau.licht(Vector3(16.1, 1.9, 4.5), Color("#ffdc90"), 0.9, 3.2)
+	bau.licht(Vector3(14, 2.8, 6.2), Color("#ff8fd0"), 0.9, 3.5)
+	bau.licht(Vector3(12.0, 2.4, 5.2), Color("#b890ff"), 0.6, 3.0)
 
 
 func _lager() -> void:
-	bau.stapel("lagerkisten_1", Vector3(27, 0, 1.4), Vector3(2.4, 1.6, 0.9))
-	bau.stapel("lagerkisten_2", Vector3(30.6, 0, 1.4), Vector3(2.0, 1.6, 0.9))
-	bau.stapel("lagerkisten_3", Vector3(27.2, 0, -1.6), Vector3(2.2, 1.6, 0.9))
+	for d: Array in [["lagerkisten_1", Vector3(27, 0, 1.4), Vector3(2.4, 1.6, 0.9)], ["lagerkisten_2", Vector3(30.6, 0, 1.4), Vector3(2.0, 1.6, 0.9)], ["lagerkisten_3", Vector3(27.2, 0, -1.6), Vector3(2.2, 1.6, 0.9)]]:
+		BackstageRaum.kleide(bau.stapel(d[0], d[1], d[2]), "backstage_" + d[0], BackstageRaum.lagerstapel.bind(d[2]))
 	_kasten(Vector3(24.7, 0, 3.5), "lager", 3)
 	_kasten(Vector3(33.3, 0, -3.4), "lager", 3)
 	add_child(Vorrat.neu("lagerboden", Vector3(29.0, 0.02, -3.4), false).platz(["pizza"], Vector3.ZERO))
 	bau.schild(Texte.text("schild.lager"), Vector3(25.6, 2.4, -3.82), 0, 0.16)
 	for i in 3:
-		bau.kasten(Vector3(33.0 + i * 0.3, 0, 0), Vector3(0.3, 0.25 * (i + 1), 1.8), Color("#6a6258"))
-	add_child(Bau.klotz(Vector3(33.82, 0.75, 0), Vector3(0.06, 2.2, 1.6), Color("#1a1022")))
+		bau.sperre(Vector3(33.0 + i * 0.3, 0, 0), Vector3(0.3, 0.25 * (i + 1), 1.8))
 	bau.schild(Texte.alle("schild.flur")[2], Vector3(33.75, 3.1, 0), -90, 0.25, Color("#ffe08a"), true)
 	treppe = Benutzbar.neu(Texte.text("wort.oeffnen"), Vector3(33.4, 1.2, 0), func() -> void:
 		if not _verlaesst:
@@ -156,8 +166,11 @@ func _lager() -> void:
 			Spiel.betrete(4))
 	treppe.aktiv = false
 	add_child(treppe)
-	bau.licht(Vector3(27, 3.0, 0), Color("#d8e8ff"), 2.4, 7.5)
-	bau.licht(Vector3(32, 3.0, 0), Color("#d8e8ff"), 2.2, 7.0)
+	bau.licht(Vector3(26.5, 2.8, 0), Color("#ffe2a0"), 1.9, 7.5)
+	bau.licht(Vector3(30.8, 2.8, -1.6), Color("#ffd880"), 1.7, 6.5)
+	bau.licht(Vector3(30.8, 2.8, 2.6), Color("#ffe8b0"), 1.2, 5.0)
+	bau.licht(Vector3(33.0, 2.2, 0), Color("#c870ff"), 1.6, 4.5)
+	bau.licht(Vector3(29, 2.4, -5.8), Color("#60d8a0"), 0.7, 3.5)
 
 
 func _bevoelkere() -> void:
