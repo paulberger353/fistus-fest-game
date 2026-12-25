@@ -21,6 +21,12 @@ class Bau:
         self.v, self.gew, self.f, self.ff, self.fm = [], [], [], [], []
         # Helligkeit je Fläche, fein.py legt sie im zweiten Kanal ab und lässt die Farbe unberührt
         self.t, self.ft = 1.0, []
+        # Mimik: Name -> {Ecke: Verschiebung}. Ecken im Auge glänzen wie Glas.
+        self.formen, self.glas = {}, set()
+
+    def forme(self, name, i, weg):
+        d = self.formen.setdefault(name, {})
+        d[i] = d.get(i, Vector()) + Vector(weg)
 
     def _punkt(self, p, g):
         self.v.append(Vector(p))
@@ -41,7 +47,10 @@ class Bau:
             n += p[i].cross(p[(i + 1) % len(p)])
         if n.dot(Vector(nach)) < 0:
             p.reverse()
+        ab = len(self.v)
         self._flaeche([self._punkt(q, g) for q in p], col, mat)
+        if hasattr(self, 'flach'):
+            self.flach.update(range(ab, len(self.v)))
         return self
 
     def loft(self, ringe, col, u=X, v=Y, ch=0.35, n=0, mat='Farbe', unten=True, oben=True):
@@ -151,6 +160,12 @@ class Bau:
                 ca.data[li].color = c
         ob = bpy.data.objects.new(name, me)
         bpy.context.scene.collection.objects.link(ob)
+        if self.formen:
+            ob.shape_key_add(name='Basis', from_mix=False)
+            for n, wege in self.formen.items():
+                k = ob.shape_key_add(name=n, from_mix=False)
+                for i, weg in wege.items():
+                    k.data[i].co = self.v[i] + weg
         for i, gw in enumerate(self.gew):
             for g, w in gw.items():
                 (ob.vertex_groups.get(g) or ob.vertex_groups.new(name=g)).add([i], w, 'REPLACE')
@@ -177,6 +192,8 @@ def leeren():
 
 
 def exportieren(pfad, animation=False):
+    formen = any(o.type == 'MESH' and o.data.shape_keys for o in bpy.data.objects)
     bpy.ops.export_scene.gltf(filepath=pfad, export_format='GLB', export_animations=animation,
                               export_animation_mode='ACTIONS', export_vertex_color='ACTIVE',
-                              export_all_vertex_colors=False, export_apply=not animation, export_yup=True)
+                              export_all_vertex_colors=False, export_apply=not (animation or formen),
+                              export_morph=True, export_morph_normal=False, export_morph_animation=False, export_yup=True)

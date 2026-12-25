@@ -12,7 +12,8 @@ var wort := ""
 
 ## Für die Ich-Sicht: was gerade geschluckt wird und wohin die Hand beim Nehmen geht
 var schluckt_art := ""
-var beidhaendig := false
+## Das feine Modell der Sache in der linken Hand, null bei Kaputtem
+var schauding: Schauding
 ## Was Halten statt Drücken an diesem Liegenden täte, leer heißt nichts
 var wort_halten := ""
 var _halten := -1.0
@@ -194,10 +195,10 @@ func _oeffne(s: Sache) -> void:
 ## Zapfhahn, Bong, Bierpong: ohne die Hand zu benutzen
 func trinke_direkt(substanz: String, danach := Callable()) -> void:
 	if fistus.ist_frei():
-		_schlucke(substanz, danach)
+		_schlucke(substanz, danach, Konsum.DING.get(substanz, "flasche_braun"))
 
 
-func _schlucke(substanz: String, danach: Callable) -> void:
+func _schlucke(substanz: String, danach: Callable, ding := "") -> void:
 	var dauer := Werte.zahl("substanzen", substanz + ".dauer")
 	var art := Werte.wort("substanzen", substanz + ".art")
 	var clip: String = {"kokain": "schniefen", "pilz": "einwerfen", "pille": "einwerfen", "bong": "bong"}.get(substanz, "essen" if art == "essen" else "trinken")
@@ -214,7 +215,7 @@ func _schlucke(substanz: String, danach: Callable) -> void:
 			if art == "essen" or substanz in ["pilz", "pille"]:
 				klang = "kauen"
 	Ton.spiele(klang, fistus.global_position, "trinken")
-	fistus.beginne("konsumieren", dauer, 1.0, func() -> void:
+	fistus.beginne("konsumieren", dauer, Werte.zahl("substanzen", substanz + ".wirkt") / dauer, func() -> void:
 		Spiel.koerper.konsumiere(substanz)
 		if art == "alkohol":
 			Spiel.stand.flecken.bier = minf(Spiel.stand.flecken.bier + Werte.zahl("kampf", "flecken.bier"), 1.0)
@@ -222,6 +223,7 @@ func _schlucke(substanz: String, danach: Callable) -> void:
 			danach.call()
 		Ereignisse.konsum.emit(substanz)
 		_spruch(substanz, art), 0.5)
+	fistus.konsum.beginne(substanz, ding)
 
 
 func _spruch(substanz: String, art: String) -> void:
@@ -239,7 +241,7 @@ func _spruch(substanz: String, art: String) -> void:
 
 ## Ausweichen, Griff oder Sturz: Die Sache bleibt voll in der Hand.
 func abgebrochen() -> void:
-	pass
+	fistus.konsum.ende()
 
 
 func wirf() -> void:
@@ -282,10 +284,18 @@ func hat_getroffen(angriff: String) -> void:
 
 
 func _zeige() -> void:
-	var name_ := Spiel.hand.netzname() if Spiel.hand else ""
+	# Während der Vorführung zeigt sie den Füllstand, danach wird neu angesetzt
+	if fistus.konsum.laeuft:
+		return
+	var s := Spiel.hand
+	var name_ := s.netzname() + str(s.portionen) if s else ""
 	if name_ == _zeigt:
 		return
 	_zeigt = name_
+	schauding = Konsum.schau(s) if s else null
+	if schauding:
+		fistus.figur.fasse(schauding, "Left", Konsum.griff_an(schauding, "Left"))
+		return
 	# Kaputte Flaschen hält er am Hals, der Bruch zeigt nach oben
-	var kaputt := name_.ends_with("ohne_boden") or name_.ends_with("zacken")
-	fistus.figur.in_hand(Spiel.hand.netz() if Spiel.hand else null, "Left", 0.21 if kaputt else 0.05, kaputt)
+	var kaputt := s != null and s.schlaege > 0
+	fistus.figur.in_hand(s.netz() if s else null, "Left", 0.21 if kaputt else 0.05, kaputt)

@@ -72,6 +72,14 @@ func _process(delta: float) -> void:
 	if not aktiv:
 		return
 	var gesehen := _im_bild()
+	# Ohne Bier zittert er, dann füllt sich ein leerer Kasten auch vor seinen Augen
+	if immer_bier and gesehen and Spiel.koerper.entzug > 0 and not hat_bier():
+		for p in plaetze:
+			if Sache.ARTEN[p.arten[0]].substanz == "bier":
+				_fuelle(p)
+				if p.stueck:
+					Ton.spiele("flasche_abgestellt", global_position)
+				break
 	if immer_bier and not gesehen and not hat_bier():
 		for p in plaetze:
 			if p.stueck == null and Sache.ARTEN[p.arten[0]].substanz == "bier":

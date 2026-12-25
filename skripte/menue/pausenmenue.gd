@@ -1,9 +1,11 @@
 class_name Pausenmenue
 extends CanvasLayer
-## Hält das Spiel an. In einer Szene geht nur Weiterspielen, damit ihr Ergebnis nie verloren geht.
+## Hält das Spiel an. Links die Liste, rechts sein Bierdeckel mit Ziel, Punkten und allem, was er gelernt hat.
+## Dahinter steht nur die Zone, ohne Hände und Anzeigen. In einer Szene geht nur Weiterspielen, damit ihr Ergebnis nie verloren geht.
 
 var seite: Control
 var _stand_vorher := false
+var _versteckt: Array = []
 
 
 func _init() -> void:
@@ -17,10 +19,25 @@ func _ready() -> void:
 	if Spiel.szene:
 		Spiel.szene.process_mode = Node.PROCESS_MODE_DISABLED
 	var h := ColorRect.new()
-	h.color = Color("#140a24", 0.66)
+	h.color = Color("#140a24", 0.72)
 	h.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(h)
+	_verstecke()
 	zeige_haupt()
+
+
+## Hände, Krawatte und Anzeigen verschwinden, bis es weitergeht
+func _verstecke() -> void:
+	if Spiel.fistus and is_instance_valid(Spiel.fistus.figur) and Spiel.szene == null:
+		_versteckt.append(Spiel.fistus.figur)
+		for k in Spiel.fistus.kamera.get_children():
+			if k is Node3D and k is not Light3D:
+				_versteckt.append(k)
+	if Spiel.laeuft() and Spiel.zone.get("anzeige"):
+		_versteckt.append(Spiel.zone.anzeige)
+	_versteckt = _versteckt.filter(func(n: Node) -> bool: return n.visible)
+	for n: Node in _versteckt:
+		n.visible = false
 
 
 func _wechsle(neu: Control) -> void:
@@ -50,7 +67,20 @@ func zeige_haupt() -> void:
 		l.punkt(Texte.text("menue.aufgeben"), func() -> void: _wechsle(Liste.frage(Texte.text("menue.frage_aufgeben"), func() -> void:
 			schliesse()
 			Spiel.ins_menue(), zeige_haupt)))
-	_wechsle(l.mitte())
+	for k in l.get_children():
+		k.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if not Spiel.laeuft():
+		_wechsle(l.mitte())
+		l.waehle()
+		return
+	var s := Control.new()
+	s.set_anchors_preset(Control.PRESET_FULL_RECT)
+	Flaechen.setze(l, Flaechen.Anker.MITTE, 130, 60, 760, 960)
+	s.add_child(l)
+	var zettel := Pausenzettel.new()
+	Flaechen.setze(zettel, Flaechen.Anker.MITTE, 990, 130, 800, 820)
+	s.add_child(zettel)
+	_wechsle(s)
 	l.waehle()
 
 
@@ -62,7 +92,7 @@ func _kopf() -> Control:
 	logo.texture = load("res://bilder/logo.png")
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.custom_minimum_size = Vector2(620, 270)
+	logo.custom_minimum_size = Vector2(700, 300)
 	k.add_child(logo)
 	return k
 
@@ -78,6 +108,9 @@ func schliesse() -> void:
 	if Spiel.pause != self:
 		return
 	Spiel.pause = null
+	for n: Variant in _versteckt:
+		if is_instance_valid(n):
+			n.visible = true
 	if Spiel.szene:
 		Spiel.szene.process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = _stand_vorher

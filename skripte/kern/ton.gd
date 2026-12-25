@@ -373,6 +373,11 @@ func _rede_weiter(delta: float) -> void:
 		r.spieler = s
 
 
+## Bewegt er gerade den Mund? Ohne Ton zählt die Länge des Satzes.
+func spricht(wer: Node) -> bool:
+	return _reden.has(wer)
+
+
 func _schweige(wer: Variant) -> void:
 	var r: Dictionary = _reden.get(wer, {})
 	if not r.is_empty() and is_instance_valid(r.spieler):

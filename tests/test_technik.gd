@@ -31,7 +31,7 @@ func test_physik_laeuft() -> void:
 
 func test_figuren() -> void:
 	# Die Gäste gast_01 bis gast_24 prüft test_gaeste.gd
-	for paar: Array in [["fistus", ["ruhe", "schlag", "titelpose"]], ["gast", ["ruhe", "umfallen"]], ["chef", ["drohen"]], ["kante", []], ["security", []], ["security_2", []], ["roadie_1", []], ["roadie_2", []], ["roadie_3", []]]:
+	for paar: Array in [["fistus", ["ruhe", "schlag", "titelpose"]], ["gast", ["ruhe", "umfallen"]], ["chef", ["drohen"]], ["kante", []]] + (Security.MODELLE + Roadie.MODELLE).map(func(m: String) -> Array: return [m, []]):
 		var f := Figur.neu(paar[0])
 		for a: String in paar[1]:
 			lauf.pruefe(f.spieler.has_animation(a), "%s hat Animation %s" % [paar[0], a])
@@ -43,7 +43,7 @@ func test_figuren() -> void:
 				dreiecke += m.mesh.get_faces().size() / 3
 			elif m.get_parent() is BoneAttachment3D:
 				lauf.pruefe(m.mesh.get_faces().size() / 3 <= MAX_DREIECKE_JE_HAND, "%s hat %d Dreiecke" % [m.name, m.mesh.get_faces().size() / 3])
-		var grenze: int = {"fistus": MAX_DREIECKE_JE_FIGUR, "chef": 5000, "kante": 5000}.get(paar[0], 3500)
+		var grenze: int = {"fistus": MAX_DREIECKE_JE_FIGUR, "chef": 5000, "kante": 5000, "gast": 4500}.get(paar[0], 4000 if paar[0] in Security.MODELLE + Roadie.MODELLE else 3500)
 		lauf.pruefe(dreiecke > 500 and dreiecke <= grenze, "%s hat %d Dreiecke" % [paar[0], dreiecke])
 		f.free()
 	for i in Menge.VORBILDER.size():
@@ -55,12 +55,17 @@ func test_figuren() -> void:
 
 ## L-GRAFIK-01: Farbe steckt in den Ecken, nie in einer Textur, und die Dreiecke bleiben unter den Grenzen aus Kapitel 21
 func test_figuren_ohne_textur() -> void:
-	var grenzen := {"fistus": 6000, "chef": 5000, "kante": 5000, "kai": 5000, "detlef": 5000, "greta": 5100, "holger": 5100, "spitzer": 5100, "winge": 5100, "maurice": 5100, "raucher": 5100,
-		"gast": 3500, "security": 3500, "security_2": 3500, "roadie_1": 3500, "roadie_2": 3500, "roadie_3": 3500}
+	var grenzen := {"fistus": 6000, "chef": 5000, "kante": 5000, "kai": 5100, "detlef": 5100, "greta": 5100, "holger": 5100, "spitzer": 5100, "winge": 5100, "maurice": 5100, "raucher": 5100,
+		"gast": 4500}
+	# Jeder sieht anders aus, das kostet etwas mehr
+	for n: String in Roadie.MODELLE:
+		grenzen[n] = 4000
 	for nr in range(1, 25):
-		grenzen["gast_%02d" % nr] = 3500
-	for nr in range(1, 7):
-		grenzen["menge%d" % nr] = 1800
+		grenzen["gast_%02d" % nr] = 4500
+	for name_: String in Security.MODELLE:
+		grenzen[name_] = 4000
+	for nr in Menge.VORBILDER.size():
+		grenzen["menge%d" % (nr + 1)] = 1800
 	for name_: String in grenzen:
 		var f: Node3D = load("res://modelle/%s.glb" % name_).instantiate() if name_.begins_with("menge") else Figur.spielfigur(name_)
 		var dreiecke := 0
@@ -83,7 +88,7 @@ func test_figuren_ohne_textur() -> void:
 
 ## Nur die Gäste haben Flächen in der Hemdfarbe, alle anderen Modelle bleiben, wie sie sind.
 func test_deckende_farben() -> void:
-	for d in ["fistus", "gast", "chef", "kante", "security", "security_2", "roadie_1", "roadie_2", "roadie_3", "haende", "menge1", "menge2", "menge3", "menge4", "menge5", "menge6", "requisiten", "strasse"]:
+	for d in ["fistus", "gast", "chef", "kante", "haende", "requisiten", "strasse"] + Security.MODELLE + Roadie.MODELLE + range(1, Menge.VORBILDER.size() + 1).map(func(nr: int) -> String: return "menge%d" % nr):
 		var szene: Node = load("res://modelle/%s.glb" % d).instantiate()
 		var klein := 1.0
 		for m: MeshInstance3D in szene.find_children("*", "MeshInstance3D", true, false):

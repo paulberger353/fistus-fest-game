@@ -27,6 +27,7 @@ var _frage: Label
 var _antworten: Array[Label] = []
 var _uhr: ColorRect
 var _blase: ColorRect
+var _hilfe: Waagenhilfe
 
 
 func _init() -> void:
@@ -43,20 +44,20 @@ func _ready() -> void:
 	_feld.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_feld)
 	_frage = Flaechen.text("", 40)
-	Flaechen.setze(_frage, Flaechen.Anker.MITTE, 460, 560, 1000, 60)
+	Flaechen.setze(_frage, Flaechen.Anker.MITTE, 460, 440, 1000, 60)
 	_feld.add_child(_frage)
 	for i in 3:
 		var l := Flaechen.text("", 32)
-		Flaechen.setze(l, Flaechen.Anker.MITTE, 560, 630 + i * 48, 800, 44)
+		Flaechen.setze(l, Flaechen.Anker.MITTE, 560, 510 + i * 48, 800, 44)
 		_feld.add_child(l)
 		_antworten.append(l)
 	_uhr = ColorRect.new()
 	_uhr.color = Flaechen.GELB
-	Flaechen.setze(_uhr, Flaechen.Anker.MITTE, 660, 780, 600, 10)
+	Flaechen.setze(_uhr, Flaechen.Anker.MITTE, 660, 662, 600, 10)
 	_feld.add_child(_uhr)
 	var rohr := ColorRect.new()
 	rohr.color = Color("#2d3a20")
-	Flaechen.setze(rohr, Flaechen.Anker.UNTEN_MITTE, 760, 806, 400, 34)
+	Flaechen.setze(rohr, Flaechen.Anker.UNTEN_MITTE, 760, 686, 400, 34)
 	_feld.add_child(rohr)
 	var mitte := ColorRect.new()
 	mitte.color = Color("#f7efe2")
@@ -68,6 +69,10 @@ func _ready() -> void:
 	_blase.size = Vector2(36, 26)
 	_blase.position = Vector2(182, 4)
 	rohr.add_child(_blase)
+	_hilfe = Waagenhilfe.new()
+	_hilfe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hilfe.size = Vector2(400, 34)
+	rohr.add_child(_hilfe)
 	_frage.visible = false
 	_uhr.visible = false
 
@@ -86,6 +91,7 @@ func _physics_process(delta: float) -> void:
 		zaehle_fehler()
 	Spiel.fistus.kippen_extra = waage.neigung
 	_blase.position.x = 182.0 - waage.neigung / Werte.zahl("zonen", "pruefung.kippt") * 180.0
+	_hilfe.zeige(waage.neigung)
 	if _vorbei:
 		return
 	_zeit += delta
@@ -175,3 +181,41 @@ func _beende(bestanden: bool) -> void:
 func _exit_tree() -> void:
 	if Spiel.fistus:
 		Spiel.fistus.kippen_extra = 0.0
+
+
+## Sagt neben der Waage, womit man sie hält: links eine Maus, an beiden Enden Pfeile, rechts der Satz.
+## Der Pfeil, in dessen Richtung die Maus jetzt muss, leuchtet.
+class Waagenhilfe extends Control:
+	const RUHIG := 5.0
+
+	var _neigung := 0.0
+	var _uhr := 0.0
+
+	func zeige(neigung: float) -> void:
+		_neigung = neigung
+		_uhr += get_physics_process_delta_time()
+		queue_redraw()
+
+	## -1 links, 1 rechts, 0: steht gerade
+	func richtung() -> int:
+		return 0 if absf(_neigung) < RUHIG else signi(roundi(_neigung))
+
+	func _draw() -> void:
+		var s := Flaechen.schrift("blase")
+		var h := size.y / 2.0
+		for seite: int in [-1, 1]:
+			var an := richtung() == seite
+			var x := (-24.0 if seite < 0 else size.x + 24.0) + (seite * 5.0 * absf(sin(_uhr * 9.0)) if an else 0.0)
+			var form := PackedVector2Array([Vector2(x + seite * 15.0, h), Vector2(x - seite * 9.0, h - 15.0), Vector2(x - seite * 9.0, h + 15.0)])
+			var rand := form.duplicate()
+			rand.append(form[0])
+			draw_polyline(rand, Color(Flaechen.DUNKEL, 0.9), 7.0, true)
+			draw_colored_polygon(form, Flaechen.GELB if an else Color(Flaechen.HELL, 0.45))
+		# Eine Computermaus, die hin und her rutscht
+		var m := Vector2(-78.0 + sin(_uhr * 4.0) * 6.0, h)
+		draw_style_box(Flaechen.kasten(Flaechen.HELL, Flaechen.DUNKEL, 13, 3), Rect2(m - Vector2(14, 21), Vector2(28, 42)))
+		draw_line(m + Vector2(0, -19), m + Vector2(0, -4), Flaechen.DUNKEL, 3.0)
+		draw_line(m + Vector2(-13, -4), m + Vector2(13, -4), Flaechen.DUNKEL, 3.0)
+		var text := Texte.text("pruefung.waage")
+		draw_string_outline(s, Vector2(size.x + 58.0, h + 9.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 10, Flaechen.DUNKEL)
+		draw_string(s, Vector2(size.x + 58.0, h + 9.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Flaechen.GELB if richtung() != 0 else Flaechen.HELL)

@@ -2,8 +2,9 @@ class_name Security
 extends Gegner
 ## Security im Club. Was er zu tun hat, sagt ihm Aerger: meckern, hinauswerfen oder zuschlagen.
 
-## Kommen abwechselnd dran
-const MODELLE := ["security", "security_2"]
+## security_1.glb bis security_14.glb: jeder ein anderer Mensch, in einer Zone nie zweimal, siehe freies_aussehen
+const MODELLE := ["security_1", "security_2", "security_3", "security_4", "security_5", "security_6", "security_7", "security_8", "security_9", "security_10", "security_11", "security_12", "security_13", "security_14"]
+const FRAUEN := ["security_3", "security_6", "security_10", "security_13"]
 
 signal geschlagen
 ## Der Griff sitzt, jetzt könnten zwei ihn tragen
@@ -24,9 +25,15 @@ var traegt := false
 var haltung := "tragen"
 ## Der andere hält Fistus schon, er läuft nur noch hin
 var kommt_dazu := false
+## Eines aus MODELLE
+var aussehen := ""
+## In der großen Prügelei schon einmal umgehauen: Er kämpft nicht mehr mit und geht, wenn er wieder steht.
+var erledigt := false
 
 var _eigener_stock := false
 static var _nummer := 0
+## Wer zuletzt wann dran war, damit ein Gesicht möglichst spät wiederkommt
+static var _zuletzt := {}
 var _bleibt := 0.0
 var _ist_da := false
 var _verloren := 0.0
@@ -44,12 +51,50 @@ static func neu(stock: bool) -> Security:
 	return s
 
 
+## Alle, die gerade in der Zone stehen, liegen oder nach Hause gehen
+static func _alle(baum: SceneTree) -> Array:
+	return baum.get_nodes_in_group("figuren").filter(func(k: Node) -> bool:
+		return k is Security and not k.is_queued_for_deletion() and (Spiel.zone == null or Spiel.zone.is_ancestor_of(k)))
+
+
+## Aussehen, die gerade niemand in der Zone hat, das am längsten nicht gesehene zuerst
+static func freie_aussehen(baum: SceneTree) -> Array:
+	var vergeben := _alle(baum).map(func(s: Security) -> String: return s.aussehen)
+	var frei := MODELLE.filter(func(m: String) -> bool: return not m in vergeben)
+	frei.sort_custom(func(a: String, b: String) -> bool: return _zuletzt.get(a, 0) < _zuletzt.get(b, 0))
+	return frei
+
+
+## Sorgt dafür, dass so viele Neue kommen können, ohne dass jemand doppelt da ist.
+## Dafür verschwinden Liegende, zuerst die, die Fistus nicht im Blick hat, dann die am weitesten weg.
+static func schaffe_platz(baum: SceneTree, viele: int) -> void:
+	var fehlen := viele - freie_aussehen(baum).size()
+	if fehlen <= 0:
+		return
+	var f := Spiel.fistus
+	var liegende := _alle(baum).filter(func(s: Security) -> bool: return s.liegt)
+	var rang := func(s: Security) -> float:
+		if f == null:
+			return 0.0
+		return s.abstand(f) + (0.0 if f.sieht(s) else 1000.0)
+	liegende.sort_custom(func(a: Security, b: Security) -> bool: return rang.call(a) > rang.call(b))
+	for i in mini(fehlen, liegende.size()):
+		liegende[i].queue_free()
+
+
 func _ready() -> void:
-	super()
-	gibt_auf = not welle
 	_nummer += 1
-	figur = Figur.spielfigur(MODELLE[_nummer % MODELLE.size()])
-	figur.scale = Vector3.ONE * 1.03
+	if aussehen.is_empty():
+		schaffe_platz(get_tree(), 1)
+		var frei := freie_aussehen(get_tree())
+		aussehen = frei[0] if not frei.is_empty() else MODELLE[_nummer % MODELLE.size()]
+	_zuletzt[aussehen] = _nummer
+	super()
+	if aussehen in FRAUEN:
+		stimme = "frau"
+	gibt_auf = not welle
+	figur = Figur.spielfigur(aussehen)
+	figur.scale = Vector3.ONE * Werte.zahl("figuren", "security_groesse." + aussehen)
 	figur.grundhaltung = "arme_verschraenkt"
 	add_child(figur)
 	_eigener_stock = mit_stock
@@ -183,11 +228,16 @@ func _verhalten(delta: float) -> void:
 
 
 func abstand_vom(ort: Vector3) -> float:
-	return Vector2(ort.x - global_position.x, ort.z - global_position.z).length()
+	return Kaempfer.weit(global_position, ort)
+
+
+func werde_wuetend() -> void:
+	if not erledigt:
+		super()
 
 
 func _bei_treffer(t: Treffer) -> void:
-	if t.taeter == Spiel.fistus:
+	if t.taeter == Spiel.fistus and not erledigt:
 		geschlagen.emit()
 		werde_wuetend()
 
@@ -205,7 +255,7 @@ func angepinkelt() -> void:
 
 
 func _meckere() -> void:
-	if not wuetend and not liegt:
+	if not wuetend and not liegt and not erledigt:
 		sagt(Texte.zufall("security.meckern"))
 
 

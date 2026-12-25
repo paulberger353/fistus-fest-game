@@ -13,10 +13,9 @@ const GELERNT := ["packen", "raserei"]
 
 var _punkt: Zielpunkt
 var _ziel: Tastenliste
-var _hat_ziel := false
 var _hand: Tastenliste
 var _uebersicht: Tastenliste
-var _aufgabe: PanelContainer
+var _aufgabe: Aufgabenzettel
 var _tafel: Zieltafel
 var _wegweiser: Wegweiser
 var _status: Statusanzeige
@@ -43,8 +42,8 @@ func _ready() -> void:
 	add_child(_tafel)
 	rueckmeldung = Rueckmeldung.new()
 	add_child(rueckmeldung)
-	_aufgabe = Flaechen.blase(24, Color("#1a1020", 0.72), Flaechen.HELL)
-	_aufgabe.position = Vector2(36, 36)
+	_aufgabe = Aufgabenzettel.new()
+	_aufgabe.position = Vector2(30, 30)
 	add_child(_aufgabe)
 	_punkt = Zielpunkt.new()
 	Flaechen.setze(_punkt, Flaechen.Anker.MITTE, 920, 500, 80, 80)
@@ -72,10 +71,7 @@ func zeige(f: Fistus) -> void:
 	_zeige_hand(f, frei)
 	_zeige_uebersicht(f)
 	var text := Spiel.zone.aufgabe() if Spiel.zone else ""
-	_aufgabe.visible = not text.is_empty()
-	if _aufgabe.visible and _aufgabe.get_meta("text", "") != text:
-		_aufgabe.set_meta("text", text)
-		Flaechen.fuelle(_aufgabe, Texte.text("anzeige.aufgabe") + "  " + text, 410)
+	_aufgabe.schreibe(text)
 
 
 ## Wen die Faust jetzt träfe
@@ -93,19 +89,15 @@ func _zeige_ziel(f: Fistus, z: Node3D, gegner: Kaempfer) -> void:
 		var ort: Vector3 = z.griffpunkt() if z.has_method("griffpunkt") else z.global_position
 		var punkt := size / 2.0 if k.is_position_behind(ort) else k.unproject_position(ort)
 		var tasten: Array = [_taste("benutzen")] + ([_taste("treten")] if z is Holztor and Spiel.stand.dauerhaft.pflichtbier else [])
-		_tafel.zeige(tasten, f.haende.wort, Dingname.von(z), f.haende.wort_halten, Spiel.zone.zeuge() != null and z is not Holztor and z is not Tuer, punkt, size)
+		var frei_ab := _aufgabe.get_rect() if _aufgabe.visible else Rect2()
+		_tafel.zeige(tasten, f.haende.wort, Dingname.von(z), f.haende.wort_halten, Spiel.zone.zeuge() != null and z is not Holztor and z is not Tuer, punkt, size, frei_ab)
 	else:
 		_tafel.visible = false
 	var zeilen := []
-	if gegner:
-		zeilen.append([[_taste("schlagen")], Texte.text("steuerung.schlagen"), Flaechen.HELL])
-		zeilen.append([[_taste("treten")], Texte.text("steuerung.treten"), Flaechen.HELL])
-		if gegner is Gast:
-			zeilen.append([[_taste("beleidigen")], Texte.text("steuerung.beleidigen"), Flaechen.HELL])
-		if Spiel.kann("packen") and not f.angriffe.gepackter:
-			zeilen.append([[_taste("packen")], Texte.text("steuerung.packen"), Flaechen.HELL])
+	# Schlagen, Treten und Beleidigen stehen schon unten
+	if gegner and Spiel.kann("packen") and not f.angriffe.gepackter and not Einstellungen.werte.steuerung_zeigen:
+		zeilen.append([[_taste("packen")], Texte.text("steuerung.packen"), Flaechen.HELL])
 	_ziel.zeige(zeilen)
-	_hat_ziel = not zeilen.is_empty() or _tafel.visible
 	_ziel.position = (size / 2.0 + Vector2(58, -_ziel.size.y / 2.0 + 24)).round()
 
 
@@ -121,59 +113,92 @@ func _zeige_namen(f: Fistus, z: Node3D) -> void:
 		n.pixel_size = 0.0035 * clampf(weg.length() / 3.0, 0.3, 1.2)
 
 
-## Stehen gerade Tasten neben dem Zielpunkt?
-func ziel_sichtbar() -> bool:
-	return _ziel.is_visible_in_tree() and _hat_ziel
-
-
-func _zeige_hand(f: Fistus, frei: bool) -> void:
-	var zeilen := []
-	var s := Spiel.hand
+## Was gerade zusätzlich geht: [Aktion, Wort, Farbe]. Grundtasten stehen nur unten in der Zeile, nie doppelt.
+func _lage(f: Fistus, frei: bool) -> Array:
+	var liste := []
 	if not frei:
-		pass
-	elif f.angriffe.gepackter:
-		zeilen = [[[_taste("schlagen")], Texte.text("steuerung.schwingen"), Flaechen.HELL], [[_taste("werfen")], Texte.text("steuerung.werfen"), Flaechen.HELL], [[_taste("packen")], Texte.text("steuerung.loslassen"), Flaechen.HELL]]
+		return liste
+	var s := Spiel.hand
+	if f.angriffe.gepackter:
+		liste = [["schlagen", Texte.text("steuerung.schwingen"), Flaechen.HELL], ["werfen", Texte.text("steuerung.werfen"), Flaechen.HELL], ["packen", Texte.text("steuerung.loslassen"), Flaechen.HELL]]
 	elif s:
 		if s.voll():
 			var art := Werte.wort("substanzen", s.substanz() + ".art")
-			zeilen.append([[_taste("konsumieren")], Texte.text("steuerung.essen" if art == "essen" else ("steuerung.trinken" if art == "alkohol" else "steuerung.nehmen")), Flaechen.GELB if s.pflicht else Flaechen.HELL])
+			liste.append(["konsumieren", Texte.text("steuerung.essen" if art == "essen" else ("steuerung.trinken" if art == "alkohol" else "steuerung.nehmen")), Flaechen.GELB if s.pflicht else Flaechen.HELL])
 		if not s.pflicht:
-			zeilen.append([[_taste("werfen")], Texte.text("steuerung.werfen"), Flaechen.HELL])
-	if frei and not f.angriffe.gepackter and not Spiel.mund.is_empty():
-		zeilen.append([[_taste("schnippen")], Texte.text("steuerung.schnippen"), Flaechen.HELL])
-	if frei and Spiel.kampf.laeuft():
-		zeilen.append([[_taste("ausweichen")], Texte.text("steuerung.ausweichen"), Flaechen.HELL])
-	if frei and Spiel.kann("raserei") and Spiel.koerper.wut >= 100.0:
-		zeilen.append([[_taste("raserei")], Texte.text("steuerung.raserei"), Flaechen.GELB])
-	if frei and Spiel.koerper.drang >= 50.0:
-		zeilen.append([[_taste("pinkeln")], Texte.text("steuerung.pinkeln"), Flaechen.GELB])
+			liste.append(["werfen", Texte.text("steuerung.werfen"), Flaechen.HELL])
+	if not f.angriffe.gepackter and not Spiel.mund.is_empty():
+		liste.append(["schnippen", Texte.text("steuerung.schnippen"), Flaechen.HELL])
+	if Spiel.kann("raserei") and Spiel.koerper.wut >= 100.0:
+		liste.append(["raserei", Texte.text("steuerung.raserei"), Flaechen.GELB])
+	return liste
+
+
+func _zeige_hand(f: Fistus, frei: bool) -> void:
+	var zeilen := [] if Einstellungen.werte.steuerung_zeigen else _lage(f, frei).map(func(e: Array) -> Array: return [[_taste(e[0])], e[1], e[2]])
 	_hand.zeige(zeilen)
-	# Rechts über Glas und Blase, die Hand daneben bleibt frei
-	_hand.position = Vector2(size.x / 2.0 + 118.0, size.y - _hand.size.y - 190.0).round()
+	# Rechts neben dem Porträt über dem Glas, die Hand daneben bleibt frei
+	_hand.position = Vector2(size.x / 2.0 + 166.0, size.y - _hand.size.y - 214.0).round()
+
+
+## Bewirkt die Taste jetzt etwas?
+func _geht(aktion: String, f: Fistus) -> bool:
+	var traegt := f.angriffe.gepackter != null
+	# Die Security hat ihn: Umsehen geht noch, Losreißen steht am Balken
+	if f.gehalten:
+		return aktion == "umsehen"
+	match aktion:
+		"bewegen", "rennen", "ausweichen": return not f.in_pruefung
+		"benutzen": return f.haende.ziel != null and not traegt
+		"konsumieren": return Spiel.hand != null and Spiel.hand.voll() and not traegt
+		"werfen": return traegt or (Spiel.hand != null and not Spiel.hand.pflicht)
+		"pinkeln", "packen": return not f.in_pruefung and not traegt
+		"schnorren", "lied": return not f.in_pruefung and not traegt and not Spiel.kampf.laeuft()
+		"raserei": return Spiel.koerper.wut >= 100.0
+	return true
 
 
 func _zeige_uebersicht(f: Fistus) -> void:
 	var zeilen := []
 	var alle: bool = Einstellungen.werte.steuerung_zeigen
+	var lage := {}
+	for e: Array in _lage(f, f.kann_steuern() and not f.in_pruefung):
+		lage[e[0]] = e
 	for p: Array in UEBERSICHT:
-		if alle or p[0] in DAUERHAFT:
-			if (p[0] in GELERNT and not Spiel.kann(p[0])) or (p[0] == "zustechen" and not Spiel.stand.dauerhaft.messer):
-				continue
-			var geht := true
-			match p[0]:
-				"benutzen": geht = f.haende.ziel != null
-				"konsumieren": geht = Spiel.hand != null and Spiel.hand.voll()
-				"werfen": geht = f.angriffe.gepackter != null or (Spiel.hand != null and not Spiel.hand.pflicht)
-				"raserei": geht = Spiel.koerper.wut >= 100.0
-			zeilen.append([p[1].map(_taste) if not p[1].is_empty() else [Texte.text("steuerung.maus")], Texte.text(("aktion." if p[0] in ["schnorren", "lied"] else "steuerung.") + p[0]), Flaechen.HELL if geht else GRAU])
+		if not alle and (not p[0] in DAUERHAFT or lage.has(p[0]) or not _geht(p[0], f)):
+			continue
+		if (p[0] in GELERNT and not Spiel.kann(p[0])) or (p[0] == "zustechen" and not Spiel.stand.dauerhaft.messer):
+			continue
+		var wort := Texte.text(("aktion." if p[0] in ["schnorren", "lied"] else "steuerung.") + p[0])
+		var ton := Flaechen.HELL if _geht(p[0], f) else GRAU
+		if p[0] == "pinkeln" and Spiel.koerper.drang >= 50.0 and ton != GRAU:
+			ton = Flaechen.GELB
+		if lage.has(p[0]):
+			wort = lage[p[0]][1]
+			ton = lage[p[0]][2]
+		zeilen.append([p[1].map(_taste) if not p[1].is_empty() else [Texte.text("steuerung.maus")], wort, ton])
 	if alle:
+		if lage.has("schnippen"):
+			zeilen.append([[_taste("schnippen")], lage.schnippen[1], Flaechen.HELL])
 		zeilen.append([["Esc"], Texte.text("steuerung.pause"), Flaechen.HELL])
 	zeilen.append([["F1"], Texte.text("steuerung.ausblenden" if alle else "steuerung.zeigen"), Flaechen.HELL])
-	# Sonst eine schmale Zeile ganz unten, mit F1 die volle Liste rechts
+	# Sonst eine schmale Zeile ganz unten, mit F1 die volle Liste rechts. Lange Tastennamen machen die Schrift kleiner, nie die Zeile länger als das Bild.
 	_uebersicht.quer = not alle
-	_uebersicht.gross = 24 if alle else 17
-	_uebersicht.zeige(zeilen)
+	_uebersicht.passe_ein(zeilen, 24 if alle else 17, Vector2(size.x - 24.0 if not alle else 620.0, size.y - 230.0))
 	_uebersicht.position = (Vector2(size.x - _uebersicht.size.x - 30.0, 210.0) if alle else Vector2((size.x - _uebersicht.size.x) / 2.0, size.y - _uebersicht.size.y - 1.0)).round()
+
+
+func halte_frei(flaechen: Array[Rect2]) -> void:
+	_wegweiser.sperren = flaechen
+
+
+## Alles, was fest im Bild steht. Dort liegen weder Sprechblasen noch Marken.
+func belegt() -> Array[Rect2]:
+	var liste := _status.belegt()
+	for c: Control in [_aufgabe, _tafel, _ziel, _hand, _uebersicht]:
+		if c.visible and c.size.x > 20.0 and not (c is Tastenliste and c._zeilen.is_empty()):
+			liste.append(Rect2(c.position, c.size))
+	return liste
 
 
 static func _taste(aktion: String) -> String:
@@ -190,9 +215,23 @@ class Tastenliste extends Control:
 	var _zeilen := []
 	var _spalte := 0.0
 	var _art := false
+	var _platz := Vector2.ZERO
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	## Wie zeige, aber so klein geschrieben, dass alles in den Platz passt
+	func passe_ein(zeilen: Array, schrift: int, platz: Vector2) -> void:
+		if zeilen == _zeilen and quer == _art and platz == _platz:
+			return
+		_platz = platz
+		gross = schrift
+		while true:
+			_zeilen = []
+			zeige(zeilen)
+			if gross <= 10 or (size.x <= platz.x and size.y <= platz.y):
+				return
+			gross -= 1
 
 	func zeige(zeilen: Array) -> void:
 		if zeilen == _zeilen and quer == _art:

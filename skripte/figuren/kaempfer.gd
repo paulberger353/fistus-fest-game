@@ -208,7 +208,8 @@ func falle(t: Treffer) -> void:
 ## Läuft einen Schritt weiter auf ein Ziel zu. In jedem Bild neu aufrufen.
 func laufe_zu(ziel: Vector3, tempo_: float) -> bool:
 	var weg := ziel - global_position
-	weg.y = 0
+	if absf(weg.y) < STOCKWERK:
+		weg.y = 0
 	if weg.length() < 0.35:
 		stehe()
 		return true
@@ -238,8 +239,18 @@ func winkel_zu(ziel: Vector3) -> float:
 
 
 func abstand(zu: Node3D) -> float:
-	var weg := zu.global_position - global_position
-	return Vector2(weg.x, weg.z).length()
+	return weit(global_position, zu.global_position)
+
+
+## Ab diesem Höhenunterschied steht jemand auf einem anderen Stockwerk. Auf Treppen ist es weniger.
+const STOCKWERK := 1.6
+
+
+## Abstand am Boden. Auf einem anderen Stockwerk ist er immer groß, sonst träfe und griffe man durch Decken.
+static func weit(a: Vector3, b: Vector3) -> float:
+	var flach := Vector2(b.x - a.x, b.z - a.z).length()
+	var hoch := absf(b.y - a.y)
+	return flach if hoch < STOCKWERK else flach + hoch * 4.0
 
 
 func sagt(text: String, dauer := 0.0) -> void:
@@ -527,7 +538,7 @@ func freie_bahn(zu: Node3D) -> bool:
 
 ## Krach, Feuer oder eine Schlägerei in der Nähe, siehe Ablenkung
 func lenke_ab(ort: Vector3, umkreis: float, dauer: float) -> void:
-	if liegt or ist_boss or Vector2(ort.x - global_position.x, ort.z - global_position.z).length() > umkreis:
+	if liegt or ist_boss or weit(global_position, ort) > umkreis:
 		return
 	abgelenkt = maxf(abgelenkt, dauer)
 	abgelenkt_ort = ort

@@ -7,8 +7,8 @@ const HOECHSTENS := 3
 var _fremde: Array[Dictionary] = []
 var _eigene: PanelContainer
 var _eigene_rest := 0.0
-## Neben dem Zielpunkt stehen Tasten, die Blase der Krawatte weicht nach unten aus
-var tasten_da := false
+## Was schon im Bild steht: Porträt, Aufgabe, Tasten. Dort liegt nie eine Blase.
+var sperren: Array[Rect2] = []
 
 var _krawatte: PanelContainer
 var _krawatte_rest := 0.0
@@ -99,7 +99,7 @@ func _rang(wer: Node3D) -> int:
 func _bei_krawatte(text: String, dauer: float) -> void:
 	_krawatte_rest = dauer
 	_krawatte.visible = not text.is_empty()
-	Flaechen.fuelle(_krawatte, text, 760)
+	Flaechen.fuelle(_krawatte, text, 560)
 
 
 func _process(delta: float) -> void:
@@ -113,38 +113,107 @@ func _process(delta: float) -> void:
 	_spaeter = _spaeter.filter(func(s: Dictionary) -> bool: return s.rest > 0.0)
 	_eigene_rest -= delta
 	_eigene.visible = _eigene_rest > 0.0
-	# Links über Leber und Porträt
-	_eigene.position = Vector2(size.x / 2.0 - 750.0 + (520.0 - _eigene.size.x), size.y - 175.0 - _eigene.size.y)
+	# Links neben Leber und Porträt
+	_eigene.position = Vector2(size.x / 2.0 - 310.0 - _eigene.size.x, size.y - 120.0 - _eigene.size.y)
 	_krawatte_rest -= delta
 	_krawatte.visible = _krawatte_rest > 0.0
-	var tief := 310.0 if Spiel.kampf.laeuft() or tasten_da else 440.0
-	_krawatte.position = Vector2((size.x - _krawatte.size.x) / 2.0, size.y - tief - _krawatte.size.y)
-	var rand := [0, 0]
+	# Links unter dem Zielpunkt, wo sie sich aufrichtet. Die Bildmitte bleibt frei.
+	_krawatte.position = Vector2(size.x / 2.0 - 96.0 - _krawatte.size.x, size.y - (410.0 if Spiel.kampf.laeuft() else 450.0) - _krawatte.size.y)
+	var belegt := sperren.duplicate()
+	for b: Control in [_eigene, _krawatte]:
+		if b.visible:
+			belegt.append(b.get_rect())
+	# Wichtige zuerst, sie bekommen den besten Platz
+	_fremde.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.rang > b.rang)
 	for b in _fremde:
 		b.rest -= delta
 		if b.rest <= 0.0 or not is_instance_valid(b.wer):
 			b.rest = 0.0
 			b.feld.queue_free()
 			continue
-		_platziere(b, rand)
+		_platziere(b, belegt, delta)
+		belegt.append(b.feld.get_rect())
 	_fremde = _fremde.filter(func(b: Dictionary) -> bool: return b.rest > 0.0)
+	queue_redraw()
 
 
-func _platziere(b: Dictionary, rand: Array) -> void:
+## Über dem Kopf. Steht er am oder über dem Bildrand, bleibt die Blase im Bild auf seiner Höhe.
+## Nur wer hinter Fistus steht, spricht vom linken oder rechten Rand.
+func _platziere(b: Dictionary, belegt: Array[Rect2], delta: float) -> void:
 	var k := get_viewport().get_camera_3d()
 	if k == null:
 		return
 	var kopf: Vector3 = b.wer.kopf() if b.wer.has_method("kopf") else b.wer.global_position + Vector3.UP * 2.0
 	var g: Vector2 = b.feld.size
-	var ort := k.unproject_position(kopf)
-	if not k.is_position_behind(kopf) and ort.x > 20.0 and ort.x < size.x - 20.0 and ort.y > 0.0 and ort.y < size.y:
-		b.feld.position = Vector2(clampf(ort.x - g.x / 2.0, 10.0, size.x - g.x - 10.0), clampf(ort.y - g.y - 14.0, 100.0, size.y - 480.0))
+	var bild := Rect2(20, 20, size.x - 40.0, size.y - 60.0)
+	var im_raum := k.global_basis.inverse() * (kopf - k.global_position)
+	var soll := Vector2.ZERO
+	# Knapp hinter der Kamera springt nichts hin und her
+	b.vorn = im_raum.z < (0.35 if b.get("vorn", false) else -0.15)
+	if b.vorn:
+		im_raum.z = minf(im_raum.z, -0.15)
+		var ort := k.unproject_position(k.global_transform * im_raum)
+		# Steht er so dicht davor, dass der Kopf über dem Bild liegt, zählt die Richtung dorthin
+		if ort.y < 0.0:
+			ort = size / 2.0 + (ort - size / 2.0) * (size.y / 2.0) / (size.y / 2.0 - ort.y)
+		soll = Vector2(ort.x - g.x / 2.0, minf(ort.y - g.y - 22.0, size.y - 480.0))
+	else:
+		b.seite = signf(im_raum.x) if absf(im_raum.x) > 0.4 or not b.has("seite") else b.seite
+		soll = Vector2(bild.position.x if b.seite < 0.0 else bild.end.x - g.x, 330.0)
+	soll = soll.clamp(bild.position, bild.end - g)
+	if b.has("ort"):
+		soll = (b.ort as Vector2).lerp(soll, 1.0 - exp(-delta * 16.0))
+	b.ort = Flaechen.weiche_aus(Rect2(soll, g), belegt, bild).position
+	b.feld.position = (b.ort as Vector2).round()
+
+
+## Kleiner Zipfel von jeder Blase zu dem, der spricht
+func _draw() -> void:
+	var k := get_viewport().get_camera_3d()
+	if k == null:
 		return
-	var rechts := k.global_basis.inverse() * (kopf - k.global_position)
-	var seite := 1 if rechts.x > 0.0 else 0
-	var y: float = 310.0 + 140.0 * mini(rand[seite], 2)
-	rand[seite] += 1
-	b.feld.position = Vector2(size.x - g.x - 40.0 if seite == 1 else 40.0, y)
+	for b in _fremde:
+		if b.rest <= 0.0 or not is_instance_valid(b.wer) or not is_instance_valid(b.feld):
+			continue
+		var r: Rect2 = b.feld.get_rect()
+		var kopf: Vector3 = b.wer.kopf() if b.wer.has_method("kopf") else b.wer.global_position + Vector3.UP * 2.0
+		var im_raum := k.global_basis.inverse() * (kopf - k.global_position)
+		var ziel := Vector2(-400.0 if im_raum.x < 0.0 else size.x + 400.0, r.get_center().y)
+		if im_raum.z < -0.15:
+			ziel = k.unproject_position(kopf)
+		_zipfel(r, ziel, Flaechen.HELL)
+	if _krawatte.visible:
+		_zipfel(_krawatte.get_rect(), Vector2(size.x / 2.0 - 190.0, size.y - 360.0), Flaechen.ROT)
+	if _eigene.visible:
+		_zipfel(_eigene.get_rect(), Vector2(size.x / 2.0 - 160.0, size.y - 130.0), Flaechen.HELL)
+
+
+func _zipfel(r: Rect2, ziel: Vector2, ton: Color) -> void:
+	if r.has_point(ziel):
+		return
+	var an := ziel.clamp(r.position + Vector2(30, 0), r.end - Vector2(30, 0))
+	var waagerecht := ziel.y >= r.position.y and ziel.y <= r.end.y
+	if waagerecht:
+		an = Vector2(r.position.x if ziel.x < r.position.x else r.end.x, clampf(ziel.y, r.position.y + 16.0, r.end.y - 16.0))
+	var weg := (ziel - an).limit_length(24.0)
+	if weg.length() < 6.0:
+		return
+	var q := Vector2(0, 11) if waagerecht else Vector2(13, 0)
+	var zurueck := weg.normalized() * 6.0
+	draw_colored_polygon(PackedVector2Array([an - q * 1.45 - zurueck, an + weg * 1.3, an + q * 1.45 - zurueck]), Flaechen.DUNKEL)
+	draw_colored_polygon(PackedVector2Array([an - q * 0.9 - zurueck, an + weg, an + q * 0.9 - zurueck]), ton)
+
+
+## Alle sichtbaren Blasen, damit keine Marke darauf liegt
+func belegt() -> Array[Rect2]:
+	var liste: Array[Rect2] = []
+	for b: Control in [_eigene, _krawatte]:
+		if b.visible:
+			liste.append(b.get_rect())
+	for b in _fremde:
+		if b.rest > 0.0 and is_instance_valid(b.feld):
+			liste.append(b.feld.get_rect())
+	return liste
 
 
 func leere() -> void:

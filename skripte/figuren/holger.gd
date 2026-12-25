@@ -1,6 +1,7 @@
 class_name Holger
 extends Kaempfer
-## Tourmanager mit Klemmbrett. Kämpft nie, flieht zweimal und bleibt erst im Lager.
+## Tourmanager mit Klemmbrett. Kämpft nie, flieht zweimal und bleibt erst im Lager. Dort ruft er Leute,
+## bis die Zettel am Klemmbrett alle sind. Danach geht ihm die Puste aus.
 
 signal entkommen(wohin: String)
 signal liegt_endlich
@@ -13,10 +14,15 @@ var verlust := 0.0
 var geduckt := 0.0
 ## Ecken des Lagers, in die er rennt
 var ecken: Array[Vector3] = []
+var brett: Klemmbrett
+## Keine Zettel mehr: Er läuft langsam, und das Klemmbrett hilft ihm nicht mehr
+var ausser_puste := false
 
 var _wege: Array[Vector3] = []
 var _wohin := ""
 var _ecke := Vector3.INF
+## So lange hält er beim Rufen das Brett hoch und bleibt dabei stehen
+var _zeigt := 0.0
 
 
 static func neuer() -> Holger:
@@ -37,7 +43,8 @@ func _ready() -> void:
 	figur = Figur.spielfigur("holger", Color.WHITE, name_text)
 	figur.scale = Vector3.ONE * 0.9
 	add_child(figur)
-	figur.in_hand(Bau.klotz(Vector3.ZERO, Vector3(0.24, 0.32, 0.03), Color("#8a6a40")), "Left")
+	brett = Klemmbrett.neu(int(Werte.zahl("figuren", "holger.rufe")))
+	figur.in_hand(brett, "Left")
 
 
 func _hoehe() -> float:
@@ -71,6 +78,40 @@ func _verhalten(delta: float) -> void:
 				schaue_zu(Spiel.fistus.global_position, delta * 0.5)
 
 
+## So oft kann er noch rufen
+func rufe_uebrig() -> int:
+	return brett.zettel
+
+
+## Reißt einen Zettel ab und ruft. Sind alle weg, geht ihm die Puste aus, und niemand kommt mehr.
+func rufe() -> bool:
+	if ausser_puste:
+		return false
+	var satz: String = Texte.alle("holger.ruft")[mini(int(Werte.zahl("figuren", "holger.rufe")) - brett.zettel, Texte.alle("holger.ruft").size() - 1)]
+	if not brett.reisse_ab(0.6):
+		ausser_puste = true
+		figur.gangart = "torkeln"
+		sagt(Texte.text("holger.leer"))
+		return false
+	Ton.spiele("klemmbrett", global_position)
+	_zeigt = 1.5
+	if not liegt:
+		figur.spiele("zuprosten", _zeigt, "oben")
+	sagt(satz)
+	return true
+
+
+func lauftempo() -> float:
+	return Werte.zahl("figuren", "holger.tempo_muede" if ausser_puste else "holger.tempo")
+
+
+## Ab dem Zwischenspeicher: Beide Fluchten sind vorbei
+func schon_im_lager(leben_: float) -> void:
+	_wohin = "lager"
+	leben = clampf(leben_, 1.0, leben_max)
+	_angekommen()
+
+
 func _angekommen() -> void:
 	unverwundbar = false
 	collision_layer = EBENE_FIGUREN
@@ -84,14 +125,19 @@ func _angekommen() -> void:
 ## Rennt vor Fistus weg und duckt sich in jeder Ecke hinter das Klemmbrett
 func _weiche_aus(delta: float) -> void:
 	var f := Spiel.fistus
+	if _zeigt > 0.0:
+		_zeigt -= delta
+		stehe()
+		schaue_zu(f.global_position, delta)
+		return
 	if geduckt > 0.0:
 		geduckt -= delta
 		stehe()
 		schaue_zu(f.global_position, delta)
-		figur.halte("ducken")
+		figur.halte("benommen" if ausser_puste else "ducken")
 		return
 	if _ecke != Vector3.INF:
-		if laufe_zu(_ecke, Werte.zahl("figuren", "holger.tempo")):
+		if laufe_zu(_ecke, lauftempo()):
 			_ecke = Vector3.INF
 			geduckt = Werte.zahl("figuren", "holger.ducken")
 			Ton.spiele("klemmbrett", global_position)
@@ -111,7 +157,7 @@ func _weiche_aus(delta: float) -> void:
 
 
 func _schadensfaktor(t: Treffer) -> float:
-	return super(t) * (Werte.zahl("figuren", "holger.ducken_faktor") if geduckt > 0.0 else 1.0)
+	return super(t) * (Werte.zahl("figuren", "holger.ducken_faktor") if geduckt > 0.0 and not ausser_puste else 1.0)
 
 
 func nimm_treffer(t: Treffer) -> bool:

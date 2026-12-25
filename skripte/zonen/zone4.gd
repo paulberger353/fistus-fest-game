@@ -53,13 +53,7 @@ func _baue() -> void:
 	_aufsteller = bau.ding("ingo_aufsteller", Vector3(5, BODEN, -19), Vector3(0.6, 1.8, 0.2), 1, "pappe")
 	_aufsteller.mit(Einrichtung.aufsteller())
 	var ort := Vector3(7.3, BODEN, -17.4)
-	bau.sperre(ort, Vector3(0.4, 0.3, 0.3))
-	bau.netz("bierkasten", ort)
-	var v := Vorrat.neu("kasten", ort + Vector3.UP * 0.12)
-	for i in 4:
-		v.platz(["flasche_braun"], Vector3(-0.12 + (i % 2) * 0.24, 0, -0.07 + (i / 2) * 0.14))
-	v.immer_bier = true
-	add_child(v)
+	bierkasten(ort)
 	bau.licht(Vector3(6, BODEN + 3.2, -16), Color("#ff9ae0"), 1.8, 7.0)
 	bau.licht(Vector3(-6, BODEN + 3.2, -16), Color("#7ad0ff"), 1.8, 7.0)
 	Ton.schleife("umgebung_club", self)
@@ -114,6 +108,11 @@ func _bevoelkere() -> void:
 
 func gegner_name() -> String:
 	return "ingo" if ingo.kampf_laeuft else ""
+
+
+## Immer Detlef, bis er liegt. Im Trip gibt es keine Richtung.
+func wegziel() -> Vector3:
+	return Vector3.INF if ingo.liegt or trip or party else ingo.kopf() + Vector3.UP * 0.45
 
 
 func _turm_gefallen() -> void:

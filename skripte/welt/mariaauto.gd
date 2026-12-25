@@ -10,6 +10,8 @@ const SAUBER := ["linie", "haeufchen", "pillen", "bonbondose", "gesichtchen", "s
 ## Neigung des Lenkrads in Grad, unten näher an der Fahrerin
 const LENKRAD_NEIGUNG := 25.0
 
+static var _netze := {}
+
 var zone: Zone
 var maria: Sitzfigur
 var tuer: Benutzbar
@@ -108,13 +110,33 @@ func _ready() -> void:
 	_bewege(0.0)
 
 
-## Alles Starre wird ein Netz mit drei Materialien. Hier zählt alles Stumpfe als Lack, das spart Zeichenaufrufe.
+## Alles Starre wird zwei Netze mit je drei Materialien. Hier zählt alles Stumpfe als Lack, das spart Zeichenaufrufe.
+## Außen bleibt es lange fein, sonst fehlen auf zehn Meter die Räder. Innen sieht von Weitem keiner mehr die Haufen auf dem Armaturenbrett.
 func _baue_wagen() -> void:
+	if _netze.is_empty():
+		var aussen: Array = [[teil("wagen", "wagen"), Transform3D.IDENTITY]]
+		for r: Vector3 in RAEDER:
+			aussen.append([teil("wagen", "rad"), Transform3D(Basis(Vector3.UP, 0.0 if r.x > 0.0 else PI), r)])
+		_netze["Wagen"] = Netzstufen.rechne(_verschmelze(aussen), [24.0], [0.5])
+		_netze["Innen"] = Netzstufen.rechne(_verschmelze([[teil("innen", "innen"), Transform3D.IDENTITY], [teil("innen", "kram"), Transform3D.IDENTITY], [teil("innen", "lenkrad"), lenkrad_lage()],
+			[teil("innen", "knopf"), Transform3D(Basis.IDENTITY, Fahrtbuehne.KNOPF)], [teil("innen", "duftbaum"), Transform3D(Basis.IDENTITY, Fahrtbuehne.SPIEGEL)]]), [7.0, 14.0, 26.0], [0.45, 0.18, 0.08])
+	for name_: String in _netze:
+		var m := MeshInstance3D.new()
+		m.name = name_
+		m.mesh = _netze[name_]
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(m)
+	var schatten := MeshInstance3D.new()
+	var klotz := BoxMesh.new()
+	klotz.size = Vector3(1.7, 1.0, 4.1)
+	schatten.mesh = klotz
+	schatten.position.y = 0.72
+	schatten.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	add_child(schatten)
+
+
+static func _verschmelze(teile: Array) -> ArrayMesh:
 	var sammler := {}
-	var teile: Array = [[teil("wagen", "wagen"), Transform3D.IDENTITY], [teil("innen", "innen"), Transform3D.IDENTITY], [teil("innen", "kram"), Transform3D.IDENTITY],
-		[teil("innen", "lenkrad"), lenkrad_lage()], [teil("innen", "knopf"), Transform3D(Basis.IDENTITY, Fahrtbuehne.KNOPF)], [teil("innen", "duftbaum"), Transform3D(Basis.IDENTITY, Fahrtbuehne.SPIEGEL)]]
-	for r: Vector3 in RAEDER:
-		teile.append([teil("wagen", "rad"), Transform3D(Basis(Vector3.UP, 0.0 if r.x > 0.0 else PI), r)])
 	for t: Array in teile:
 		var m: MeshInstance3D = t[0]
 		for i in m.mesh.get_surface_count():
@@ -129,18 +151,7 @@ func _baue_wagen() -> void:
 	for stoff: Material in sammler:
 		sammler[stoff].commit(netz)
 		netz.surface_set_material(netz.get_surface_count() - 1, stoff)
-	var wagen := MeshInstance3D.new()
-	wagen.name = "Wagen"
-	wagen.mesh = netz
-	wagen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(wagen)
-	var schatten := MeshInstance3D.new()
-	var klotz := BoxMesh.new()
-	klotz.size = Vector3(1.7, 1.0, 4.1)
-	schatten.mesh = klotz
-	schatten.position.y = 0.72
-	schatten.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	add_child(schatten)
+	return netz
 
 
 func _process(delta: float) -> void:

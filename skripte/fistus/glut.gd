@@ -11,10 +11,10 @@ var fistus: Fistus
 ## Hand, die sie gerade führt: „Left" oder „Right", leer heißt im Mund
 var seite := ""
 
-var _netz: Node3D
+var _netz: Schauding
+var _zog := false
 var _zeigt := ""
 var _rauch: MeshInstance3D
-var _flamme: Node3D
 var _uhr := 0.0
 
 
@@ -30,15 +30,6 @@ func _ready() -> void:
 	s.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_rauch.material_override = s
 	fistus.add_child(_rauch)
-	_flamme = Node3D.new()
-	_flamme.top_level = true
-	var z := MeshInstance3D.new()
-	z.mesh = Feuer._baue_zacke()
-	z.scale = Vector3(0.011, 0.036, 0.011)
-	z.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_flamme.add_child(z)
-	_flamme.visible = false
-	fistus.add_child(_flamme)
 
 
 ## Neues ersetzt das Alte. art: „zigarette" oder „joint". Auch fürs Schnorren gedacht.
@@ -49,14 +40,13 @@ func nimm(art: String) -> void:
 	seite = "Right" if Spiel.hand else "Left"
 	Spiel.mund = ""
 	var dauer := Werte.zahl("welt", "feuer.rauchen")
-	fistus.figur.in_hand(Sache.hole_netz(art), seite)
 	fistus.figur.spiele("rauchen", dauer, "arme")
 	fistus.haende.schluckt_art = "rauchen"
 	Ton.spiele("feuerzeug", fistus.global_position, "trinken")
-	fistus.beginne("rauchen", dauer, 0.72, func() -> void:
+	fistus.beginne("rauchen", dauer, 0.97, func() -> void:
 		_leere_hand()
 		_steck_ein(art), 0.7)
-	fistus.handlung.art = art
+	fistus.konsum.beginne("rauchen", art)
 
 
 func _steck_ein(art: String) -> void:
@@ -107,22 +97,15 @@ func _physics_process(_delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_uhr += delta
-	# Beim Anzünden sitzt sie schon zwischen den Lippen, davor ist die Hand mit dem Feuerzeug
+	# Anzünden und der erste Zug stehen in konsum.gd
 	var soll := Spiel.mund
-	var zuendet: bool = fistus.handlung.get("name", "") == "rauchen" and not seite.is_empty()
-	if zuendet:
-		soll = fistus.handlung.art if fistus.handlung.zeit > fistus.handlung.dauer * 0.2 else ""
-		var inhand := fistus.figur.sache_in_hand(seite)
-		if inhand:
-			inhand.visible = soll.is_empty()
-	_flamme.visible = zuendet and not soll.is_empty() and fistus.handlung.zeit < fistus.handlung.dauer * 0.66
 	if _zeigt != soll:
 		_zeigt = soll
 		if _netz:
 			_netz.queue_free()
 			_netz = null
 		if not _zeigt.is_empty():
-			_netz = Sache.hole_netz(_zeigt)
+			_netz = Schauding.neu(_zeigt)
 			fistus.kamera.add_child(_netz)
 	var sichtbar := _netz != null and Spiel.szene == null and fistus.boden_zeit <= 0.0
 	if _netz:
@@ -131,9 +114,16 @@ func _process(delta: float) -> void:
 		var wippt := sin(_uhr * 1.9) * 1.5 + sin(fistus.weg() * TAU / 1.5) * 2.0
 		var dreh := Basis.from_euler(Vector3(deg_to_rad(-76.0 + wippt), deg_to_rad(-13.0), 0))
 		_netz.transform = Transform3D(dreh.scaled(Vector3.ONE * (1.15 if _zeigt == "zigarette" else 0.75)), IM_MUND.origin)
-	_rauch.visible = sichtbar and not _flamme.visible
-	if _flamme.visible and _netz:
-		_flamme.global_transform = Transform3D(Basis.from_scale(Vector3(1, 1.0 + sin(_uhr * 31.0) * 0.18, 1)), glutort() + Vector3.DOWN * 0.012)
+	_rauch.visible = sichtbar
+	if sichtbar:
+		# Alle paar Sekunden zieht er daran
+		var zug := pow(maxf(sin(_uhr * 0.9), 0.0), 6.0)
+		_netz.setze_glut(0.35 + zug * 0.9)
+		if zug > 0.95 and not _zog:
+			_zog = true
+		elif zug < 0.1 and _zog:
+			_zog = false
+			fistus.konsum._puste(4, 0.028)
 	if _rauch.visible:
 		_baue_rauch()
 
@@ -162,7 +152,7 @@ func _baue_rauch() -> void:
 
 
 func glutort() -> Vector3:
-	return _netz.global_transform * Vector3(0, _netz.get_aabb().end.y, 0) if _netz else fistus.augen()
+	return _netz.oben() if _netz else fistus.augen()
 
 
 ## Die Glut auf ihrem Weg, höchstens 6 m weit

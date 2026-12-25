@@ -30,6 +30,8 @@ var _fertig := false
 var _ausweich := 0.0
 ## Wird er beim Trinken dauernd gestört, kämpft er erst einmal weiter
 var _schlucke := 0
+var _durst_ort := Vector3.INF
+var _durst_zeit := 0.0
 var _durst_pause := 0.0
 ## Wonach er gerade greift, nur für die Meldung beim Hängen
 var _greift: Node3D
@@ -239,7 +241,7 @@ func _weiche_aus() -> bool:
 func _trinken(ziel: Dictionary) -> String:
 	var f := Spiel.fistus
 	var k := Spiel.koerper
-	if f.handlung.get("name", "") == "konsumieren":
+	if f.handlung.get("name", "") == "konsumieren" and not f.setzt_ab():
 		return "wartet"
 	if _durst_pause > 0.0:
 		return ""
@@ -262,6 +264,15 @@ func _trinken(ziel: Dictionary) -> String:
 	if (not_ or Spiel.kampf.angreifer() == 0 and not ziel.get("boss", false)) and (k.pegel < 35.0 or k.leben < 45.0) and Spiel.zone.nummer >= 1 and Spiel.stand.dauerhaft.pflichtbier:
 		var v := _naechstes_getraenk()
 		if v:
+			# Verstellt ihm einer den Weg zum Bier, haut er erst mal den um
+			if f.global_position.distance_to(_durst_ort) > 1.2:
+				_durst_ort = f.global_position
+				_durst_zeit = 0.0
+			_durst_zeit += get_physics_process_delta_time()
+			if _durst_zeit > 3.0:
+				_durst_zeit = 0.0
+				_durst_pause = 8.0
+				return ""
 			_benutze(v, get_physics_process_delta_time())
 			return "wartet"
 	return ""
@@ -369,7 +380,7 @@ func _kaempfe(ziel: Dictionary, taste_: String, delta: float) -> void:
 	if not _gehe(n.global_position, weite, delta):
 		return
 	_lasse_los()
-	if _schaue(_punkt(n)) and Spiel.fistus.ist_frei():
+	if _schaue(_punkt(n)) and (Spiel.fistus.ist_frei() or Spiel.fistus.setzt_ab()):
 		_tippe(taste_)
 
 

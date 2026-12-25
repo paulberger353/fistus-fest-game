@@ -163,7 +163,7 @@ func test_kette() -> void:
 	await Arena.weg(a, lauf)
 
 
-## L-KRAW-01: Ihre Blase ist rot und steht mitten im Bild, nicht außerhalb
+## L-KRAW-01: Ihre Blase ist rot, steht ganz im Bild und lässt die Mitte mit dem Zielpunkt frei
 func test_blase() -> void:
 	var a := await Arena.neu(lauf)
 	Spiel.koerper.steht_still = true
@@ -172,15 +172,18 @@ func test_blase() -> void:
 	var b: PanelContainer = a.anzeige.blasen._krawatte
 	var ganz: Rect2 = a.anzeige.blasen.get_viewport_rect()
 	lauf.pruefe(b.visible and ganz.encloses(b.get_rect()), "Blase %s liegt im Bild %s" % [b.get_rect(), ganz])
-	lauf.pruefe(absf(b.get_rect().get_center().x - ganz.get_center().x) < 2.0, "Sie steht in der Mitte")
-	var unten := b.get_rect().end.y
-	# Vor einem Gast stehen Tasten neben dem Zielpunkt, dann weicht sie nach unten aus
+	var frei := Rect2(ganz.get_center() - Vector2(60, 60), Vector2(120, 120))
+	lauf.pruefe(not b.get_rect().intersects(frei) and b.get_rect().end.x < ganz.get_center().x, "Sie steht links von der Mitte: %s" % b.get_rect())
+	var kopf: Vector2 = Spiel.fistus.kamera.unproject_position(Spiel.fistus.kamera.find_children("*", "Krawattenkette", true, false)[0]._kopf.global_position)
+	await Arena.warte(lauf, 0.8)
+	kopf = Spiel.fistus.kamera.unproject_position(Spiel.fistus.kamera.find_children("*", "Krawattenkette", true, false)[0]._kopf.global_position)
+	lauf.pruefe(not frei.grow(20.0).has_point(kopf), "Auch ihr Kopf steht neben der Mitte: %s" % kopf)
+	# Vor einem Gast bleibt die Mitte frei, auch wenn dort Tasten stehen
 	var g := Gast.neu("meckerer")
 	g.steht_fest = true
 	g.position = Spiel.fistus.position + Spiel.fistus.vorn() * 1.4
 	a.add_child(g)
 	await Arena.warte(lauf, 0.4)
-	lauf.pruefe(a.anzeige.hilfen.ziel_sichtbar(), "Tasten neben dem Zielpunkt")
-	lauf.pruefe(b.get_rect().end.y > unten + 100.0, "Die Blase weicht aus: %.0f statt %.0f" % [b.get_rect().end.y, unten])
+	lauf.pruefe(not a.anzeige.hilfen.belegt().any(func(r: Rect2) -> bool: return r.intersects(b.get_rect())), "Ihre Blase liegt auf keiner Taste")
 	lauf.pruefe((b.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.is_equal_approx(Flaechen.ROT), "Sie ist rot")
 	await Arena.weg(a, lauf)

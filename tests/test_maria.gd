@@ -163,3 +163,18 @@ func test_brand() -> void:
 	Spiel.szene.ende()
 	lauf.pruefe(Spiel.fistus.global_position.distance_to(Aufwachort.lage("muelleimer_imbiss")) < 3.0, "Er wacht am Imbiss auf")
 	await Zonenlauf.weg(z, lauf)
+
+
+## Von Weitem darf innen alles gröber werden, außen bleiben die Räder auf Sichtweite des Parkplatzes dran
+func test_wagen_in_der_ferne() -> void:
+	var auto := MariaAuto.new()
+	auto._baue_wagen()
+	var ab := {}
+	for name_: String in ["Wagen", "Innen"]:
+		var netz: Mesh = auto.get_node(name_).mesh
+		ab[name_] = INF
+		for i in netz.get_surface_count():
+			for s: Dictionary in RenderingServer.mesh_get_surface(netz.get_rid(), i).get("lods", []):
+				ab[name_] = minf(ab[name_], s.edge_length * Netzstufen.JE_KANTE)
+	lauf.pruefe(ab["Wagen"] > 20.0 and ab["Wagen"] < 40.0 and ab["Innen"] < 10.0, "Gröber ab: %s" % ab)
+	auto.free()

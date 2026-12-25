@@ -114,6 +114,10 @@ func _process_modification_with_delta(delta: float) -> void:
 	var schlagseite := _schlagseite(name_, h)
 	for s: String in ["Left", "Right"]:
 		var soll := _soll(s, name_, zeit, schlagseite)
+		if fistus.konsum.laeuft and fistus.handlung == h and not h.is_empty():
+			soll = _fuehrt_vor(s, soll)
+		elif s == "Left" and soll[2] == "griff" and is_instance_valid(fistus.haende.schauding):
+			soll[2] = Konsum.griff_zu(fistus.haende.schauding)[0]
 		_fuehre(sk, s, soll, delta)
 	_bewege_kamera(name_, zeit, schlagseite, delta)
 	_tritt = move_toward(_tritt, 1.0 if name_ == "tritt" else 0.0, delta * 14.0)
@@ -145,8 +149,11 @@ func _ruhe(s: String) -> Array:
 	var weg := fistus.weg()
 	var tempo := Vector2(fistus.velocity.x, fistus.velocity.z).length()
 	var takt := sin(weg * PI / 0.75 + (0.0 if s == "Right" else PI))
-	var a: Array = HAELT if haelt else LOCKER
-	var form := "griff" if haelt else "locker"
+	var schau := fistus.haende.schauding if s == "Left" and is_instance_valid(fistus.haende.schauding) else null
+	var haltform: String = Konsum.griff_zu(schau)[0] if schau else "griff"
+	var haelt_so: Array = Konsum.ruhe(schau) if schau else HAELT
+	var a: Array = haelt_so if haelt else LOCKER
+	var form := haltform if haelt else "locker"
 	var folgt := 0.35 if haelt else 0.1
 	if fistus.angriffe.gepackter:
 		a = PACKT
@@ -154,7 +161,7 @@ func _ruhe(s: String) -> Array:
 		folgt = 0.5
 	elif fistus.boden_zeit > 0.0:
 		a = [Vector3(0.24, -0.06, -0.38), Vector3(70, 10, -20)]
-		form = "griff" if haelt else "offen"
+		form = haltform if haelt else "offen"
 		folgt = 1.0
 	elif fistus.getroffen_zeit > 0.55 and not haelt:
 		a = [Vector3(0.13, -0.12, -0.27), Vector3(66, 25, -40)]
@@ -170,11 +177,11 @@ func _ruhe(s: String) -> Array:
 		a = [Vector3(0.09, -0.72 + sin(_uhr * 15.0) * 0.012, 0.0), Vector3(-50, 40, -40)]
 		folgt = 0.0
 	elif _kampfhaltung > 0.0:
-		a = [HAELT[0] + Vector3(-0.02, 0.05, 0.02), HAELT[1]] if haelt else DECKUNG
-		form = "griff" if haelt else "faust"
+		a = [haelt_so[0] + Vector3(-0.02, 0.04, 0.02), haelt_so[1]] if haelt else DECKUNG
+		form = haltform if haelt else "faust"
 		folgt = 0.6
 	elif tempo > 4.5:
-		a = [Vector3(0.25, -0.27, -0.32), Vector3(30, 14, -78)] if not haelt else HAELT
+		a = [Vector3(0.25, -0.27, -0.32), Vector3(30, 14, -78)] if not haelt else haelt_so
 		form = form if haelt else "faust"
 		folgt = 0.4
 	var ort: Vector3 = a[0]
@@ -204,12 +211,8 @@ func _soll(s: String, name_: String, zeit: float, schlagseite: String) -> Array:
 	match name_:
 		"pinkeln", "abschuetteln":
 			return _pinkelt(s, name_)
-		"konsumieren":
-			if s == "Left" or fistus.haende.beidhaendig:
-				return _zum_mund(s, zeit, ruhe)
-		"rauchen":
-			if s == fistus.glut.seite:
-				return _zum_mund(s, zeit, ruhe)
+		"konsumieren", "rauchen":
+			pass
 		"ausziehen":
 			return _zieht(s, zeit, ruhe)
 		"durchsuchen":
@@ -302,6 +305,16 @@ func _drehung_q(q: Quaternion, s: String, folgt: float) -> Quaternion:
 	return _neigung(folgt).get_rotation_quaternion() * (q if s == "Right" else Quaternion(q.x, -q.y, -q.z, q.w))
 
 
+## Beim Essen, Trinken und Rauchen folgt die Hand der Sache vor der Kamera (konsum.gd).
+func _fuehrt_vor(s: String, sonst: Array) -> Array:
+	var a := fistus.konsum.hand(s, fistus.konsum.anteil())
+	if a.is_empty():
+		return sonst
+	var cam := fistus.sicht.global_transform.affine_inverse().basis * fistus.kamera.global_basis.orthonormalized()
+	var t: Transform3D = Transform3D(cam, Vector3.ZERO) * (a[0] as Transform3D)
+	return [(sonst[0] as Vector3).lerp(t.origin, a[2]), (sonst[1] as Quaternion).slerp(t.basis.get_rotation_quaternion(), a[2]), a[1] if a[2] > 0.25 or s == fistus.konsum.seite else sonst[2], "vor"]
+
+
 # --- Handlungen mit eigenem Weg -------------------------------------------
 
 ## Rechts zielt vor der Hose, links stützt sich in die Seite.
@@ -315,29 +328,12 @@ func _pinkelt(s: String, name_: String) -> Array:
 	return [Vector3(-0.29, -0.62, 0.05), _drehung(Vector3(-35, 75, -25), s, 0.0), "locker", "pinkeln"]
 
 
-## Zum Mund, kippen oder abbeißen, zurück. Die Sache zeigt mit der Daumenseite zum Mund.
+## Zwei Finger in den Hals
 func _zum_mund(s: String, zeit: float, ruhe: Array) -> Array:
-	var art := fistus.haende.schluckt_art
 	var am_mund := smoothstep(0.0, 0.2, zeit) * (1.0 - smoothstep(0.84, 1.0, zeit))
-	var ort := Vector3(0.15, -0.115, -0.27)
-	var dreh := Vector3(38, 40, -62)
-	if art in ["alkohol", "shake"]:
-		# Je leerer, desto höher geht der Boden
-		var kippt := smoothstep(0.16, 0.3, zeit) * lerpf(0.55, 1.0, smoothstep(0.3, 0.8, zeit))
-		var schluck := maxf(sin(zeit * TAU * 4.0), 0.0) * 0.006 * kippt
-		ort += Vector3(0.02, 0.075, -0.03) * kippt + Vector3(0, schluck, 0)
-		dreh.x += 62.0 * kippt
-	elif art == "rauchen":
-		# Tiefer und weiter außen, sonst verdeckt die Hand die Zigarette
-		ort = Vector3(0.085, -0.185, -0.27)
-		dreh = Vector3(52, 24, -70)
-	elif art == "essen":
-		ort.z += absf(sin(zeit * PI * 3.0)) * 0.05 - 0.05
-		ort.y -= 0.02
-	else:
-		ort += Vector3(-0.02, -0.01, 0.02 + sin(zeit * PI) * 0.01)
-	var q := _q(ruhe[1]).slerp(_q(dreh), am_mund)
+	var q := _q(ruhe[1]).slerp(_q(Vector3(38, 40, -62)), am_mund)
 	var folgt := lerpf(ruhe[3], 1.0, am_mund)
+	var ort := Vector3(0.13, -0.125, -0.25 + sin(zeit * PI) * 0.01)
 	return [_gespiegelt((ruhe[0] as Vector3).lerp(ort, am_mund), s, folgt), _drehung_q(q, s, folgt), "griff" if fistus.figur.sache_in_hand(s) else "locker", "mund"]
 
 
@@ -556,8 +552,10 @@ func _bewege_kamera(name_: String, zeit: float, schlagseite: String, delta: floa
 		if schlagseite == "Left":
 			dreh *= Vector3(1, -1, -1)
 			ort.x = -ort.x
-	elif name_ == "konsumieren" and fistus.haende.schluckt_art in ["alkohol", "shake"]:
-		dreh.x = 7.0 * smoothstep(0.15, 0.35, zeit) * (1.0 - smoothstep(0.8, 1.0, zeit))
+	elif fistus.konsum.laeuft:
+		var k := fistus.konsum.kopf(fistus.konsum.anteil())
+		dreh = k[0]
+		ort = k[1]
 	elif name_ in ["pinkeln", "abschuetteln"]:
 		dreh.x = -14.0 * clampf(1.0 + fistus.neigung / deg_to_rad(45.0), 0.0, 1.0)
 	if _an != bahn + name_:
@@ -566,7 +564,7 @@ func _bewege_kamera(name_: String, zeit: float, schlagseite: String, delta: floa
 		_kamera_uhr = 0.0
 	_kamera_uhr = minf(_kamera_uhr + delta / (0.06 if not bahn.is_empty() else 0.3), 1.0)
 	var g := smoothstep(0.0, 1.0, _kamera_uhr)
-	kamera_drehung = (_kamera_von[0] as Vector3).lerp(dreh, g)
+	kamera_drehung = (_kamera_von[0] as Vector3).lerp(dreh, g) + fistus.konsum.beben()
 	kamera_versatz = (_kamera_von[1] as Vector3).lerp(ort, g)
 
 

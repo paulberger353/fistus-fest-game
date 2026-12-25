@@ -9,7 +9,24 @@ const RAHMEN := [Color("#d9a441"), Color("#d98a2e"), Color("#c8502a"), Color("#b
 const LEBER := [Vector2(0.02, 0.42), Vector2(0.10, 0.18), Vector2(0.28, 0.05), Vector2(0.50, 0.07), Vector2(0.66, 0.16), Vector2(0.86, 0.14), Vector2(0.99, 0.26),
 	Vector2(0.94, 0.45), Vector2(0.78, 0.58), Vector2(0.60, 0.66), Vector2(0.46, 0.82), Vector2(0.28, 0.97), Vector2(0.11, 0.90), Vector2(0.03, 0.68)]
 
+const PORTRAET := 252
+const MITTE := Vector2(400, 176)
+const LEBER_ORT := Vector2(112, 196)
+const GLAS_FUSS := Vector2(590, 302)
+const BLASE_ORT := Vector2(716, 258)
+## Ring des Wahnsinns in Grad: Anfang unten, Weite je Stufe, Lücke dazwischen
+const ANFANG := 90.0
+const SCHRITT := 90.0
+const LUECKE := 7.0
+## Sekunden für den Moment, in dem er eine Stufe irrer wird
+const AUFSTIEG := 2.4
+
 var _fenster: SubViewport
+var _ring: Control
+var _wahn := 0.0
+var _waechst := 0.0
+var _aufstieg := 0.0
+var _neue_stufe := 1
 var _bild: TextureRect
 var _kopf: Node3D
 var _kopfstufe := -1
@@ -24,12 +41,12 @@ var _pegel := 0.0
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Flaechen.setze(self, Flaechen.Anker.UNTEN_MITTE, 700, 780, 560, 270)
+	Flaechen.setze(self, Flaechen.Anker.UNTEN_MITTE, 560, 720, 800, 330)
 
 
 func _ready() -> void:
 	_fenster = SubViewport.new()
-	_fenster.size = Vector2i(168, 168)
+	_fenster.size = Vector2i(PORTRAET, PORTRAET)
 	_fenster.own_world_3d = true
 	_fenster.transparent_bg = true
 	_fenster.msaa_3d = Viewport.MSAA_4X
@@ -56,15 +73,23 @@ func _ready() -> void:
 	_bild = TextureRect.new()
 	_bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bild.texture = _fenster.get_texture()
-	_bild.position = Vector2(176, 88)
-	_bild.size = Vector2(168, 168)
+	_bild.size = Vector2(PORTRAET, PORTRAET)
+	_bild.position = MITTE - _bild.size / 2.0
+	_bild.pivot_offset = _bild.size / 2.0
 	_bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	# Der Kopf bleibt im runden Rahmen
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shader/portraet.gdshader")
 	_bild.material = m
-	_bild.show_behind_parent = true
 	add_child(_bild)
+	# Der Ring liegt vor dem Kopf, Leber und Glas dahinter
+	_ring = Control.new()
+	_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ring.draw.connect(_zeichne_ring)
+	add_child(_ring)
+	_wahn = Spiel.stand.dauerhaft.wahnsinn
+	Ereignisse.stufe_erreicht.connect(_steige_auf)
 	Ereignisse.treffer.connect(func(_t: Treffer, z: Node) -> void:
 		if z is Fistus:
 			_schlag = 1.0)
@@ -99,6 +124,15 @@ func _process(delta: float) -> void:
 		_heilung = 1.0
 	_leben = lerpf(_leben, k.leben, minf(delta * 8.0, 1.0)) if absf(_leben - k.leben) > 0.1 else k.leben
 	_pegel = lerpf(_pegel, k.pegel, minf(delta * 4.0, 1.0)) if absf(_pegel - k.pegel) > 0.1 else k.pegel
+	_wahn = move_toward(_wahn, Spiel.stand.dauerhaft.wahnsinn, delta * maxf(6.0, absf(Spiel.stand.dauerhaft.wahnsinn - _wahn) * 2.5))
+	if Spiel.stand.dauerhaft.wahnsinn > _wahn + 0.05:
+		_waechst = 1.0
+	_waechst = maxf(_waechst - delta * 1.6, 0.0)
+	# In einer Szene ist nichts davon zu sehen, der Moment wartet so lange
+	if is_visible_in_tree():
+		_aufstieg = maxf(_aufstieg - delta / AUFSTIEG, 0.0)
+	var ruck := sin(minf((1.0 - _aufstieg) * 5.0, 1.0) * PI) if _aufstieg > 0.0 else 0.0
+	_bild.scale = Vector2.ONE * (1.0 + ruck * 0.16)
 	_rest -= delta
 	if _rest <= 0.0:
 		_rest = BILDTAKT
@@ -111,6 +145,7 @@ func _process(delta: float) -> void:
 		(_bild.material as ShaderMaterial).set_shader_parameter("schlag", _schlag)
 		_fenster.render_target_update_mode = SubViewport.UPDATE_ONCE
 	queue_redraw()
+	_ring.queue_redraw()
 
 
 func _draw() -> void:
@@ -119,13 +154,89 @@ func _draw() -> void:
 	_zeichne_leber(k)
 	_zeichne_glas(k)
 	_zeichne_blase(k)
-	var m := Vector2(260, 172)
-	var ton: Color = RAHMEN[clampi(_kopfstufe - 1, 0, 3)]
-	if _schlag > 0.0:
-		ton = ton.lerp(Color("#ff3020"), _schlag)
-	draw_arc(m, 88.0, 0, TAU, 14, Flaechen.DUNKEL, 13.0, true)
-	draw_arc(m, 88.0, 0, TAU, 14, ton, 6.0, true)
-	draw_arc(m, 88.0, PI * 1.05, PI * 1.6, 6, ton.lightened(0.5), 3.0, true)
+
+
+func _steige_auf(stufe: int) -> void:
+	if stufe > 1:
+		_aufstieg = 1.0
+		_neue_stufe = stufe
+
+
+## So weit ist die Stufe s von 1 bis 4 gefüllt, 0 bis 1
+static func fuellung(s: int, wahn: float) -> float:
+	var ab := Werte.zahl("fistus", "wahnsinn.stufe_%d" % s) if s > 1 else 0.0
+	var bis := Werte.zahl("fistus", "wahnsinn.stufe_%d" % (s + 1)) if s < 4 else 100.0
+	return clampf(inverse_lerp(ab, bis, wahn), 0.0, 1.0)
+
+
+## Vier Bögen um das Porträt, einer je Stufe. Sie füllen sich von unten im Uhrzeigersinn.
+func _zeichne_ring() -> void:
+	var stufe := clampi(Spiel.koerper.stufe(), 1, 4)
+	var r := PORTRAET / 2.0
+	var schlag := Color("#ff3020")
+	_ring.draw_arc(MITTE, r + 9.0, 0, TAU, 40, Flaechen.DUNKEL, 26.0, true)
+	for i in 4:
+		var von := deg_to_rad(ANFANG + i * SCHRITT + LUECKE / 2.0)
+		var weit := deg_to_rad(SCHRITT - LUECKE)
+		var ton: Color = RAHMEN[i]
+		_ring.draw_arc(MITTE, r + 9.0, von, von + weit, 8, ton.darkened(0.72), 14.0, true)
+		var voll := fuellung(i + 1, _wahn)
+		if voll > 0.01:
+			var hell := ton.lerp(schlag, _schlag)
+			if i + 1 == stufe:
+				# Die laufende Stufe pulst, und wenn es mehr wird, leuchtet sie auf
+				hell = hell.lightened(0.10 + 0.08 * sin(_uhr * (2.0 + stufe * 1.6)) + _waechst * 0.45)
+			_ring.draw_arc(MITTE, r + 9.0, von, von + weit * voll, 8, hell, 14.0, true)
+			_ring.draw_arc(MITTE, r + 13.0, von, von + weit * voll, 8, Color(1, 1, 1, 0.30), 3.0, true)
+			if voll < 0.99:
+				var spitze := Vector2.from_angle(von + weit * voll)
+				_ring.draw_line(MITTE + spitze * (r + 1.0), MITTE + spitze * (r + 18.0), Color("#fff3d8"), 4.0 + _waechst * 4.0, true)
+	# Zacken an den erreichten Stufen, ab der vierten zittern sie
+	for i in range(1, stufe):
+		var w := deg_to_rad(ANFANG + i * SCHRITT)
+		var d := Vector2.from_angle(w)
+		var lang := 17.0 + (sin(_uhr * 37.0 + i * 2.0) * 4.0 if stufe == 4 else 0.0)
+		var q := d.orthogonal() * 11.0
+		var z := PackedVector2Array([MITTE + d * (r + 14.0) + q, MITTE + d * (r + 14.0 + lang), MITTE + d * (r + 14.0) - q])
+		_ring.draw_colored_polygon(z, Flaechen.DUNKEL)
+		_ring.draw_colored_polygon(PackedVector2Array([z[0].lerp(z[1], 0.12) - q * 0.25, z[1] - d * 5.0, z[2].lerp(z[1], 0.12) + q * 0.25]), RAHMEN[i])
+	_zeichne_aufstieg(r)
+
+
+## Eine neue Stufe: Der Ring platzt nach außen, Strahlen, darüber steht, wie irre er jetzt ist.
+func _zeichne_aufstieg(r: float) -> void:
+	if _aufstieg <= 0.0:
+		return
+	var a := 1.0 - _aufstieg
+	var ton: Color = RAHMEN[clampi(_neue_stufe - 1, 0, 3)]
+	var weg := clampf((1.0 - a) * 2.5, 0.0, 1.0)
+	for i in 3:
+		var t := clampf(a * 2.2 - i * 0.16, 0.0, 1.0)
+		if t > 0.0 and t < 1.0:
+			_ring.draw_arc(MITTE, r + 18.0 + t * 150.0, 0, TAU, 14, Color(ton.lightened(0.3), (1.0 - t) * 0.9), 12.0 * (1.0 - t) + 2.0, true)
+	for i in 16:
+		var d := Vector2.from_angle(TAU * i / 16.0 + 0.15)
+		var t := clampf(a * 3.0, 0.0, 1.0)
+		var innen := r + 24.0 + t * 40.0
+		var q := d.orthogonal() * (8.0 + (i % 2) * 5.0) * (1.0 - t * 0.6)
+		_ring.draw_colored_polygon(PackedVector2Array([MITTE + d * innen + q, MITTE + d * (innen + 34.0 + (i % 3) * 22.0), MITTE + d * innen - q]), Color(Flaechen.GELB, weg * (1.0 - t * 0.35)))
+	var s := Flaechen.schrift("titel")
+	var gross := roundi(lerpf(60.0, 38.0, clampf(a * 6.0, 0.0, 1.0)))
+	var text := Texte.text("anzeige.wahn_%d" % _neue_stufe)
+	var breit := s.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, gross).x
+	var ort := MITTE + Vector2(-breit / 2.0, -r - 46.0 - 14.0 * clampf(a * 4.0, 0.0, 1.0))
+	_ring.draw_string_outline(s, ort, text, HORIZONTAL_ALIGNMENT_LEFT, -1, gross, 16, Color(Flaechen.DUNKEL, weg))
+	_ring.draw_string(s, ort, text, HORIZONTAL_ALIGNMENT_LEFT, -1, gross, Color(ton.lightened(0.35), weg))
+
+
+## Was die Anzeige verdeckt, in Bildkoordinaten: Porträt mit Ring, Leber, Glas und Blase
+func belegt() -> Array[Rect2]:
+	var r := PORTRAET / 2.0 + 24.0
+	var liste: Array[Rect2] = [Rect2(position + MITTE - Vector2(r, r), Vector2(r, r) * 2.0),
+		Rect2(position + LEBER_ORT - Vector2(8, 8), Vector2(162, 120)), Rect2(position + GLAS_FUSS + Vector2(-56, -140), Vector2(146, 150))]
+	if Spiel.koerper.drang >= 50.0:
+		liste.append(Rect2(position + BLASE_ORT - Vector2(44, 44), Vector2(88, 100)))
+	return liste
 
 
 static func _in(r: Rect2, punkte: Array) -> PackedVector2Array:
@@ -144,9 +255,10 @@ func _zahl(ort: Vector2, text: String, ton := Flaechen.HELL, gross := 26) -> voi
 
 ## Füllt nur den Teil unterhalb von y
 func _fuelle_bis(form: PackedVector2Array, y: float, ton: Color) -> void:
-	var weit := PackedVector2Array([Vector2(-50, y), Vector2(700, y), Vector2(700, 400), Vector2(-50, 400)])
+	var weit := PackedVector2Array([Vector2(-50, y), Vector2(900, y), Vector2(900, 500), Vector2(-50, 500)])
 	for teil in Geometry2D.intersect_polygons(form, weit):
-		if teil.size() > 2:
+		# Beim Schnitt bleiben manchmal Splitter ohne Fläche, die sich nicht füllen lassen
+		if teil.size() > 2 and not Geometry2D.triangulate_polygon(teil).is_empty():
 			draw_colored_polygon(teil, ton)
 
 
@@ -155,7 +267,7 @@ func _zeichne_leber(k: Koerper) -> void:
 	if k.leben < 25.0:
 		wackel = Vector2(sin(_uhr * 41.0), cos(_uhr * 37.0)) * 3.0
 	wackel += Vector2(sin(_uhr * 60.0) * 7.0 * _schlag, 0)
-	var r := Rect2(Vector2(14, 146) + wackel, Vector2(146, 104))
+	var r := Rect2(LEBER_ORT + wackel, Vector2(146, 104))
 	var form := _in(r, LEBER)
 	var anteil := clampf(_leben / 100.0, 0.0, 1.0)
 	# Rosig über Braun zu Schwarz
@@ -184,7 +296,7 @@ func _zeichne_leber(k: Koerper) -> void:
 func _zeichne_glas(k: Koerper) -> void:
 	var voll := clampf(_pegel / 100.0, 0.0, 1.0)
 	var kipp := sin(_uhr * 6.0) * 0.05 if k.pegel <= 1.0 else sin(_uhr * 2.0) * 0.012
-	var fuss := Vector2(412, 252)
+	var fuss := GLAS_FUSS
 	draw_set_transform(fuss, kipp, Vector2.ONE)
 	var glas := PackedVector2Array([Vector2(-46, -122), Vector2(46, -122), Vector2(38, 0), Vector2(-38, 0)])
 	# Henkel
@@ -226,7 +338,7 @@ func _zeichne_blase(k: Koerper) -> void:
 	if k.drang < 50.0:
 		return
 	var druck := clampf((k.drang - 50.0) / 50.0, 0.0, 1.0)
-	var m := Vector2(520, 208)
+	var m := BLASE_ORT
 	if k.drang >= 100.0:
 		m += Vector2(sin(_uhr * 45.0), cos(_uhr * 39.0)) * 2.5
 	var r := 25.0 + druck * 10.0 + sin(_uhr * (3.0 + druck * 7.0)) * 1.6
@@ -256,6 +368,6 @@ func _zeichne_dampf(k: Koerper) -> void:
 	for seite: float in [-1.0, 1.0]:
 		for i in 7:
 			var t := fposmod(_uhr * (0.8 + kraft * 0.9) + i / 7.0, 1.0)
-			var ort := Vector2(260.0 + seite * (84.0 + t * (34.0 + 22.0 * kraft)), 150.0 - t * (46.0 + 44.0 * kraft) + sin(_uhr * 5.0 + i) * 3.0)
+			var ort := Vector2(MITTE.x + seite * (PORTRAET / 2.0 + 6.0 + t * (40.0 + 26.0 * kraft)), MITTE.y - 30.0 - t * (46.0 + 44.0 * kraft) + sin(_uhr * 5.0 + i) * 3.0)
 			draw_circle(ort, (6.0 + t * 15.0) * (0.6 + kraft * 0.6), Color(ton, (1.0 - t) * 0.75))
-	_zahl(Vector2(260, 78), "%s %d" % [Texte.text("anzeige.wut"), roundi(k.wut)], Color("#ffb08a"), 20)
+	_zahl(Vector2(MITTE.x, MITTE.y - PORTRAET / 2.0 - 54.0), "%s %d" % [Texte.text("anzeige.wut"), roundi(k.wut)], Color("#ffb08a"), 20)

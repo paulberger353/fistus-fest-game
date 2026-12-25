@@ -239,7 +239,7 @@ func _trinke(delta: float) -> void:
 
 
 func abstand_zum(ort: Vector3) -> float:
-	return Vector2(ort.x - global_position.x, ort.z - global_position.z).length()
+	return Kaempfer.weit(global_position, ort)
 
 
 func _abbrechen() -> void:

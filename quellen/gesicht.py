@@ -143,20 +143,49 @@ def blickseite(b, haut, v, r=.024, weiss='#eee6da', iris='#4a3a2a', schau=(0, 0)
     g = 'Head'
     m = Vector((v * x, -.098 - r * .10, 1.752))
     auge(b, m, r, weiss, iris, (schau[0], schau[1]), g, .56, .34, 8 if b.boss else 7, 5 if b.boss else 4, True, 6)
-    schale(b, m, r, ((lid, 1.12), ((lid + 95) / 2, 1.13), (104, 1.10)), (mischen(haut, '#6a3a40', .28), haut), g, -.03, 1.03, 5 if b.boss else 4, toene=(.92, .85))
+    schale(b, m, r, ((lid, 1.12), ((lid + 95) / 2, 1.13), (104, 1.10)), (mischen(haut, '#6a3a40', .28), haut), g, -.03, 1.03, 5 if b.boss else 4, toene=(.92, .85), zu=((unterlid + 4, 1.17), (38, 1.17), (104, 1.10)))
     schale(b, m, r, ((unterlid, 1.10), ((unterlid - 80) / 2, 1.24), (-84, 1.20)), (sack or mischen(haut, '#6a3a40', .22), haut), g, -.03, 1.03, 5 if b.boss else 4, toene=(1.0, .82))
     if wimpern:
-        schale(b, m, r, ((lid - 5, 1.20), (lid + 4, 1.13)), ('#1c1418',), g, .0, 1.0, 5)
+        schale(b, m, r, ((lid - 5, 1.20), (lid + 4, 1.13)), ('#1c1418',), g, .0, 1.0, 5, zu=((unterlid - 4, 1.26), (unterlid + 6, 1.18)))
+    ab = len(b.v)
     for dx, w, br, t in ((-.016, braue_w + 4, .038, 1.12), (.016, braue_w - 10, .040, 1.0)):
         x_ = v * (x + dx)
         z = 1.752 + r * 1.35 + .012 + braue_z + dx * math.tan(math.radians(braue_w))
         b.t = t
         b.kasten((x_, -.120 + abs(x_) * .16, z), (br, .024, braue_dick), braue, g, rot=rot('y', -v * w, 'z', v * (8 if dx > 0 else 2)), spitz=(.88, .74))
     b.t = 1.0
+    braue_formen(b, ab, x)
 
 
-def mund(b, haut, art='grimmig', w=.044, z=1.634, zahn='#e6dcc0', y=-.1105, bogen=None, offen=None, schief=0.0, lippe=None):
-    """grimmig, zahn: zusammengebissen. reden: halb offen. strich: zu. loch: ohne Zähne. bogen: Winkel hoch oder tief."""
+def braue_formen(b, ab, x=.049):
+    """braue_zorn zieht innen tief, braue_hoch hebt sie, innen am meisten: Angst und Schmerz."""
+    for i in range(ab, len(b.v)):
+        q = b.v[i]
+        innen = max(-1, min(1, (x - abs(q.x)) / .036))
+        b.forme('braue_zorn', i, (-math.copysign(.004, q.x) * (innen > 0), -.002 * (innen > 0), -.004 - .010 * innen))
+        b.forme('braue_hoch', i, (0, 0, .009 + .010 * innen))
+
+
+def mund_formen(b, ab, w, oben, unten, zaehne_oben=(), zaehne_unten=()):
+    """Lippen und Höhle ab Ecke ab: oben(t) und unten(t) sind die Höhen der Spaltränder, t von -1 bis 1."""
+    for i in range(ab, len(b.v)):
+        q = b.v[i]
+        t = max(-1.15, min(1.15, q.x / w))
+        rand = min(1, t * t)
+        tief = q.z <= (oben(t) + unten(t)) / 2 - 1e-5
+        if any(i in r for r in zaehne_oben):
+            tief = False
+        if any(i in r for r in zaehne_unten):
+            tief = True
+        b.forme('mund_auf', i, (-q.x * .10, 0, -.026 * (1 - rand) if tief else .002 * (1 - rand)))
+        b.forme('mund_zorn', i, (q.x * .12, 0, (-.007 if tief else .006) * (1 - rand) - .009 * rand))
+        b.forme('mund_laecheln', i, (q.x * .10, .002 * rand, .012 * rand - .002 * (1 - rand)))
+    # Hiernach richtet sich der Kiefer (fein.py)
+    b.kinn = min(range(ab, len(b.v)), key=lambda i: b.v[i].z + abs(b.v[i].x) * .2)
+
+
+def mund(b, haut, art='grimmig', w=.044, z=1.634, zahn='#e6dcc0', y=-.1105, bogen=None, offen=None, schief=0.0, lippe=None, voll=1.0):
+    """grimmig, zahn: zusammengebissen. reden: halb offen. strich: zu. loch: ohne Zähne. bogen: Winkel hoch oder tief. voll: Lippenhöhe."""
     g = 'Head'
     lf = lippe or mischen(haut, '#8a3a34', .40)
     ts = [-1, -.6, -.2, .2, .6, 1]
@@ -166,9 +195,12 @@ def mund(b, haut, art='grimmig', w=.044, z=1.634, zahn='#e6dcc0', y=-.1105, boge
     zf = lambda t: z + c * t * t + schief * t
     ob = [fx(t) + Z * zf(t) for t in ts]
     un = [fx(t) + Z * (zf(t) - hoch * (1 - t * t * .7)) for t in ts]
+    ab = len(b.v)
+    zahn_ = range(0)
     for k in range(5):
         b.plaettchen([ob[k], ob[k + 1], un[k + 1], un[k]], (0, -1, 0), '#3a0d12', g)
     if art not in ('strich', 'loch'):
+        z_ab = len(b.v)
         for j in range(6):
             t = (j - 2.5) / 3.1
             p = fx(t)
@@ -176,17 +208,19 @@ def mund(b, haut, art='grimmig', w=.044, z=1.634, zahn='#e6dcc0', y=-.1105, boge
             zz, h = zf(t) - hoch * (.45 if art != 'reden' else .2), hoch * (.48 if art != 'reden' else .25)
             b.plaettchen([(p.x + dx * w * .14 + dz * (j * 37 % 7 - 3) * .0003, p.y - .004, zz + dz * h) for dx, dz in ((-1, -1), (1, -1), (1, 1), (-1, 1))], (0, -1, 0), zahn, g)
         b.t = 1.0
+        zahn_ = range(z_ab, len(b.v))
     for unten in (False, True):
         r_ = un if unten else ob
         s = -1 if unten else 1
-        mi = [p + Vector((0, -.0075, s * .0030)) for p in r_]
-        au = [p + Vector((0, .001, s * (.0100 if unten else .0075))) for p in r_]
+        mi = [p + Vector((0, -.0075 - .0025 * (voll - 1), s * .0030 * voll)) for p in r_]
+        au = [p + Vector((0, .001, s * (.0100 if unten else .0075) * voll * (1 - .35 * (voll > 1) * (abs(p.x) > w * .8)))) for p in r_]
         for k in range(5):
             b.t = 1.06 if unten else .85
             b.plaettchen([r_[k], r_[k + 1], mi[k + 1], mi[k]], (0, -1, -s * .6), lf, g)
             b.t = .84 if unten else 1.0
             b.plaettchen([mi[k], mi[k + 1], au[k + 1], au[k]], (0, -1, s * .6), lf, g)
     b.t = 1.0
+    mund_formen(b, ab, w, zf, lambda t: zf(t) - hoch * (1 - t * t * .7), (zahn_,))
     for v in (1, -1):
         strich(b, [(v * .028, -.112, 1.680), (v * (w + .012), -.106, 1.658), (v * (w + .014), -.102, 1.628), (v * (w + .008), -.102, 1.612)], .008, (v * .3, -1, 0), haut, g, .68)
 

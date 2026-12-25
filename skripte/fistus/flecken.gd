@@ -64,6 +64,7 @@ static func _mit_orten(netz: Mesh, haut: Skin, hand: bool) -> ArrayMesh:
 		var farben: PackedColorArray = teile[Mesh.ARRAY_COLOR]
 		var knochen: PackedInt32Array = teile[Mesh.ARRAY_BONES] if teile[Mesh.ARRAY_BONES] else PackedInt32Array()
 		var je := knochen.size() / ecken.size()
+		var alt: PackedVector2Array = teile[Mesh.ARRAY_TEX_UV] if teile[Mesh.ARRAY_TEX_UV] else PackedVector2Array()
 		var uv := PackedVector2Array()
 		var uv2 := PackedVector2Array()
 		for i in ecken.size():
@@ -77,6 +78,8 @@ static func _mit_orten(netz: Mesh, haut: Skin, hand: bool) -> ArrayMesh:
 					teil = 3.0
 				elif je > 0 and haut.get_bind_name(knochen[erste * je]) in RUMPF:
 					teil = 2.0
+			if teil == 0.0:
+				teil = 10.0 + clampf(alt[erste].y - 3.0, 0.0, 11.0) if erste < alt.size() and alt[erste].y > 2.5 else 10.0
 			uv.append(Vector2(ecken[i].x, ecken[i].y) if teil != 1.0 else (teile[Mesh.ARRAY_TEX_UV] as PackedVector2Array)[i])
 			uv2.append(Vector2(ecken[i].z, teil))
 		teile[Mesh.ARRAY_TEX_UV] = uv

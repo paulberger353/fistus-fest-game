@@ -114,8 +114,11 @@ func _wende_bild_an() -> void:
 	if fenster.mode != soll:
 		fenster.mode = soll
 	if not werte.vollbild:
-		fenster.size = aufloesung()
-		fenster.move_to_center()
+		# Rahmen und Taskleiste brauchen auch Platz, sonst ragt das Bild rechts und unten aus dem Monitor
+		var frei := DisplayServer.screen_get_usable_rect(fenster.current_screen)
+		var rahmen := fenster.get_size_with_decorations() - fenster.size
+		fenster.size = passe_ins(aufloesung(), frei.size - rahmen)
+		fenster.position = frei.position + (frei.size - fenster.size - rahmen) / 2 + Vector2i(rahmen.x / 2, rahmen.y - rahmen.x / 2)
 
 
 func monitor() -> Vector2i:
@@ -139,6 +142,14 @@ static func lies_aufloesung(text: String) -> Vector2i:
 
 static func begrenze(wahl: Vector2i, monitor_: Vector2i) -> Vector2i:
 	return monitor_ if wahl.x <= 0 or wahl.y <= 0 or wahl.x > monitor_.x or wahl.y > monitor_.y else wahl
+
+
+## Verkleinert eine Fenstergröße im selben Seitenverhältnis, bis sie in den Platz passt
+static func passe_ins(groesse: Vector2i, platz: Vector2i) -> Vector2i:
+	if platz.x <= 0 or platz.y <= 0:
+		return groesse
+	var f := minf(1.0, minf(float(platz.x) / groesse.x, float(platz.y) / groesse.y))
+	return Vector2i(Vector2(groesse) * f)
 
 
 static func auswahl(monitor_: Vector2i) -> Array[Vector2i]:

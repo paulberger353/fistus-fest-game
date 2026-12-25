@@ -2,8 +2,7 @@ class_name Roadie
 extends Gegner
 ## Roadie im Backstage: Kabeltrommel aus der Ferne, Mikrofonständer aus der Nähe, nach drei Angriffen Pause.
 
-## Kommen abwechselnd dran
-const MODELLE := ["roadie_1", "roadie_2", "roadie_3"]
+const MODELLE := ["roadie_1", "roadie_2", "roadie_3", "roadie_4", "roadie_5", "roadie_6", "roadie_7", "roadie_8", "roadie_9", "roadie_10", "roadie_11", "roadie_12"]
 
 ## Raucht nur noch: besiegt oder Holger liegt
 var feierabend := false
@@ -16,13 +15,28 @@ var besiegt := false
 var geht := false
 ## Kommt erst durch die Tür bis hierher, bevor er angreift. INF heißt: ist schon da
 var tritt_ein := Vector3.INF
+## Eines aus MODELLE, in einer Zone nie doppelt, siehe freies_aussehen
+var aussehen := ""
 
 var _seit_pause := 0
+## Wer zuletzt wann dran war, damit ein Gesicht möglichst spät wiederkommt
+static var _zuletzt := {}
 static var _nummer := 0
 
 
-static func neu(ort: Vector3) -> Roadie:
+## Ein Aussehen, das gerade niemand in der Zone hat, auch keiner am Boden oder auf dem Heimweg. Leer heißt: Alle sind da.
+static func freies_aussehen(baum: SceneTree) -> String:
+	var frei := MODELLE.duplicate()
+	for k: Node in baum.get_nodes_in_group("figuren"):
+		if k is Roadie:
+			frei.erase(k.aussehen)
+	frei.sort_custom(func(a: String, b: String) -> bool: return _zuletzt.get(a, 0) < _zuletzt.get(b, 0))
+	return frei[0] if not frei.is_empty() else ""
+
+
+static func neu(ort: Vector3, aussehen_ := "") -> Roadie:
 	var r := Roadie.new()
+	r.aussehen = aussehen_
 	r.position = ort
 	r.name_text = "Roadie"
 	r.stimme = "mann_tief"
@@ -37,8 +51,13 @@ static func neu(ort: Vector3) -> Roadie:
 func _ready() -> void:
 	super()
 	_nummer += 1
-	figur = Figur.spielfigur(MODELLE[_nummer % MODELLE.size()])
-	figur.scale = Vector3.ONE * 0.98
+	if aussehen.is_empty():
+		aussehen = freies_aussehen(get_tree())
+	if aussehen.is_empty():
+		aussehen = MODELLE[_nummer % MODELLE.size()]
+	_zuletzt[aussehen] = _nummer
+	figur = Figur.spielfigur(aussehen)
+	figur.scale = Vector3.ONE * Werte.zahl("figuren", "roadie_groesse." + aussehen)
 	figur.grundhaltung = "arme_verschraenkt"
 	add_child(figur)
 	figur.in_hand(Sache.hole_netz("mikrofonstaender"), "Right")
@@ -56,11 +75,14 @@ func _verhalten(delta: float) -> void:
 			queue_free()
 		return
 	if raucht > 0.0:
-		raucht -= delta
+		# Solange Fistus ihn anquatscht, hört er noch zu
+		if not (Spiel.fistus and abstand(Spiel.fistus) < 3.0 and Spiel.fistus.handlung.get("name", "") in ["schnorren", "lied"]):
+			raucht -= delta
 		stehe()
 		figur.halte("telefon")
 		if raucht <= 0.0:
 			figur.in_hand(null, "Left")
+			werde_wuetend()
 		return
 	if feierabend:
 		stehe()
@@ -77,7 +99,8 @@ func _verhalten(delta: float) -> void:
 
 
 func werde_wuetend() -> void:
-	if wuetend or liegt or feierabend:
+	# In der Pause bringt ihn nichts aus der Ruhe
+	if wuetend or liegt or feierabend or raucht > 0.0:
 		return
 	super()
 	if Spiel.zufall.randf() < 0.5:
@@ -137,6 +160,7 @@ func _mache_pause() -> void:
 	_seit_pause = 0
 	raucht = Werte.zahl("figuren", "roadie.pause")
 	oeffne(raucht)
+	wuetend = false
 	_leitung().laesst_ab(self)
 	figur.in_hand(Sache.hole_netz("joint"), "Left")
 	sagt(Texte.zufall("roadie.pause"))

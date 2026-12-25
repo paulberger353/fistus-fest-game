@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shader/stoffe.gdshaderinc"
 // Weiße Vertexfarbe = Hemd, wird je Figur eingefärbt. Hüpfen läuft auf der Grafikkarte.
 varying vec3 hemd;
 void vertex() {
@@ -13,7 +14,9 @@ void fragment() {
 	ALBEDO = (weiss ? hemd : COLOR.rgb) * w;
 	// Etwas Eigenlicht, sonst säuft die Menge zwischen den Farbstrahlern ab
 	EMISSION = ALBEDO * 0.16;
-	ROUGHNESS = 0.8;
+	int klasse = stoffklasse(UV);
+	ROUGHNESS = klasse == 0 ? 0.8 : RAUHEIT[klasse];
+	SPECULAR = GLANZ[klasse];
 	RIM = 0.5;
 	RIM_TINT = 0.3;
 }

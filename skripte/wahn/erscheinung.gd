@@ -349,14 +349,14 @@ class Waende extends Erscheinung:
 		wuerfel.subdivide_height = 5
 		for m: MeshInstance3D in Spiel.zone.find_children("*", "MeshInstance3D", true, false):
 			var masse := m.scale
-			var stoff := m.material_override as StandardMaterial3D
+			var stoff := m.material_override
 			if not m.mesh is BoxMesh or stoff == null or masse.y < 2.0 or maxf(masse.x, masse.z) < 2.0 or minf(masse.x, masse.z) > 0.5 or waende.size() >= 24:
 				continue
 			if not (m.global_transform * m.get_aabb()).grow(14.0).has_point(f.global_position):
 				continue
 			var s := ShaderMaterial.new()
 			s.shader = load("res://shader/wabern.gdshader")
-			s.set_shader_parameter("farbe", stoff.albedo_color)
+			s.set_shader_parameter("farbe", Bau.ton_von(stoff))
 			s.set_shader_parameter("masse", masse)
 			_stoffe.append(s)
 			waende[m] = [m.mesh, stoff]

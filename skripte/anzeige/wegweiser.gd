@@ -7,6 +7,12 @@ extends Control
 const TOENE := {"aufgabe": Color("#ffc93d"), "gegner": Color("#ff4b3a"), "tuer": Color("#4fe0d6"), "zu": Color("#a59cb0"), "heilt": Color("#6be892"), "waffe": Color("#ffb83d")}
 const TAKT := 0.12
 
+## Schon gezeichnete Pfeile, damit keine zwei aufeinander liegen
+var _pfeile: Array[Rect2] = []
+
+## Texte, Blasen und Porträt, dort liegt nie eine Marke
+var sperren: Array[Rect2] = []
+
 var _zeichen: Array[Dictionary] = []
 var _rest := 0.0
 
@@ -67,6 +73,7 @@ func _frei(f: Fistus, ort: Vector3) -> bool:
 
 
 func _draw() -> void:
+	_pfeile.clear()
 	var k := get_viewport().get_camera_3d()
 	if k == null:
 		return
@@ -86,14 +93,16 @@ func _draw() -> void:
 		# Nah wird es durchsichtig, dort sieht man das Ding selbst
 		ton.a = clampf((weit - 1.0) / 1.5, 0.25, 0.95)
 		var g := clampf(9.0 / maxf(weit, 1.0) + 0.55, 0.6, 1.25)
+		# Neben allem, was schon dasteht
+		var platz := Vector2(20, 22) * g
+		var text := "%d m" % roundi(weit)
+		var lang := Vector2(_breite(text) + 10.0, 0) if z.art == "aufgabe" else Vector2.ZERO
+		p = Flaechen.weiche_aus(Rect2(p - platz, platz * 2.0 + lang), sperren, Rect2(Vector2.ZERO, size), 6.0).position + platz
 		match z.art:
 			"aufgabe":
-				p.y = maxf(p.y, 190.0)
 				_raute(p, 13.0 * g, ton)
-				_schrift(p + Vector2(0, 34.0 * g), "%d m" % roundi(weit), ton)
+				_schrift(p + Vector2(18.0 * g + 4.0, 7.0), text, ton)
 			"gegner":
-				# Nicht über Namen und Leiste des Bosses
-				p.y = maxf(p.y, 124.0)
 				_winkel(p, 15.0 * g, ton)
 			"tuer": _winkel(p, 11.0 * g, ton)
 			"zu": _schloss(p, 9.0 * g, ton)
@@ -131,16 +140,26 @@ func _schloss(p: Vector2, r: float, ton: Color) -> void:
 
 func _schrift(p: Vector2, text: String, ton: Color) -> void:
 	var s := Flaechen.schrift("blase")
-	var b := s.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-	draw_string_outline(s, p - Vector2(b / 2.0, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 8, Color(Flaechen.DUNKEL, ton.a))
-	draw_string(s, p - Vector2(b / 2.0, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, ton)
+	draw_string_outline(s, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 8, Color(Flaechen.DUNKEL, ton.a))
+	draw_string(s, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, ton)
 
 
-## Am Rand einer Ellipse um die Bildmitte
+func _breite(text: String) -> float:
+	return Flaechen.schrift("blase").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+
+
+## Am Rand einer Ellipse um die Bildmitte. Ist die Stelle belegt, rutscht er auf der Ellipse zur nächsten freien.
 func _pfeil(k: Camera3D, ort: Vector3, ton: Color, g: float) -> void:
 	var r := k.global_basis.inverse() * (ort - k.global_position)
 	var w := Vector2(r.x, r.z).normalized() if Vector2(r.x, r.z).length() > 0.01 else Vector2.RIGHT
-	var p := size / 2.0 + w * Vector2(size.x * 0.40, size.y * 0.30)
+	var p := Vector2.ZERO
+	var halb := Vector2(34, 34) * g
+	for i in 37:
+		p = size / 2.0 + w.rotated(deg_to_rad(5.0 * ceilf(i / 2.0) * (1.0 if i % 2 else -1.0))) * Vector2(size.x * 0.40, size.y * 0.30)
+		var r2 := Rect2(p - halb, halb * 2.0)
+		if not (sperren + _pfeile).any(func(s: Rect2) -> bool: return s.intersects(r2)):
+			break
+	_pfeile.append(Rect2(p - halb, halb * 2.0))
 	var q := w.orthogonal()
 	ton.a = 0.9
 	_form(PackedVector2Array([p + w * 26.0 * g, p + q * 17.0 * g - w * 8.0 * g, p - w * 1.0 * g, p - q * 17.0 * g - w * 8.0 * g]), ton)

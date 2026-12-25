@@ -242,7 +242,14 @@ func test_aufgabe() -> void:
 	var d := Spiel.stand.dauerhaft
 	d.wahnsinn = 27.5
 	d.club_arten = ["klauen", "ko"]
-	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.krawall") % [2, 5, 50], z.aufgabe())
+	var ideen: Array = z.vorschlaege()
+	lauf.pruefe(ideen.size() >= 4 and ideen.all(func(v: Dictionary) -> bool: return not v.art in d.club_arten and Schandtaten.ist_art(v.art)), "Vorgeschlagen wird nur, was hier noch fehlt")
+	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.krawall") % [2, 5, 50] + " " + Texte.text("aufgabe.krawall_idee") % [Texte.text("aufgabe.tat_" + ideen[0].art), Texte.text("aufgabe.tat_" + ideen[1].art)], z.aufgabe())
+	d.club_arten = ["klauen", "ko", ideen[0].art, ideen[1].art]
+	lauf.pruefe(not Texte.text("aufgabe.tat_" + ideen[0].art) in z.aufgabe() and not Texte.text("aufgabe.tat_" + ideen[1].art) in z.aufgabe(), "Erledigtes verschwindet: " + z.aufgabe())
+	d.club_arten = ["klauen", "ko", "reissen", "pinkeln", "beleidigen"]
+	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.wahnsinn") % 50, "Es fehlt nur Wahnsinn: " + z.aufgabe())
+	d.club_arten = ["klauen", "ko"]
 	var geladen := Spielstand.aus_daten(JSON.parse_string(JSON.stringify(Spiel.stand.als_daten())))
 	lauf.pruefe(geladen != null and geladen.dauerhaft.club_arten == ["klauen", "ko"], "Die Schandtaten im Club bleiben dauerhaft")
 	d.wahnsinn = 55.0
@@ -256,6 +263,134 @@ func test_aufgabe() -> void:
 	await Arena.warte(lauf, 1.1)
 	z.broesel.nimm_treffer(_treffer(9999.0))
 	lauf.pruefe(z.broesel.liegt and z.aufgabe() == Texte.text("aufgabe.backstage"), z.aufgabe())
+	await Zonenlauf.weg(z, lauf)
+
+
+## Das Ziel bleibt in jedem Schritt markiert, auch wenn ein Wütender danebensteht, und passt zur Aufgabe.
+func test_marke_bleibt() -> void:
+	var z := await Zonenlauf.neu(lauf, 2)
+	var d := Spiel.stand.dauerhaft
+	var f := Spiel.fistus
+	var wuetend := Security.neu(false)
+	wuetend.position = f.global_position + Vector3(1.4, 0, 0)
+	z.add_child(wuetend)
+	wuetend.werde_wuetend()
+	var tuer: Vector3 = z.backstage.global_position + Vector3.UP * 1.6
+	lauf.pruefe(z.wegziel().is_equal_approx(z.vorschlaege()[0].ort), "Krawall: der erste Vorschlag")
+	d.club_arten = ["klauen", "ko", "reissen", "pinkeln", "beleidigen"]
+	lauf.pruefe(z.wegziel().is_finite(), "Nur noch Wahnsinn")
+	d.wahnsinn = 55.0
+	lauf.pruefe(z.TANZMITTE.distance_to(z.wegziel()) < 2.0, "Prügelei fällig: die Tanzfläche")
+	z.beginne_pruegelei()
+	lauf.pruefe(z.wegziel().is_finite(), "In der Stille vor der Prügelei")
+	await Arena.warte(lauf, 1.2)
+	lauf.pruefe(z.wegziel().distance_to(z.pruegelei.huckepack.kopf()) < 0.6, "Prügelei: das Duo")
+	z.pruegelei._gewinne()
+	lauf.pruefe(z.wegziel().distance_to(z.broesel.kopf()) < 0.6, "Danach Albrecht")
+	z.starte_boss("broesel", 3)
+	await Arena.warte(lauf, 1.1)
+	z.broesel.nimm_treffer(_treffer(9999.0))
+	if not is_instance_valid(wuetend) or wuetend.liegt:
+		wuetend = Security.neu(false)
+		wuetend.position = f.global_position + Vector3(1.4, 0, 0)
+		z.add_child(wuetend)
+	wuetend.werde_wuetend()
+	lauf.pruefe(z.wegziel().is_equal_approx(tuer) and is_instance_valid(wuetend) and wuetend.wuetend, "Am Ende die Tür, obwohl noch jemand wütend ist")
+	await Zonenlauf.weg(z, lauf)
+
+
+## Was zu ist, sagt bei E, warum: Backstage, Eingang und in der Prügelei die Durchgänge voller Gaffer
+func test_gruende() -> void:
+	var z := await Zonenlauf.neu(lauf, 2)
+	var f := Spiel.fistus
+	var faelle := [[Vector3(11, 0.02, -10.6), z.backstage.global_position + Vector3.UP * 1.4, "gesperrt.backstage"], [z.ausgang + Vector3(0, 0.02, -1.0), z.ausgang + Vector3(0, 1.2, 0.6), "gesperrt.eingang"]]
+	for fall: Array in faelle:
+		lauf.pruefe(await _grund(z, fall[0], fall[1]) == Texte.text(fall[2]), fall[2])
+	z.beginne_pruegelei()
+	var gaffer: Array = z._schaulustige.filter(func(n: Node) -> bool: return n is Benutzbar)
+	lauf.pruefe(gaffer.size() == 2, "Zwei Durchgänge sind voll")
+	for g: Benutzbar in gaffer:
+		var her := (Vector3(0, 0, 0) - g.global_position)
+		her.y = 0.0
+		lauf.pruefe(await _grund(z, g.global_position * Vector3(1, 0, 1) + her.normalized() * 1.4 + Vector3.UP * 0.02, g.global_position) == Texte.text("gesperrt.schaulustige"), "Gaffer bei %s" % g.global_position)
+	await Zonenlauf.weg(z, lauf)
+
+
+## Der Satz, der erscheint, wenn Fistus dort E drückt
+func _grund(z: Zone, steht: Vector3, schaut: Vector3) -> String:
+	var f := Spiel.fistus
+	var r: Rueckmeldung = z.anzeige.hilfen.rueckmeldung
+	r._meldungen.clear()
+	f.boden_zeit = 0.0
+	f._schub = Vector3.ZERO
+	f.global_position = steht
+	await _schaue(schaut)
+	await Arena.tippe(lauf, "benutzen")
+	await Arena.warte(lauf, 0.1)
+	return r._meldungen[-1].text if not r._meldungen.is_empty() else ""
+
+
+## Fallen sie einzeln und mit langen Pausen, kommt trotzdem jede Welle und der Sieg. Wer lag, zählt für immer.
+func test_pruegelei_einzeln() -> void:
+	var z := await Zonenlauf.neu(lauf, 2, func() -> void:
+		Spiel.stand.merker["tuersteher_besiegt"] = true
+		Spiel.stand.dauerhaft.messer = true)
+	var f := Spiel.fistus
+	z.beginne_pruegelei()
+	await Arena.warte(lauf, 1.2)
+	var p: Pruegelei = z.pruegelei
+	for w in 3:
+		var leute := p._gegner.duplicate()
+		lauf.pruefe(p.welle == w + 1 and leute.size() == [3, 3, 4][w], "Welle %d mit %d" % [p.welle, leute.size()])
+		for i in leute.size():
+			var noch: int = leute.size() - i
+			lauf.pruefe(p.verbleibend() == noch and z.aufgabe() == (Texte.text("aufgabe.pruegelei_welle") % [w + 1, noch] if noch > 1 else Texte.text("aufgabe.pruegelei_einer") % (w + 1)), z.aufgabe())
+			leute[i].nimm_treffer(_treffer(9999.0))
+			if i == 0 and w < 2:
+				# Der Erste steht wieder auf und geht, während die anderen noch kämpfen
+				leute[i].liege_zeit = 1.0
+				await _ruhig(4.0)
+				lauf.pruefe(not is_instance_valid(leute[i]) or not leute[i].liegt and not leute[i].wuetend, "Er steht wieder und hat genug")
+				if is_instance_valid(leute[i]):
+					leute[i].nimm_treffer(_treffer(1.0))
+					lauf.pruefe(not leute[i].wuetend and p.verbleibend() == noch - 1, "Auch ein Schlag macht ihn nicht wieder zum Gegner")
+			elif i == 1 and w == 0:
+				await _ruhig(55.0)
+			else:
+				await _ruhig(1.0)
+			if w == 2 and noch == 1:
+				break
+		if w < 2:
+			lauf.pruefe(p.laeuft and (p.welle == w + 2 or z.aufgabe() == Texte.text("aufgabe.pruegelei_pause") % (w + 2)), "Pause vor Welle %d: %s" % [w + 2, z.aufgabe()])
+			await _ruhig(Werte.zahl("zonen", "pruegelei.welle_pause") + 0.5)
+	lauf.pruefe(Spiel.stand.merker.pruegelei_gewonnen and not p.laeuft, "Gewonnen")
+	await Zonenlauf.weg(z, lauf)
+
+
+## Warten, ohne dass Fistus dabei draufgeht
+func _ruhig(sekunden: float) -> void:
+	var rest := sekunden
+	while rest > 0.0:
+		Spiel.koerper.leben = 100.0
+		Spiel.fistus.schutz_zeit = 1.0
+		await Arena.warte(lauf, minf(rest, 0.5))
+		rest -= 0.5
+
+
+## Trödelt er minutenlang gegen das Duo, lässt es sich danach immer noch besiegen.
+func test_pruegelei_troedeln() -> void:
+	var z := await Zonenlauf.neu(lauf, 2, func() -> void: Spiel.stand.dauerhaft.messer = true)
+	z.beginne_pruegelei()
+	await Arena.warte(lauf, 1.2)
+	var p: Pruegelei = z.pruegelei
+	var h := p.huckepack
+	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.pruegelei_duo") and p.naechster_gegner() == h, z.aufgabe())
+	await _ruhig(60.0)
+	h.nimm_treffer(_treffer(h.leben * 0.6))
+	await _ruhig(60.0)
+	lauf.pruefe(p.laeuft and is_instance_valid(h) and not h.liegt and h.kampf_laeuft and h.global_position.y > -1.0 and z.wegziel().is_finite(), "Nach zwei Minuten kämpft es noch")
+	h.nimm_treffer(_treffer(9999.0))
+	lauf.pruefe(Spiel.stand.merker.pruegelei_gewonnen and not p.laeuft, "Gewonnen")
 	await Zonenlauf.weg(z, lauf)
 
 

@@ -38,6 +38,8 @@ var _eingeladen := 0.0
 var _wache_neu := 0.0
 var _verlaesst := false
 var _schaulustige: Array[Node] = []
+## Wen die Aufgabe gerade vorschlägt, damit die Marke nicht von Gast zu Gast springt
+var _opfer: Gast
 
 
 func _baue() -> void:
@@ -56,6 +58,7 @@ func _baue() -> void:
 		add_child(Bau.klotz(Vector3(-7 + i * 2.0, 0, -11.6), Vector3(1.9, 1.05, 0.06), Color(0.55, 0.55, 0.62, 0.55)))
 	backstage = Tuer.neu(Vector3(11, 0, -12), 1.6, 2.4)
 	backstage.verschlossen = not _broesel_besiegt()
+	backstage.grund = Texte.text("gesperrt.backstage")
 	add_child(backstage)
 	bau.schild(Texte.text("schild.tuer"), Vector3(11, 3.6, -11.78), 0, 0.24, Color("#ffe08a"))
 	bau.boden(Vector2(9, -15), Vector2(13, -12), Color("#281c30"))
@@ -94,6 +97,7 @@ func _baue() -> void:
 		b.visibility_range_end = 26.0
 		bierpong.add_child(b)
 		pong_becher.append(b)
+	add_child(_sperrgrund(ausgang + Vector3(0, 1.2, 0.6), "gesperrt.eingang"))
 	_baue_hocker()
 	Ton.schleife("umgebung_club", self)
 	Ton.schleife("menge_gemurmel", self, "Umgebung", 0.0, Werte.zahl("ton", "gemurmel.club_db"))
@@ -116,6 +120,14 @@ func _baue_hocker() -> void:
 	shake.konsum = "shake"
 	shake.ragt = 0.25
 	add_child(shake)
+
+
+## Hier geht es nicht weiter, und E sagt warum
+func _sperrgrund(ort: Vector3, text: String) -> Benutzbar:
+	var b := Benutzbar.neu("", ort)
+	b.aktiv = false
+	b.grund = Texte.text(text)
+	return b
 
 
 func _broesel_besiegt() -> bool:
@@ -338,10 +350,18 @@ func _pruegelei_faellig() -> bool:
 
 func beginne_pruegelei() -> void:
 	Spiel.stand.dauerhaft.pruegelei_ausgeloest = true
+	zwischenspeicher("pruegelei")
 	sollzahl = 0
 	for s: Variant in wachen:
-		if is_instance_valid(s) and not s.liegt:
+		if not is_instance_valid(s) or s.liegt:
+			continue
+		# Wer nicht zu sehen ist, ist schon weg. Die anderen gehen durch den Eingang.
+		if not Spiel.fistus.sieht(s):
 			s.queue_free()
+			continue
+		s.uebernimm("")
+		s.posten = {}
+		s.erledigt = true
 	wachen.clear()
 	tausch.aktiv = false
 	pruegelei.beginne(self)
@@ -356,7 +376,8 @@ func _verstopfe(an: bool) -> void:
 	if not an:
 		return
 	for r: Rect2 in [Rect2(3.0, 10.2, 2.0, 1.4), Rect2(13.2, -1.0, 1.4, 2.0)]:
-		var m := Menge.neu(5, [r], TANZMITTE)
+		var vorige := _schaulustige.filter(func(n: Node) -> bool: return n is Menge)
+		var m := Menge.neu(5, [r], TANZMITTE, vorige[-1] if not vorige.is_empty() else null)
 		add_child(m)
 		_schaulustige.append(m)
 		var mitte := r.get_center()
@@ -364,6 +385,9 @@ func _verstopfe(an: bool) -> void:
 		k.position = Vector3(mitte.x, 0, mitte.y)
 		add_child(k)
 		_schaulustige.append(k)
+		var g := _sperrgrund(Vector3(mitte.x, 1.2, mitte.y), "gesperrt.schaulustige")
+		add_child(g)
+		_schaulustige.append(g)
 
 
 func nach_messerszene() -> void:
@@ -378,6 +402,14 @@ func _pruegelei_gewonnen() -> void:
 	_wache_neu = Werte.zahl("figuren", "security.nachschub")
 	_verstopfe(false)
 	Spiel.speichere()
+
+
+## Am Rand der Tanzfläche oder vor Albrecht. Die Prügelei beginnt erst, wenn Fistus die Fläche betritt.
+func _ab_zwischenspeicher(kennung: String) -> void:
+	if kennung == "broesel":
+		stelle_ab(Vector3(9.2, 0, -5.2), broesel.position, Vector3(7.6, 0, -5.6))
+	else:
+		stelle_ab(Vector3(-6.2, 0, 4.6), TANZMITTE, Vector3(-7.2, 0, 4.2))
 
 
 # --- Brösel ---------------------------------------------------------------
@@ -400,6 +432,7 @@ func _sprich_broesel_an() -> void:
 
 
 func _beginne_broesel() -> void:
+	zwischenspeicher("broesel")
 	Spiel.kampf.ruhe = 0.0
 	aerger.loese_auf()
 	for s: Variant in wachen:
@@ -518,12 +551,63 @@ func _bei_schandtat(_art: String, ort: Vector3, opfer: Node) -> void:
 		vivi.sagt(Texte.zufall("vivi.filmt"))
 
 
-## Der Weg an Albrecht vorbei: Krawall, große Prügelei, dann er selbst
-## Beim Krawall sucht er sich seine Opfer selbst, da gibt es keine Marke.
+## Schandtaten, die er hier noch nicht begangen hat und die gerade gehen: art, ort (INF heißt: überall)
+func vorschlaege() -> Array[Dictionary]:
+	var getan: Array = Spiel.stand.dauerhaft.club_arten
+	if not is_instance_valid(_opfer) or _opfer.liegt or not _opfer.tut in [Gast.Tut.ALLTAG, Gast.Tut.MECKERT] or not "reissen" in getan and _opfer.sache == null or _opfer.abstand(Spiel.fistus) > 14.0:
+		_opfer = _naechster_gast(not "reissen" in getan)
+	var gast := _opfer.kopf() + Vector3.UP * 0.45 if _opfer else Vector3.INF
+	var liegt := false
+	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+		liegt = liegt or k.liegt and not k.hinweis_halten().is_empty()
+	var alle: Array[Dictionary] = [
+		{"art": "bierpong", "geht": bierpong.aktiv, "ort": bierpong.global_position + Vector3.UP},
+		{"art": "reissen", "geht": _opfer != null and _opfer.sache != null, "ort": gast},
+		{"art": "klauen", "geht": true, "ort": theke.global_position + Vector3.UP * 0.7},
+		{"art": "beleidigen", "geht": _opfer != null, "ort": gast},
+		{"art": "pinkeln", "geht": Spiel.koerper.drang > 15.0, "ort": Vector3.INF},
+		{"art": "buffet", "geht": not hat_kennung_zerstoert("buffet"), "ort": Vector3(-9, 1.7, 7)},
+		{"art": "ausziehen", "geht": liegt, "ort": Vector3.INF},
+		{"art": "zerstoeren", "geht": not hat_kennung_zerstoert("prahltisch"), "ort": Vector3(9, 1.9, 6)},
+		{"art": "ko", "geht": _opfer != null, "ort": gast},
+		{"art": "lied", "geht": _opfer != null, "ort": gast},
+		{"art": "schnorren", "geht": _opfer != null, "ort": gast},
+	]
+	return alle.filter(func(v: Dictionary) -> bool: return v.geht and not v.art in getan and not (v.art == "klauen" and "klauen_heimlich" in getan))
+
+
+func _naechster_gast(mit_getraenk: bool) -> Gast:
+	var bester: Gast = null
+	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+		if k is Gast and k.kennung.is_empty() and not k.has_meta("menge") and not k.liegt and k.tut == Gast.Tut.ALLTAG and (k.sache != null or not mit_getraenk) and (bester == null or k.abstand(Spiel.fistus) < bester.abstand(Spiel.fistus)):
+			bester = k
+	return bester if bester or not mit_getraenk else _naechster_gast(false)
+
+
+## Wahnsinn in Prozent dessen, was für die große Prügelei reicht
+func _irre() -> int:
+	return clampi(int(100.0 * Spiel.stand.dauerhaft.wahnsinn / Werte.zahl("fistus", "wahnsinn.stufe_3")), 0, 100)
+
+
+## Das Ziel bleibt immer markiert, egal wer Fistus gerade angreift.
 func wegziel() -> Vector3:
-	if backstage.offen or broesel.liegt or Spiel.stand.merker.pruegelei_gewonnen or (_pruegelei_faellig() and not pruegelei.laeuft):
-		return super()
-	return Vector3.INF
+	if backstage.offen:
+		return Vector3(11, 1.5, -13.6)
+	if broesel.liegt:
+		return backstage.global_position + Vector3.UP * 1.6
+	if pruegelei.laeuft:
+		var g := pruegelei.naechster_gegner()
+		return g.kopf() + Vector3.UP * 0.45 if g else ausgang + Vector3.UP * 1.9
+	if broesel.kampf_laeuft or Spiel.stand.merker.pruegelei_gewonnen:
+		return broesel.kopf() + Vector3.UP * 0.45
+	if _pruegelei_faellig():
+		return TANZMITTE + Vector3.UP * 1.5
+	if Spiel.stand.dauerhaft.club_arten.size() >= int(Werte.zahl("zonen", "pruegelei.arten")):
+		return Vector3(11.8, 1.4, 8.4)
+	for v in vorschlaege():
+		if v.ort.is_finite():
+			return v.ort
+	return broesel.kopf() + Vector3.UP * 0.45
 
 
 func aufgabe() -> String:
@@ -533,12 +617,14 @@ func aufgabe() -> String:
 	if broesel.kampf_laeuft or Spiel.stand.merker.pruegelei_gewonnen:
 		return Texte.text("aufgabe.albrecht")
 	if pruegelei.laeuft:
-		return Texte.text("aufgabe.pruegelei")
+		return pruegelei.aufgabe()
 	if _pruegelei_faellig():
 		return Texte.text("aufgabe.tanzflaeche")
 	var arten := int(Werte.zahl("zonen", "pruegelei.arten"))
-	var irre := int(100.0 * d.wahnsinn / Werte.zahl("fistus", "wahnsinn.stufe_3"))
-	return Texte.text("aufgabe.krawall") % [mini(d.club_arten.size(), arten), arten, clampi(irre, 0, 100)]
+	if d.club_arten.size() >= arten:
+		return Texte.text("aufgabe.wahnsinn") % _irre()
+	var ideen := vorschlaege().slice(0, 2).map(func(v: Dictionary) -> String: return Texte.text("aufgabe.tat_" + v.art))
+	return Texte.text("aufgabe.krawall") % [d.club_arten.size(), arten, _irre()] + ("" if ideen.size() < 2 else " " + Texte.text("aufgabe.krawall_idee") % ideen)
 
 
 # --- Testspieler ----------------------------------------------------------
@@ -569,10 +655,7 @@ func _ziel_pruegelei() -> Dictionary:
 	var h := pruegelei.huckepack
 	if h and not h.liegt:
 		return {"name": "Huckepack %d" % int(h.leben / 50.0), "tat": "schlagen", "ziel": h, "boss": true}
-	var naechster: Security = null
-	for s in pruegelei._gegner:
-		if is_instance_valid(s) and not s.liegt and (naechster == null or s.abstand(Spiel.fistus) < naechster.abstand(Spiel.fistus)):
-			naechster = s
+	var naechster := pruegelei.naechster_gegner()
 	if naechster:
 		return {"name": "Welle %d, %d K. o." % [pruegelei.welle, Spiel.stand.statistik.get("ko", 0)], "tat": "schlagen", "ziel": naechster, "boss": true}
 	return {"name": "Prügelei Welle %d" % pruegelei.welle, "tat": "warten"}

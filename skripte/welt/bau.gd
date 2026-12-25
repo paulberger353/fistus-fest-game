@@ -14,6 +14,8 @@ static var _schriften := {}
 
 var zone: Node3D
 var fest: Node3D
+## Meldet sich beim Bauen selbst, Grundlage der Übersichtskarte
+var riss := Grundriss.new()
 
 
 func _init(zone_: Node3D, fest_: Node3D) -> void:
@@ -43,15 +45,38 @@ static func farbe(ton: Color, leuchten := 0.0, rau := 0.8) -> StandardMaterial3D
 	return _farben[name_]
 
 
-## Nur das Aussehen eines Kastens. ort ist die Mitte der Unterseite.
-static func klotz(ort: Vector3, groesse: Vector3, ton: Color, leuchten := 0.0, rau := 0.8) -> MeshInstance3D:
+## Fester Farbton mit Glanz, Schmutz und Kratzern je Stoffklasse (Kulisse.HOLZ, Kulisse.METALL …), -1 rät aus der Farbe
+static func stoff(ton: Color, klasse := -1) -> ShaderMaterial:
+	if klasse < 0:
+		klasse = Kulisse.rate(ton)
+	var name_ := "%s/%d" % [ton.to_html(false), klasse]
+	if not _farben.has(name_):
+		var s: ShaderMaterial = Materialien.hole("Kulisse").duplicate()
+		s.set_shader_parameter("grundton", ton)
+		s.set_shader_parameter("grundklasse", klasse)
+		s.set_shader_parameter("kante", 0.03)
+		s.set_shader_parameter("saum", 0.03)
+		_farben[name_] = s
+	return _farben[name_]
+
+
+## Farbton eines Klotzes, egal welches Material er trägt
+static func ton_von(m: Material) -> Color:
+	if m is StandardMaterial3D:
+		return m.albedo_color
+	var ton: Variant = (m as ShaderMaterial).get_shader_parameter("grundton") if m is ShaderMaterial else null
+	return ton if ton is Color else Color.WHITE
+
+
+## Nur das Aussehen eines Kastens. ort ist die Mitte der Unterseite. klasse: Stoffklasse, -1 rät aus der Farbe.
+static func klotz(ort: Vector3, groesse: Vector3, ton: Color, leuchten := 0.0, rau := 0.8, klasse := -1) -> MeshInstance3D:
 	if _wuerfel == null:
 		_wuerfel = BoxMesh.new()
 	var m := MeshInstance3D.new()
 	m.mesh = _wuerfel
 	m.scale = groesse
 	m.position = ort + Vector3.UP * groesse.y / 2.0
-	m.material_override = farbe(ton, leuchten, rau)
+	m.material_override = farbe(ton, leuchten, rau) if leuchten > 0.0 or ton.a < 1.0 or rau != 0.8 else stoff(ton, klasse)
 	return m
 
 
@@ -69,10 +94,10 @@ static func koerper(groesse: Vector3) -> StaticBody3D:
 
 
 ## Kasten mit Kollision
-func kasten(ort: Vector3, groesse: Vector3, ton: Color, leuchten := 0.0) -> StaticBody3D:
+func kasten(ort: Vector3, groesse: Vector3, ton: Color, leuchten := 0.0, klasse := -1) -> StaticBody3D:
 	var b := koerper(groesse)
 	b.position = ort
-	b.add_child(klotz(Vector3.ZERO, groesse, ton, leuchten))
+	b.add_child(klotz(Vector3.ZERO, groesse, ton, leuchten, 0.8, klasse))
 	fest.add_child(b)
 	return b
 
@@ -85,9 +110,9 @@ func sperre(ort: Vector3, groesse: Vector3) -> StaticBody3D:
 	return b
 
 
-func boden(von: Vector2, bis: Vector2, ton: Color, hoehe := 0.0) -> void:
+func boden(von: Vector2, bis: Vector2, ton: Color, hoehe := 0.0, klasse := -1) -> void:
 	var g := Vector3(bis.x - von.x, 0.4, bis.y - von.y)
-	kasten(Vector3((von.x + bis.x) / 2.0, hoehe - 0.4, (von.y + bis.y) / 2.0), g, ton)
+	kasten(Vector3((von.x + bis.x) / 2.0, hoehe - 0.4, (von.y + bis.y) / 2.0), g, ton, 0.0, klasse)
 
 
 ## Nur Farbe auf dem Boden
@@ -99,19 +124,23 @@ func flaeche(von: Vector2, bis: Vector2, ton: Color, leuchten := 0.0, hoehe := 0
 
 
 ## Gerade Wand zwischen zwei Punkten mit Türöffnungen: [Mitte entlang der Wand, Breite, Höhe]
-func wand(von: Vector2, bis: Vector2, hoehe: float, ton: Color, oeffnungen := [], dick := 0.3) -> void:
+## ab: Höhe des Bodens, auf dem sie steht. hoehe zählt von dort.
+func wand(von: Vector2, bis: Vector2, hoehe: float, ton: Color, oeffnungen := [], dick := 0.3, ab := 0.0) -> void:
 	var laengs_x := absf(bis.x - von.x) > absf(bis.y - von.y)
+	riss.waende.append({"von": von, "bis": bis, "ab": ab, "hoch": hoehe})
+	for o: Array in oeffnungen:
+		riss.tueren.append({"ort": Vector2(o[0], von.y) if laengs_x else Vector2(von.x, o[0]), "breite": o[1], "laengs_x": laengs_x, "hoehe": ab})
 	var a := von.x if laengs_x else von.y
 	var e := bis.x if laengs_x else bis.y
 	var stelle := a
 	var liste := oeffnungen.duplicate()
 	liste.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
 	for o: Array in liste:
-		_wandstueck(von, laengs_x, stelle, o[0] - o[1] / 2.0, 0.0, hoehe, ton, dick)
+		_wandstueck(von, laengs_x, stelle, o[0] - o[1] / 2.0, ab, ab + hoehe, ton, dick)
 		if o[2] < hoehe:
-			_wandstueck(von, laengs_x, o[0] - o[1] / 2.0, o[0] + o[1] / 2.0, o[2], hoehe, ton, dick)
+			_wandstueck(von, laengs_x, o[0] - o[1] / 2.0, o[0] + o[1] / 2.0, ab + o[2], ab + hoehe, ton, dick)
 		stelle = o[0] + o[1] / 2.0
-	_wandstueck(von, laengs_x, stelle, e, 0.0, hoehe, ton, dick)
+	_wandstueck(von, laengs_x, stelle, e, ab, ab + hoehe, ton, dick)
 
 
 func _wandstueck(von: Vector2, laengs_x: bool, a: float, e: float, ab: float, bis: float, ton: Color, dick: float) -> void:
@@ -120,6 +149,58 @@ func _wandstueck(von: Vector2, laengs_x: bool, a: float, e: float, ab: float, bi
 	var m := (a + e) / 2.0
 	var ort := Vector3(m, ab, von.y) if laengs_x else Vector3(von.x, ab, m)
 	kasten(ort, Vector3(e - a, bis - ab, dick) if laengs_x else Vector3(dick, bis - ab, e - a), ton)
+
+
+## Treppe oder Rampe von der Mitte der unteren zur Mitte der oberen Kante, höchstens 38° steil.
+## Zu gehen ist eine glatte Schräge, sichtbar sind Stufen. sichtbar = false lässt das Aussehen der Zone.
+func treppe(unten: Vector3, oben: Vector3, breite: float, ton: Color, stufen := true, sichtbar := true) -> void:
+	riss.treppen.append({"von": unten, "bis": oben, "breite": breite})
+	var weg := oben - unten
+	var flach := Vector3(weg.x, 0, weg.z)
+	var richtung := flach.normalized()
+	var schraeg := weg.normalized()
+	var quer := Vector3.UP.cross(richtung)
+	var dick := 0.3
+	var b := StaticBody3D.new()
+	b.collision_layer = Kaempfer.EBENE_WELT
+	b.collision_mask = 0
+	var form := CollisionShape3D.new()
+	var k := BoxShape3D.new()
+	k.size = Vector3(breite, dick, weg.length())
+	form.shape = k
+	b.add_child(form)
+	var hoch := schraeg.cross(quer).normalized()
+	b.transform = Transform3D(Basis(quer, hoch, schraeg), (unten + oben) / 2.0 - hoch * dick / 2.0)
+	fest.add_child(b)
+	if not sichtbar:
+		return
+	var dreh := rad_to_deg(atan2(richtung.x, richtung.z))
+	var n := maxi(1, roundi(weg.y / 0.18)) if stufen else 1
+	if not stufen:
+		var platte := klotz(Vector3.ZERO, Vector3(breite, 0.12, weg.length()), ton)
+		platte.transform = Transform3D(b.basis * Basis.from_scale(platte.scale), (unten + oben) / 2.0 - hoch * 0.06)
+		zone.add_child(platte)
+		return
+	for i in n:
+		var hoehe := weg.y * (i + 1.0) / n
+		var m := klotz(unten + flach * (i + 0.5) / n + Vector3.UP * (hoehe - weg.y / n - 0.02), Vector3(breite, weg.y / n + 0.02, flach.length() / n + 0.03), ton.lightened(0.04 * (i % 2)))
+		m.rotation_degrees.y = dreh
+		zone.add_child(m)
+
+
+## Raum mit Namen für Übersichtskarte und Ortsangaben. name_ ist ein Eintrag aus den Texten („raum.…").
+func raum(name_: String, von: Vector2, bis: Vector2, hoehe := 0.0, decke := 3.5, zeichen := "") -> void:
+	riss.raum(name_, Rect2(von, bis - von), hoehe, decke, zeichen)
+
+
+## Ding, das auf der Karte eingezeichnet ist: Theke, Bühne, Wahrzeichen
+func marke(name_: String, ort: Vector3, groesse := Vector2.ZERO, art := "ding") -> void:
+	riss.marken.append({"name": name_, "ort": ort, "groesse": groesse, "art": art})
+
+
+## Etwas abseits des Hauptwegs. Kommt Fistus näher als umkreis, steht es auf der Karte und zählt als entdeckt.
+func entdeckung(name_: String, ort: Vector3, umkreis := 2.0) -> void:
+	riss.entdeckungen.append({"name": name_, "ort": ort, "umkreis": umkreis})
 
 
 ## Requisite ohne Kollision
@@ -265,7 +346,15 @@ func umgebung(himmel: Color, grundlicht: Color, kraft: float, nebel := 0.0) -> E
 	var w := WorldEnvironment.new()
 	w.environment = e
 	zone.add_child(w)
+	spiegele(grundlicht, himmel)
 	return e
+
+
+## Farben, die sich in Metall, Lack, Glas und Nässe spiegeln. licht ist das schmale helle Band.
+static func spiegele(oben: Color, unten: Color, licht_ := Color("#e8b8c4")) -> void:
+	RenderingServer.global_shader_parameter_set("spiegel_oben", oben.lerp(Color("#3a2c4a"), 0.4))
+	RenderingServer.global_shader_parameter_set("spiegel_unten", unten.lerp(Color("#0c0810"), 0.5))
+	RenderingServer.global_shader_parameter_set("spiegel_licht", licht_)
 
 
 ## Einrichtung, die umkippen kann. Das Aussehen kommt von mit() oder als einfacher Kasten.

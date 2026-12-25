@@ -23,8 +23,8 @@ var _tafel: PanelContainer
 var hilfen: Hilfen
 var rauschbild := Rauschbild.new()
 var _bogen: Bogen
-var _raserei: Label
 var _fehler: Label
+var _losreissen: Losreissen
 var _verschwommen := 0.0
 var _uhr := 0.0
 
@@ -58,8 +58,8 @@ func _ready() -> void:
 	_taten_text = _setze_text("", 24, "maschine", Flaechen.Anker.OBEN_RECHTS, 1240, 180, 640, 112, HORIZONTAL_ALIGNMENT_RIGHT)
 	_taten_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_oben.add_child(Kombianzeige.new())
-	_oben.add_child(Losreissen.new())
-	_raserei = _setze_text("", 28, "blase", Flaechen.Anker.UNTEN_MITTE, 1064, 770, 280, 48, HORIZONTAL_ALIGNMENT_LEFT)
+	_losreissen = Losreissen.new()
+	_oben.add_child(_losreissen)
 	_boss_feld = Control.new()
 	_boss_feld.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Flaechen.setze(_boss_feld, Flaechen.Anker.OBEN_MITTE, 610, 24, 700, 64)
@@ -147,6 +147,13 @@ func _bei_schandtat(art: String, _ort: Vector3, _opfer: Node) -> void:
 		_taten.pop_front()
 
 
+## Lebensleiste für jemanden, der kein Boss ist, etwa Holger. null blendet sie aus.
+func zeige_leiste(k: Kaempfer) -> void:
+	_boss = null
+	if k:
+		_bei_boss(k)
+
+
 func _bei_boss(b: Kaempfer) -> void:
 	_boss = b
 	_boss_name.text = b.name_text
@@ -166,8 +173,6 @@ func _process(delta: float) -> void:
 	if szene or f == null:
 		get_tree().set_group("namen", "visible", false)
 		return
-	var raserei := Spiel.kann("raserei")
-	_raserei.text = Texte.tastenname_fuer("raserei") if raserei and k.wut >= 100.0 else ""
 	_punkte.text = str(Spiel.stand.punkte)
 	for t in _taten:
 		t.rest -= delta
@@ -178,9 +183,24 @@ func _process(delta: float) -> void:
 		_boss_leiste.zeige(_boss.anteil() if _boss is Boss else _boss.leben / _boss.leben_max)
 	_zeige_mitte(delta)
 	hilfen.zeige(f)
-	blasen.tasten_da = hilfen.ziel_sichtbar()
+	_halte_frei()
 	if _fehler.text and _uhr > 10.0:
 		_fehler.text = ""
+
+
+## Sprechblasen und Marken weichen allem aus, was fest im Bild steht
+func _halte_frei() -> void:
+	var fest := hilfen.belegt()
+	for c: Control in [_boss_feld, _tafel, _losreissen, _mitte]:
+		if c.visible:
+			fest.append(c.get_rect().grow(12.0))
+	fest.append(Rect2(_punkte.position.x - 100.0, 0, 420, 100))
+	if not _taten_text.text.is_empty():
+		fest.append(_taten_text.get_rect())
+	hilfen.halte_frei(fest + blasen.belegt())
+	# Der Zielpunkt bleibt frei
+	fest.append(Rect2(blasen.size / 2.0 - Vector2(70, 60), Vector2(140, 120)))
+	blasen.sperren = fest
 
 
 func _zeige_mitte(delta: float) -> void:

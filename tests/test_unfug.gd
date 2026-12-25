@@ -253,7 +253,7 @@ func test_zigarette() -> void:
 	await Arena.warte(lauf, 0.7)
 	lauf.pruefe(f.handlung.get("name", "") == "rauchen", "Er steckt sie sich an")
 	lauf.pruefe(f.glut.seite == "Right" and f.figur.sache_in_hand("Right") != null, "Mit der freien Hand, links ist die Flasche")
-	await Arena.warte(lauf, 1.6)
+	await Arena.warte(lauf, Werte.zahl("welt", "feuer.rauchen") + 0.1)
 	lauf.pruefe(Spiel.mund == "zigarette" and Spiel.hand != null and Spiel.hand.art == "flasche_gruen", "Sie steckt im Mund, die Flasche bleibt in der Hand")
 	lauf.pruefe(Spiel.koerper.entzug > 0 and Spiel.koerper.pegel <= 0.0, "Der Entzug geht weiter")
 	lauf.pruefe(v.stuecke().is_empty() and is_equal_approx(v.dauer, 60.0), "Neu erst nach 60 s")
@@ -261,7 +261,7 @@ func test_zigarette() -> void:
 	var n: Node3D = f.glut._netz
 	lauf.pruefe(n != null and n.visible and not f.kamera.is_position_behind(f.glut.glutort()), "Man sieht sie vor sich")
 	f.glut.nimm("joint")
-	await Arena.warte(lauf, 1.7)
+	await Arena.warte(lauf, Werte.zahl("welt", "feuer.rauchen") + 0.2)
 	lauf.pruefe(Spiel.mund == "joint", "Neues ersetzt das Alte")
 	await Arena.weg(a, lauf)
 
@@ -499,7 +499,7 @@ func test_liegende() -> void:
 
 ## L-ASO-05: Bei allen 24 Gästen kommt eine einfarbige Unterhose zum Vorschein, das Oberteil bleibt, nichts ist nackt
 func test_ausziehen_modelle() -> void:
-	for name_: String in Gast.MODELLE.keys() + ["chef", "kante", "security", "security_2", "roadie_1", "roadie_2", "roadie_3", "detlef", "spitzer", "greta", "maurice", "raucher"]:
+	for name_: String in Gast.MODELLE.keys() + Security.MODELLE + Roadie.MODELLE + ["chef", "kante", "detlef", "spitzer", "greta", "maurice", "raucher"]:
 		var figur := Figur.spielfigur(name_)
 		lauf.root.add_child(figur)
 		var vorher := _farben(figur, 1.10, 9.0)

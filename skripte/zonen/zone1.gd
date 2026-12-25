@@ -83,6 +83,7 @@ func _baue_hinterhof() -> void:
 	bau.tafel(Texte.alle("schild.hinterhof")[1], Vector3(-16.9, 0.46, -10.61), 0, 0.12, Color("#8a1a1c"), Color("#b08a56"), "pappe").rotation_degrees.z = -4.0
 	bau.kasten(Vector3(-15, 0, -16), Vector3(1.2, 2.2, 0.5), Color("#4a4a55"))
 	bau.tafel(Texte.alle("schild.hinterhof")[2], Vector3(-15, 2.5, -15.8), 0, 0.14, Color("#f3efe9"), Color("#7a2a26"), "blech", 3.0)
+	_zu("notausgang", Vector3(-15, 1.1, -15.7))
 	bau.stapel("hof_kisten", Vector3(-13.2, 0, -14.6), Vector3(1.0, 1.2, 1.0))
 	bau.ding("hof_tonne", Vector3(-19.2, 0, -5.2), Vector3(0.6, 1.0, 0.6), 1, "muelleimer_kippt").mit(Strassenmoebel.tonne())
 	if Spiel.stand.dauerhaft.pflichtbier:
@@ -96,6 +97,14 @@ func _baue_hinterhof() -> void:
 	bier.add_child(Sache.hole_netz("flasche_gruen"))
 	add_child(bier)
 	bau.licht(Vector3(-15, 1.2, -7), Color("#ffd070"), 1.2, 3.0)
+
+
+## Hier geht nie etwas, aber E sagt, warum
+func _zu(name_: String, ort: Vector3) -> void:
+	var b := Benutzbar.neu("", ort)
+	b.aktiv = false
+	b.grund = Texte.text("gesperrt." + name_)
+	add_child(b)
 
 
 func _baue_vorplatz() -> void:
@@ -143,6 +152,7 @@ func _baue_vorplatz() -> void:
 		s.mit(Strassenmoebel.campingstuhl(i))
 	# Imbiss
 	Imbisswagen.neu(bau, Vector3(17.6, 0, -7))
+	_zu("imbiss", Vector3(15.9, 1.3, -7))
 	var t := bau.stehtisch("imbisstisch", Vector3(14, 0, -7))
 	t.vorrat = Vorrat.neu("imbisstisch", Vector3(14, 1.1, -7)).platz(["rest"], Vector3(-0.2, 0, 0.1)).platz(["rest"], Vector3(0.05, 0, -0.2)).platz(["pommes"], Vector3(0.2, 0, 0.15))
 	add_child(t.vorrat)
@@ -176,6 +186,10 @@ func _baue_licht() -> void:
 	mond.light_color = Color("#9fb0ff")
 	mond.light_energy = 0.55
 	mond.shadow_enabled = true
+	# Zwei Stufen bis zur Straße reichen, dahinter wirft nichts mehr sichtbar Schatten
+	mond.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	mond.directional_shadow_max_distance = 48.0
+	mond.directional_shadow_split_1 = 0.28
 	mond.add_to_group("hauptlicht")
 	add_child(mond)
 	bau.licht(Vector3(6, 4.2, -13.5), Color("#ff4fb8"), 4.0, 9.0)
@@ -250,7 +264,7 @@ func _bevoelkere() -> void:
 
 
 func _ist_geklettert() -> void:
-	if Spiel.fistus:
+	if Spiel.fistus and Spiel.fistus.gehalten:
 		Spiel.fistus.gehalten = false
 		Spiel.fistus.sagt(Texte.zufall("fistus.container"))
 
@@ -321,23 +335,75 @@ func _hinterhof(delta: float) -> void:
 		lage = Lage.VORPLATZ
 
 
-## Vor dem Club gibt es mehrere Wege hinein, verraten wird nur die Tür.
+## Die Marke bleibt immer da und zeigt auf das, was die Aufgabe oben links nennt.
+## Vor dem Club gibt es mehrere Wege hinein, geführt wird der mit dem Hemd.
 func wegziel() -> Vector3:
-	if lage == Lage.HINTERHOF:
-		return super()
-	if lage in [Lage.PRUEFUNG, Lage.KAMPF] and not tuer.offen:
-		return Vector3.INF
-	return anstellen.global_position + Vector3.UP * 1.6 if hat_hemd() and not tuer.offen and lage != Lage.OFFEN else tuer.global_position + Vector3.UP * 2.0
+	match _aufgabe_name():
+		"bier":
+			return bier.global_position + Vector3.UP * 0.7
+		"trinken", "tor":
+			return tor.global_position + Vector3.UP * 2.7 if tor else VOR_TUER + Vector3.UP * 2.0
+		"pruefung", "tuersteher":
+			# Über dem roten Zeichen des Gegners
+			return kante.kopf() + Vector3.UP * 0.95
+		"anstellen", "verfolgt":
+			return anstellen.global_position + Vector3.UP * 1.6
+		"aufhetzen":
+			return schlange.global_position + Vector3.UP * 2.3
+		"einlass", "hemd":
+			if is_instance_valid(hawaii):
+				return hawaii.hemd_ort()
+	return tuer.global_position + Vector3.UP * 2.0
 
 
 func aufgabe() -> String:
+	var name_ := _aufgabe_name()
+	var text := Texte.text("aufgabe." + name_)
+	return text % _rest_provokationen() if name_ == "aufhetzen" else text
+
+
+func _aufgabe_name() -> String:
 	if lage == Lage.HINTERHOF:
 		if Spiel.stand.dauerhaft.pflichtbier:
-			return Texte.text("aufgabe.tor")
-		return Texte.text("aufgabe.trinken" if Spiel.hand and Spiel.hand.pflicht else "aufgabe.bier")
+			return "tor"
+		return "trinken" if Spiel.hand and Spiel.hand.pflicht else "bier"
+	if lage == Lage.PRUEFUNG:
+		return "pruefung"
+	if lage == Lage.KAMPF:
+		return "tuersteher"
+	if lage == Lage.FREI:
+		return "lauf"
 	if tuer.offen or lage == Lage.OFFEN:
-		return Texte.text("aufgabe.hinein")
-	return Texte.text("aufgabe.anstellen" if hat_hemd() else "aufgabe.einlass")
+		return "hinein"
+	if schlange.lage == Schlange.Lage.GLEICH:
+		return "gleich"
+	if hat_hemd():
+		return "verfolgt" if _verfolgt() else "anstellen"
+	if is_instance_valid(hawaii) and (hawaii.liegt or is_instance_valid(hawaii.liegendes)):
+		return "hemd"
+	if schlange.lage == Schlange.Lage.RUHIG and schlange.provokationen > 0 and schlange.genug_da():
+		return "aufhetzen"
+	return "einlass"
+
+
+func _rest_provokationen() -> int:
+	return int(Werte.zahl("zonen", "aufhetzen.provokationen")) - schlange.provokationen
+
+
+## Was gerade nicht geht, nennt bei E seinen Grund
+func _setze_gruende() -> void:
+	tuer.grund = Texte.text("gesperrt.clubtuer_kampf" if lage == Lage.KAMPF else "gesperrt.clubtuer")
+	var warum := ""
+	if lage == Lage.VORPLATZ and _verfolgt():
+		warum = "verfolgt"
+	elif schlange.lage != Schlange.Lage.RUHIG:
+		warum = "schlaegerei"
+	elif lage == Lage.KAMPF:
+		warum = "tuersteher"
+	elif lage == Lage.OFFEN:
+		warum = "offen"
+	anstellen.aktiv = warum.is_empty()
+	anstellen.grund = "" if warum.is_empty() else Texte.text("gesperrt.anstellen_" + warum)
 
 
 # --- Tür ------------------------------------------------------------------
@@ -351,13 +417,25 @@ func _ablauf(delta: float) -> void:
 	if lage == Lage.HINTERHOF:
 		_hinterhof(delta)
 		return
+	_setze_gruende()
 	_hinweise(f)
 	_dixi_rede(delta)
+	_hol_zurueck(f)
 	if tuer.offen and f.global_position.z < TUER.z - 0.5 and absf(f.global_position.x - TUER.x) < 2.0:
 		_hinein()
 		return
 	if lage == Lage.VORPLATZ and _schubs_pause <= 0.0 and absf(f.global_position.x - TUER.x) < 3.0 and f.global_position.z < -12.4:
 		_schubse(f, "tuersteher.anstellen" if hat_hemd() else "tuersteher.weg")
+
+
+## Wer beim Zufallen in der Türnische steckt oder sonst wie aus der Karte rutscht, käme nie wieder heraus.
+func _hol_zurueck(f: Fistus) -> void:
+	var o := f.global_position
+	if not tuer.offen and o.z < TUER.z - 0.15 and absf(o.x - TUER.x) < 2.2:
+		f.global_position = VOR_TUER + Vector3(0, 0, -1.6)
+		f.velocity = Vector3.ZERO
+	elif o.y < -4.0:
+		setze_an_container()
 
 
 func _schubse(f: Fistus, texte: String) -> void:
@@ -409,6 +487,7 @@ func _stelle_dich_an() -> void:
 	_gepetzt = false
 	if krawatte.darf("pruefung"):
 		krawatte.hinweis("pruefung", true)
+		# Solange sie redet, übt er schon mal mit der Waage
 		pruefung.vorlauf = 2.2 + 0.05 * Texte.text("hinweis.pruefung").length()
 	pruefung.fertig.connect(_pruefung_vorbei)
 	add_child(pruefung)
@@ -470,6 +549,13 @@ func setze_an_container() -> void:
 	f.neigung = 0.0
 
 
+## Vor den beiden Türstehern. Sie sind geladen, der nächste Fehler gibt wieder Prügel, die anderen Wege gehen auch.
+func _ab_zwischenspeicher(_kennung: String) -> void:
+	erwischt_zahl = 1
+	Spiel.fistus.gehalten = false
+	stelle_ab(Vector3(6, 0, -6.4), Vector3(6, 0, -16), Vector3(4.0, 0, -6.6))
+
+
 # --- Aufhetzen ------------------------------------------------------------
 
 func _schlaegerei() -> void:
@@ -502,6 +588,7 @@ func beginne_kampf() -> void:
 		return
 	_ende_der_pruefung()
 	lage = Lage.KAMPF
+	zwischenspeicher("tuersteher")
 	schlange.gesperrt = true
 	tuer.schliesse()
 	tuer.verschlossen = true
@@ -564,7 +651,7 @@ func _hinweise(f: Fistus) -> void:
 	if not hat_hemd() and lage == Lage.VORPLATZ:
 		if fistus_nah(TUER, 6.0):
 			krawatte.hinweis("hemd")
-		if is_instance_valid(hawaii) and hawaii.hat_hemd and fistus_nah(hawaii.global_position, 5.0):
+		if is_instance_valid(hawaii) and hawaii.hat_hemd and not hawaii.liegt and fistus_nah(hawaii.global_position, 5.0):
 			krawatte.hinweis("hawaiigast")
 
 
@@ -613,8 +700,8 @@ func naechstes_ziel() -> Dictionary:
 		if Spiel.koerper.hat("bier"):
 			return {"name": "Bier abklingen lassen", "tat": "warten", "eilig": true}
 		return {"name": "Anstellen", "tat": "benutzen", "ziel": anstellen, "eilig": true}
-	if hawaii.liegt:
-		return {"name": "Hemd nehmen", "tat": "benutzen", "ziel": hawaii}
+	if hawaii.liegt or is_instance_valid(hawaii.liegendes):
+		return {"name": "Hemd nehmen", "tat": "benutzen", "ziel": hawaii.hemd_ziel()}
 	return {"name": "Hawaiigast hauen %d" % int(hawaii.leben / 10.0), "tat": "schlagen", "ziel": hawaii}
 
 

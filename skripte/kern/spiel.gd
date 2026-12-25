@@ -75,6 +75,7 @@ func _exit_tree() -> void:
 	Teilchen.leeren()
 	Bau.leeren()
 	Kulisse.leeren()
+	Konsum.Ballen.leeren()
 	Kloschuessel.leeren()
 
 
@@ -119,6 +120,8 @@ func setze_uebungsstand(nummer: int) -> void:
 
 ## Zone zum ersten Mal betreten: speichern, dann laden. Körperwerte und Hand bleiben.
 func betrete(nummer: int) -> void:
+	stand.dauerhaft.niederlagen.erase("zone%d" % stand.zone)
+	stand.merker.speicher = ""
 	stand.zone = nummer
 	koerper.zone = nummer
 	speichere()
@@ -157,6 +160,7 @@ func lade_szene(name_: String) -> void:
 	kampf = Kampfleitung.new()
 	get_tree().paused = true
 	var schirm := Ladebildschirm.new()
+	schirm.zone = name_.trim_prefix("zone").to_int() if name_ in SZENEN else 0
 	get_tree().root.add_child.call_deferred(schirm)
 	await schirm.lade("res://szenen/%s.tscn" % SZENEN.get(name_, name_))
 	get_tree().paused = false
@@ -251,8 +255,18 @@ func _verliere() -> void:
 	var gegen := zone.gegner_name()
 	if not gegen.is_empty():
 		stand.dauerhaft.niederlagen[gegen] = int(stand.dauerhaft.niederlagen.get(gegen, 0)) + 1
+	_erklaere_noch_mal()
 	await Niederlage.new().starte(get_tree().root)
 	lade_stand()
+
+
+## Nach jeder zweiten Niederlage in einer Zone gibt die Krawatte ihre Hinweise noch einmal
+func _erklaere_noch_mal() -> void:
+	var hier := "zone%d" % zone.nummer
+	var oft := int(stand.dauerhaft.niederlagen.get(hier, 0)) + 1
+	stand.dauerhaft.niederlagen[hier] = oft
+	if oft % int(Werte.zahl("wahn", "krawatte.noch_mal")) == 0:
+		stand.dauerhaft.hinweise = stand.dauerhaft.hinweise.filter(func(h: String) -> bool: return h in Krawatte.NUR_EINMAL)
 
 
 # --- Speichern ------------------------------------------------------------

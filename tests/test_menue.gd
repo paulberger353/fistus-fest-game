@@ -329,14 +329,16 @@ func test_tasten_im_passenden_moment() -> void:
 	lauf.pruefe(worte == [Texte.text("steuerung.trinken"), Texte.text("steuerung.werfen")], "Mit Bier: trinken und werfen, %s" % [worte])
 	Spiel.koerper.drang = 60.0
 	h.zeige(Spiel.fistus)
-	lauf.pruefe(h._hand._zeilen.size() == 3, "Mit voller Blase auch pinkeln")
+	var pinkeln: Array = h._uebersicht._zeilen.filter(func(e: Array) -> bool: return e[1] == Texte.text("steuerung.pinkeln"))
+	lauf.pruefe(pinkeln.size() == 1 and pinkeln[0][2] == Flaechen.GELB and h._hand._zeilen.size() == 2, "Mit voller Blase leuchtet Pinkeln unten auf und steht nicht noch einmal da")
 	var f := Spiel.fistus
 	var g := Gast.neu("meckerer")
 	g.gesteuert = true
 	z.add_child(g)
 	g.global_position = f.global_position + f.vorn() * 1.3
 	h.zeige(f)
-	lauf.pruefe(h._ziel._zeilen.any(func(e: Array) -> bool: return e[1] == Texte.text("steuerung.treten")), "Vor einem Gast stehen Schlagen und Treten")
+	var alle := (h._ziel._zeilen + h._hand._zeilen + h._uebersicht._zeilen).map(func(e: Array) -> String: return e[1])
+	lauf.pruefe(alle.count(Texte.text("steuerung.treten")) == 1 and alle.count(Texte.text("steuerung.schlagen")) == 1, "Vor einem Gast stehen Schlagen und Treten je einmal da")
 	var ohne := h._uebersicht._zeilen.size()
 	Einstellungen.werte.steuerung_zeigen = true
 	h.zeige(f)

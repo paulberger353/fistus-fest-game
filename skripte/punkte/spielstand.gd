@@ -18,7 +18,8 @@ var verletzt := []
 var tot := []
 ## Kennungen zerstörter Sachen
 var zerstoert := []
-var merker := {"geschmuggelt": false, "tuersteher_besiegt": false, "pruegelei_gewonnen": false, "shake_weg": false}
+## speicher: letzter Zwischenspeicher in dieser Zone, leer heißt Zonenanfang
+var merker := {"geschmuggelt": false, "tuersteher_besiegt": false, "pruegelei_gewonnen": false, "shake_weg": false, "speicher": "", "speicher_wert": 0.0}
 var fotos := []
 var dauerhaft := neu_dauerhaft()
 

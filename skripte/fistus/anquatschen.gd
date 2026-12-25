@@ -240,7 +240,7 @@ func beleidigung(z: Node3D) -> String:
 
 ## Zeilen aus beleidigung.koerper, die auf ihn zutreffen
 static func koerpersaetze(z: Kaempfer) -> Array[int]:
-	var namen := [z.modell if z is Gast else "", z.kennung, "roadie" if z is Roadie else "", z.stimme if z.ist_boss else ""]
+	var namen := [z.modell if z is Gast else "", z.kennung, "roadie" if z is Roadie else "", z.aussehen if z is Roadie else "", z.stimme if z.ist_boss else ""]
 	var zeilen: Array[int] = []
 	for m: String in KOERPER:
 		var liste := Werte.wort("figuren", "aussehen." + m).split(" ")

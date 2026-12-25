@@ -6,10 +6,14 @@ extends Schriftzug
 ##
 ## stelle() legt fest, wo gebaut wird: x nach rechts, y nach oben, z in den Raum hinein.
 
+enum { STANDARD, METALL, LACK, LEDER, STOFF, HAUT, HOLZ, GLAS, NASS, GUMMI, HAAR, PUTZ }
+
 ## Lage aller folgenden Teile
 var lage := Transform3D.IDENTITY
 ## Wohin die folgenden Flächen kommen: matt, hell oder glas
 var stoff := "matt"
+## Stoffklasse der folgenden Flächen (shader/stoffe.gdshaderinc). -1: aus der Farbe geraten, braune Töne sind Holz.
+var belag := -1
 ## So stark schwankt die Helligkeit je Fläche
 var streuung := 0.045
 var _teile := {}
@@ -20,7 +24,7 @@ static var _fertig := {}
 func _init(saat := 1) -> void:
 	super(saat)
 	for s: String in ["matt", "hell", "glas"]:
-		_teile[s] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray()]
+		_teile[s] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector2Array()]
 
 
 static func leeren() -> void:
@@ -61,6 +65,7 @@ func netze() -> Dictionary:
 			a[Mesh.ARRAY_VERTEX] = _teile[s][0]
 			a[Mesh.ARRAY_NORMAL] = _teile[s][1]
 			a[Mesh.ARRAY_COLOR] = _teile[s][2]
+			a[Mesh.ARRAY_TEX_UV] = _teile[s][3]
 			var m := ArrayMesh.new()
 			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 			d[s] = m
@@ -82,6 +87,38 @@ func dreieck(a: Vector3, b: Vector3, c: Vector3, ton: Color) -> void:
 	t[0].append_array(PackedVector3Array([p, q, r]))
 	t[1].append_array(PackedVector3Array([n, n, n]))
 	t[2].append_array(PackedColorArray([f, f, f]))
+	var u := Vector2(1.0, 3.0 + (belag if belag >= 0 else rate(ton)))
+	t[3].append_array(PackedVector2Array([u, u, u]))
+
+
+## Baut mit fester Stoffklasse, danach gilt wieder die alte
+func aus(klasse: int, macht: Callable) -> void:
+	var war := belag
+	belag = klasse
+	macht.call()
+	belag = war
+
+
+## Setzt die Stoffklasse, wenn der Aufrufer keine gewählt hat, und gibt die alte zurück
+func _nimm(klasse: int) -> int:
+	var war := belag
+	if belag < 0:
+		belag = klasse
+	return war
+
+
+## Rohre sind Metall, bunte Kabel und Zigaretten nicht
+func rohr(a: Vector3, b: Vector3, radius: float, ton: Color, ecken := 6) -> void:
+	var war := _nimm(METALL if ton.s < 0.35 and ton.v < 0.8 and radius > 0.006 else rate(ton))
+	super(a, b, radius, ton, ecken)
+	belag = war
+
+
+## Braune Töne sind Holz, blasse graue Metall, alles andere bleibt neutral
+static func rate(ton: Color) -> int:
+	if ton.h > 0.02 and ton.h < 0.125 and ton.s > 0.3 and ton.s < 0.82 and ton.v > 0.08 and ton.v < 0.68:
+		return HOLZ
+	return STANDARD
 
 
 func viereck(a: Vector3, b: Vector3, c: Vector3, d: Vector3, ton: Color) -> void:
@@ -110,6 +147,10 @@ func quader(unten: Vector3, g: Vector3, ton: Color, fase := 0.0, dreh := 0.0) ->
 
 func _achteck(x: float, z: float, f: float, y: float) -> Array:
 	return [Vector3(-x + f, y, -z), Vector3(x - f, y, -z), Vector3(x, y, -z + f), Vector3(x, y, z - f), Vector3(x - f, y, z), Vector3(-x + f, y, z), Vector3(-x, y, z - f), Vector3(-x, y, -z + f)]
+
+
+func _ring_punkte(r: float, y: float, ecken: int) -> Array:
+	return range(ecken).map(func(i: int) -> Vector3: return Vector3(cos(TAU * (i + 0.5) / ecken) * r, y, sin(TAU * (i + 0.5) / ecken) * r))
 
 
 ## Verbindet gleich lange Ringe von unten nach oben und schließt oben und unten
@@ -166,17 +207,20 @@ func matte(mitte: Vector3, g: Vector2, ton: Color, dreh := 0.0) -> void:
 
 ## Eckige Lache auf dem Boden
 func lache(mitte: Vector3, r: float, ton: Color, ecken := 9) -> void:
+	var alt_belag := _nimm(NASS)
 	var rand := []
 	for i in ecken:
 		rand.append(mitte + Vector3(cos(TAU * i / ecken), 0, sin(TAU * i / ecken)) * r * zufall.randf_range(0.6, 1.15))
 	for i in ecken:
 		dreieck(mitte, rand[i], rand[(i + 1) % ecken], ton)
+	belag = alt_belag
 
 
 # --- Flächen ---------------------------------------------------------------
 
 ## Dielen in x-Richtung, flaeche in x und z. Fugen entstehen durch den dunklen Grund darunter.
 func dielen(flaeche: Rect2, y: float, ton: Color, breite := 0.28, lang := 2.6) -> void:
+	var alt_belag := _nimm(HOLZ)
 	matte(Vector3(flaeche.get_center().x, y - 0.012, flaeche.get_center().y), flaeche.size, ton.darkened(0.6))
 	var z := flaeche.position.y
 	var reihe := 0
@@ -193,10 +237,12 @@ func dielen(flaeche: Rect2, y: float, ton: Color, breite := 0.28, lang := 2.6) -
 			x = e
 		z += breite
 		reihe += 1
+	belag = alt_belag
 
 
 ## Quadratische Platten mit Fugen. fehlt: Anteil fehlender, zweit: zweite Farbe im Schachbrett
 func fliesen(flaeche: Rect2, y: float, ton: Color, mass := 0.5, zweit := Color(0, 0, 0, 0), fehlt := 0.0) -> void:
+	var alt_belag := _nimm(LACK)
 	matte(Vector3(flaeche.get_center().x, y - 0.012, flaeche.get_center().y), flaeche.size, ton.darkened(0.5))
 	for i in ceili(flaeche.size.x / mass):
 		for j in ceili(flaeche.size.y / mass):
@@ -206,10 +252,12 @@ func fliesen(flaeche: Rect2, y: float, ton: Color, mass := 0.5, zweit := Color(0
 			var e := (a + Vector2.ONE * mass).min(flaeche.end)
 			var t := zweit if zweit.a > 0.0 and (i + j) % 2 else ton
 			matte(Vector3((a.x + e.x) / 2.0, y, (a.y + e.y) / 2.0), e - a - Vector2.ONE * 0.02, schwanke(t, 0.08))
+	belag = alt_belag
 
 
 ## Wandfliesen in der Ebene z = 0, von links unten a bis rechts oben e
 func wandfliesen(a: Vector2, e: Vector2, ton: Color, mass := 0.25, fehlt := 0.03) -> void:
+	var alt_belag := _nimm(LACK)
 	feld((a + e) / 2.0, e - a, 0.004, ton.darkened(0.45))
 	for i in ceili((e.x - a.x) / mass):
 		for j in ceili((e.y - a.y) / mass):
@@ -218,10 +266,12 @@ func wandfliesen(a: Vector2, e: Vector2, ton: Color, mass := 0.25, fehlt := 0.03
 			var p := a + Vector2(i, j) * mass
 			var q := (p + Vector2.ONE * mass).min(e)
 			feld((p + q) / 2.0, q - p - Vector2.ONE * 0.014, 0.014, schwanke(ton, 0.07))
+	belag = alt_belag
 
 
 ## Mauerwerk als einzelne, leicht versetzte Steine in der Ebene z = 0. dicht: Anteil der gezeichneten Steine.
 func mauer(a: Vector2, e: Vector2, ton: Color, stein := Vector2(0.42, 0.16), dicht := 1.0) -> void:
+	var alt_belag := _nimm(PUTZ)
 	var y := a.y
 	var reihe := 0
 	while y < e.y - 0.03:
@@ -235,6 +285,7 @@ func mauer(a: Vector2, e: Vector2, ton: Color, stein := Vector2(0.42, 0.16), dic
 			x += stein.x
 		y += stein.y
 		reihe += 1
+	belag = alt_belag
 
 
 func _stein(a: Vector2, e: Vector2, d: float, ton: Color) -> void:
@@ -250,6 +301,7 @@ func _stein(a: Vector2, e: Vector2, d: float, ton: Color) -> void:
 
 ## Holzverkleidung in der Ebene z = 0: senkrechte Bretter, Sockel und Abschlussleiste
 func taefelung(a: float, e: float, hoch: float, ton: Color, breite := 0.32) -> void:
+	var alt_belag := _nimm(HOLZ)
 	var x := a
 	while x < e - 0.02:
 		var b := minf(breite, e - x)
@@ -257,13 +309,16 @@ func taefelung(a: float, e: float, hoch: float, ton: Color, breite := 0.32) -> v
 		x += breite
 	quader(Vector3((a + e) / 2.0, 0.0, 0.04), Vector3(e - a, 0.16, 0.05), ton.darkened(0.3))
 	quader(Vector3((a + e) / 2.0, hoch, 0.05), Vector3(e - a, 0.07, 0.10), ton.lightened(0.12))
+	belag = alt_belag
 
 
 ## Unregelmäßig zerfallener Putz in der Ebene z = 0
 func putzstelle(ort: Vector2, g: Vector2, putz: Color, stein: Color) -> void:
+	var alt_belag := _nimm(PUTZ)
 	klecks(ort, g * 1.1, 0.006, putz.lightened(0.16), 11)
 	klecks(ort, g, 0.008, stein.darkened(0.45), 11)
 	mauer(ort - g * 0.62, ort + g * 0.62, stein, Vector2(0.26, 0.1), 0.85)
+	belag = alt_belag
 
 
 # --- Licht -----------------------------------------------------------------
@@ -299,6 +354,7 @@ func neon(punkte: Array, z: float, ton: Color, dick := 0.022) -> void:
 
 ## Scheinwerfer an der Decke, der auf ein Ziel zeigt
 func scheinwerfer(ort: Vector3, ziel: Vector3, ton: Color, gross := 1.0) -> void:
+	var alt_belag := _nimm(METALL)
 	var war := lage
 	var d := (ziel - ort).normalized()
 	quader(ort + Vector3(0, 0.12, 0) * gross, Vector3(0.05, 0.22, 0.05) * gross, Color("#22202a"))
@@ -310,12 +366,14 @@ func scheinwerfer(ort: Vector3, ziel: Vector3, ton: Color, gross := 1.0) -> void
 	drehteil(Vector3(0, 0.135, 0) * gross, [[0.0, 0.115 * gross], [0.012 * gross, 0.115 * gross]], ton, 8)
 	stoff = "matt"
 	lage = war
+	belag = alt_belag
 
 
 # --- Einrichtung ------------------------------------------------------------
 
 ## Lautsprecherbox mit Membranen, vorn ist +z
 func box(unten: Vector3, g: Vector3, ton: Color, ring: Color, toener := 2) -> void:
+	var alt_belag := _nimm(GUMMI)
 	quader(unten, g, ton, 0.03)
 	var war := lage
 	var h := g.y / toener
@@ -329,6 +387,7 @@ func box(unten: Vector3, g: Vector3, ton: Color, ring: Color, toener := 2) -> vo
 		_ring(Vector3(0, 0.054, 0), r * 0.88, r * 0.95, ring, 16)
 		stoff = "matt"
 	lage = war
+	belag = alt_belag
 
 
 func _ring(mitte: Vector3, innen: float, aussen: float, ton: Color, ecken := 12) -> void:
@@ -340,6 +399,7 @@ func _ring(mitte: Vector3, innen: float, aussen: float, ton: Color, ecken := 12)
 
 ## Traverse aus vier Rohren mit Streben
 func traverse(a: Vector3, b: Vector3, mass := 0.28, ton := Color("#7b8290")) -> void:
+	var alt_belag := _nimm(METALL)
 	var d := (b - a).normalized()
 	var u := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized() * mass / 2.0
 	var v := d.cross(u)
@@ -352,10 +412,12 @@ func traverse(a: Vector3, b: Vector3, mass := 0.28, ton := Color("#7b8290")) -> 
 		var q := a.lerp(b, float(i + 1) / n)
 		for j in 4:
 			rohr((p if i % 2 else q) + ecken[j], (q if i % 2 else p) + ecken[(j + 1) % 4], 0.011, ton.darkened(0.15), 3)
+	belag = alt_belag
 
 
 ## Plakat in der Ebene z = 0: vergilbtes Blatt mit Motiv. motiv: 0 Faust, 1 Flasche, 2 Stern, 3 Platte, 4 Gesicht, 5 Blitz
 func plakat(ort: Vector2, g: Vector2, grund: Color, bild: Color, motiv := 0, dreh := 0.0) -> void:
+	var alt_belag := _nimm(PUTZ)
 	var war := lage
 	lage = war * Transform3D(Basis(Vector3.BACK, deg_to_rad(dreh)), Vector3(ort.x, ort.y, 0.0))
 	feld(Vector2.ZERO, g + Vector2(0.05, 0.05), 0.012, grund.lightened(0.45))
@@ -392,10 +454,12 @@ func plakat(ort: Vector2, g: Vector2, grund: Color, bild: Color, motiv := 0, dre
 	for i in 3:
 		feld(Vector2(0, -g.y * 0.36 - i * g.y * 0.05), Vector2(g.x * (0.72 - i * 0.17), g.y * 0.025), 0.02, bild.lightened(0.3))
 	lage = war
+	belag = alt_belag
 
 
 ## Bilderrahmen in der Ebene z = 0
 func rahmen(ort: Vector2, g: Vector2, holz: Color, innen: Color, dreh := 0.0) -> void:
+	var alt_belag := _nimm(HOLZ)
 	var war := lage
 	lage = war * Transform3D(Basis(Vector3.BACK, deg_to_rad(dreh)), Vector3(ort.x, ort.y, 0.0))
 	feld(Vector2.ZERO, g, 0.012, innen)
@@ -403,10 +467,12 @@ func rahmen(ort: Vector2, g: Vector2, holz: Color, innen: Color, dreh := 0.0) ->
 		kasten(Vector3(0, s * g.y / 2.0, 0.025), Vector3(g.x + 0.09, 0.05, 0.045), holz)
 		kasten(Vector3(s * g.x / 2.0, 0, 0.025), Vector3(0.05, g.y, 0.045), holz.darkened(0.12))
 	lage = war
+	belag = alt_belag
 
 
 ## Topfpflanze mit fallenden Blättern
 func pflanze(unten: Vector3, gross: float, topf := Color("#7a4c38"), blatt := Color("#4c6a34")) -> void:
+	var alt_belag := _nimm(STANDARD)
 	drehteil(unten, [[0.0, 0.13 * gross], [0.24 * gross, 0.18 * gross], [0.28 * gross, 0.2 * gross]], topf, 7)
 	for i in 11:
 		var w := TAU * i / 11.0 + zufall.randf() * 0.4
@@ -420,30 +486,39 @@ func pflanze(unten: Vector3, gross: float, topf := Color("#7a4c38"), blatt := Co
 		for seite: float in [-1.0, 1.0]:
 			dreieck(a, m - q * seite * 1.3, m + q * seite * 1.3, t)
 			dreieck(m - q * seite * 1.3, e, m + q * seite * 1.3, t.lightened(0.1))
+	belag = alt_belag
 
 
 ## Flasche mit Etikett, r ist der Radius des Bauchs
 func flasche(unten: Vector3, hoch: float, r: float, ton: Color, etikett := Color("#d8cfb4"), ecken := 6) -> void:
+	var alt_belag := _nimm(GLAS)
 	drehteil(unten, [[0.0, r], [hoch * 0.55, r], [hoch * 0.72, r * 0.38], [hoch * 0.95, r * 0.34], [hoch, r * 0.42]], ton, ecken)
 	drehteil(unten + Vector3.UP * hoch * 0.14, [[0.0, r * 1.06], [hoch * 0.28, r * 1.06]], etikett, ecken)
+	belag = alt_belag
 
 
 func becher(unten: Vector3, ton := Color("#c4262c"), liegt := false, dreh := 0.0) -> void:
+	var alt_belag := _nimm(LACK)
 	var b := Basis(Vector3.UP, dreh) * (Basis(Vector3.RIGHT, PI / 2.0) if liegt else Basis.IDENTITY)
 	var o := unten + (Vector3.UP * 0.045 if liegt else Vector3.ZERO)
 	drehteil(o, [[0.0, 0.031], [0.105, 0.044], [0.118, 0.047]], ton, 7, b)
 	drehteil(o + b * Vector3(0, 0.119, 0), [[0.0, 0.040], [0.001, 0.040]], Color("#efe2d8") if not liegt else Color("#7c0203"), 7, b)
+	belag = alt_belag
 
 
 func dose(unten: Vector3, ton: Color, liegt := false, dreh := 0.0) -> void:
+	var alt_belag := _nimm(METALL)
 	var b := Basis(Vector3.UP, dreh) * (Basis(Vector3.RIGHT, PI / 2.0) if liegt else Basis.IDENTITY)
 	var o := unten + (Vector3.UP * 0.033 if liegt else Vector3.ZERO)
 	drehteil(o, [[0.0, 0.026], [0.012, 0.033], [0.108, 0.033], [0.12, 0.026]], ton, 7, b)
 	drehteil(o + b * Vector3(0, 0.05, 0), [[0.0, 0.0338], [0.022, 0.0338]], ton.lightened(0.45), 7, b)
+	belag = alt_belag
 
 
 func teller(unten: Vector3, r: float, ton := Color("#d8d2c4")) -> void:
+	var alt_belag := _nimm(LACK)
 	drehteil(unten, [[0.0, r * 0.6], [0.022, r], [0.028, r]], ton, 9)
+	belag = alt_belag
 
 
 ## Streut Partymüll auf den Boden. frei: Rechtecke, die leer bleiben

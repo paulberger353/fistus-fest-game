@@ -515,6 +515,11 @@ WO IST DEIN BÄNDCHEN?
 [holger.ruft]
 OHNE BÄNDCHEN KEIN SCHLAGEN!
 ICH BRAUCHE HIER MEHR LEUTE! MIT BÄNDCHEN!
+DAS IST MEIN LETZTER SCHICHTZETTEL! KOMMT ALLE!
+
+; Kein Zettel mehr am Klemmbrett
+[holger.leer]
+NIEMAND MEHR DA?! ... Moment ... ich muss ... kurz ... atmen ...
 
 [holger.flucht]
 DAS KLÄRT MEIN PERSONAL!
@@ -736,6 +741,59 @@ DIE WAREN GEMIETET!
 
 [ingo.trip]
 Dann eben ALLES. Detlef teilt nicht. Detlef VERNEBELT.
+
+[angriff.schlagen]
+FAUST
+
+[angriff.treten]
+TRITT
+
+[angriff.messer]
+BLONDIE
+
+; Was ein gelernter Angriff tut
+[angriff_was.schlagen]
+Kurz drücken: schnell. Halten: schwer.
+
+[angriff_was.treten]
+Schubst weg. Öffnet auch Holztore.
+
+[angriff_was.flasche]
+Mit einer Flasche in der Hand zuschlagen. Danach sind es Scherben.
+
+[angriff_was.kopfnuss]
+Schlagen halten, ohne was in der Hand.
+
+[angriff_was.packen]
+Festhalten, dann schwingen oder werfen.
+
+[angriff_was.messer]
+Tut weh. Allen.
+
+[angriff_was.raserei]
+Geht bei voller Wut. Danach ist aufgeräumt.
+
+; Und wie er darauf kommt
+[angriff_wie.schlagen]
+Erst mal ein Bier.
+
+[angriff_wie.treten]
+Erst mal ein Bier.
+
+[angriff_wie.flasche]
+Mach mehr verschiedenen Unfug.
+
+[angriff_wie.kopfnuss]
+Kommt drinnen, sobald du irrer bist.
+
+[angriff_wie.packen]
+Kommt hinten bei den Roadies.
+
+[angriff_wie.messer]
+Liegt irgendwo rum. Wart ab.
+
+[angriff_wie.raserei]
+Kommt oben. Ganz oben.
 
 [angriff.flasche]
 FLASCHENPOST
@@ -1079,7 +1137,7 @@ Und jetzt stell dich hinten an. Ja, wirklich. Nur dieses eine Mal. {taste:benutz
 
 ; Beginn der Türprüfung
 [hinweis.pruefung]
-Grade stehen. Wasser sagen. Nicht rülpsen. Du schaffst nichts davon.
+Grade stehen. Wasser sagen. Nicht rülpsen. Du schaffst nichts davon. Zieh die Blase in der Waage mit der Maus in die Mitte.
 
 ; Erste Provokation in der Schlange
 [hinweis.provokation]
@@ -1132,6 +1190,10 @@ Ohne den Shake ist er nur ein dicker Mann ohne Shake. {taste:benutzen}.
 ; Erster Roadie fragt nach dem Bändchen
 [hinweis.roadie]
 Ein Bändchen? Gibt's hier nur mit Prügel. Fang an.
+
+; Holger rennt zum ersten Mal weg
+[hinweis.holger]
+Kein Bändchen? Hau Holger um. Der hat die ganzen Arme voll davon.
 
 ; Packen gelernt
 [hinweis.packen]
@@ -1382,6 +1444,19 @@ Leben
 [anzeige.pegel]
 Pegel
 
+[anzeige.gespeichert]
+Gespeichert
+
+; Neue Stufe des Wahnsinns, groß über dem Porträt
+[anzeige.wahn_2]
+ZIEMLICH IRRE
+
+[anzeige.wahn_3]
+VÖLLIG IRRE
+
+[anzeige.wahn_4]
+KOMPLETT WAHNSINNIG
+
 [anzeige.drang]
 Blase
 
@@ -1389,7 +1464,7 @@ Blase
 Wut
 
 [anzeige.aufgabe]
-Ziel:
+ZIEL
 
 ; Was als Nächstes zu tun ist, oben links
 [aufgabe.bier]
@@ -1402,22 +1477,125 @@ Trink das Bier.
 Tritt das Holztor ein.
 
 [aufgabe.einlass]
-Komm in den Club: Hawaiihemd besorgen, die Schlange aufhetzen oder die Türsteher umhauen.
+Komm in den Club. Besorg dir das Hawaiihemd, hetz die Schlange auf oder hau die Türsteher um.
 
 [aufgabe.anstellen]
 Stell dich hinten an der Schlange an.
+
+; Lagen am Eingang, solange es noch nicht durch die Tür geht
+[aufgabe.hemd]
+Nimm das Hawaiihemd. Es liegt am Boden.
+
+[aufgabe.verfolgt]
+Häng deine Verfolger ab. Oder hau sie um. Dann stell dich hinten an.
+
+[aufgabe.aufhetzen]
+Hetz die Schlange auf. Ärger dort noch %d-mal jemanden, dann ist die Tür frei.
+
+[aufgabe.gleich]
+Ab vor die Tür! Gleich knallt es in der Schlange.
+
+[aufgabe.lauf]
+LAUF! Die Tür ist nur ein paar Sekunden frei.
+
+[aufgabe.pruefung]
+Halt die Waage gerade. Das geht mit der Maus. Antworte wie ein Nüchterner.
+
+[aufgabe.tuersteher]
+Hau Jannik und Kai um. Dann ist die Tür frei.
+
+; Neben der Wasserwaage in der Türprüfung
+[pruefung.waage]
+Maus: Blase in die Mitte ziehen
+
+; Warum E hier gerade nichts bringt
+[gesperrt.clubtuer]
+Zu. An Jannik und Kai kommst du so nicht vorbei
+
+[gesperrt.clubtuer_kampf]
+Zu. Erst Jannik und Kai umhauen
+
+[gesperrt.notausgang]
+Keine Klinke. Nur raus, nie rein
+
+[gesperrt.imbiss]
+Geschlossen. Riecht nur noch nach Essen
+
+[gesperrt.anstellen_verfolgt]
+Erst umhauen, wer hinter dir her ist
+
+[gesperrt.anstellen_schlaegerei]
+Die prügeln sich gerade. Warte kurz
+
+[gesperrt.anstellen_tuersteher]
+Dafür ist es jetzt zu spät
+
+[gesperrt.anstellen_offen]
+Wozu? Die Tür ist offen
 
 [aufgabe.hinein]
 Geh durch die Clubtür.
 
 [aufgabe.krawall]
-Mach Krawall, sonst nimmt Albrecht dich nicht ernst. Verschiedene Schandtaten: %d von %d. Wahnsinn: %d %%.
+Mach Krawall! Schandtaten: %d von %d, Wahnsinn: %d %%. Den treiben Untaten, Drogen und K. o.
+
+; Danach zwei Vorschläge aus aufgabe.tat_...
+[aufgabe.krawall_idee]
+Neu wäre: %s oder %s.
+
+[aufgabe.wahnsinn]
+Du bist noch zu normal. Wahnsinn: %d %%. Am schnellsten helfen die Drogen in der Chill-Ecke, sonst K. o. und neue Untaten.
+
+[aufgabe.tat_bierpong]
+Bierpong leer trinken ({taste:benutzen})
+
+[aufgabe.tat_reissen]
+jemandem das Getränk wegreißen ({taste:benutzen})
+
+[aufgabe.tat_klauen]
+Schnaps von der Theke klauen ({taste:benutzen})
+
+[aufgabe.tat_beleidigen]
+jemanden beleidigen ({taste:beleidigen})
+
+[aufgabe.tat_pinkeln]
+irgendwohin pinkeln ({taste:pinkeln} halten)
+
+[aufgabe.tat_buffet]
+das Buffet umtreten ({taste:treten})
+
+[aufgabe.tat_ausziehen]
+einem Liegenden die Hose ausziehen ({taste:benutzen} halten)
+
+[aufgabe.tat_zerstoeren]
+einen Tisch umtreten ({taste:treten})
+
+[aufgabe.tat_ko]
+jemanden umhauen ({taste:schlagen})
+
+[aufgabe.tat_lied]
+unser Lied grölen ({taste:lied})
+
+[aufgabe.tat_schnorren]
+jemanden anschnorren ({taste:schnorren})
 
 [aufgabe.tanzflaeche]
 Ab auf die Tanzfläche, da knallt es gleich.
 
 [aufgabe.pruegelei]
 Gewinn die große Prügelei.
+
+[aufgabe.pruegelei_duo]
+Große Prügelei: Hau Jannik und Kai um. Rennen sie los, weich erst im letzten Moment aus.
+
+[aufgabe.pruegelei_welle]
+Große Prügelei, Welle %d von 3: Hau die Security um. Noch %d stehen.
+
+[aufgabe.pruegelei_einer]
+Große Prügelei, Welle %d von 3: Hau die Security um. Nur noch einer steht.
+
+[aufgabe.pruegelei_pause]
+Große Prügelei: Gleich kommt Welle %d von 3. Trink was.
 
 [aufgabe.albrecht]
 Jetzt nimmt Albrecht dich ernst. Hau ihn um.
@@ -1426,7 +1604,28 @@ Jetzt nimmt Albrecht dich ernst. Hau ihn um.
 Albrecht liegt. Geh durch die Tür hinter ihm.
 
 [aufgabe.zone3]
-Finde Holger und komm auf die Bühne.
+Zur Bühne geht es hinten durch. Finde den Tourmanager Holger.
+
+[aufgabe.holger_flur]
+Holger lässt keinen ohne Bändchen durch. Hau seine Roadies um oder geh direkt auf ihn los.
+
+[aufgabe.holger_garderobe]
+Holger versteckt sich in Detlefs Garderobe. Geh hinterher.
+
+[aufgabe.holger_haue]
+Hau Holger, bis er wieder wegrennt.
+
+[aufgabe.holger_hinterher]
+Holger ist ins Lager gerannt. Hinterher!
+
+[aufgabe.holger_lager]
+Hau Holger um. Zettel für neue Roadies: noch %d.
+
+[aufgabe.holger_muede]
+Holger hat keine Leute und keine Puste mehr. Hau ihn um.
+
+[aufgabe.treppe]
+Holger liegt. Geh die Treppe hoch zur Bühne.
 
 [aufgabe.zone4]
 Hol Detlef von der Bühne.
@@ -1463,6 +1662,34 @@ Der Veranstalter haftet für nichts. Schon gar nicht für Fistus.
 Im Notfall: hinlegen, liegen bleiben, vorher Taschen leeren.
 Der Mann im Dixi-Klo ist Stammgast.
 Wasser ist aus.
+
+[laden.tipp]
+TIPP:
+
+[tipp.zone1]
+Schuhe stehen gern neben Leuten, die sie nicht mehr brauchen. Hemden auch.
+Bei der Türprüfung zählt nicht, was du sagst, sondern wie gerade du es sagst.
+Ohne Bier zittert Fistus. Leere Kästen füllen sich nach, wenn du trocken bist.
+Eine Schlange ist nur so ruhig wie ihr lautester Meckerer.
+{taste:ausweichen} rettet dich vor fast allem, außer vor dir selbst.
+
+[tipp.zone2]
+Wer immer dasselbe anstellt, langweilt alle. Neuer Unfug zählt mehr.
+Trägt dich die Security raus, hau immer wieder auf {taste:ausweichen}.
+Im Kühlraum ist es kalt. Dem Bier gefällt das.
+Drogen, Untaten und K. o. machen irre. Irre ist hier die Eintrittskarte.
+Bei einer Schlägerei hilft, was herumsteht. Alles steht herum.
+
+[tipp.zone3]
+Roadies machen Pause. Dann sind sie offen, auch für eine Zigarette.
+Holger kämpft nicht. Holger ruft an. Dreimal, dann ist der Zettel voll.
+Rollt eine Kabeltrommel auf dich zu, geh zur Seite, nicht nach hinten.
+{taste:packen} drücken, sobald du weißt, wie das geht. Roadies sind handlich.
+
+[tipp.zone4]
+Vom Bühnenrand geht es weit runter. Für alle.
+Volle Wut ist kein Problem. Volle Wut ist {taste:raserei}.
+Detlef lügt mit jedem Knopf, den er drückt.
 
 [marke.bier_1]
 Hopfenunglück
@@ -1604,6 +1831,37 @@ Zurück
 
 [menue.alt]
 Alter Spielstand passt nicht mehr. Neu anfangen.
+
+[menue.gruppe_ton]
+TON
+
+[menue.gruppe_steuerung]
+STEUERUNG
+
+[menue.gruppe_bild]
+BILD
+
+; Bierdeckel neben dem Pausenmenü
+[pause.kein_ziel]
+Gerade nichts. Trink was.
+
+[pause.punkte]
+PUNKTE
+
+[pause.taten]
+ARTEN VON UNFUG
+
+[pause.wahnsinn]
+WAHNSINN
+
+[pause.stufe]
+Stufe %d von 4
+
+[pause.angriffe]
+WAS FISTUS KANN
+
+[pause.unbekannt]
+NOCH KEINE IDEE
 
 [menue.musik]
 Musik
@@ -1908,6 +2166,24 @@ Bierpong
 ; Warum etwas gerade nicht geht
 [gesperrt.tuer]
 Abgeschlossen
+
+[gesperrt.backstage]
+Zu. Den Schlüssel hat Albrecht
+
+[gesperrt.eingang]
+Hier geht es nur für Gäste raus
+
+[gesperrt.schaulustige]
+Alles voller Gaffer. Erst die Prügelei gewinnen
+
+[gesperrt.lager]
+Abgeschlossen. Den Schlüssel hat Holger
+
+[gesperrt.treppe]
+Erst Holger umhauen, sonst holt er dich wieder runter
+
+[gesperrt.nichts]
+Hier gibt es nichts zu holen
 
 [gesperrt.hand]
 Hand ist leer

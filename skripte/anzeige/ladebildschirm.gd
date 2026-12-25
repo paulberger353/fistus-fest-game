@@ -1,7 +1,9 @@
 class_name Ladebildschirm
 extends CanvasLayer
-## Ein Bierglas füllt sich mit dem Fortschritt, darunter ein Spruch. Dahinter wird die nächste Szene geladen.
+## Ein Bierglas füllt sich mit dem Fortschritt. Vor einer Zone steht ihr Bild dahinter, dazu ihr Name, ein Spruch und ein Tipp.
 
+## Zone, die geladen wird, 0 für alles andere
+var zone := 0
 var _glas: Glas
 
 
@@ -24,11 +26,49 @@ func _ready() -> void:
 	r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(r)
 	_glas = Glas.new()
-	Flaechen.setze(_glas, Flaechen.Anker.MITTE, 760, 190, 400, 520)
-	r.add_child(_glas)
 	var l := Flaechen.text(Texte.zufall("laden"), 40)
-	Flaechen.setze(l, Flaechen.Anker.MITTE, 310, 770, 1300, 140)
-	r.add_child(l)
+	var bild := "res://bilder/laden_%d.jpg" % zone
+	if zone == 0 or not ResourceLoader.exists(bild):
+		Flaechen.setze(_glas, Flaechen.Anker.MITTE, 760, 190, 400, 520)
+		r.add_child(_glas)
+		Flaechen.setze(l, Flaechen.Anker.MITTE, 310, 770, 1300, 140)
+		r.add_child(l)
+		return
+	_zeige_zone(r, load(bild), l)
+
+
+## Bild der Zone, unten ein dunkler Streifen mit Glas, Name, Spruch und Tipp
+func _zeige_zone(grund: Control, bild: Texture2D, spruch: Label) -> void:
+	var b := TextureRect.new()
+	b.texture = bild
+	b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	b.set_anchors_preset(Control.PRESET_FULL_RECT)
+	grund.add_child(b)
+	var dunkel := TextureRect.new()
+	var g := GradientTexture2D.new()
+	g.gradient = Gradient.new()
+	g.gradient.offsets = PackedFloat32Array([0.0, 0.42, 0.72, 1.0])
+	g.gradient.colors = PackedColorArray([Color("#120918", 0.35), Color("#120918", 0.10), Color("#120918", 0.86), Color("#120918", 0.97)])
+	g.fill_to = Vector2(0, 1)
+	dunkel.texture = g
+	dunkel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	dunkel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	grund.add_child(dunkel)
+	_glas.tresen = false
+	_glas.scale = Vector2.ONE * 0.62
+	Flaechen.setze(_glas, Flaechen.Anker.UNTEN_LINKS, 90, 720, 400, 520)
+	grund.add_child(_glas)
+	var name_ := Flaechen.text(Texte.text("zone.%d" % zone), 76, "titel", Flaechen.GELB)
+	Flaechen.setze(name_, Flaechen.Anker.UNTEN_LINKS, 380, 712, 1300, 100)
+	spruch.add_theme_font_size_override("font_size", 32)
+	Flaechen.setze(spruch, Flaechen.Anker.UNTEN_LINKS, 380, 812, 1400, 60)
+	var tipp := Flaechen.text("%s  %s" % [Texte.text("laden.tipp"), Texte.mit_tasten(Texte.zufall("tipp.zone%d" % zone))], 30, "blase", Color("#ffdf94"))
+	Flaechen.setze(tipp, Flaechen.Anker.UNTEN_LINKS, 380, 890, 1400, 110)
+	for l: Label in [name_, spruch, tipp]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		grund.add_child(l)
+	tipp.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 
 
 func lade(pfad: String) -> void:
@@ -60,6 +100,8 @@ func lade(pfad: String) -> void:
 ## Eckiges Bierglas mit Henkel, Blasen, Schaum und Tresen darunter
 class Glas extends Control:
 	var stand := 0.0
+	## Mit Tresen und Untersetzer darunter
+	var tresen := true
 	var _zeigt := 0.0
 	var _uhr := 0.0
 
@@ -73,9 +115,10 @@ class Glas extends Control:
 		var b := 230.0
 		var h := 400.0
 		# Tresen und Untersetzer
-		draw_rect(Rect2(-240, o.y + h + 12, 880, 34), Color("#7a4a2c"))
-		draw_rect(Rect2(-240, o.y + h + 12, 880, 7), Color("#a86c3e"))
-		draw_rect(Rect2(-240, o.y + h + 46, 880, 12), Color("#3a2016"))
+		if tresen:
+			draw_rect(Rect2(-240, o.y + h + 12, 880, 34), Color("#7a4a2c"))
+			draw_rect(Rect2(-240, o.y + h + 12, 880, 7), Color("#a86c3e"))
+			draw_rect(Rect2(-240, o.y + h + 46, 880, 12), Color("#3a2016"))
 		draw_colored_polygon(PackedVector2Array([Vector2(30, o.y + h + 14), Vector2(340, o.y + h + 14), Vector2(326, o.y + h + 2), Vector2(44, o.y + h + 2)]), Color("#e0d4b8"))
 		# Henkel
 		var henkel := PackedVector2Array([o + Vector2(b - 4, 90), o + Vector2(b + 62, 104), o + Vector2(b + 88, 150), o + Vector2(b + 82, 240), o + Vector2(b + 50, 288), o + Vector2(b - 12, 300)])

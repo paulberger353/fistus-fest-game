@@ -275,7 +275,7 @@ func bleibt_stehen() -> bool:
 
 
 func abstand_zu(ort: Vector3) -> float:
-	return Vector2(ort.x - global_position.x, ort.z - global_position.z).length()
+	return Kaempfer.weit(global_position, ort)
 
 
 func _alltag(delta: float) -> void:

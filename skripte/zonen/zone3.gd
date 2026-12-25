@@ -83,6 +83,7 @@ func _raeume() -> void:
 	garderobe = Tuer.neu(Vector3(14, 0, 1.5), 1.2, 2.2, 0, Color("#54453e"))
 	lager = Tuer.neu(Vector3(24, 0, 0), 1.6, 2.4, 90, Color("#4a5a50"))
 	lager.verschlossen = true
+	lager.grund = Texte.text("gesperrt.lager")
 	for t: Tuer in [vip, garderobe, lager]:
 		add_child(t)
 	# Durch die Hintertür kommen nur Roadies
@@ -95,7 +96,7 @@ func _raeume() -> void:
 func _flur() -> void:
 	for d: Array in [["flurkisten_1", Vector3(4, 0, -0.75), Vector3(1.4, 1.7, 1.3)], ["flurkisten_2", Vector3(12, 0, 0.75), Vector3(1.2, 1.7, 1.3)], ["flurkisten_3", Vector3(18, 0, -0.75), Vector3(1.4, 1.7, 1.3)]]:
 		BackstageRaum.kleide(bau.stapel(d[0], d[1], d[2]), "backstage_" + d[0], BackstageRaum.flightstapel.bind(d[2]))
-	_kasten(Vector3(1.6, 0, 1.1))
+	bierkasten(Vector3(1.6, 0, 1.1))
 	for x: float in [2.5, 9.5, 16.0, 22.0]:
 		var netz := Kulisse.haenge_an(self, Kulisse.hole("backstage_roehre", 1, BackstageRaum.roehre))[0]
 		netz.position = Vector3(x, 3.3, 0)
@@ -105,17 +106,6 @@ func _flur() -> void:
 	bau.schild(Texte.alle("schild.flur")[0], Vector3(4, 2.3, -1.32), 0, 0.14)
 	bau.schild(Texte.alle("schild.flur")[1], Vector3(18, 2.3, -1.32), 0, 0.14)
 	bau.schild(Texte.alle("schild.flur")[2], Vector3(23.8, 2.8, 0), -90, 0.25, Color("#ffe08a"))
-
-
-## Bierkasten, aus dem immer etwas nachkommt
-func _kasten(ort: Vector3, wo := "kasten", zahl := 4) -> void:
-	bau.sperre(ort, Vector3(0.4, 0.3, 0.3))
-	bau.netz("bierkasten", ort)
-	var v := Vorrat.neu(wo, ort + Vector3.UP * 0.12)
-	for i in zahl:
-		v.platz(["flasche_braun"], Vector3(-0.12 + (i % 2) * 0.24, 0, -0.07 + (i / 2) * 0.14))
-	v.immer_bier = true
-	add_child(v)
 
 
 func _vip() -> void:
@@ -155,8 +145,8 @@ func _garderobe() -> void:
 func _lager() -> void:
 	for d: Array in [["lagerkisten_1", Vector3(27, 0, 1.4), Vector3(2.4, 1.6, 0.9)], ["lagerkisten_2", Vector3(30.6, 0, 1.4), Vector3(2.0, 1.6, 0.9)], ["lagerkisten_3", Vector3(27.2, 0, -1.6), Vector3(2.2, 1.6, 0.9)]]:
 		BackstageRaum.kleide(bau.stapel(d[0], d[1], d[2]), "backstage_" + d[0], BackstageRaum.lagerstapel.bind(d[2]))
-	_kasten(Vector3(24.7, 0, 3.5), "lager", 3)
-	_kasten(Vector3(33.3, 0, -3.4), "lager", 3)
+	bierkasten(Vector3(24.7, 0, 3.5), "lager", 3)
+	bierkasten(Vector3(33.3, 0, -3.4), "lager", 3)
 	add_child(Vorrat.neu("lagerboden", Vector3(29.0, 0.02, -3.4), false).platz(["pizza"], Vector3.ZERO))
 	bau.schild(Texte.text("schild.lager"), Vector3(25.6, 2.4, -3.82), 0, 0.16)
 	for i in 3:
@@ -167,6 +157,7 @@ func _lager() -> void:
 			_verlaesst = true
 			Spiel.betrete(4))
 	treppe.aktiv = false
+	treppe.grund = Texte.text("gesperrt.treppe")
 	add_child(treppe)
 	bau.licht(Vector3(26.5, 2.8, 0), Color("#ffe2a0"), 1.9, 7.5)
 	bau.licht(Vector3(30.8, 2.8, -1.6), Color("#ffd880"), 1.7, 6.5)
@@ -195,12 +186,35 @@ func _bevoelkere() -> void:
 	Ton.durch_die_wand("techno")
 
 
+## null heißt: Alle, die es gibt, sind schon da oder liegen noch. Dann kommt keiner.
 func _roadie(ort: Vector3, dreh: float) -> Roadie:
-	var r := Roadie.neu(ort)
+	var wer := Roadie.freies_aussehen(get_tree())
+	if wer.is_empty():
+		return null
+	var r := Roadie.neu(ort, wer)
 	r.wachsam = false
 	r.rotation_degrees.y = dreh
 	add_child(r)
 	return r
+
+
+## Vor der Lagertür: Holger ist drin, so angeschlagen wie beim ersten Mal, alle anderen sind erledigt
+func _ab_zwischenspeicher(_kennung: String) -> void:
+	for r in flur_leute + garderobe_leute:
+		if r:
+			r.queue_free()
+	flur_leute.clear()
+	garderobe_leute.clear()
+	schritt_nr = Schritt.LAGER
+	garderobe.oeffne()
+	lager.verschlossen = false
+	lager.oeffne()
+	ausgang = HINTERTUER
+	_ruft = Werte.zahl("figuren", "holger.ruft")
+	holger.position = Vector3(32, 0, -2.6)
+	holger.schon_im_lager(Spiel.stand.merker.speicher_wert)
+	anzeige.zeige_leiste(holger)
+	stelle_ab(Vector3(21.6, 0, 0), Vector3(30, 0, 0), Vector3(22.9, 0, 1.1))
 
 
 # --- Ablauf ---------------------------------------------------------------
@@ -231,12 +245,14 @@ func _ablauf(delta: float) -> void:
 		Schritt.FLUR:
 			if _alle_erledigt(flur_leute) or holger.abstand(f) < Werte.zahl("figuren", "holger.flucht") or holger.leben < holger.leben_max:
 				schritt_nr = Schritt.TUER
+				krawatte.hinweis("holger")
 				garderobe.oeffne()
 				holger.fliehe([Vector3(14, 0, 0.6), Vector3(14, 0, 2.4), Vector3(14, 0, 6.2)], "garderobe")
 		Schritt.TUER:
 			if holger.lage == Holger.Lage.GARDEROBE and _im_raum(GARDEROBE):
 				schritt_nr = Schritt.GARDEROBE
 				_hetze(garderobe_leute)
+				anzeige.zeige_leiste(holger)
 				_verstaerkung = Werte.zahl("zonen", "zone3.garderobe_verstaerkung")
 		Schritt.GARDEROBE:
 			_kampf_garderobe(delta)
@@ -254,7 +270,7 @@ func _kampf_garderobe(delta: float) -> void:
 		_verstaerkung -= delta
 		if _verstaerkung <= 0.0:
 			for i in 2:
-				garderobe_leute.append(_roadie(Vector3(20.5 + i, 0, -0.4), 90))
+				_dazu(garderobe_leute, _roadie(Vector3(20.5 + i, 0, -0.4), 90))
 			_hetze(garderobe_leute)
 	var genug := holger.verlust >= Werte.zahl("figuren", "holger.mindestens") or holger.leben <= Werte.zahl("figuren", "holger.mindestens")
 	if genug or (_verstaerkung <= 0.0 and _alle_erledigt(garderobe_leute)):
@@ -269,23 +285,29 @@ func _kampf_garderobe(delta: float) -> void:
 func _kampf_lager(delta: float) -> void:
 	if holger.lage != Holger.Lage.LAGER or not _im_raum(LAGER):
 		return
+	zwischenspeicher("lager", holger.leben)
 	lager_leute = lager_leute.filter(func(r: Variant) -> bool: return is_instance_valid(r))
 	_hetze(lager_leute.filter(func(r: Roadie) -> bool: return r.im_dienst() and not r.wuetend))
 	_ruft -= delta
 	if _ruft > 0.0:
 		return
 	_ruft = Werte.zahl("figuren", "holger.ruft")
-	var da := lager_leute.filter(func(r: Roadie) -> bool: return r.im_dienst()).size()
-	var neue := mini(2, int(Werte.zahl("figuren", "holger.roadies")) - da)
-	if neue <= 0:
+	# Der Zettel ist auch weg, wenn schon alle da sind. So ist nach drei Rufen immer Schluss.
+	if not holger.rufe():
 		return
-	holger.sagt(Texte.zufall("holger.ruft"))
-	for i in neue:
+	var da := lager_leute.filter(func(r: Roadie) -> bool: return r.im_dienst()).size()
+	for i in mini(2, int(Werte.zahl("figuren", "holger.roadies")) - da):
 		var daneben := Vector3(i * 0.9 - 0.45, 0, 0)
 		var r := _roadie(HINTERTUER + daneben, 180)
-		r.tritt_ein = HEREIN + daneben * 1.4
-		lager_leute.append(r)
-		r.werde_wuetend()
+		if r:
+			r.tritt_ein = HEREIN + daneben * 1.4
+			lager_leute.append(r)
+			r.werde_wuetend()
+
+
+func _dazu(leute: Array[Roadie], r: Roadie) -> void:
+	if r:
+		leute.append(r)
 
 
 func _holger_da(wohin: String) -> void:
@@ -295,10 +317,45 @@ func _holger_da(wohin: String) -> void:
 
 func _holger_liegt() -> void:
 	schritt_nr = Schritt.TREPPE
+	Spiel.stand.dauerhaft.niederlagen.erase("holger")
 	treppe.aktiv = true
+	anzeige.zeige_leiste(null)
 	for r: Kaempfer in get_tree().get_nodes_in_group("figuren"):
 		if r is Roadie:
 			r.mach_feierabend()
+
+
+# --- Aufgabe und Marke -----------------------------------------------------
+
+func aufgabe() -> String:
+	match schritt_nr:
+		Schritt.FLUR:
+			return Texte.text("aufgabe.holger_flur")
+		Schritt.TUER:
+			return Texte.text("aufgabe.holger_garderobe")
+		Schritt.GARDEROBE:
+			return Texte.text("aufgabe.holger_haue")
+		Schritt.LAGER:
+			if holger.lage != Holger.Lage.LAGER or not _im_raum(LAGER):
+				return Texte.text("aufgabe.holger_hinterher")
+			return Texte.text("aufgabe.holger_muede") if holger.ausser_puste else Texte.text("aufgabe.holger_lager") % holger.rufe_uebrig()
+		Schritt.TREPPE:
+			return Texte.text("aufgabe.treppe")
+	return super()
+
+
+## Immer Holger oder die Tür zu ihm, zuletzt die Treppe. Auch mitten in der Prügelei, sonst sucht man danach.
+func wegziel() -> Vector3:
+	match schritt_nr:
+		Schritt.TUER:
+			if not _im_raum(GARDEROBE):
+				return garderobe.global_position + Vector3.UP * 1.6
+		Schritt.LAGER:
+			if not _im_raum(LAGER):
+				return lager.global_position + Vector3.UP * 1.6
+		Schritt.TREPPE:
+			return treppe.global_position + Vector3.UP * 0.6
+	return holger.kopf() + Vector3.UP * 0.45
 
 
 # --- Testspieler ----------------------------------------------------------
@@ -313,7 +370,7 @@ func naechstes_ziel() -> Dictionary:
 	var f := Spiel.fistus
 	var naechster: Roadie = null
 	for r: Kaempfer in get_tree().get_nodes_in_group("figuren"):
-		if r is Roadie and r.wuetend and not r.liegt and r.abstand(f) < 9.0 and r.freie_bahn(f) and (naechster == null or r.abstand(f) < naechster.abstand(f)):
+		if r is Roadie and (r.wuetend or r.raucht > 0.0) and not r.liegt and r.abstand(f) < 9.0 and r.freie_bahn(f) and (naechster == null or r.abstand(f) < naechster.abstand(f)):
 			naechster = r
 	# Im Lager zählt Holger, die Roadies hören ohnehin erst mit ihm auf
 	var jagt := schritt_nr == Schritt.LAGER and holger.lage == Holger.Lage.LAGER
@@ -338,3 +395,7 @@ func naechstes_ziel() -> Dictionary:
 		Schritt.TREPPE:
 			return {"name": "Zur Bühne", "tat": "benutzen", "ziel": treppe}
 	return {"name": "Abwarten", "tat": "warten"}
+
+
+func gegner_name() -> String:
+	return "holger" if schritt_nr in [Schritt.GARDEROBE, Schritt.LAGER] else ""

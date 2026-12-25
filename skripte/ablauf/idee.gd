@@ -17,6 +17,13 @@ static func neu(angriff_: String) -> Idee:
 
 
 func _spiele() -> void:
+	# Ihr Text steht allein im Bild, wer gerade redet, ist so lange nicht zu lesen
+	var blasen: CanvasItem = Spiel.zone.anzeige.blasen if Spiel.zone and Spiel.zone.anzeige else null
+	if blasen:
+		blasen.visible = false
+		tree_exiting.connect(func() -> void:
+			if is_instance_valid(blasen):
+				blasen.visible = true)
 	Ton.spiele("gluehbirne_sirrt")
 	_bild = SubViewport.new()
 	_bild.size = Vector2i(240, 560)

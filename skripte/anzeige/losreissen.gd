@@ -10,7 +10,7 @@ var _wert := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	Flaechen.setze(self, Flaechen.Anker.UNTEN_MITTE, 780, 750, 360, 78)
+	Flaechen.setze(self, Flaechen.Anker.UNTEN_MITTE, 780, 640, 360, 78)
 	_text = Flaechen.text("", 28)
 	_text.size = Vector2(360, 44)
 	add_child(_text)

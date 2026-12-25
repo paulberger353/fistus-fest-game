@@ -333,7 +333,7 @@ func test_mengentausch() -> void:
 	lauf.pruefe(z.zaehle_gaeste() == z.sollzahl, "Sie zählen nicht zur Sollzahl: %d" % z.zaehle_gaeste())
 	var arten := {"meckerer": 0, "schlaeger": 0, "aengstlich": 0}
 	for i in z.menge.anzahl():
-		arten[Gast.aus_menge_art(Mengentausch.modell(i))] += 100.0 / z.menge.anzahl()
+		arten[Gast.aus_menge_art(z.menge.modell(i))] += 100.0 / z.menge.anzahl()
 	lauf.pruefe(absf(arten.meckerer - 50.0) < 4.0 and absf(arten.schlaeger - 25.0) < 4.0 and absf(arten.aengstlich - 25.0) < 4.0, "Mischung der Arten: %s" % arten)
 	var geschlagen: Gast = t.da.values()[0]
 	var platz: int = t.da.keys()[0]

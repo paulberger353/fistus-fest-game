@@ -14,7 +14,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-ALLG-01 | Reines Einzelspieler-Spiel | Muss | Kernidee |
 | L-ALLG-02 | Version 1 dauert etwa 30–60 Minuten | Muss | Kernidee |
 | L-ALLG-03 | Alle Figuren im Spiel sind erwachsen | Muss | Ergänzung |
-| L-ALLG-04 | Das Spiel speichert automatisch beim Betreten jeder neuen Zone und sofort nach der gewonnenen großen Prügelei, jeweils samt Punkten und Statistik. Geladen wird immer der letzte gespeicherte Stand, Fistus steht dann am Anfang der Zone. Wahnsinn und gelernte Angriffe werden auch nach einer Niederlage gespeichert | Muss | Ergänzung |
+| L-ALLG-04 | Das Spiel speichert automatisch beim Betreten jeder neuen Zone und sofort nach der gewonnenen großen Prügelei, jeweils samt Punkten und Statistik. Dazu kommen Zwischenspeicher direkt vor Holgers Lager, vor der großen Prügelei und vor jedem Boss. Geladen wird immer der letzte gespeicherte Stand, Fistus steht dann am Anfang der Zone oder am Zwischenspeicher. Wahnsinn und gelernte Angriffe werden auch nach einer Niederlage gespeichert | Muss | Ergänzung |
 | L-ALLG-05 | Was in Kapitel 11 steht, gehört ausdrücklich nicht in Version 1 | Muss | Ergänzung |
 
 ### Motivation
@@ -53,13 +53,14 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-ZONE-03 | Zone 3, Backstage. Gegner, aber kein Boss | Muss | Kernidee |
 | L-ZONE-04 | Zone 4, auf der Bühne. Endboss ist der DJ. Wer ihn besiegt, hat gewonnen | Muss | Kernidee |
 | L-ZONE-05 | Kein Mindestpegel für Bosse. Nüchtern sind sie kaum zu schaffen, mit steigendem Pegel und Wahnsinn wird der Kampf leichter | Muss | Kernidee |
-| L-ZONE-06 | Bei einer Niederlage startet man am Anfang der aktuellen Zone neu. Gegner, Gäste, Beute, Punkte und Statistik sind wieder wie im letzten gespeicherten Stand (L-ALLG-04). Erhalten bleiben nur Wahnsinn, gelernte Angriffe, das Messer und was sich nicht wiederholen soll: ausgelöste Prügelei, schon begangene Arten von Schandtaten, Hinweise der Krawatte und die Zahl der Niederlagen. Wer gegen den Security-Chef verliert, hat die große Prügelei schon gespeichert und kann direkt wieder zu ihm. Fistus hat volles Leben und 25 % Pegel. „Zone neu starten" im Menü wirkt genauso, nur ohne Niederlagen-Szene | Muss | Kernidee |
+| L-ZONE-06 | Bei einer Niederlage startet man am letzten Zwischenspeicher neu, sonst am Anfang der aktuellen Zone. Ein Neustart ist immer schaffbar: genug Leben und Bier in Reichweite. Gegner, Gäste, Beute, Punkte und Statistik sind wieder wie im letzten gespeicherten Stand (L-ALLG-04). Erhalten bleiben nur Wahnsinn, gelernte Angriffe, das Messer und was sich nicht wiederholen soll: ausgelöste Prügelei, schon begangene Arten von Schandtaten, Hinweise der Krawatte und die Zahl der Niederlagen. Wer gegen den Security-Chef verliert, hat die große Prügelei schon gespeichert und kann direkt wieder zu ihm. Fistus hat volles Leben und 25 % Pegel. „Zone neu starten" im Menü wirkt genauso, nur ohne Niederlagen-Szene | Muss | Kernidee |
 | L-ZONE-07 | Jede Niederlage zeigt eine etwa 5 Sekunden lange Szene, in der Fistus peinlich entsorgt wird, dazu eine Texttafel mit einer Ausrede wie „Der hat angefangen". Der Ort passt zur Zone: draußen der Müllcontainer, im Club kopfüber in der Toilette, im Backstage eine Instrumentenkiste. Auf der Bühne reicht ihn die Menge auf Händen bis zum Ausgang durch und lässt ihn dort einfach fallen | Muss | Ergänzung |
 | L-ZONE-08 | Ist Fistus vor dem Security-Chef noch nicht irre genug, nimmt der ihn nicht ernst: Er lacht ihn aus, gibt ihm einen Klaps und wirft ihn zurück auf die Tanzfläche. Die Krawatte hetzt ihn auf. Das wiederholt sich, bis die große Prügelei mit der Messer-Szene gewonnen ist | Muss | Ergänzung |
 | L-ZONE-09 | Übergänge: In den Club geht es durch die Tür, sobald man geschmuggelt oder die Türsteher besiegt hat. In den Backstage geht es nach dem Sieg über den Security-Chef, auf die Bühne nach dem K. o. des Tourmanagers. Einen Weg zurück gibt es nicht | Muss | Ergänzung |
 | L-ZONE-10 | Obergrenze für den Wahnsinn je Zone: draußen Stufe 2, im Club Stufe 3, ab Backstage Stufe 4. So überspringt niemand den Club | Muss | Ergänzung |
 | L-ZONE-11 | In Zone 3 und 4 liegt am Eingang immer Bier bereit, auch nach einer Niederlage | Muss | Ergänzung |
 | L-ZONE-12 | Alle Szenen lassen sich ab dem zweiten Sehen überspringen, auch nach „Neu anfangen" | Muss | Ergänzung |
+| L-ZONE-14 | Jede Zone hat einen klaren Hauptweg, mindestens einen Rundweg, ein Wahrzeichen zur Orientierung, mindestens zwei begehbare Höhen, Kampfplätze mit mindestens 8 × 8 m und zwei Ausgängen und mindestens drei Entdeckungen abseits des Hauptwegs. Man hängt in keinem Schritt fest, auch wenn man trödelt, alle umhaut oder verliert | Muss | Ergänzung |
 | L-ZONE-13 | Beim Betreten einer Zone steht kurz ihr Titel im Stil des Logos im Bild: DRAUSSEN, DRINNEN, HINTEN, OBEN | Muss | Ergänzung |
 
 ### Zone 1: Draußen vor dem Club
@@ -170,7 +171,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-GEGN-01 | Normale Security im Club: Jede Schandtat, die jemand sieht, macht sie wütender. Zuerst kommt einer und meckert, dann zwei zum Rauswerfen, dann vier mit Schlagstöcken. Sind sie besiegt oder abgehängt, beruhigt es sich langsam. Während der großen Prügelei und im Kampf gegen den Security-Chef mischt sich keine weitere Security ein | Muss | Ergänzung |
 | L-GEGN-05 | Rauswurf: Erwischen die zwei Security-Leute Fistus, tragen sie ihn aufs Klo und tauchen seinen Kopf in die Schüssel. Unterwegs kann er sich per Tastenhämmern losreißen. Sonst verliert er etwas Leben, etwas Pegel und die Sache in der Hand. Das ist keine Niederlage | Muss | Ergänzung |
 | L-GEGN-02 | Roadies im Backstage: Bühnentechniker in schwarzen Shirts mit Bierbauch. Weil Fistus kein Bändchen hat, greifen sie an, sobald sie ihn sehen. Sie werfen Kabeltrommeln, schwingen Mikrofonständer und machen immer wieder mitten im Kampf Raucherpause | Muss | Ergänzung |
-| L-GEGN-03 | Tourmanager im Backstage: kleiner Mann mit Headset und Klemmbrett. Er kämpft nicht selbst, sondern brüllt „WO IST DEIN BÄNDCHEN?" und schickt ständig neue Leute, bis er K. o. ist. Kommt Fistus näher, rennt er weg und versteckt sich hinter dem Klemmbrett. Er ist Pflichtgegner und geht nur K. o. | Muss | Ergänzung |
+| L-GEGN-03 | Tourmanager im Backstage: kleiner Mann mit Headset und Klemmbrett. Er kämpft nicht selbst, sondern brüllt „WO IST DEIN BÄNDCHEN?" und schickt höchstens dreimal neue Leute, das sieht man an seinem Klemmbrett. Danach kommt keiner mehr, und er wird langsamer. Kommt Fistus näher, rennt er weg und versteckt sich hinter dem Klemmbrett. Er ist Pflichtgegner und geht nur K. o. | Muss | Ergänzung |
 | L-GEGN-04 | Gleichzeitig greifen höchstens etwa fünf Gegner an, weitere warten oder feuern an. So bleibt der Kampf überschaubar | Muss | Ergänzung |
 
 ### Security-Chef und DJ
@@ -359,8 +360,10 @@ Bunte Pillen wirken jedes Mal rein zufällig: Superkraft, riesige Fäuste, Monds
 | L-DARST-02 | Sprache Deutsch, kein Dialekt. Mit steigendem Pegel wird sie verwaschener, ab und zu mit Einwürfen wie \*rülps\* oder \*würg\*. Der Witz bleibt immer verständlich. Nur die Antworten bei der Türprüfung werden bei hohem Pegel fast unlesbar | Muss | Kernidee |
 | L-DARST-03 | Sprüche als Textblasen und verständlich gesprochen, jede Figur mit eigener Stimme: Männer natürlich tief, Frauen höher, die Türsteher tief, Spitzer tief, grummelig und rau. Dazu Grunzen, Stöhnen und Rülpsen. Fehlt zu einem Satz die Aufnahme, brabbelt die Figur. Alle Stimmen sind per Programm erzeugt und frei erfunden, jede Datei lässt sich ohne weitere Änderung ersetzen | Muss | Kernidee |
 | L-DARST-04 | Steuerung mit Maus und Tastatur | Muss | Ergänzung |
-| L-DARST-05 | Anzeigen: unten in der Mitte ein kleines Porträt von Fistus, das blutet, schielt und mit dem Wahnsinn verfällt. Links seine Leber als Lebensanzeige, sie wird immer schwärzer. Rechts ein Bierglas, das sich mit dem Pegel füllt und bei Blackout-Gefahr überschäumt. Für den Wahnsinn gibt es keine Leiste, man sieht ihn am Gesicht. Dazu kommen eine volle Blase bei Pinkeldrang und Dampf aus den Ohren des Porträts als Wut-Anzeige. Punkte und Kombi stehen oben rechts. Bei Bossen kommt oben in der Mitte eine Lebensleiste mit Namen dazu | Muss | Ergänzung |
-| L-DARST-06 | Aktionen des Spielers: gehen, rennen, schlagen, treten, ausweichen, zustechen, packen, Raserei auslösen, nehmen und benutzen (auch klauen, ausziehen, durchsuchen), konsumieren, werfen, pinkeln, beleidigen, schnorren, nach dem Lied fragen, Zigarette oder Joint wegschnippen, Finger in den Hals, tanzen (nur auf der Schlussparty). Springen gibt es nicht, bei Mondschwerkraft werden seine Schritte zu hohen Hüpfern | Muss | Ergänzung |
+| L-DARST-05 | Anzeigen: unten in der Mitte ein großes, rundes Porträt von Fistus, das blutet, schielt und mit dem Wahnsinn verfällt. Links seine Leber als Lebensanzeige, sie wird immer schwärzer. Rechts ein Bierglas, das sich mit dem Pegel füllt und bei Blackout-Gefahr überschäumt. Der Wahnsinn ist ein Ring um das Porträt mit vier Stufen, der sich füllt, dazu sieht man ihn am Gesicht. Jeder Aufstieg ist ein deutlicher Moment. Dazu kommen eine volle Blase bei Pinkeldrang und Dampf aus den Ohren des Porträts als Wut-Anzeige. Punkte und Kombi stehen oben rechts. Bei Bossen kommt oben in der Mitte eine Lebensleiste mit Namen dazu | Muss | Ergänzung |
+| L-DARST-07 | Übersichtskarte: Fistus zieht auf Tastendruck (Standard M) einen vollgekritzelten Bierdeckel hervor. Darauf stehen Räume, der eigene Standort mit Blickrichtung, das Ziel und Entdecktes, Unbekanntes bleibt leer. Er kann damit gehen, im Kampf steckt er ihn weg | Muss | Ergänzung |
+| L-DARST-08 | Konsum in der Ich-Sicht: Die Sache bleibt immer im Bild, und jede Substanz hat ihre eigene Bewegung mit sichtbarem Verbrauch. Bier und Schnaps sind in jedem Moment sofort zu unterscheiden | Muss | Ergänzung |
+| L-DARST-06 | Aktionen des Spielers: gehen, rennen, schlagen, treten, ausweichen, zustechen, packen, Raserei auslösen, nehmen und benutzen (auch klauen, ausziehen, durchsuchen), konsumieren, werfen, pinkeln, beleidigen, schnorren, nach dem Lied fragen, Übersichtskarte ansehen, Zigarette oder Joint wegschnippen, Finger in den Hals, tanzen (nur auf der Schlussparty). Springen gibt es nicht, bei Mondschwerkraft werden seine Schritte zu hohen Hüpfern | Muss | Ergänzung |
 
 ### Start und Menüs
 
@@ -420,8 +423,8 @@ Vorlagen: [Bild 1](referenz/bild1_rot.png) (zugleich Titelbild des Spiels, für 
 | Holger | klein, Headset, Klemmbrett, Weste mit vielen Taschen, beide Arme voller Bändchen |
 | Till | weißer Anzug, zwei verschiedene Socken, keine Schuhe |
 | Knutschendes Pärchen | gleiche T-Shirts mit Pfeilen aufeinander |
-| Security | schwarze Shirts mit „SECURITY", alle mit demselben grimmigen Gesicht |
-| Roadies | schwarze Shirts, Bierbauch |
+| Security | schwarze Kleidung mit „SECURITY", mindestens zwölf verschiedene Leute, unterscheidbar an Gesicht, Haaren, Statur und Kleidung. Nie stehen oder liegen zwei gleiche gleichzeitig in der Zone |
+| Roadies | schwarze Shirts, Bierbauch, mindestens acht verschiedene Leute. Nie stehen oder liegen zwei gleiche gleichzeitig in der Zone |
 | Schlafender auf dem Sofa | Vollbart, Mütze, Kapuzenpulli |
 | Schlafender an der Bushaltestelle | Bananenkostüm |
 

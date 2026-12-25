@@ -9,6 +9,11 @@ const UEBERGANG := 0.12
 ## Lauftempo in m/s, für das der Clip gebaut ist (an den Füßen gemessen)
 const CLIPTEMPO := {"gehen": 1.0, "stolzieren": 1.0, "laufen": 5.5, "rennen": 5.8, "torkeln": 0.8, "tragen": 0.6}
 
+## Haltungen der einzeln gebauten Hände von Fistus
+const HANDFORMEN := ["faust", "griff", "offen", "locker", "mittelfinger", "glas", "hals", "spitz", "teller"]
+## Mitte des Griffs an der rechten Hand, vom Handgelenk aus
+const GRIFFMITTE := {"glas": Vector3(0, -0.062, -0.100), "hals": Vector3(0, -0.043, -0.098), "spitz": Vector3(-0.046, -0.098, -0.113), "teller": Vector3(0, -0.034, -0.085)}
+
 ## Animationen aus der Modelldatei selbst, nur für die Probeszene. Die Gäste haben keine, dann ist er null.
 var spieler: AnimationPlayer
 var skelett: Skeleton3D
@@ -25,6 +30,9 @@ var offene_zeit := 0.0
 var kamera_abstand := 0.0
 ## Bis hierhin wird das Skelett jedes Bild gerechnet, etwa weil die Figur spricht
 var im_blick := 0.0
+
+## Gesicht, nur bei Figuren mit der gemeinsamen Bibliothek
+var mimik: Mimik
 
 var _ort_alt := Vector3.INF
 var _ort_neu := Vector3.INF
@@ -74,6 +82,7 @@ static func spielfigur(name_: String, tonung := Color.WHITE, schildtext := "") -
 		p.playback_default_blend_time = UEBERGANG
 		p.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		f.set(n, p)
+	f.mimik = Mimik.new(f)
 	if tonung != Color.WHITE:
 		for m: MeshInstance3D in f.skelett.find_children("*", "MeshInstance3D", true, false):
 			m.set_instance_shader_parameter("hemd" if name_.begins_with("gast_") else "toenung", tonung)
@@ -125,6 +134,9 @@ func rechne_skelett() -> void:
 		unten.advance(offene_zeit)
 	if oben.is_playing():
 		oben.advance(offene_zeit)
+	if mimik and not ich_sicht:
+		mimik.schritt(offene_zeit)
+		mimik.nach_skelett()
 	offene_zeit = 0.0
 
 
@@ -335,13 +347,34 @@ static func handlage(seite: String) -> Basis:
 	return Basis(Vector3(0, 0, -1), Vector3.UP, Vector3.RIGHT) if seite == "Right" else Basis(Vector3(0, 0, 1), Vector3.UP, Vector3.LEFT)
 
 
+## Lage einer Hand, die etwas hält, gemessen am Ding: ort ist die Griffstelle, finger ihre Richtung, flaeche schaut aus der Handfläche.
+static func handgriff(seite: String, form: String, ort: Vector3, finger: Vector3, flaeche: Vector3, dick := 0.0) -> Transform3D:
+	var z := -finger.normalized()
+	var y := -(flaeche - z * flaeche.dot(z)).normalized()
+	var b := Basis(y.cross(z), y, z)
+	var mitte: Vector3 = GRIFFMITTE.get(form, Vector3(0, -0.05, -0.1))
+	if form in ["glas", "hals"]:
+		# Dickes liegt tiefer in der Hand
+		mitte.y = -0.026 - dick
+	return Transform3D(b, ort - b * (mitte if seite == "Right" else mitte * Vector3(-1, 1, 1)))
+
+
+## Hängt etwas so in die Hand, dass es zu handgriff() passt. leer räumt vorher aus.
+func fasse(ding: Node3D, seite: String, griff: Transform3D, leer := true) -> void:
+	if leer:
+		in_hand(null, seite)
+	var ruhe := skelett.get_bone_global_rest(skelett.find_bone(seite + "Hand")).basis.orthonormalized()
+	_halterung(seite).add_child(ding)
+	ding.transform = Transform3D(ruhe.inverse() * handlage(seite), Vector3.ZERO) * griff.affine_inverse()
+
+
 ## Fistus hat einzeln gebaute Hände, je Haltung ein Netz (quellen/haende.py)
 func _baue_haende() -> void:
 	var alle: Node = load("res://modelle/haende.glb").instantiate()
 	for seite: String in ["Left", "Right"]:
 		_handnetze[seite] = {}
 		var ruhe := skelett.get_bone_global_rest(skelett.find_bone(seite + "Hand")).basis.orthonormalized()
-		for form: String in ["faust", "griff", "offen", "locker", "mittelfinger"]:
+		for form: String in HANDFORMEN:
 			var m: MeshInstance3D = alle.find_child(form + ("_rechts" if seite == "Right" else "_links"), true, false).duplicate()
 			Materialien.anwenden(m)
 			m.basis = ruhe.inverse() * handlage(seite) * Basis.from_scale(Vector3.ONE * 1.2)

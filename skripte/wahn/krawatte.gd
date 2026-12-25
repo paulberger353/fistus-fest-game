@@ -2,6 +2,9 @@ class_name Krawatte
 extends Node
 ## Was die Krawatte wann sagt: Hinweise je einmal im Spiel, Lob, Hetze und Eifersucht.
 
+## Kommt auch nach Niederlagen nicht wieder: der erste Stich und die Taste, die sich verhakt
+const NUR_EINMAL := ["stich", "einrastfunktion"]
+
 ## Er hat gerade verloren, nach dem Neuladen sagt sie dazu etwas
 static var _verloren := false
 
@@ -126,13 +129,24 @@ func _process(delta: float) -> void:
 			if w.stetig <= 0.0:
 				w.rest = 0.0
 	_wartend = _wartend.filter(func(w: Dictionary) -> bool: return w.rest > 0.0)
-	if _wartend.is_empty() or Spiel.fistus == null or Spiel.fistus.in_pruefung or Spiel.szene != null or Spiel.zone.rauswurf != null:
+	if _wartend.is_empty() or Spiel.fistus == null or Spiel.szene != null or Spiel.zone.rauswurf != null:
+		return
+	if Spiel.fistus.in_pruefung:
+		# Vor den Türstehern sagt sie nur, wie die Prüfung geht
+		var dazu := _wartend.filter(func(w: Dictionary) -> bool: return w.name == "pruefung")
+		if not dazu.is_empty():
+			_wartend.erase(dazu[0])
+			_sprich(dazu[0])
 		return
 	_wartend.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.sofort and not b.sofort or a.sofort == b.sofort and a.rang < b.rang)
 	var w: Dictionary = _wartend[0]
 	if _redet > 0.0 and not w.sofort and not (not w.name.is_empty() and Spiel.kampf.laeuft()):
 		return
 	_wartend.pop_front()
+	_sprich(w)
+
+
+func _sprich(w: Dictionary) -> void:
 	if not w.name.is_empty():
 		Spiel.stand.merke(Spiel.stand.dauerhaft.hinweise, w.name)
 	_redet = 2.0 + 0.05 * w.text.length()

@@ -7,6 +7,8 @@ signal benutzt
 
 var wort := ""
 var aktiv := true
+## Warum es gerade nicht geht. Das steht da, wenn Fistus es trotzdem versucht
+var grund := ""
 ## Höhe des Punkts, auf den man schauen muss
 var hoehe := 0.0
 ## So hoch ragt es von dort auf. Hinschauen zählt auf der ganzen Höhe, sonst gewinnt Kleinkram daneben.

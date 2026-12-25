@@ -5,7 +5,7 @@ import bpy
 from mathutils import Vector, Matrix
 from bau import *
 from gesicht import *
-import fein
+import fein, charakter
 
 ZIEL = sys.argv[sys.argv.index('--') + 1]
 BPS = 30
@@ -238,7 +238,11 @@ class Gastbau(Bau):
         self.sx = {'dünn': .90, 'normal': 1.0, 'dick': 1.20}[p['bau']] * (.90 if self.frau else 1.0) * p.get('schultern', 1)
         self.glied = {'dünn': .80, 'normal': 1.0, 'dick': 1.15}[p['bau']] * (.90 if self.frau else 1.0) * p.get('mager', 1)
         self.voll = p.get('bauch', 1.0 if p['bau'] == 'dick' else 0.0)
-        self.boss = False
+        # Gäste aus der Nähe bekommen feinere Köpfe und Hände, die Doppelgänger in der Menge nicht
+        self.c = charakter.CHARAKTER.get(p.get('name') or p['nr']) if p.get('fein') else None
+        if self.c:
+            self.flach = set()
+        self.boss = self.c is not None
 
     def mass(self, z):
         g = 'f' if self.frau else 'm'
@@ -726,6 +730,9 @@ def gastkopf(b):
     wa = (1.07 if dick else .97 if frau else 1.0) * (1 + (ki - 1) * .35)
     vorn = -.108
     f0, f1 = schaedel(b, h, .97 if frau else 1.0, ki)
+    c = b.c
+    if c:
+        charakter.forme_schaedel(b, ab, c)
     if p.get('eingefallen'):
         # Wangen und Schläfen nach innen, Jochbeine stehen vor
         for i in range(ab, len(b.v)):
@@ -737,7 +744,10 @@ def gastkopf(b):
         q = 1.0 if p.get('doppelkinn') else .55
         b.loft([((0, -.030, 1.528), .058 * (1 + q * .3), .050 + .012 * q, {'Neck': .4, g: .6}, .4), ((0, -.036, 1.560), .074 * (1 + q * .3), .056 + .018 * q, g, .4), ((0, -.030, 1.592), .076 * ki, .066, g, .4)], ton(h, .90))
     n = p.get('nase', 1.0)
-    nase(b, h, (.88 if frau else 1.0) * (1 + (n - 1) * .75), p.get('nasenfarbe'), 0 if frau or p['nr'] % 3 else .005, 1 + (n - 1) * .25)
+    if c:
+        charakter.gastnase(b, h, c.get('nase', 'gerade'), (.90 if frau else 1.0) * (1 + (n - 1) * .35), p.get('nasenfarbe'), 0 if frau or p['nr'] % 3 else .005)
+    else:
+        nase(b, h, (.88 if frau else 1.0) * (1 + (n - 1) * .75), p.get('nasenfarbe'), 0 if frau or p['nr'] % 3 else .005, 1 + (n - 1) * .25)
     # Augen, Lider, Brauen
     ar0 = ar = .0255 * (1.22 if art == 'aengstlich' else 1.0) * (1.05 if frau else 1.0)
     braue = p.get('braue', p['haar'] if p['haar'] else '#3a2a1e')
@@ -752,15 +762,26 @@ def gastkopf(b):
         blickseite(b, h, v, ar, ges.get('augapfel', '#efe8dc'), ges.get('iris', ('#4a3424', '#3f5a4a', '#46607a', '#5a4030')[p['nr'] % 4]), (math.degrees(math.asin(max(-.8, min(.8, bx / ar)))), math.degrees(math.asin(max(-.8, min(.8, bz / ar))))),
                    math.degrees(math.asin(min(.95, zu))), {'meckerer': -16, 'schlaeger': -22, 'aengstlich': -44}[art], 0, braue, neig, je('braue_z', 0) + (.004 if art == 'aengstlich' else 0), p.get('brauenhoehe', .012 if frau else .018), None, frau, .048)
         oh = p.get('ohren', 1.0)
-        ohr(b, v, (v * .102, .016, 1.722), .068 * (1 + (oh - 1) * .5), h, g, .22 + (oh - 1) * .45)
+        if c:
+            charakter.gastohr(b, v, (v * .102, .012, 1.722), .068 * (1 + (oh - 1) * .5), h, .22 + (oh - 1) * .45, 1.0 if frau else 1.4)
+        else:
+            ohr(b, v, (v * .102, .016, 1.722), .068 * (1 + (oh - 1) * .5), h, g, .22 + (oh - 1) * .45)
     ar = ar0
     if p.get('balken'):
+        ab_ = len(b.v)
         b.kasten((0, vorn - .014, 1.752 + ar * 1.35 + .012), (.160, .024, .022), braue, g, spitz=(.96, .8))
+        braue_formen(b, ab_)
     # Mund: (Art, halbe Breite, Bogen, Öffnung, Schieflage)
     m = ges.get('mund') or art
     a_, w_, c_, o_, s_ = {'grinsen': ('zahn', .042, .013, .014, 0), 'laecheln': ('strich', .038, .009, .003, 0), 'schief': ('strich', .036, .002, .004, .010), 'offen': ('reden', .034, .002, .034, 0),
                           'aengstlich': ('loch', .020, .001, .020, 0), 'meckerer': ('strich', .034, -.009, .003, 0), 'schlaeger': ('zahn', .038, -.009, .010, 0)}[m]
-    mund(b, h, a_, w_ * (.92 if frau else 1.0) * (1 + (ki - 1) * .5), 1.634, bogen=c_, offen=o_, schief=s_, lippe=mischen(h, '#a02a3c', .60) if frau else None)
+    ab_ = len(b.v)
+    mund(b, h, a_, w_ * (.92 if frau else 1.0) * (1 + (ki - 1) * .5), 1.634, bogen=c_, offen=o_, schief=s_, lippe=mischen(h, '#a02a3c', .60) if frau else None, voll=c.get('lippen', 1.0) if c else 1.0)
+    if c:
+        b.flach.update(range(ab_, len(b.v)))
+        haut_ = charakter.Haut(b, f0)
+        haut_.nicht = farbe(braue) if isinstance(braue, str) else braue
+        charakter.falten(b, haut_, h, dict(c, augenmass=ar0))
     # Bärte
     bart = p.get('bart')
     bf = p.get('bartfarbe', p['haar'])
@@ -780,9 +801,14 @@ def gastkopf(b):
         b.kasten((0, vorn + .012, 1.578), (.056, .050, .046), bf, g, spitz=(1.15, .9))
         b.kasten((0, vorn - .004, 1.606), (.026, .016, .018), bf, g)
     elif not frau and p['nr'] % 3 != 1:
-        stoppeln(b, f0, f1, 24, mischen(bf or '#4a3a30', h, .25), p['nr'])
+        stoppeln(b, f0, f1, c.get('stoppeln', 34) if c else 24, mischen(bf or '#4a3a30', h, .25), p['nr'])
+    haar_ab = len(b.f)
     gast_haare(b)
+    if c and p['haar'] and len(b.f) > haar_ab:
+        charakter.straehnen(b, haar_ab, p['haar'], p['frisur'], p['nr'], c.get('haar', 1.0))
     gast_kopfsachen(b, vorn, ar)
+    for q in c.get('kopf', ()) if c else ():
+        charakter.kram_kopf(b, haut_, *q)
     if p.get('kopf_extra'):
         p['kopf_extra'](b, vorn, ar)
     # Größe des Kopfs und langer Hals
@@ -1097,6 +1123,7 @@ def verdichte(pfad):
 def gast(p):
     """Baut einen Gast und schreibt modelle/gast_NN.glb oder modelle/NAME.glb, 1,80 m bis zum Scheitel."""
     leeren()
+    p = dict(p, fein=not p.get('name') or p['name'] in charakter.CHARAKTER)
     name = p.get('name') or 'gast_%02d' % p['nr']
     b = Gastbau(p)
     gast_oberteil(b)
@@ -1105,6 +1132,10 @@ def gast(p):
     gast_extras(b)
     if p.get('extra'):
         p['extra'](b)
+    if b.c:
+        charakter.naehte(b)
+        for q in b.c.get('kram', ()):
+            charakter.kram(b, *q)
     gastkopf(b)
     if p.get('buckel'):
         # Rücken rund, Kopf und Schultern nach vorn
@@ -1622,7 +1653,7 @@ NAMEN = (
 
 
 # Der letzte in der Schlange. Hemd, Kragen und Blüten haben genau die Farben aus hawaiigast.gd
-HAWAII = N('gast', 'm', 'normal', '#d9a07a', 'wellig', '#5a3a22', 'hemd', 'kurz', '#8a7a4b', nr=5, art='aengstlich', fest='#1f8c9a', muster='fest', saumton=1.0, kragen='#1b7c8c', unterteil='kurz', guertel='#4a2f1f', schnalle='#c9a45a', bauch=.42,
+HAWAII = N('gast', 'm', 'normal', '#d9a07a', 'wellig', '#5a3a22', 'hemd', 'kurz', '#8a7a4b', nr=5, art='aengstlich', fest='#1f8c9a', muster='fest', saumton=1.0, kragen='#1b7c8c', unterteil='kurz', guertel='#4a2f1f', schnalle='#c9a45a', bauch=.42, fein=True,
            saum=.875, aermelweite=1.12, socken='#e9e6df', schuh='#e9e6df', schuhakzent='#f27a1c', gesicht=dict(mund='grinsen', auge={1: 1.12, -1: 1.05}, lid={1: .62, -1: .74}, braue_w={1: -14, -1: -14}))
 
 
@@ -1649,6 +1680,8 @@ def hawaii_koerper(b, p):
         b.plaettchen([P(d + math.tau * i / 4, .007, .016) for i in range(4)], n, '#ffe27a', rumpfgewicht(z))
     for i in range(6):
         b.punkt(.915 + i * .092, 0, .0085, farbe('#ffe27a'), 5, .010)
+    for q in b.c.get('kram', ()):
+        charakter.kram(b, *q)
     gastkopf(b)
 
 

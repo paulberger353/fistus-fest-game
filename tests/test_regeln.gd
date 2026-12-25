@@ -184,9 +184,12 @@ func test_niederlage() -> void:
 		await _bis(func() -> bool: return Spiel.laedt, 12.0)
 		await _fertig_geladen()
 		var k := Spiel.koerper
-		lauf.pruefe(Spiel.zone.nummer == nummer and Spiel.fistus.global_position.distance_to(start) < 0.7, "Zone %d: am Anfang der Zone" % nummer)
+		if nummer == 2:
+			lauf.pruefe(Spiel.zone.nummer == 2 and Spiel.fistus.global_position.distance_to(Spiel.zone.broesel.global_position) < 8.0, "Zone 2: am Zwischenspeicher vor Albrecht")
+		else:
+			lauf.pruefe(Spiel.zone.nummer == nummer and Spiel.fistus.global_position.distance_to(start) < 0.7, "Zone %d: am Anfang der Zone" % nummer)
 		lauf.pruefe(k.leben == 100.0 and absf(k.pegel - 25.0) < 1.0, "Leben %.0f, Pegel %.1f" % [k.leben, k.pegel])
-		lauf.pruefe(Spiel.stand.punkte == 500, "Punkte wie gespeichert")
+		lauf.pruefe(Spiel.stand.punkte == (900 if nummer == 2 else 500), "Punkte wie gespeichert: %d" % Spiel.stand.punkte)
 		if nummer == 1:
 			# L-START-03: keine Tafeln, kein Bier, kein „Hallo“ der Krawatte ein zweites Mal
 			await Arena.warte(lauf, 4.0)
@@ -229,3 +232,30 @@ func test_version() -> void:
 		lauf.pruefe(e.contains("application/%s=\"%s.0\"" % [feld, v]), "%s ist %s.0" % [feld, v])
 	var t := FileAccess.get_file_as_string("res://.github/testversion.md")
 	lauf.pruefe(t.begins_with("**Ab 18 Jahren.**"), "Begleittext beginnt mit dem Altershinweis")
+
+
+## Im Entzug füllt sich ein leerer Bierkasten auch, wenn man davorsteht und ihn ansieht.
+func test_kasten_fuellt_sich_im_entzug() -> void:
+	var z := await Zonenlauf.neu(lauf, 1)
+	var f := Spiel.fistus
+	var kasten: Vorrat = _vorraete(z).filter(func(v: Vorrat) -> bool: return v.immer_bier)[0]
+	for i in 8:
+		f.global_position = (kasten.global_position + Vector3.BACK.rotated(Vector3.UP, TAU * i / 8.0) * 1.6) * Vector3(1, 0, 1) + Vector3.UP * 0.02
+		f.schaue_an(kasten.global_position)
+		await Arena.warte(lauf, 0.1)
+		if kasten._im_bild():
+			break
+	lauf.pruefe(kasten._im_bild(), "Er steht davor und sieht den Kasten")
+	for s: Node3D in kasten.stuecke():
+		kasten.entnimm(s)
+	Spiel.koerper.pegel = 50.0
+	Spiel.koerper.entzug = 0
+	await Arena.warte(lauf, 0.5)
+	lauf.pruefe(not kasten.hat_bier(), "Ohne Entzug bleibt er vor seinen Augen leer")
+	Spiel.stand.dauerhaft.pflichtbier = true
+	Spiel.koerper.steht_still = false
+	Spiel.koerper._kommt = 0.0
+	Spiel.koerper.pegel = 0.0
+	await Arena.warte(lauf, 0.3)
+	lauf.pruefe(kasten.hat_bier(), "Im Entzug steht wieder ein Bier da")
+	await Zonenlauf.weg(z, lauf)

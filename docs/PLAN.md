@@ -6,13 +6,13 @@
 | 1 | Alle vier Zonen von Anfang bis Ende spielbar, Platzhalter-Grafik | ALLG 1, 4 · START 2, 3 · ZONE 1–6, 8–11 · GEGN 4 · KLAU 1–6 · WERT 1–7 · KAMPF 1, 2, 4–9, 12–14 · SUBST 1 · DARST 4 · MENU 5, 7 · TECH 6 | gebaut |
 | 2 | Grafik der Figuren: Fistus, Gäste, Albrecht, Menge, Programmsymbol. **Freigabe der Grafik im Testspiel** | GRAFIK 1, 3 | gebaut |
 | 3 | Klauen, Gäste, Schandtaten und Punkte vollständig | STORY 4 · CLUB 9 · GAST 1, 7, 8 · GEGN 1, 5 · KLAU 7 · ASO 1, 2, 4, 5, 7–10, 13 · PUNKT 3 · KAMPF 10, 11 · HUMOR 2, 5, 6 | gebaut |
-| 4 | Rausch, Wahnsinn, Krawatte, Lallen | KRAW 1–4 · ASO 3 · SUBST 2–9 · WAHN 1–7 · BLACK 5, 6 · KAMPF 3 · DARST 2 | gebaut |
+| 4 | Rausch, Wahnsinn, Krawatte, Lallen | KRAW 1–4 · ASO 3 · SUBST 2–9 · WAHN 1–7 · BLACK 5, 6 · KAMPF 3 · DARST 2, 8 | gebaut |
 | 5 | Musik, Stimmen, Geräusche | STORY 2, 5 · DARST 3 · MUSIK 1, 2 | gebaut |
-| 6 | Zone 1 fertig, Gästebaukasten | DRAUSSEN 1–5, 7–18 · GAST 2 · ASO 6, 11, 12 · BLACK 1 · HUMOR 1 | offen |
+| 6 | Zone 1 fertig, Gästebaukasten | DRAUSSEN 1–5, 7–18 · GAST 2 · ASO 6, 11, 12 · BLACK 1 · HUMOR 1 · DARST 7 | offen |
 | 7 | Zone 2: Räume, Figuren, Eröffnung | STORY 1 · START 1 · CLUB 1, 3–5, 7, 8, 10, 11, 13, 15 · GAST 3, 4, 9 · BLACK 2 · PUNKT 1 · GRAFIK 4–7 | offen |
 | 8 | Zone 2: große Prügelei, Messer-Szene, Albrecht | DRAUSSEN 6 · CLUB 6, 12, 14 · BOSS 2–4, 10 · MESSER 1–8 | offen |
 | 9 | Zone 3 fertig | BACK 1, 2 · GAST 5, 6 · GEGN 2, 3 · BLACK 3 | offen |
-| 10 | Zone 4 fertig: Detlef und der Trip | ZONE 7 · CLUB 2 · BUEHNE 1–4 · BOSS 1, 5–9 · MESSER 9 · BLACK 4 · MENU 6 · GRAFIK 10 · HUMOR 7 | offen |
+| 10 | Zone 4 fertig: Detlef und der Trip | ZONE 7, 14 · CLUB 2 · BUEHNE 1–4 · BOSS 1, 5–9 · MESSER 9 · BLACK 4 · MENU 6 · GRAFIK 10 · HUMOR 7 | offen |
 | 11 | Schlussparty, Schlussgag, Endabrechnung | STORY 3 · ZONE 12 · ENDE 1–5 · PUNKT 2, 4 · DARST 6 · MUSIK 3 | offen |
 | 12 | Menüs, Anzeigen, Logo, Stufe Niedrig | ZONE 13 · DARST 1, 5 · MENU 1–4, 8 · GRAFIK 8 · TECH 4 | offen |
 | 13 | Feinschliff: Werte, Leistung, Fehler | ALLG 2, 3, 5 · GRAFIK 9 · TECH 1, 3, 5 · HUMOR 3, 4 | offen |
@@ -30,26 +30,43 @@
 
 ## Nächster Schritt
 
-Version 0.2.0 überarbeitet die Grafik im ganzen Spiel und die Bedienung. Teile der Meilensteine 6 bis 12 sind damit optisch vorgezogen, ihr Status bleibt offen, bis auch der Inhalt steht. Version 0.2.1 behebt die Fehler, die bei der Prüfung von 0.2.0 auffielen, und wartet auf das Testspiel.
+Reihe der Versionen, jede ein Commit und ein Release. Die Nummern dürfen tauschen, wenn eine Zone früher fertig ist.
 
-Version 0.2.2 bringt Harry und das Programmsymbol. Von Meilenstein 2 ist damit nur noch das Testspiel offen. Als Nächstes kommen die Rückmeldungen daraus.
+| Version | Inhalt | Stand |
+|---|---|---|
+| 0.2.3 | Sackgassen und Fehler aus dem Testspiel, Zwischenspeicher, verschiedene Leute, Konsum in der Ich-Sicht, Anzeige, Materialien und Mimik | veröffentlicht 25.12.2026 |
+| 0.2.4 | Backstage neu, Meilenstein 9, Übersichtskarte | in Arbeit |
+| 0.2.5 | Vorplatz neu, Meilenstein 6 | in Arbeit |
+| 0.2.6 | Club neu, Meilenstein 7 | in Arbeit |
+| 0.2.7 | Große Prügelei, Messer-Szene, Albrecht, Meilenstein 8 | offen |
+| 0.2.8 | Bühne, Detlef und der Trip, Meilenstein 10 | offen |
+| ab 0.2.9 | Detail und Tiefe: Trefferreaktionen, Umfallen und Aufstehen, Hände, Kotzstrahl, Pfützen, Verhalten der Gäste | offen |
 
-Teile in dieser Reihenfolge, dahinter die Kapitel im Pflichtenheft. Der genaue Umfang steht in Kapitel 25. Fertige Teile bekommen ein Häkchen, der laufende einen Satz zum Rest.
+Version 0.2.3 im Einzelnen:
 
-- [ ] 1. Rückmeldungen aus dem Testspiel
-- [x] 2. Fistus endgültig: vier Köpfe, Hände, Hemd, Flecken-Shader (21, 23)
-- [x] 3. Gast im Hawaiihemd, Albrecht, Gäste und dichte Menge (21, 23)
-- [x] 4. Räume voll eingerichtet (21, 23)
-- [x] 5. Programmsymbol (23)
-- [x] 6. Bogen der vier Stufen, Test zu L-GRAFIK-01, drei ganze Selbstläufe, Testliste (24, 25)
-- [ ] 7. Freigabe der Grafik im Testspiel (24)
+- [x] A. Sackgassen: große Prügelei, Raucherpause, Holgers Rufe, Zielmarke, Zieltexte, Hinweise, Gründe an Türen, Bierkästen
+- [x] B. Zwischenspeicher vor Holgers Lager, großer Prügelei und jedem Boss
+- [x] C. 12 Roadies, 12 Security, keine Doppelgänger nebeneinander
+- [x] D. Konsum in der Ich-Sicht, je Substanz vier Momente
+- [x] E. Anzeige: großes Porträt mit Wahnsinnsring, Sprechblasen, Pausenmenü, Einstellungen, Ladebildschirm
+- [x] F. Materialien mit eigenem Glanz, Mimik für alle, feinere Gäste, Kai und Detlef
 
 ## Offene Punkte
+
+Rückmeldungen aus dem Testspiel vom 25.12.2026, Version 0.2.2. Gefallen haben Spielgefühl, Grundstil, Pausenmenü und die Anzeige von Leben und Bier:
+
+- [x] Im Backstage kam ich nicht weiter, egal wie viele ich umhaue (0.2.3)
+- [x] Dieselben Leute kommen immer wieder, teils doppelt im Bild, auch bei der Security im Club (0.2.3)
+- [x] Trinken, Essen, Rauchen und Bong sieht man kaum oder gar nicht (0.2.3)
+- [ ] Neue Map, mehr Oberfläche, Detail und Tiefe, rundes Spielerlebnis (0.2.3 bis 0.2.8)
+- [x] Dreiecke: 5.100 für Figuren mit Namen und 1.800 für die dichte Menge sind bestätigt
+- [x] Die Räume behalten ihre Größe nicht mehr, Grundrisse dürfen sich ganz ändern
+- [ ] Meilenstein 1 und 2 im nächsten Testspiel abnehmen
 
 Aus der Grafikrunde vom 24.12.2026, Version 0.2.0:
 
 - [ ] Bildrate auf dem Testrechner neu messen, die Grafik ist deutlich dichter. Übersicht des Vorplatzes: 922.000 Primitive, 591 Zeichenaufrufe
-- [ ] Gäste, Kai und Detlef sind besser, aber noch nicht 2- bis 3-mal so detailliert
+- [x] Gäste, Kai und Detlef sind sichtbar feiner (0.2.3)
 
 Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.0:
 
@@ -109,7 +126,7 @@ Entschieden am 24.12.2026:
 - [x] Der Dauerraucher heißt Harry, bekommt ein Namensschild, ein neues Aussehen, eigene Sätze, eine neue Stimme und nickt im Stehen ein (0.2.2)
 - [x] Programmsymbol nach Kapitel 23 (0.2.2)
 - [x] Die Titelszene nach Bild 1 kommt mit den Steam-Bildern in Meilenstein 14. Der Menüpunkt „Grafikprobe" und die Platzhalterköpfe entfallen. Die Freigabe der Grafik läuft über das Testspiel. Lastenheft, Pflichtenheft und Meilenstein 2 in dieser Datei sind angepasst (0.2.2)
-- [x] Fahrt mit Maria bleibt wie in 0.2.0, die Räume behalten ihre Größe
-- [ ] Dreiecke: Figuren mit Namen dürfen jetzt 5.100 statt 4.000 haben, die Menge 1.800 statt 1.500. So sind sie seit 0.2.0 gebaut, der neue Test zu L-GRAFIK-01 prüft es. Einwand? Dann werden Greta, Holger, Spitzer, Winge und Harry wieder gröber
+- [x] Fahrt mit Maria bleibt wie in 0.2.0
+- [x] Dreiecke: Figuren mit Namen dürfen jetzt 5.100 statt 4.000 haben, die Menge 1.800 statt 1.500, bestätigt am 25.12.2026
 
 Hierher gehören fehlende Entscheidungen zum Spielinhalt und Rückmeldungen aus Testspielen, je eine Zeile mit Datum.

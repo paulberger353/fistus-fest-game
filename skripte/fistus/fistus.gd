@@ -8,6 +8,9 @@ signal ausgewichen
 
 const STIMME := "fistus"
 
+## Damit fällt das Absetzen nach dem Schluck weg
+const UNTERBRECHEN: Array[String] = ["schlagen", "treten", "zustechen", "packen", "werfen", "ausweichen", "raserei", "konsumieren", "benutzen"]
+
 var stimme := STIMME
 var koerper: Koerper:
 	get: return Spiel.koerper
@@ -15,6 +18,8 @@ var figur: Figur
 var kamera: Camera3D
 var angriffe: Angriffe
 var haende: Haende
+## Vorführung beim Essen, Trinken und Rauchen
+var konsum: Konsum
 var unfug: Unfug
 var glut: Glut
 var rausch: Rausch
@@ -107,11 +112,12 @@ func _ready() -> void:
 	kamera.add_child(licht)
 	angriffe = Angriffe.new()
 	haende = Haende.new()
+	konsum = Konsum.new()
 	unfug = Unfug.new()
 	glut = Glut.new()
 	rausch = Rausch.new()
 	anquatschen = Anquatschen.new()
-	for k: Node in [angriffe, haende, unfug, glut, Flecken.new(), rausch, anquatschen]:
+	for k: Node in [angriffe, konsum, haende, unfug, glut, Flecken.new(), rausch, anquatschen]:
 		k.set("fistus", self)
 		add_child(k)
 	koerper.krampft.connect(_krampfe)
@@ -225,6 +231,11 @@ func beginne(name_: String, dauer: float, moment: float, tat: Callable, tempo :=
 	handlung = {"name": name_, "dauer": dauer, "zeit": 0.0, "moment": dauer * moment, "tat": tat, "tempo": tempo, "getan": false}
 
 
+## Der Schluck wirkt schon, er nimmt die Sache nur noch herunter. Dafür muss im Kampf keiner stehen bleiben.
+func setzt_ab() -> bool:
+	return handlung.get("name", "") == "konsumieren" and handlung.getan
+
+
 func brich_ab() -> void:
 	if handlung.is_empty():
 		angriffe.brich_ausholen_ab()
@@ -300,6 +311,8 @@ func _physics_process(delta: float) -> void:
 	_uhr += delta
 	_zaehle_ab(delta)
 	koerper.schritt(delta, Spiel.kampf.laeuft())
+	if setzt_ab() and UNTERBRECHEN.any(func(a: String) -> bool: return Input.is_action_just_pressed(a)):
+		brich_ab()
 	if raserei_zeit > 0.0:
 		_rase(delta)
 	else:

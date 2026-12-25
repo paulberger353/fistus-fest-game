@@ -18,7 +18,7 @@ func _init() -> void:
 
 
 ## tasten: Beschriftungen der Kappen. punkt: wohin der Zipfel zeigt, in Bildkoordinaten
-func zeige(tasten: Array, wort: String, name_: String, halten: String, auge: bool, punkt: Vector2, bild: Vector2) -> void:
+func zeige(tasten: Array, wort: String, name_: String, halten: String, auge: bool, punkt: Vector2, bild: Vector2, aufgabe := Rect2()) -> void:
 	visible = not (wort.is_empty() and halten.is_empty())
 	if not visible:
 		_da = 0.0
@@ -43,6 +43,9 @@ func zeige(tasten: Array, wort: String, name_: String, halten: String, auge: boo
 	var mitte := bild / 2.0
 	ort.y = minf(ort.y, mitte.y - 40.0 - size.y)
 	ort = Vector2(clampf(ort.x, 30.0, bild.x - _breit - 30.0), clampf(ort.y, 150.0, bild.y - 520.0))
+	# Eine lange Aufgabe oben links bleibt lesbar
+	if aufgabe.intersects(Rect2(ort, size)):
+		ort.x = minf(aufgabe.end.x + 12.0, bild.x - _breit - 30.0)
 	position = ort.round()
 	_spitze = clampf(punkt.x - position.x, 34.0, _breit - 34.0)
 	queue_redraw()

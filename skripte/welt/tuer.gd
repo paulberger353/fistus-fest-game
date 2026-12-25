@@ -10,6 +10,8 @@ var offen := false
 var verschlossen := false
 ## Auch verschlossen zeigt sie den Hinweis und meldet den Versuch
 var laesst_probieren := false
+## Warum sie zu ist. Das steht da, wenn Fistus es trotzdem versucht
+var grund := ""
 var breite := 1.2
 var hoehe := 2.2
 var _blatt: Node3D

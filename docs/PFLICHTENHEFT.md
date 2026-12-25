@@ -657,6 +657,18 @@ Die Anzeige erscheint erst, wenn die Raserei gelernt ist. Jeder ausgeteilte oder
 | Niederlage, „Zone neu starten", geladener Spielstand | 100 | 25 | 0 | keine |
 | Nach einem Blackout | bleibt | 45 | bleibt | keine |
 
+**Zwischenspeicher** (`Zone.zwischenspeicher`): Kurz steht „Gespeichert" im Bild. Ein Neustart dort ist immer schaffbar: Leben 100, volle Bierkästen in Reichweite. Die nächste Zone löscht ihn.
+
+| Kennung | Auslöser | Neustart |
+|---|---|---|
+| `tuersteher` | Kampf gegen Jannik und Kai beginnt | vor der Tür, beide in Wartestellung |
+| `pruegelei` | alle Bedingungen für die große Prügelei erfüllt | am Rand der Tanzfläche |
+| `broesel` | Prügelei gewonnen | vor Albrecht |
+| `lager` | Holger flieht in sein Lager | vor der Lagertür, Holger mit dem Leben von vorher |
+| keine | Bühne | Zonenanfang, Detlef steht sofort da |
+
+Nach jeder zweiten Niederlage in einer Zone gibt die Krawatte ihre Hinweise noch einmal.
+
 Die Sache in der Hand, die Wut und was im Mund steckt, bleiben beim Zonenwechsel. Nach Niederlage und Laden sind sie weg, nach einem Blackout ist nur die Hand leer.
 
 ## 9. Substanzen
@@ -678,6 +690,22 @@ Die Sache in der Hand, die Wut und was im Mund steckt, bleiben beim Zonenwechsel
 | Bunte Pille | 0,7 s | +8 | – | – | weg |
 | Räudiges Essen | 2,0 s | – | – | Kapitel 8 | weg |
 | Shake von Albrecht | 2,5 s | – | – | 20 | weg |
+
+Die Dauer ist die Zeit bis zur Wirkung. Die ganze Bewegung in der Ich-Sicht dauert höchstens 1 s länger.
+
+Die Bewegung dauert länger als früher, die Wirkung kommt trotzdem zur selben Zeit (`wirkt` in `substanzen.cfg`). Danach nimmt er die Sache nur noch herunter. Schlagen, Ausweichen, Werfen, Greifen und der nächste Schluck brechen das Absetzen sofort ab.
+
+**Bewegung je Substanz** (`konsum.gd`, Hilfsdinge in `schauding.gd`), immer ganz im Bild:
+
+| Sache | Bewegung |
+|---|---|
+| Flasche, Dose, Becher | jeweils eigener Griff, sichtbare Flüssigkeit mit Schaum, der Füllstand sinkt mit jedem Schluck |
+| Schnaps, Gin | am Hals gegriffen, kurzer Ruck in den Nacken, danach schüttelt es ihn. Nach dem ersten Schluck halb leer |
+| Essen | drei Bisse, jeder nimmt sichtbar etwas weg, dazu Krümel |
+| Pille, Pilz, Pulver | Pille aus der offenen Hand, Pilz abbeißen und kauen, Pulver mit dem Schein hochziehen |
+| Joint, Zigarette | Flamme, Glut beim Ziehen, Asche, ausgeatmeter Rauch |
+| Bong | mit beiden Händen vom Tisch, anzünden, Wasser blubbert, Rauch füllt das Rohr, dicke Wolke mit Husten, zurückstellen |
+| Zapfhahn, Bierpong, Shake | Kopf unter den Hahn, Becher für Becher, Humpen mit Schaum |
 
 Pflicht-Bier, Zapfhahn, Reste und Bierpong wirken wie Bier. Alkoholfreies Bier heilt nicht, wirkt nicht und beendet keinen Entzug, Fistus flucht nur darüber („Bierwahl" in A.1). Beim Schnorren gibt ein „Schluck" 6 % Pegel ohne weitere Wirkung, ein „Zug" 4 % und 20 Sekunden Cannabis.
 
@@ -1088,13 +1116,13 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 - **Raucherpause:** nach je drei Angriffen 5 s. Der Roadie steckt sich eine an, sagt seinen Satz und ist offen. In der Pause gehen Schnorren (40 % Erfolg, immer eine Zigarette) und die Frage nach dem Lied.
 - Beim ersten Roadie erklärt die Krawatte, dass es ein Bändchen nur mit Prügel gibt.
 - **Holger:** Leben 120, kämpft nie. Zweimal entkommt er, erst im Lager bleibt er (Kapitel 14). Unter 5 m Abstand rennt er mit 4,8 m/s zum am weitesten entfernten Punkt des Lagers, in der Ecke duckt er sich 3 s hinter das Klemmbrett (Schaden ×0,5) und rennt dann weiter. Nach einem schweren Treffer liegt er 1,5 s und ist offen.
-- Im Lager ruft er alle 12 s zwei neue Roadies durch die Hintertür, höchstens fünf sind gleichzeitig da. Sie kommen erst ganz herein und greifen dann an, sonst würfen sie aus dem Gang, wohin Fistus nicht kommt. Ist er K. o., kommen keine mehr, die übrigen geben auf und rauchen.
+- Im Lager ruft er höchstens dreimal je zwei neue Roadies durch die Hintertür, frühestens alle 12 s, höchstens fünf sind gleichzeitig da. Jeder Ruf streicht einen Zettel am Klemmbrett durch. Nach dem dritten kommt keiner mehr, und er läuft deutlich langsamer. Sie kommen erst ganz herein und greifen dann an, sonst würfen sie aus dem Gang, wohin Fistus nicht kommt. Ist er K. o., kommen keine mehr, die übrigen geben auf und rauchen.
 
 ## 13. Krawatte und Wahnsinn
 
 ### Die Krawatte (L-KRAW-01 bis 04)
 
-- **Modell:** eigene Kette aus 12 Gliedern, die in der Ich-Sicht an der Kamera hängt. Sie liegt auf Ebene 3, die nur die Ich-Kamera sieht. Spiegel, Fotos und Szenen zeigen stattdessen die Krawatte am Körper (Ebene 2). Beide Ebenen gelten nur für die Spielfigur, der zweite Fistus aus dem Trugbild liegt ganz auf Ebene 1. Spricht sie, richtet sie sich in 0,4 s unten in der Bildmitte auf wie eine Kobra und pendelt. Die breite Spitze ist der Kopf, eine Querfalte klappt als Mund bei jeder Silbe auf. Knoten und Naht bleiben immer sichtbar, damit sie eine Krawatte bleibt.
+- **Modell:** eigene Kette aus 12 Gliedern, die in der Ich-Sicht an der Kamera hängt. Sie liegt auf Ebene 3, die nur die Ich-Kamera sieht. Spiegel, Fotos und Szenen zeigen stattdessen die Krawatte am Körper (Ebene 2). Beide Ebenen gelten nur für die Spielfigur, der zweite Fistus aus dem Trugbild liegt ganz auf Ebene 1. Spricht sie, richtet sie sich in 0,4 s links unter der Bildmitte auf wie eine Kobra und pendelt. Die breite Spitze ist der Kopf, eine Querfalte klappt als Mund bei jeder Silbe auf. Knoten und Naht bleiben immer sichtbar, damit sie eine Krawatte bleibt.
 
 | Stufe | Größe | Augen | Ton der Texte |
 |---|---|---|---|
@@ -1103,7 +1131,7 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 | 3 | ×1,3 | offene gelbliche Augen | fordernd, beleidigt schnell |
 | 4 | ×1,5 | große, blutunterlaufene Augen | größenwahnsinnig |
 
-- **Sprechen:** rote Textblase direkt über ihr, Dauer 2 s plus 0,05 s je Zeichen, dazu ein Zischeln statt einer Stimme. Zwischen zwei Sätzen Lob oder Hetze liegen mindestens 12 s. Alles andere wartet nur, bis die laufende Blase weg ist. „LAUF!" und Hinweise im Kampf ersetzen sie sofort. Im Kampf hebt sie nur die Spitze, damit sie nichts verdeckt.
+- **Sprechen:** rote Textblase direkt über ihr, Dauer 2 s plus 0,05 s je Zeichen, dazu ein Zischeln statt einer Stimme. Zwischen zwei Sätzen Lob oder Hetze liegen mindestens 12 s. Alles andere wartet nur, bis die laufende Blase weg ist. „LAUF!" und Hinweise im Kampf ersetzen sie sofort. Im Kampf bleibt sie etwas tiefer.
 - **Reihenfolge, wenn mehreres ansteht:** Hinweis, Wunsch, Eifersucht, Lob und Hetze. Ist der Anlass vorbei, verfällt der Satz. Ein Hinweis kommt dann beim nächsten Mal.
 
 | Anlass | Text |
@@ -1174,13 +1202,13 @@ Ein eigenes Skript wählt in Abständen eine passende Erscheinung aus. Nie in Sz
 
 ## 14. Zonen
 
-Koordinaten in Metern: x nach Osten, z nach Süden, Ursprung in der Mitte. In den Skizzen ist ein Zeichen 1 m breit und eine Zeile 2 m tief. Die Maße sind Startwerte und dürfen sich beim Bauen um bis zu 2 m verschieben, die Anordnung bleibt. Beim Vorplatz zeigt die Skizze nur den Kern.
+Koordinaten in Metern: x nach Osten, z nach Süden, Ursprung in der Mitte. In den Skizzen ist ein Zeichen 1 m breit und eine Zeile 2 m tief. Die Maße sind Startwerte und dürfen sich beim Bauen um bis zu 2 m verschieben, die Anordnung bleibt. Beim Vorplatz zeigt sie den Kern samt Lieferhof, Park und Straße.
 
 **Überall gleich:** Türen 1,2 × 2,2 m, der Club-Eingang und die Backstage-Tür 2,2 × 3,2 m. Theke und Stehtische sind 1,1 m hoch, Tische 0,77 m, Sitze 0,45 m.
 
 | Zone | Szene | Titel | Spielzeit | Figuren |
 |---|---|---|---|---|
-| 1 Vorplatz | `szenen/zone1_draussen.tscn` | DRAUSSEN | 8–12 min | 30 |
+| 1 Vorplatz | `szenen/zone1_draussen.tscn` | DRAUSSEN | 10–15 min | 38 |
 | 2 Club | `szenen/zone2_club.tscn` | DRINNEN | 15–25 min | 28, Detlef auf der Bühne und 140 in der dichten Menge |
 | 3 Backstage | `szenen/zone3_backstage.tscn` | HINTEN | 6–10 min | 9 Roadies und Verstärkung, Holger, Till, Pärchen |
 | 4 Bühne | `szenen/zone4_buehne.tscn`, nutzt den Club-Raum | OBEN | 5–8 min bis zum Ende der Schlussparty | Detlef, Trommler, 200 in der dichten Menge |
@@ -1189,44 +1217,172 @@ Koordinaten in Metern: x nach Osten, z nach Süden, Ursprung in der Mitte. In de
 
 ### Zone 1: Vorplatz (L-DRAUSSEN-01 bis 18)
 
+Der Kern bleibt 40 × 32 m, Clubfassade, Neonschild und Imbisswagen bleiben, wie sie sind. Neu sind die gefüllte Mitte, eine zweite Höhe über der Pfandgarage im Lieferhof, der Pavillon im Park und Leute überall. Begehbar sind rund 2.800 m² samt Straße.
+
+**Übersicht** (ein Zeichen etwa 1 m, eine Zeile 2 m, Norden oben, links der z-Wert. Es gelten die Tabellen)
+
 ```
-#####2###################4+4#############
-#       #     ==========5:::6           #
-#  1    #     ========== :::            #
-#       #     ========== :::            #
-#    3  #    7           :::      14 13 #
-#       +                               #
-#########                               #
-#                                       #
-#               9                       #
-#  88                                   #
-#                                  12   #
-#                            11         #
-#                                  12   #
-#                            12         #
-#               10                      #
-#########################################
+ -16                #####2####################4############################
+ -14                #       #       ======= 5 : 6           #   BB 13 BB  #
+ -12                #  1    #       =======   :             # o           #
+ -10                #       #       =======   :  K1  b      #          o  #
+  -8                #    3  #    7                       14 #             #
+  -6                #       +                         t     # o   P12     #
+  -4  ##############+########                               #     PPP   o #
+  -2  #L16sssLDDDDDD# <ssssS               I     bb bb      #             #
+   0  #/  WW  DD15DD#          F    9                       +             #
+   2  #/  WW        #                                       +             #
+   4  #/           C#  8                               A    #           o #
+   6  #             #  8                 A       11         #        K4   #
+   8  #MM   K2      #         K3                            # o           #
+  10  #MM           +                                  A    #             #
+  12  #MM           #                            A          #           o #
+  14  #           C #    G          10      V               #             #
+  16  #######    ############    ######      ####################    ######
+  18  #                                                                   #
+  20  #X                                                                 X#
+  22  #X                  HHHHHH                17                       X#
+  24  #X                                                  A              X#
+  26  #                                                                   #
+  28  #####################################################################
 ```
+
+| Zeichen | Bedeutung |
+|---|---|
+| # , + , Lücke | Wand oder Zaun, Tor oder Durchgang, offener Weg zur Straße |
+| = , : | Absperrband der Schlange, roter Teppich |
+| s, S | Treppe, unteres Ende. `<` ist der Absatz oben |
+| L, / | Laderampe 1,2 m hoch, Auffahrt dazu |
+| D | begehbares Dach der Pfandgarage, 3,4 m hoch |
+| P, B | Pavillon mit 0,6 m hohem Boden, Beete |
+| K1 bis K4 | Kampfplätze |
+| F, I, b, V, G, t, C | Feuertonne, Müllinsel, Bierbänke, Fahrradleichen, Altglas, Stehtisch, Container |
+| W, M, A, H, X, o | Lieferwagen, Müllwagen, Auto, Bus, Straßensperre, Baum |
+
+**Räume und Bereiche**
+
+| Raum | x | z | Boden | Zweck | Licht | Schritte, Hall | Kleine Geschichte |
+|---|---|---|---|---|---|---|---|
+| Hinterhof | −20 bis −12 | −16 bis −4 | 0 | Start, Pflicht-Bier, Schläge üben | eine gelbe Funzel am Notausgang, das Bier leuchtet warm | Asphalt, Bass durch die Wand | Am Container hängt ein Zettel: „Fistus: Leerung Di und Fr" |
+| Eingang | 2 bis 14 | −16 bis −5 | 0 | Prüfung, Türsteherkampf | Neonpink, Lichtkegel über der Tür | Teppich gedämpft, sonst Asphalt | Neben der Tür führen Jannik und Kai eine Strichliste „Heute geflogen", Kai hat sich selbst dreimal eingetragen |
+| Schlange | −8 bis 3 | −14 bis −6 | 0 | klauen, aufhetzen, Hemd | Pink von der Fassade, am Ende eine warme Laterne | Asphalt | Zwei streiten seit einer Stunde, wer zuerst da war. Beide waren zuletzt da |
+| Platzmitte | −14 bis 14 | −5 bis 3 | 0 | Treffpunkt, Durchgang | Feuerschein im Westen, Lichterkette über den Bänken | Asphalt, Knistern | Auf der Müllinsel steht ein Schild „Hier entsteht ein Brunnen. Baubeginn 1998" |
+| Imbiss | 7 bis 20 | −10 bis 0 | 0 | Essen, Reste | warmes Gelb aus dem Wagen | Asphalt, Zischen | Winge hat „Heute frisch" durchgestrichen und „Heute" daruntergeschrieben |
+| Parkplatz | 0 bis 20 | 3 bis 16 | 0 | Bier, Schnaps, Joints am Kofferraum | Innenlicht des Kombis, Laterne | Asphalt, scheppernde Anlage | Der Fahrer sucht seit Stunden seinen Schlüssel, er steckt |
+| Haltestelle | −9 bis −1 | 11 bis 16 | 0,12 | Schläfer im Bananenkostüm | flackernde Laterne | Platten | Der Fahrplan kennt eine Abfahrt: „Mo" |
+| Dixi-Ecke | −20 bis −12 | 2 bis 8 | 0 | umtreten, Aufwach-Ort | grünliche Röhre am Mauerpfosten | nass | Die Wartenden wissen, wer drinsitzt: „Der sitzt da seit Dienstag" |
+| Außentreppe | −18,2 bis −12,6 | −4 bis −2,4 | 0 bis 3,4 | Weg aufs Dach | rote Notleuchte am Absatz | Metall | Schild „Fluchtweg. Bitte nur fliehen, wenn nötig" |
+| Dach der Pfandgarage | −26 bis −20 | −4 bis 2 | 3,4 | Ausblick, Lager für Wurfgeschosse | Lichterkette, Neonschein über die Mauer | Kies, Wind | Hier wohnt Uwe: Zelt, Planschbecken, Klingelschild „Penthouse" |
+| Laderampe | −34 bis −26 | −4 bis −1,2 | 1,2 | Aufgang zum Dach, Beute im Lieferwagen | kaltes Weiß über dem Rolltor | Metall | Lieferung für „Spitzer": 40 Kisten alkoholfrei. Niemand will unterschreiben |
+| Lieferhof | −34 bis −20 | −1 bis 16 | 0 | Nachschub, Freiluftprügelei | Natriumlampe, Warnblinker des Müllwagens | Beton, kurzer Hall | Zwei Fahrer spielen um Pfandflaschen, einer schuldet dem anderen inzwischen den Müllwagen |
+| Park | 20 bis 34 | −16 bis 16 | 0 | Joints, Ruhe, Versteck | Mondblau, vier alte Laternen, Glühwürmchen | Kies auf den Wegen, sonst Gras | Das Denkmal am Weg hat keinen Kopf mehr, aber einen Pylon |
+| Pavillon | 25,5 bis 30,5 | −6,5 bis −1,5 | 0,6 | Bühne im Kleinen | bunte Birnen, eine tot | Holz | Ein Straßenmusiker spielt seit drei Tagen denselben Akkord |
+| Straße | −34 bis 34 | 16 bis 28 | 0 | Rundweg, Verfolger abhängen | Laternen, Fenster, Blaulicht hinter der Sperre | Asphalt | Der Busfahrer wartet auf Montag |
+
+**Wichtige Orte**
 
 | Nr. | Ort | x, z |
 |---|---|---|
-| 1 | Müllcontainer im Hinterhof, Start | −17, −11 |
-| 2 | Notausgang ohne Klinke, dahinter dröhnt der Bass | −15, −15 |
+| 1 | Müllcontainer, Start | −17, −11 |
+| 2 | Notausgang ohne Klinke | −15, −16 |
 | 3 | Pflicht-Bier am Boden | −15, −7 |
-| + | morsches Holztor zum Vorplatz | −12, −5 |
-| 4 | Eingang mit Neonschild, davor roter Teppich (:) | 6, −15 |
+| + | Holztor zum Vorplatz | −12, −5 |
+| 4 | Eingang mit Neonschild, das Wahrzeichen: von jedem Punkt des Platzes, vom Dach und vom Parkeingang zu sehen | 6, −16 |
 | 5, 6 | Jannik, Kai | 4, −13 und 8, −13 |
-| 7 | Ende der Schlange mit dem Gast im Hawaiihemd, davor Absperrband (=) in drei Schleifen | −7, −7 |
-| 8 | zwei Dixi-Klos | −17, 3 |
-| 9 | Lastenrad, Klapptisch, Bio-Bernd | −4, 1 |
-| 10 | Bushaltestelle mit Schläfer und Laterne | −4, 13 |
-| 11 | Kombi mit offenem Kofferraum, Campingstühle | 9, 7 |
-| 12 | geparkte Autos | 15, 5 / 15, 9 / 9, 11 |
-| 13, 14 | Imbisswagen, Stehtisch mit Resten | 17, −7 und 14, −7 |
+| 7 | Ende der Schlange mit dem Gast im Hawaiihemd | −7, −7 |
+| 8 | Dixi 1 und 2 (besetzt) | −17,5, 4,8 und −17,5, 7 |
+| 9 | Lastenrad „Gudrun", Klapptisch, Bio-Bernd | −4, 0,6 |
+| 10 | Haltestelle mit dem Schläfer | −4, 14,6 |
+| 11 | Kombi mit offenem Kofferraum, Campingstühle | 9, 6,9 |
+| A | weitere Autos, Marias Wagen | 15, 5 / 15,6, 10 / 9,4, 12,2 und 1, 5,8 |
+| 14, t, b | Imbisswagen, Stehtisch mit Resten, Bierbank | 17,6, −7 / 14, −7 / 12, −9 |
+| F | Feuertonne mit Paletten und Kisten zum Sitzen, drei Leute | −9, −0,5 |
+| I | Müllinsel: Rondell mit Bordstein, toter Baum, Säcke, Einkaufswagen, umgekippte Roller, Durchmesser 3 m | 3, −1,6 |
+| bb | zwei Biertischgarnituren unter der Lichterkette | 9,5, −2 und 12,5, −2 |
+| V, G | Fahrradständer voller Leichen, Altglascontainer | 4,5, 13,4 und −14,5, 14 |
+| S | Außentreppe: Fuß −12,6, Absatz −18,2 bis −20, dahinter Mauerlücke zum Dach | −12,6 bis −20, −3,2 |
+| 15 | Uwes Lager auf dem Dach | −23, −1 |
+| 16 | Aufgang von der Laderampe zum Dach, 1,3 m breit | −30 bis −26,2, −3,3 |
+| / | Auffahrt auf die Laderampe, 1,8 m breit | −33,1, −1,2 bis 5 |
+| W | Lieferwagen, rückwärts an der Rampe, Türen offen | −29,2, 1,4 |
+| M | Müllwagen | −32,7, 11 |
+| 12 | Musiker auf dem Pavillon | 28, −5 |
+| 13 | Gemeinschaftsbeet hinter der Hecke | 27, −13,4 |
+| 17 | Baugrube mit Zelt und Absperrung | 8, 22,5 |
 
-- **Rundherum** (`skripte/zonen/viertel.gd`), begehbar von x −34 bis 34 und bis z 28: im Süden die Straße mit Bus, Autos und Häuserzeile, im Osten hinter der Brandmauer ein Park (Durchgang bei z 1), im Westen ein Lieferhof (Durchgang bei z 10,5). Park und Lieferhof haben auch ein Tor zur Straße. Sperren an beiden Straßenenden und die Häuser sind die Grenze. Vier Gäste stehen dort.
-- **Grenzen des Kerns:** im Norden das Clubhaus (`skripte/zonen/clubhaus.gd`), 17,6 m hoch: unten die 8 m hohe Clubwand mit Putzlöchern, darüber ein Bunker mit Schießscharten und obenauf ein schiefes Bretterhaus, seitlich ein Turm und ein Blechanbau. Das ist nur Fassade, innen bleibt der Club gleich groß. Im Westen Zaun und Hauswand, im Osten eine Brandmauer, im Süden ein Bauzaun mit zwei Lücken zur Straße.
-- **Figuren:** 12 in der Schlange, 6 am Parkplatz, 2 vor den Dixis, 2 am Imbiss, dazu Jannik, Kai, Bio-Bernd und der Schläfer. Neue Gäste kommen durch ein Törchen im Bauzaun im Südwesten. Es geht nur für Gäste auf.
+**Wege**
+
+- **Hauptweg:** Container → Holztor → Ende der Schlange → rund um das Absperrband → roter Teppich → Tür. 34 m, nie durch eine zweite Tür. Beim Verlassen des Tors liegt die Fassade frei im Bild, links beginnt die Außentreppe, geradeaus steht der Gast im Hawaiihemd unter der Laterne.
+- **Rundweg West, zwei Höhen:** Platzmitte → Durchgang bei z 10,5 → Lieferhof → Auffahrt → Laderampe → Dach → Außentreppe → Platzmitte. 75 m, in beide Richtungen.
+- **Rundweg Ost:** Imbiss → Durchgang bei z 1 → Pavillon → Parkweg → Tor bei x 27 → Straße → Lücke im Bauzaun → Parkplatz.
+- **Großer Rundweg:** Lieferhof und Park sind über die Straße verbunden.
+- **Höhen:** Platz 0, Bordstein 0,12, Pavillon 0,6, Laderampe 1,2, Dach 3,4 m. Alle Aufgänge sind Schrägen: Außentreppe 31°, Aufgang 16 bei 30°, Auffahrt 11°, Pavillon zwei Stufen als Rampe. Geländer 1,1 m mit Kollision an jeder Kante über 0,6 m, nur an der Ladekante hinter dem Lieferwagen keines, der Sprung hinunter ist harmlos. Umgehauene fliegen über das Geländer und landen ohne Schaden unten. Fistus kommt nicht in den verschlossenen Hinterhof und vom Dach nicht auf die Mauerkrone.
+- **Fluchtwege:** Jeder Bereich außer Hinterhof und Dach hat drei Ausgänge, das Dach zwei. Wer die Runde West oder Ost einmal ganz läuft, hängt Verfolger ab. Ängstliche fliehen zum Törchen bei x −16, vom Park aus zur Straße.
+
+**Kampfplätze** (frei von Hindernissen, mindestens zwei Ausgänge)
+
+| Platz | Fläche | Ausgänge | Zum Werfen, Umwerfen, Zerschlagen |
+|---|---|---|---|
+| K1 Vor der Tür (Jannik und Kai) | 9 × 9 m, x 3 bis 12, z −14 bis −5 | Platzmitte, Imbiss, Schlange | Absperrpfosten, Aschenbecher, Bierbank, Stehtisch, Mülleimer |
+| K2 Lieferhof | 8 × 8 m, x −31 bis −23, z 4 bis 12 | Durchgang, Straße, Auffahrt | Kistenstapel, Paletten, Tonne, Leergut vom Dach |
+| K3 Westplatz (Bio-Bernd) | 8 × 8 m, x −13 bis −5, z 3 bis 11 | Platzmitte, Straße, Lieferhof | Lastenrad, Klapptisch, Dixis, Feuertonne setzt in Brand |
+| K4 Parkwiese | 8 × 8 m, x 22 bis 30, z 3 bis 11, der Weg führt hindurch | Durchgang, Tor, Pavillon | Bänke, Tonne, Fahrrad |
+
+Sonst ist keine Fläche über 5 × 5 m leer. Ein Test legt ein Raster über den Platz und meldet jedes leere Quadrat außerhalb der Kampfplätze und Fahrbahnen.
+
+**Die drei Wege erkennt man ohne Erklärtext**
+
+| Weg | Was man sieht |
+|---|---|
+| Verkleidung | Sobald Fistus durch das Tor ist, gehen zwei zur Tür: Einer im Hawaiihemd darf hinein, einer im Pulli wird weggeschickt. Daneben hängt ein Schild mit durchgestrichenem Müllsack und einem Hawaiihemd mit Haken. Am Ende der Schlange leuchtet genau so ein Hemd unter der Laterne |
+| Aufhetzen | Zwei in der Schlange schubsen sich ab und zu, Jannik und Kai recken dann die Hälse und Kai macht einen Schritt von der Tür weg. Je Provokation wird das Gedränge sichtbarer: Köpfe drehen sich, Fäuste gehen hoch |
+| Kampf | Auf der Bank neben der Tür sitzt einer mit Verband und Eisbeutel: „Zu zweit sind die unfair. Einzeln auch." Jannik lässt die Knöchel knacken und winkt Fistus mit dem Finger heran, wenn er näher als 6 m kommt |
+
+**Entdeckungen** (abseits des Hauptwegs, jede mit Eintrag auf der Karte)
+
+| Name | Ort | Was dort ist | Bringt |
+|---|---|---|---|
+| Penthouse | Dach, −23, −1 | Uwe schläft im Planschbecken. Zelt, Grill, Klingel, eine Topfpflanze, die keine Tomate ist | zwei Joints, Schnaps, Uwes Sonnenbrille. Vom Absatz der Außentreppe reicht ein Wurf bis zum Ende der Schlange (12 m), und niemand schaut nach oben: beste Stelle zum Aufhetzen |
+| Falschlieferung | Lieferwagen, −29,2, 0 | 40 Kisten alkoholfreies Bier, dahinter eine echte. Greift Fistus zum alkoholfreien, stellt er es angewidert zurück | sechs Bier, ein Kistenstapel, der von der Rampe in den Kampfplatz stürzt |
+| Der eine Akkord | Pavillon, 28, −5 | Straßenmusiker mit einer Saite, vor ihm der Hut mit genau zwei Euro | Klauen: „ZWEI EURO!" Fistus hat endlich zwei Euro und verliert sie sofort im Gully. Der Hut zählt als Kleidung |
+| Tomaten | Beet, 27, −13,4 | Gemeinschaftsbeet hinter der Hecke mit Schild „Tomaten (Bio-Bernd)". Es sind keine Tomaten | drei Joints. Anpinkeln oder Anzünden macht Bio-Bernd zum Gegner, wo immer er steht |
+| Baugrube | Straße, 8, 22,5 | Absperrung, Zelt, Schild „Feierabend seit 2019". Im Zelt läuft ein Radio | Pylon zum Aufsetzen, Bier vom letzten Arbeitstag |
+| Fahrplan Mo | Bus, −11, 22 | Der Fahrer wartet mit laufendem Motor auf Montag. E an der Tür nennt den Grund | Anhauen, Beleidigen, Hupen lockt Zuschauer von der Schlange weg |
+| Leergutautomat | Altglas, −14,5, 14 | Einwurf „nur ganze Flaschen", drinnen flucht jemand über den Lärm | drei leere Flaschen, je Tritt ein Scheppern, das Gäste in 10 m Umkreis ablenkt |
+
+**Boden**
+
+- Asphalt aus drei Tönen mit Rissen, geteerten Flicken, Gullydeckeln und ausgeblichener Parkmarkierung. Bordsteine an Haltestelle, Müllinsel und Straße. Reifenspuren führen in den Lieferhof.
+- Pfützen in drei Stufen: feuchter Rand ohne harte Kante, flaches Wasser, spiegelnde Mitte. Das Neonlicht spiegelt sich in denen vor der Fassade. Sie liegen in Senken und unter der Dachrinne, nie mitten auf ebenem Boden.
+- Lieferhof Beton mit Ölflecken, Park Gras und Kies mit ausgetretener Kante, Dach Kies.
+
+**Sichtachsen**
+
+- Vom Holztor: vorn der Treppenfuß, im Spielbereich Feuertonne und Schlange, im Durchblick Neonschild und Imbisslicht.
+- Vom Dach: vorn Uwes Lichterkette, durch die Mauerlücke der ganze Platz mit Neonschild, dahinter die Häuser der Straße. Die Lücke ist 5 m breit (z −1,5 bis 1,5 und am Absatz), sonst bleibt die Mauer 5 m hoch.
+- Vom Durchgang im Park: vorn Efeu und Torbogen, dann der beleuchtete Pavillon, dahinter dunkle Bäume.
+- Vom Lieferhof: hinter dem Durchgang die Dixis und das Pink der Fassade, damit man zurückfindet.
+- Vom Parkplatz: über die Autos die Müllinsel, dahinter Teppich und Tür.
+- Nirgends Weltende: im Norden Club, Halle und Brandwand, im Süden die Häuserzeile, an beiden Straßenenden Sperre, Blaulicht und Dunst, hinter dem Parkzaun Hecke und Hausgiebel.
+
+**Figuren:** 38 statt 30. 12 in der Schlange, 5 am Parkplatz, 2 vor den Dixis, 2 am Imbiss, 3 auf den Bierbänken, 3 an der Feuertonne, 2 Fahrer und 1 Raucher im Lieferhof, 3 im Park, 1 an der Straße, dazu Jannik, Kai, Bio-Bernd und der Mann mit dem Eisbeutel. Uwe, Musiker, Busfahrer und Schläfer sind unverwundbare Kulisse mit Sätzen und zählen nicht mit. Keine zwei gleichen Gesichter näher als 12 m. Neue Gäste kommen durch das Törchen im Südwesten, das nur für Gäste aufgeht.
+
+**Meilenstein 6 im Grundriss**
+
+- **Bio-Bernd:** kämpft auf K3. Er folgt Fistus bis zur Straße und in den Lieferhof, nicht aufs Dach und nicht in den Park, dort hält er Vorträge von unten. Das Lastenrad steht am Rand von K3 und kippt nach Osten, weg vom Kampf.
+- **Schläfer im Bananenkostüm:** liegt auf der Bank der Haltestelle, (−4, 13,9), durchsuchbar von vorn.
+- **Kleidung (L-ASO-12):** Draußen gibt es Hut (Musiker, Gäste), Basecap, Sonnenbrille (Uwe, Gäste), Blumenkette (Gäste), Fahrradhelm (Bio-Bernd) und Pylon (Baugrube), dazu die Fundstücke nach dem Filmriss.
+- **Drink zustecken:** Bier und Reste gibt es am Stehtisch und an den Bierbänken, beide höchstens 12 m vom Rand der Schlange entfernt.
+- **Prüfung:** Fistus steht bei (6, −10,6). Hinter ihm sind 4 m frei, damit das Umkippen nichts trifft. Die Antworten sind nach Kapitel 17 verlallt.
+- **Gästearten:** Jeder Treffpunkt hat alle drei Arten: Meckerer mit verschränkten Armen, Schläger breitbeinig, Ängstliche mit hochgezogenen Schultern und am Rand.
+- **Lebendige Gäste:** Sie wechseln zwischen Schlange, Feuertonne, Bänken, Imbiss, Dixis und Park, wärmen sich die Hände, stoßen an, rauchen, frieren, zeigen einander das Handy. Ein Platz gehört zu einer Tätigkeit, nicht zu einer Figur.
+- **Aufwach-Orte:** im umgekippten Dixi 1 bei (−17,5, 4,8), es fällt nach Osten auf freie 2,5 m. Zugedeckt im Lastenrad bei (−4, 0,6), Blick auf Bio-Bernd bei (−4,6, 2,6). Beide liegen im Umkreis von 3 m frei.
+
+**Bau und Leistung**
+
+- Kern, Lieferhof und Dach, Park, Straße sind vier Knoten. Kleinteile verschwinden ab 45 m, Figuren und Autos haben drei gröbere Netze für die Ferne. Höchstens 700.000 Primitive und 900 Zeichenaufrufe je Bild, gemessen an Dach, Holztor, Straße Süd, Park und Schlange.
+- Das Dach ist erst über Rampe oder Außentreppe zu erreichen, beide sind von Anfang an offen. Der Hinterhof bleibt bis zum Pflicht-Bier zu, die Treppe liegt außerhalb.
+- **Abgenommen,** wenn ein Lauf beide Rundwege in beide Richtungen geht, jeder Verfolger Treppe und Rampe schafft, Fistus an keiner Stelle vom Geländer fällt, alle Räume und Entdeckungen auf der Karte stehen, das Raster keine leere Fläche meldet und Zone 1 in jeder Reihenfolge schaffbar bleibt.
 
 **Ablauf**
 
@@ -1264,51 +1420,149 @@ Nach einer Niederlage steigt Fistus aus dem Container, das Tor ist offen, Bier u
 
 ### Zone 2: Club (L-CLUB-01 bis 15)
 
+Die Halle mit Bühne, Tanzfläche und Theke bleibt, wo sie ist. Neu sind die begehbare Empore, Kühlraum und Leergutgang hinter der Bar, die Spielecke, die Gasse hinter den Klos und ein größerer Raucherhof. Begehbar sind rund 1.480 m² statt 900 m² (Faktor 1,6).
+
+**Erdgeschoss** (Skizze, ein Zeichen etwa 1 m, Norden oben, es gelten die Tabellen)
+
 ```
-       #################
-       #      DJ       #
-       #               #
-       #L             L#
-#######=================##+####
-#    2                    1   #
-#  T     .............        #
-#  T     .............        #
-#3 T     .............        #########
-#  T  5  ............. 12     #       #
-#  T     .............        +   11  #
-#  T    m.............        #       #
-#   4   t   t     t   t       #########
-#     6                 8     #
-#                           7 #
-#9                            #
-####+#############+############
-               #        #
-               #   10   #
-               ##########
+z            #################
+-20          #      DJ       #
+             #               #
+-14          #L             L#
+-12  ########=================##+#####
+-11 #cc K cc#~~2                 1   #
+ -9 #   K   +     .............  h   #
+ -7 #c 14  c#T    .............      ###############
+ -5 #cc   cc#T    .............      #  bb     bb  #
+ -3 ##+######T 5  .....13...... 12   #             #
+ -1 #kk  k#  T    .............      +   F     f   #
+  1 #  15 #  T    .............      #        11   #
+  3 #k   k#==T  m              t     #   H         #
+  5 #  k  +  4     t   t   t         #S            #
+  6 ########    6             8      #S     w w w  #
+  7        #      rSSSSSSs       7   #S            #
+  8        #G    ,r,,,,,,,,,,,,,,,,,,#S,  17       #
+ 10        #G9   ,,,,,,,,,,,,,,,,,,,,#,,        cc #
+ 12        ##+##      ##+##############  ###########
+ 13         # #  KK    #p     w#        #
+ 15         ### # KK 16#p 10    # 18  c#
+ 17           #A       #        +      c#
+ 19           #A  M M  # k k k  # cc   ##
+ 20           ###########################
 ```
+
+**Empore und Treppen** (Boden 3,7 m)
+
+```
+-10  #L19#
+ -8  #   |
+ -4  # 20|        frei bis zur Tanzfläche
+  2  #   |
+  6  #   |
+  7  #   |rSSSSSSs           |  Außentreppe
+  8  #   '-r------------------#S
+ 10  #      21        22      +'   Tür zum Hof
+ 12  ##########################
+```
+
+| Zeichen | Bedeutung |
+|---|---|
+| S, s, r | Treppe, unteres Ende, oberer Absatz |
+| , | überdacht von der Empore, lichte Höhe 3,5 m |
+| T, G, M, A, K, F, H, w, b, c, k | Theke, Garderobe, Merch, Automat, Kicker, Feuertonne, Heizpilz, Biertisch, Bank, Kiste oder Container, Leergut (in den Klos Kabinen) |
+
+**Räume**
+
+| Raum | x | z | Höhe | Zweck | Licht | Schritte, Hall | Kleine Geschichte |
+|---|---|---|---|---|---|---|---|
+| Halle | −15 bis 15 | −12 bis 12 | 7, unter der Empore 3,5 | Party, alle Schandtaten | warme Inseln, Lila und Pink an der Tanzfläche | Holz, ohne Hall | Zwei Gäste prügeln sich seit Stunden, keiner sieht mehr hin |
+| Bühne (nicht erreichbar) | −8 bis 8 | −20 bis −12 | 8, Boden 1 | Detlef, Durchsagen | Pink, Strahler, Laser | Leuchtboden | Auf dem Pult steht ein Schild: „Keine Wünsche. Doch: Ruhe." |
+| Empore West | −15 bis −12,2 | −10 bis 8,8 | 3,2 | Blick auf Bar, Tanzfläche und Bühne, Lichtpult | Rot, Lichterkette am Geländer | Metall | Die Beleuchterin ist weg, am Pult klebt ihre Kündigung |
+| Empore Süd | −15 bis 15 | 8,8 bis 12 | 3,2 | Lümmelecke mit Matratzen, Weg nach draußen | Bernstein, zwei Stehlampen | Metall, auf dem Teppich Teppich | Jemand hat hier eine Woche gewohnt: Zahnbürste, Topfpflanze, Mietvertrag |
+| Kühlraum | −23 bis −15 | −11 bis −3 | 3 | Nachschub der Bar | kaltes Blau, eine flackernde Röhre, Dunst am Boden | Nass, kurzer blecherner Hall | Der Garderobier („Bin gleich wieder da, seit Donnerstag") sitzt eingewickelt auf einem Fass, weil die Tür von innen klemmt |
+| Leergutgang | −19 bis −15 | −3 bis 6 | 3 | Rückweg vom Kühlraum in die Halle | eine nackte Glühbirne | Beton | Türme aus Bierkästen, Strichliste an der Wand: „Pfand: unser Rentenplan" |
+| Spielecke | −10 bis −1 | 12 bis 20 | 3,5 | Kicker, Automat, Merch | Grün über dem Kicker, Automat leuchtet blau | Teppich | Der Merch-Stand: 400 DETLEF-Shirts, verkauft: 0, eines davon an Detlef |
+| Klos | −1 bis 9 | 12 bis 20 | 3 | Spiegel, Pinkeln, Rauswurf | kaltes Weiß | Nass, langer Hall | Kabine 2 ist seit der Eröffnung besetzt |
+| Gasse | 9 bis 18 | 12 bis 20 | offen | Hinterausgang der Klos | eine Natriumlampe, Blaulicht aus der Ferne | Asphalt | Neben dem Container steht der Lüfter der Klos, davor ein Klappstuhl mit Aussicht |
+| Raucherhof | 15 bis 29 | −7 bis 12 | offen | Luft holen, Joints, Freiluftschlägerei | Feuerschein, Heizpilz, Lichterketten, Nachthimmel | Asphalt, Musik gedämpft | Eine Runde diskutiert seit Mitternacht, wer das Feuer ausmacht |
+
+**Wichtige Orte**
 
 | Nr. | Ort | x, z |
 |---|---|---|
-| DJ, L | Bühne 16 × 8 m, 1 m hoch, Pult, zwei Lautsprechertürme, Neonschild „DETLEFS FEST". Zum Club hin offen, davor Absperrgitter (=). Die unsichtbare Sperre darüber hält nur Fistus auf | −8 bis 8, −20 bis −12 |
-| . | Tanzfläche 12 × 10 m mit Leuchtplatten, darüber die Discokugel | 0, −3 |
-| 1 | Backstage-Tür (+) mit Albrecht, daneben Hocker mit Shake. Kampffläche 8 × 10 m davor | 11, −10 |
-| 2 | Bierfass mit Kopfstand-Gast | −10, −10 |
-| T, 3 | Theke 10 m, dahinter Spitzer und das Schnapsregal. Offener Durchgang am Nordende | −12, −3 |
+| DJ, L | Pult, zwei Lautsprechertürme, Neonschild „DETLEFS FEST". Zum Club offen, davor Absperrgitter (=). Die unsichtbare Sperre darüber hält nur Fistus auf, auch von der Empore aus | −8 bis 8, −20 bis −12 |
+| . , 13 | Tanzfläche 12 × 10 m mit Leuchtplatten, darüber die Discokugel (Wahrzeichen) in 5,4 m | 0, −3 |
+| 1, h | Backstage-Tür (+) mit Albrecht, daneben der Hocker mit dem Shake | 11, −12 und 13, −10,4 |
+| 2 | Bierfass mit Kopfstand-Gast | −10, −10,4 |
+| T | Theke 10 m, dahinter Spitzer und das Schnapsregal. Offen am Nordende, von dort 2 m bis zur Kühlraumtür | −11, −8 bis 2 |
 | 4 | Greta am Südende der Theke | −11, 4 |
-| 5 | Bierpong-Tisch mit vier Spielern | −9, −2 |
-| 6 | Buffet | −9, 6 |
-| 7 | Chill-Ecke: Sofa mit dem Bärtigen, Tisch, Stehlampe | 13, 8 |
+| 5 | Bierpong mit vier Spielern | −9, −1,4 |
+| 6 | Buffet | −9, 7 |
+| 7 | Chill-Ecke unter der Empore: Sofa mit dem Bärtigen, Tisch mit Bong und Stoff, Stehlampe | 13,6, 8,4 |
 | 8 | Stehtisch von Leopold von Schnöselburg | 9, 6 |
-| 9 | Eingang (+) mit Streifenvorhang, Garderobe, Jackenständer, Pappaufsteller | −14, 10 |
-| 10 | Klos: drei Pinkelbecken, drei Kabinen, Waschbecken mit Spiegel | 4, 16 |
-| 11 | Raucherhof unter freiem Himmel | 19, 0 |
-| 12 | Podest mit Vivi | 8, −2 |
-| m, t | Mülleimer an der Tanzfläche, vier Stehtische | −7, 2 und z = 4 |
+| 9 | Eingang (+) mit Streifenvorhang, Pappaufsteller | −12, 12 |
+| G | Garderobe (von der Südwand hierher gezogen): Tresen, Jackenständer dahinter | −14, 7,2 bis 10,4 |
+| 10 | Klos: drei Pinkelbecken (p), drei Kabinen (k), Waschbecken mit Spiegel (w). Zweite Tür nach Osten bei z = 16,8 | 4, 16 |
+| 11 | Mitte des Raucherhofs, Kampfplatz | 23, 0 |
+| 12 | Podest mit Vivi | 9,2, −2 |
+| 14 | Kühlraum: Tür zur Halle bei (−15, −9), zum Leergutgang bei (−17, −3) | −19, −7 |
+| 15 | Leergutgang: Tür zur Halle bei (−15, 4,6) | −17, 1,5 |
+| 16 | Kicker mit vier Spielern (KK), Automat (A) an der Westwand, Merch (M) an der Südwand. Offener Durchgang zur Halle, 6 m breit | −5, 16 |
+| 17 | Außentreppe: Fuß bei (16, 2,2), oben Absatz und Stahltür zur Empore bei (15, 10) | 16, 2,2 bis 8,4 |
+| 18 | Gasse: Container, Müllsäcke, Klappstuhl. Offen zum Hof bei z = 12, x = 15,6 bis 18 | 13, 16 |
+| s, r | Hallentreppe 1,6 m breit: Fuß bei (0,5, 8), Absatz bei (−6,8, 8). Steigung 30°, 22 Stufen | −6 bis 0,5, 8 |
+| 19 | Lichtpult | −13,6, −9 |
+| 20 | Geländerplatz mit Seilzug zur Bar | −12,6, −4 |
+| 21, 22 | Lümmelecke mit Matratzen, Stehtisch mit Paar | −4, 10,8 und 8, 10,4 |
+| m, t | Mülleimer an der Tanzfläche, vier Stehtische | −5,6, 2,9 und z = 4,4 |
 
-- Die Halle ist 30 × 24 m groß und 7 m hoch, die Klos sind 3 m hoch. Über der Theke hängt an der Westwand eine Empore, 3,6 m hoch und 2,5 m tief, nicht begehbar. Die Tanzfläche besteht aus 120 Leuchtplatten von 1 × 1 m. Hinter dem Streifenvorhang ist eine Tür, die nur für Gäste aufgeht, Fistus kommt nicht zurück nach draußen. Lautsprecherboxen stehen an den vier Ecken der Tanzfläche.
-- **Figuren:** 2 Security, Spitzer, Greta, Vivi, Leopold von Schnöselburg, Albrecht, Bärtiger, Kopfstand-Gast, 4 Bierpong-Spieler, dazu 15 Gäste an Tischen, Bar, Klos und im Raucherhof. Zwei davon prügeln sich dauerhaft an der Südwand (−5, 10). Daran haben sich alle gewöhnt, sie lenken niemanden ab. Auf der Tanzfläche wippt die dichte Menge.
-- Detlef legt auf der Bühne auf und hält alle 60–90 s eine Durchsage. Fliegt etwas auf die Bühne, prallt es vom Pult ab, und er kommentiert es, höchstens alle 20 s.
+**Wege**
+
+- **Hauptweg:** Eingang → unter der Empore hindurch, dann öffnet sich die Halle → an Buffet und Stehtischen vorbei → Tanzfläche → Podest → Backstage-Tür. 32 m, nie durch eine Tür. Von jedem Punkt der Halle aus sind Discokugel und Neonschild zu sehen, die Backstage-Tür steht im warmen Lichtkegel.
+- **Rundweg West:** Theke Nordende → Kühlraum → Leergutgang → Buffet → Halle.
+- **Rundweg Ost:** Klos → Gasse → Raucherhof → Halle.
+- **Rundweg oben:** Hallentreppe → Empore → Stahltür → Außentreppe → Raucherhof → Halle.
+- **Höhen:** Boden 0, Podest 0,45, Bühne 1,0, Empore 3,7 m. Beide Treppen sind Schrägen mit Stufen, das Wegenetz der Verfolger läuft darüber. Geländer 1,1 m mit Kollision an allen Kanten. Umgefallene und Geworfene fliegen darüber und landen unten ohne Schaden durch den Sturz, Fistus kommt nie hinüber. Raumabfragen (Tanzfläche, Theke, Chill-Ecke, Klos) prüfen die Höhe mit.
+
+**Kampfplätze** (frei, zwei Ausgänge, Dinge zum Werfen und Umwerfen)
+
+| Platz | Fläche | Ausgänge | Zum Werfen, Umwerfen, Zerschlagen |
+|---|---|---|---|
+| Tanzfläche | 12 × 10 m, die Menge weicht | nach allen Seiten, in der Prügelei zu | Boxen, Mülleimer, Stehtische, Flaschen |
+| Vor der Backstage-Tür (Albrecht) | 8 × 10 m, x 7 bis 15, z −11 bis −1 | Tanzfläche, Halle Süd | Hocker, Podest, Ringlicht, Kisten |
+| Raucherhof | 8 × 8 m, x 19 bis 27, z −4 bis 4 | Halle, Gasse, Außentreppe | Feuertonne (setzt in Brand), Heizpilz, Bänke, Biertische |
+
+Sonst ist keine Fläche über 5 × 5 m leer. Unter der Empore stehen alle 3 m Stützen, an ihnen hängen Plakate, Aschenbecher und Jacken.
+
+**Entdeckungen** (abseits des Hauptwegs, jede mit Eintrag auf der Karte)
+
+| Name | Ort | Was dort ist | Bringt |
+|---|---|---|---|
+| Lichtpult | Empore, −13,6, −9 | drei Hebel: Strobo, alles aus für 5 s, Discokugel im Schleudergang. Die Menge grölt, Detlef schimpft per Durchsage | Schandtat „Zerstören", wenn er es umtritt |
+| Bier am Seil | Empore, −12,6, −4 | Gäste ziehen Bier in einem Eimer von der Bar hoch, wenn Spitzer wegsieht | jede Minute ein Bier, Klauen |
+| Der Garderobier | Kühlraum, −21, −9,5 | sitzt seit Donnerstag hier. Bedankt sich mit Schnaps und einem Kleidungsstück aus der Garderobe, klemmt sich danach wieder ein | Schnaps, Kleidung, Schlagzeile |
+| Automat | Spielecke, −9,3, 17 | nimmt kein Geld an. Drei Tritte: Er spuckt Chips, Bier und einen fremden Zahn aus | Essen, Bier, „Zerstören" |
+| Merch | Spielecke, −5, 19 | Stapel DETLEF-Shirts, Strichliste „verkauft: 0" | anziehen, anpinkeln: Detlef erfährt es und kündigt per Durchsage Preissenkung an |
+| Klappstuhl mit Aussicht | Gasse, 16,8, 18,6 | Schläfer hinter dem Container, auf seinem Bauch eine Pilzpfanne | Pilze, seltenes Essen, Hose ausziehen ohne Zeugen |
+| Wohnung auf der Empore | Empore, −4, 10,8 | Matratze, Zahnbürste, Mietvertrag „400 € kalt" | Joint unter dem Kissen, Matratze brennt |
+
+**Sichtachsen**
+
+- Vom Eingang: vorn dunkle Stützen und Garderobe, dahinter der Spielbereich, im Durchblick Discokugel und Neonschild.
+- Von der Hallentreppe: Beim Hochgehen dreht sich der Blick über die ganze Menge, oben steht das Geländer mit Rücken von Gästen im Vordergrund.
+- Von der Empore West: über Spitzers Kopf auf Bierpong, Tanzfläche und Albrecht.
+- Vom Raucherhof: durch die offene Tür Laser und Menge, darüber das beleuchtete Fenster der Empore und die Häuser der Straße.
+- Vom Kühlraum: durch den Türspalt die warme Bar.
+- Nirgends Weltende: Der Hof ist von 3,2 m hohen Mauern und Häusern umgeben, die Gasse endet an einem Tor mit Kette. E am Tor nennt den Grund.
+
+**Figuren:** 2 Security (Halle und Hoftür), Spitzer, Greta, Vivi, Leopold von Schnöselburg, Albrecht, Bärtiger, Kopfstand-Gast, 4 Bierpong-Spieler, dazu 15 Gäste an Tischen, Bar und Klos, 6 im Raucherhof, 4 auf der Empore, 4 am Kicker, der Garderobier und der Schläfer. Zwei prügeln sich dauerhaft an der Südwand (−5, 10), daran haben sich alle gewöhnt. Auf der Tanzfläche wippt die dichte Menge. Keine zwei Security sehen gleich aus, Nachbarn in der Menge auch nicht.
+
+- Detlef legt auf und hält alle 60–90 s eine Durchsage. Fliegt etwas auf die Bühne, auch von der Empore, prallt es vom Pult ab, und er kommentiert es, höchstens alle 20 s.
 - **Bierpong (L-CLUB-10):** Kommt Fistus unter 3 m, laden ihn die Spieler ein. E: Er trinkt in 5 s alle Becher, die vier schauen fassungslos zu.
+- **Wunschliste:** Alle zehn Wünsche bleiben am Erdgeschoss erfüllbar: Garderobe (−14, 9), Mülleimer (−5,6, 2,9), Theke und Fass, Bierpong, Sofa, Leopold, Vivi. Keiner verlangt den Kühlraum oder die Empore.
+- **Klospiegel, Rauswurf:** Waschbecken (8,6, 14,5) und Kabinen bleiben. Der Rauswurf endet wie bisher in Kabine 2 bei (5,2, 18,3), von dort geht es durch die Halle oder über die Gasse zurück.
+- **Eröffnung:** Kamera vom Eingang in die Halle, unverändert, im Vordergrund jetzt die Kante der Empore.
+- **Aufwach-Orte:** Discokugel (0, 5,4, −3), von dort sieht man Empore und Menge. Sofa (13,6, 8,4) unter der Empore, die Kamera bleibt unter 3,4 m.
 
 **Ablauf**
 
@@ -1316,47 +1570,163 @@ Nach einer Niederlage steigt Fistus aus dem Container, das Tor ist offen, Bier u
 |---|---|---|
 | Ankunft | Tür | freies Spiel, nach 10 s der erste Wunsch der Krawatte |
 | Kopfnuss | Stufe 2 | DENKANSTOSS |
+| Krawall | bis Stufe 3 und fünf Arten | Aufgabe und Marke schlagen zwei Schandtaten vor, die er hier noch nicht begangen hat und die gerade gehen. Sind es fünf, sagt die Aufgabe, was den Wahnsinn treibt, die Marke steht an der Chill-Ecke |
 | Zu brav | Albrecht ansprechen oder schlagen, bevor die große Prügelei gewonnen ist | er lacht, gibt Fistus einen Klaps und wirft ihn 10 m auf die Tanzfläche. Kein Schaden, 6 s später darf er wieder. Die Krawatte hetzt. Das gilt bis 2,5 m Abstand, von weiter weg lacht er nur. Ansprechen heißt E, C, T oder Z. Klaps und Wurf laufen im Spiel, sie sind keine Szene |
-| Große Prügelei | Stufe 3, fünf verschiedene Schandtaten im Club, und Fistus steht frei auf der Tanzfläche, also nicht gehalten, am Boden oder in einer Szene | siehe unten |
+| Große Prügelei | Stufe 3, fünf verschiedene Schandtaten im Club, und Fistus steht frei auf der Tanzfläche, also nicht gehalten, am Boden, auf der Empore oder in einer Szene | siehe unten |
 | Albrecht | nach dem Sieg ansprechen, schlagen oder den Shake klauen | Kapitel 15, danach steht die Tür offen |
+
+Das Ziel ist in jedem Schritt markiert, auch wenn ein Wütender danebensteht. Was zu ist, nennt bei E den Grund: Backstage-Tür, Eingang, Tor der Gasse und in der Prügelei die Durchgänge.
 
 **Große Prügelei (L-CLUB-06, 12, 14)**
 
 - Beginn: Alle anderen Kämpfe enden, die Musik setzt 1 s aus. Hat Fistus sich hineingeschmuggelt, kracht das Türsteher-Duo huckepack durch den Eingang. Hat er es schon besiegt, marschiert die Security ein. Die Musik läuft danach mit höherem Tempo weiter.
-- 20 Gäste lösen sich aus der dichten Menge und prügeln sich auf der Tanzfläche paarweise, alle 6–10 s fällt einer um und steht nach 8 s wieder auf. Der Rest der Menge weicht an die Ränder. Dort prügeln die vorderen zwei Reihen mit, die hinteren jubeln. Schläge von Gästen treffen Fistus nur aus Versehen und machen 2 Schaden.
-- Alle Ausgänge sind von Schaulustigen verstopft, bis die Prügelei vorbei ist.
+- 20 Gäste, 20 verschiedene, lösen sich aus der dichten Menge und prügeln sich auf der Tanzfläche paarweise, alle 6–10 s fällt einer um und steht nach 8 s wieder auf. Der Rest der Menge weicht an die Ränder. Dort prügeln die vorderen zwei Reihen mit, die hinteren jubeln. Die Empore ist voll, von dort fliegt Bier. Schläge von Gästen treffen Fistus nur aus Versehen und machen 2 Schaden.
+- **Verstopft bis zum Ende:** Klos, Hoftür und Hallentreppe von Schaulustigen, Kühlraum und Leergutgang von innen abgeschlossen („Spitzer hat sich eingeschlossen"). Die Spielecke bleibt offen und gehört zum Kampf: Sie hat keinen anderen Ausgang, Kugeln und Shirts lassen sich werfen. Wer beim Auslöser auf der Empore, im Hof oder in den Klos steht, löst nichts aus, denn der Auslöser liegt auf der Tanzfläche.
 
 | Variante | Gegner | Messer-Szene |
 |---|---|---|
 | Duo | Jannik und Kai huckepack (Kapitel 15) | sobald die Hälfte ihres Lebens weg ist |
-| Security | drei Wellen: 3 Mann, 3 Mann, 4 mit Schlagstöcken. Die nächste kommt 2 s, nachdem die vorige liegt | vor der dritten Welle |
+| Security | drei Wellen: 3 Leute, 3 Leute, 4 mit Schlagstöcken, zehn verschiedene Gesichter. Die nächste kommt 2 s, nachdem der Letzte der vorigen umgehauen ist | vor der dritten Welle |
 
-- **Gewonnen,** wenn alle Gegner liegen. Es wird sofort gespeichert, die Gäste klopfen Fistus auf die Schulter, die Party geht weiter.
+- **Einmal umgehauen heißt erledigt.** Wer wieder aufsteht, geht nach Hause und zählt weiter als besiegt. Die Aufgabe nennt Welle und verbleibende Gegner, die Marke den nächsten.
+- **Gewonnen,** wenn alle Gegner erledigt sind. Es wird sofort gespeichert, die Gäste klopfen Fistus auf die Schulter, die Party geht weiter.
 - **Verloren:** Zonenanfang. Sie startet, sobald er die Tanzfläche wieder betritt, ohne neue Schandtaten. Lief die Messer-Szene schon, kommt sie nicht noch einmal, das Messer hat er dann von Anfang an.
+
+**Bau und Leistung**
+
+- `ClubRaum.baue(anbauten)`: Zone 2 baut alles. Zone 4 und die Schlussparty bauen Halle, Bühne und Empore, die Türen zu Kühlraum, Leergut, Klos, Spielecke und Hof sind dort zu, dahinter steht nichts. Auf der Empore steht dort dichte Menge, damit der Raum von der Bühne aus voll wirkt.
+- Start (−12, 10,4), Ausgang (−12, 11), Bühne, Pult und Menge vorn (Zone 4) behalten ihre Koordinaten. Titelraum und Messer-Szene haben eigene Kulissen und ändern sich nicht.
+- Jeder Anbau ist ein eigener Knoten und nur sichtbar, wenn Fistus darin ist oder durch die offene Tür hineinsehen kann. Höchstens 350.000 Primitive je Bild, gemessen an der Hallentreppe, am Eingang, auf der Empore und im Hof.
+- **Abgenommen,** wenn ein Lauf alle drei Rundwege geht, jeder Verfolger beide Treppen schafft, Fistus an keiner Stelle vom Geländer fällt, alle Räume und Entdeckungen auf der Karte stehen und in keinem Schritt ein Raum eingesperrt bleibt.
 
 ### Zone 3: Backstage (L-BACK-01, L-BACK-02)
 
-Flur in Ost-West-Richtung, x = 0 ist der Eingang aus dem Club. Alle Räume sind 3,5 m hoch.
+x = 0 ist der Eingang aus dem Club, z = 0 die Mitte des Flurs, y = 0 der Boden. In dieser Skizze ist ein Meter zwei Zeichen breit und eine Zeile hoch, die oberste Zeile ist z = −12. Zusammen etwa 800 m², vorher 244 m². Mit `.` ist massiv.
 
-| Raum | x | z | Inhalt |
+```
+###############################################################......................
+#               T                             ///////////=====#.........#########....
+#   ##############---#####---##############################   #.........#   V   #....
+#   #======           #x        #xx     xx#...............#===#.........#       #....
+#   #======           #x  6     #xx  7  xx#...............#+++#############---#######
+#   #======   xxxx    #x      xx#xx     xx#...............#=========================#
+# t #======   xxxx  xx#x        #       xx#...............#//                     //#
+#   #======     4   xx####---#######---####...............#//                     //#
+#   #======         xx#xx               xx#...............#//                     //#
+#   ########---########xx               xx#...............#//                     //#
+#   #.#   #.# #.#   #.#                 xx#...............#//                     //#
+#   ###   ##   ##   ##                H    ################           L             #
+# S        1                                      3       +                         #
+#                               2                         #                     xxxx#
+#######---#############                 xx####---##########                     xxxx#
+..#x                  |                 xx#.#        xxx#.#                     xxBx#
+..#x   xxxxxxxxxx     #xxxxxxx          xx#.#      0    #.#                     xxxx#
+..#x   xxxxxxxxxx   xx#########---#########.#xxxxx      #.#    xxxxxxx  xxxxxxx     #
+..#x                xx#                   ##########---####                     xxxx#
+..#x              5 xx#                   |       9       +                     xxxx#
+..#                 xx#                   ###########################################
+..#xxxxxxxxxxxxxx   xx#xx               xx#..........................................
+..#####################xx       8       xx#..........................................
+......................#xx               xx#..........................................
+......................#xx                 #..........................................
+......................#                   #..........................................
+......................#xpxx     k     xxxx#..........................................
+......................#####################..........................................
+```
+
+`+` Lagertüren, zu bis zu Holgers zweiter Flucht. `-` und `|` andere Türen. `/` Treppe, `=` erhöht, `x` feste Einrichtung.
+
+| Nr. | Ort | x, z | Raum (x / z) | Höhe |
+|---|---|---|---|---|
+| S | Start, daneben ein Kasten Bier bei 1,6 / 1,1 | 1, 0 | – | – |
+| 1 | Flur West mit zwei Nischen (3–5 und 8–10, je 1,5 m tief) | 5,5, 0 | 0–11 / −1,5–1,5 | 3,2 |
+| 2 | Kreuzung, H ist Holger am Stehpult | 16, 0 | 11–21 / −5–5 | 5,2 |
+| 3 | Flur Ost, am Ende die Lagertür | 25, 0 | 21–29 / −1,5–1,5 | 3,2 |
+| 4 | VIP-Raum, Tür bei 6,5 / −3 | 6,5, −6,5 | 2–11 / −10 bis −3 | 3,5 |
+| 5 | Catering-Küche | 6, 5,5 | 1–11 / 1,5–9,5 | 3,2 |
+| 6 | Raucherkammer | 13,5, −7,5 | 11–16 / −10 bis −5 | 3,0 |
+| 7 | Instrumentenkammer | 18,5, −7,5 | 16–21 / −10 bis −5 | 3,0 |
+| 8 | Detlefs Garderobe, k ist das Porträt, p der Plattenkoffer | 16, 10 | 11–21 / 5–15 | 3,8 |
+| 9 | Kostümgang | 25, 7 | 21–29 / 6–8 | 2,8 |
+| 0 | Künstlerklo | 25, 4 | 22–28 / 1,5–6 | 2,8 |
+| L | Lager, B ist der Aufgang zur Bühne | 35, −1 | 29–42 / −8–8 | 6,0 |
+| V | Laderampe hinter der Hintertür, nur für Roadies | 38, −9,5 | 36–40 / −11 bis −8 | 3,5 |
+| t, T | Technikgang, erst nach Norden, dann nach Osten | 1, −6 / 8, −11 | 0–2 / −10 bis −1,5 und 0–31 / −12 bis −10 | 3,0, ab x = 22 5,4 |
+
+**Wege**
+
+- **Hauptweg:** Flur West, Kreuzung, Flur Ost, Lager, Bühne, immer geradeaus nach Osten. Der Abstecher in die Garderobe gehört durch Holgers Flucht dazu.
+- **Rundwege:** Flur – Küche – Kreuzung. Flur – VIP-Raum – Technikgang – Flur. Kreuzung – Garderobe – Kostümgang – Klo – Flur Ost – Kreuzung. Im Lager über den Laufsteg, er hat an beiden Enden eine Treppe.
+- **Abkürzung:** Der Technikgang beginnt gleich am Eingang, führt hinter allen Räumen entlang und über eine Treppe (x 23 bis 28) auf den Laufsteg. Seine Tür zum Lager geht mit den anderen beiden auf. Nach einer Niederlage oder einem Filmriss ist man so in 12 s wieder bei Holger, ohne durch den Flur zu müssen.
+- **Leitlinien am Boden,** von Hand aufgemalt, verwischt und mehrfach verbessert: rot zur Bühne, gelb zum Essen, blau durch den Technikgang, rosa zu Detlef. An der Kreuzung laufen alle durcheinander, eine fünfte in Grün läuft im Kreis und endet an einer Wand mit „ENTSCHULDIGUNG".
+- **Wahrzeichen:** Detlefs Kopf aus Pappmaché, 2,5 m hoch, mit leuchtender Sonnenbrille. Er hängt an einem Kettenzug über der Kreuzung (16 / 0, Unterkante 2,6 m) und ist vom Eingang, aus beiden Fluren und durch die offene Lagertür zu sehen.
+
+**Höhen:** Boden 0. Laufsteg an der Nordwand des Lagers und Kabelboden davor 2,8 m, darunter bleiben 2,6 m frei. Podest mit Tills Sofa 0,6 m, drei Stufen auf ganzer Breite. Alle Treppen mit Geländer und Kollision, Steigung höchstens 32°. Roadies und Holger laufen auf dem Navigationsnetz mit hinauf, oben ist man also nicht sicher.
+
+**Kampfplätze** (Mitte frei, Einrichtung nur am Rand)
+
+| Ort | frei | Ausgänge | zum Werfen, Umwerfen, Zerschlagen |
 |---|---|---|---|
-| Flur | 0 bis 24 | −1,5 bis 1,5 | Kisten- und Kabelstapel bei x = 4, 12 und 18 abwechselnd an beiden Wänden, so entsteht ein Slalom. Am Eingang ein Kasten Bier. Holger bei x = 11, vor ihm zwei Roadies |
-| VIP-Raum, Tür bei x = 8 | 4 bis 12 | −8,5 bis −1,5 | Sofa mit Till, niedriger Tisch mit dem meisten Stoff im Spiel, Lichterkette |
-| Detlefs Garderobe, Tür bei x = 14 | 11 bis 17 | 1,5 bis 7,5 | Porträt 2 × 3 m, Schminkspiegel, Plattenkoffer, Kartons mit T-Shirts, zwei Roadies |
-| Lager | 24 bis 34 | −4 bis 4 | Kistenreihen, Bierkästen, Hintertür im Norden, drei Roadies. Im Osten die Treppe zur Bühne |
+| Kreuzung | 8 × 8 m | beide Flure, Küche, Garderobe, Raucher- und Instrumentenkammer | vier Kabeltrommeln, Boxenstapel, Case-Stapel, Holgers Stehpult, Flaschen. Winde an der Nordwand: Ein Tritt, und der Kopf kracht herunter (45 Schaden im Umkreis von 1,5 m, einmal) |
+| Garderobe | 8 × 8 m | Flurtür, Schranktür zum Kostümgang | Schminkspiegel, Kleiderstange, Kartons, Plattenkoffer, Discokugel, Porträt |
+| Lager | 8,6 × 9 m | Haupttür, Kostümgang, zwei Treppen zum Laufsteg | Regale, Bierkästen, Kistenberg, Boxen. Oben am Laufsteg zwei lose Scheinwerfer: Ein Tritt wirft sie nach unten |
+
+**Räume**
+
+| Raum | Zweck | Licht | Bodenklang | Geschichte |
+|---|---|---|---|---|
+| Flur West | Ankommen, Slalom um zwei Case-Stapel | kaltgrüne Röhren als Inseln bei x = 1,5, 5,5 und 9,5, die mittlere flackert | Beton | Zettel über Zettel: „WER WAR DAS?", darunter elf verschiedene Handschriften mit „DETLEF" |
+| Nischen | Automat (4 Radler, zwei Tritte), Spinde mit Telefon | Automat blau, Spinde dunkel | Beton | Im Automaten hängt seit 2009 ein Schokoriegel fest. Am Spind hängt eine Vermisstenanzeige für ihn |
+| Kreuzung | erster Kampf, Knoten aller Wege | ein warmer Kegel in der Mitte, Ränder dunkel, der Kopf leuchtet von selbst | Holz, hohl | Der Kopf war für die Bühne bestellt, passt aber durch keine Tür |
+| Küche | Bier und Essen, Umweg | warmes Gelb über der Kochinsel, rote Wärmelampen am Buffet | Fliesen, nass vor der Spüle | Der Koch ist vor drei Tagen gegangen. Der Topf kocht noch. Durchreiche mit Blick in die Garderobe |
+| VIP-Raum | Till und der meiste Stoff im Spiel, freiwillig | Rosa und Violett, Lichterkette | Teppich | Flipchart mit Umsatzkurve, die am Ende den Rahmen verlässt. An der Wand die Fotos seiner drei Kunden, alle drei sind er |
+| Raucherkammer | friedliche Roadies, Platz der Raucherpause | Glut, eine Funzel, Rauch, Lüfter vor kaltem Mondlicht | Kies aus Kippen | Über dem Rauchmelder steckt eine Socke, daneben „DANKE TILL" |
+| Instrumentenkammer | Kontrabasskiste der Niederlage | ein schmaler Streifen aus der Tür, sonst fast dunkel | Holz | Acht Kontrabässe, im ganzen Programm kein einziger |
+| Garderobe | zweiter Kampf, beide Aufwach-Orte | Birnen am Schminkspiegel, Discokugel | Teppich | Detlef hinter Detlef neben Detlef |
+| Kostümgang | Holgers Fluchtweg | eine rote Notleuchte | Teppich | Bühnenjacken nach Jahren sortiert, sie werden immer weiter |
+| Künstlerklo | Harndrang, Verbindung | kalt, über dem Thron ein Strahler | Fliesen | Goldener Sitz hinter einer Absperrkordel, daneben ein Eimer für alle anderen |
+| Flur Ost | letzter Anlauf | Rot, unter der Lagertür dringt Licht durch | Beton | Kritzeleien zählen die Meter bis zur Bühne herunter und verrechnen sich |
+| Lager | letzter Kampf gegen Holger | oben Neonröhren, Lichtkegel in der Mitte, Violett von der Bühne | Beton, auf dem Laufsteg Gitterrost | Im Kistenberg liegen 47 Kisten „ZUGABE", alle unbenutzt |
+| Technikgang | Abkürzung | blaue Punktlichter, durch die Spalten fällt das Licht der Räume | Gitterrost | Strichliste „TAGE OHNE DETLEF: 0", dazu die Wetten der Roadies auf Holgers Blutdruck |
+
+**Tiefe und Durchblick:** Vom Start durch den Slalom auf den hängenden Kopf und Holger. Aus der Küche durch die Durchreiche in die Garderobe. Aus dem Technikgang durch ein Lüftungsgitter in die Instrumentenkammer und von oben durch die Regale ins Lager. Aus der Lagertür quer durch den Raum auf den Aufgang mit dem Schild BÜHNE, dahinter Nebel und die Schatten der Menge. Kein Raum hat Fenster nach draußen, an der Laderampe steht ein beladener Laster im Tor. Weltende gibt es also keins.
+
+**Entdeckungen** (`bau.entdeckung`, jede mit Text, auf der Karte)
+
+| Kennung | Ort | Was |
+|---|---|---|
+| `torte` | Küche, Buffet 7,5 / 2 | Torte in Form von Detlef, „NUR FÜR DETLEF". Essen gibt 15 Leben, anpinkeln oder hineinschlagen zählt als Schandtat |
+| `thron` | Klo 27, 2,5 | Benutzen löst den Harndrang und zählt als Schandtat, eine kurze Fanfare ertönt |
+| `kontrabass` | Instrumentenkammer 16,6 / −8,5 | E zupft einen Ton. Beim vierten geht die Kiste auf: 2 Schnaps und der Zettel „BESETZT" |
+| `socke` | Raucherkammer 14, −9 | Socke abziehen: Es piept, die Raucher gehen fluchend hinaus. Darin steckten 2 Joints |
+| `kabelboden` | 30, −9, Höhe 2,8 | Nest eines Roadies aus Vorhangstoff: Kissen mit Holgers Gesicht, 2 Bier, 1 Tütchen |
+| `ausguck` | Laufsteg 41, −7,2 | Klappstuhl und Fernglas mit Blick auf Detlef, der auf der Bühne seine Einsätze übt |
+| `kunde_vier` | VIP-Raum, hinter dem Podest 2,6 / −3,6 | Karton mit 400 linken Socken. Anpinkeln macht 60 Punkte, Till merkt nichts |
+
+**Schminkspiegel** (Garderobe 11,2 / 10,5): antwortet wie der Klospiegel, solange kein Kampf läuft.
+**Till** sitzt auf dem Podest bei 3,2 / −6,5, der Tisch mit dem Stoff steht bei 7,7 / −6,7, man geht also vor seiner Nase vorbei.
+**Pärchen:** Plätze Nische Spinde 9 / −2,2, VIP-Raum 9,6 / −8,5, Kreuzung 13 / 3,4, Küche 9 / 7, Garderobe 18,8 / 6,2, Kostümgang 23,5 / 6,5, Lager 31,6 / −4,6. Überall bleibt mindestens 1 m frei. In Kreuzung und Lager steht es am Rand der Kampffläche und taugt als Deckung: Kabeltrommeln prallen an ihm ab.
+**Aufwach-Orte:** im Plattenkoffer (12 / 14,4) und im Porträt (16 / 14,8, Kopf auf 1,7 m).
+**Niederlage:** Kontrabasskiste vor der Instrumentenkammer (18,5 / −6,2).
+**Bier:** Eingang 4, Automat 4 Radler, Küche 3, Lager zwei Kästen.
+
+**Figuren:** 9 Roadies am Anfang, alle verschieden: 2 an der Kreuzung, 2 in der Garderobe, 3 im Lager, 1 am Buffet, 1 in der Raucherkammer. Die beiden letzten greifen erst an, wenn man sie reizt. Dazu kommen höchstens 2 in der Garderobe und dreimal 2 durch Holgers Zettel, aber nie mehr als 12 gleichzeitig, denn es gibt zwölf Gesichter.
 
 | Schritt | Auslöser | Was passiert |
 |---|---|---|
 | Ankunft | Tür | Packen und Werfen werden freigeschaltet |
-| Flur | Fistus sieht Holger | „WO IST DEIN BÄNDCHEN?", die beiden Roadies greifen an. Liegen sie, oder kommt Fistus Holger auf 4 m nahe, rennt der in Detlefs Garderobe |
-| Garderobe | E an der Tür | beide Roadies greifen an, nach 6 s kommen zwei weitere durch die Tür. Liegen alle vier, oder hat Holger 40 Leben verloren, duckt er sich unter Fistus' Armen durch und rennt ins Lager |
-| Räume | – | Der VIP-Raum ist freiwillig. Alle Raumtüren öffnen mit E und bleiben dann offen. Das Lager ist bis zu Holgers zweiter Flucht verschlossen |
-| Lager | Betreten | drei Roadies, Verstärkung nach Kapitel 12, bis Holger K. o. ist |
-| Treppe | Holger K. o. | E an der Treppe, Zone 4 |
+| Flur | Fistus sieht Holger unter 9 m, also am Rand der Kreuzung | „WO IST DEIN BÄNDCHEN?", die beiden Roadies greifen an. Liegen sie, oder kommt Fistus Holger auf 4 m nahe, rennt der in die Garderobe: 16 / 3,6, 16 / 6,4, 13 / 12,5. Die Krawatte sagt, was zu tun ist |
+| Garderobe | Holger und Fistus sind beide im Raum | Holger bekommt seine Lebensleiste. Beide Roadies greifen an, nach 6 s kommen zwei weitere durch die Flurtür. Liegen alle vier, oder hat Holger 40 Leben verloren, duckt er sich unter Fistus' Armen durch und flieht durch den Kleiderschrank: 19,5 / 7, 28 / 7, 30,2 / 7, 30,2 / 3, 38 / −3 |
+| Lager | Holger kommt an | Alle drei Lagertüren gehen auf. Drei Roadies, dazu höchstens drei Rufe durch die Hintertür (38 / −8). Danach kommt keiner mehr, und Holger ist außer Puste |
+| Treppe | Holger K. o. | E am Aufgang (41 / 2,5), Zone 4 |
 
-**Filmriss vor der ersten Flucht:** Beide Aufwach-Orte liegen in Detlefs Garderobe. Danach steht ihre Tür offen, die zwei Roadies darin bleiben friedlich. Der Schritt „Garderobe" beginnt, sobald Holger und Fistus beide im Raum sind, egal auf welchem Weg. Der Schritt „Flur" läuft unverändert, sobald Fistus Holger dort sieht.
-
-Auf der Flucht rennt Holger 6 m/s und ist unverwundbar. Sein Leben bleibt, wie es ist. **Vor der zweiten Flucht geht er nie K. o.:** Sein Leben sinkt bis dahin nicht unter 40, und packen lässt er sich erst im Lager. Ein Treffer im Flur löst sofort die erste Flucht aus, einer in der Garderobe die zweite, wenn er auf 40 Leben steht.
+- **Nie festhängen:** Kein Schritt hängt an einer Uhr. Jede Tür geht mit E auf und bleibt offen. Lagertüren und Aufgang nennen vorher bei E ihren Grund. Die goldene Marke zeigt in jedem Schritt auf Holger, seine Tür oder den Aufgang. Stehen Besiegte wieder auf, zählen sie als erledigt.
+- **Holgers Ecken im Lager:** 31,8 / −4,8, 38,8 / −4,8, 38,6 / 3,2 und 31,8 / 3,2, alle auf dem Boden der Kampffläche.
+- **Besiegte** torkeln vorn hinaus (0,4 / 0), nach der zweiten Flucht zur Laderampe.
+- **Zwischenspeicher:** nach der ersten Flucht (Start 13 / 3,6) und beim Betreten des Lagers (Start 27,5 / 0). An beiden steht ein Bier in Reichweite.
+- **Filmriss vor der ersten Flucht:** Die Flurtür der Garderobe steht danach offen, die zwei Roadies darin bleiben friedlich. Der Schritt „Flur" läuft unverändert, sobald Fistus Holger sieht.
+- Auf der Flucht rennt Holger 6 m/s und ist unverwundbar. Sein Leben bleibt, wie es ist. **Vor der zweiten Flucht geht er nie K. o.:** Sein Leben sinkt bis dahin nicht unter 40, und packen lässt er sich erst im Lager. Ein Treffer im Flur löst sofort die erste Flucht aus, einer in der Garderobe die zweite, wenn er auf 40 Leben steht.
+- **Leistung:** unter 350.000 Primitiven und 600 Zeichenaufrufen je Bild. Räume hinter geschlossenen Wänden werden ausgeblendet, je Raum höchstens ein Licht mit Schatten.
 
 ### Zone 4: Bühne (L-BUEHNE-01 bis 04)
 
@@ -1754,16 +2124,17 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 
 | Anzeige | Anker | Rechteck | Verhalten |
 |---|---|---|---|
-| Porträt | unten Mitte | 876, 868, 168 × 168 | Fistus' 3D-Kopf in einem kleinen eigenen Bild, 15-mal je Sekunde. Zeigt Stufe, Blut, Schielen ab 60 % Pegel, verzieht sich bei Treffern |
-| Leber (Leben) | unten Mitte | 714, 926, 146 × 104 | von rosigem #b5524a über Braun zu Schwarz. Unter 25 Leben zittert sie und tropft |
-| Bierglas (Pegel) | unten Mitte | 1060, 902, 130 × 136 mit Henkel | füllt sich mit #f3b23c und Schaum, bei 0 % ist es leer und wackelt. Über 100 % quillt Schaum 25 hoch über den Rand, daneben bei 1170, 890, 280 × 48 blinkt die Taste für den Finger in den Hals |
-| Blase | unten Mitte | 1172, 960, 90 × 100 | erscheint ab 50 % Harndrang, füllt sich, wird bei 100 % rot |
-| Dampf (Wut) | unten Mitte | 800, 820, 68 × 80 und 1052, 820, 68 × 80 | aus den Ohren des Porträts ab 50 %. Bei voller Wut pfeift es, die Taste steht daneben bei 1130, 826, 280 × 48, im Trip stattdessen im Mittelfeld |
+| Porträt | unten Mitte | 834, 770, 252 × 252 | Fistus' 3D-Kopf in einem kleinen eigenen Bild, 15-mal je Sekunde. Zeigt Stufe, Blut, Schielen ab 60 % Pegel, verzieht sich bei Treffern. Steht vor Leber und Bierglas, die daneben ganz lesbar bleiben |
+| Wahnsinn | unten Mitte | Ring um das Porträt, 300 breit | vier Bögen, einer je Stufe, von unten im Uhrzeigersinn. Der laufende füllt sich zwischen den Grenzen aus Kapitel 8, leuchtet beim Zuwachs auf und pulst. Zacken markieren erreichte Stufen, in Stufe 4 zittern sie. Beim Aufstieg 2,4 s lang: Das Porträt wächst kurz, drei Ringe platzen nach außen, 16 Strahlen, darüber „ZIEMLICH IRRE", „VÖLLIG IRRE" oder „KOMPLETT WAHNSINNIG". In Szenen wartet der Moment |
+| Leber (Leben) | unten Mitte | 672, 916, 146 × 104 | von rosigem #b5524a über Braun zu Schwarz. Unter 25 Leben zittert sie und tropft |
+| Bierglas (Pegel) | unten Mitte | 1102, 886, 130 × 136 mit Henkel | füllt sich mit #f3b23c und Schaum, bei 0 % ist es leer und wackelt. Über 100 % quillt Schaum 25 hoch über den Rand, daneben bei 1212, 890, 280 × 48 blinkt die Taste für den Finger in den Hals |
+| Blase | unten Mitte | 1232, 938, 90 × 100 | erscheint ab 50 % Harndrang, füllt sich, wird bei 100 % rot |
+| Dampf (Wut) | unten Mitte | 800, 820, 68 × 80 und 1052, 820, 68 × 80 | aus den Ohren des Porträts ab 50 %. Bei voller Wut pfeift es, die Taste steht bei den Tasten zur Lage, im Trip stattdessen im Mittelfeld |
 | Zielpunkt | Mitte | 19 breit, als Ring 46 | heller Punkt, auf Benutzbarem ein gelber Ring, vor einem Gegner rot. Er liegt vor allen anderen Anzeigen (Kapitel 7), bei der Türprüfung und auf der Schlussparty aus |
-| Krawatte | unten Mitte | 870, 650, 180 × 230 | hinter dem Porträt, richtet sich bis auf 60 % der Bildhöhe auf. Im Kampf schaut nur die Spitze hervor: 900, 820, 120 × 60 (Kapitel 13) |
-| Blase der Krawatte | unten Mitte | 580, 494, 760 × 146, im Kampf und solange Tasten neben dem Zielpunkt stehen 580, 624, 760 × 146 | Schrift 30, höchstens drei Zeilen, wächst von der Unterkante nach oben, ein Zipfel reicht bis zur Spitze. Im Trip Schrift 40, zwei Zeilen |
+| Krawatte | unten Mitte | Kopf bei 770, 660, höchstens 200 breit | richtet sich links unter dem Zielpunkt auf, der Knoten verschwindet hinter dem Porträt. Bildmitte und Porträt bleiben frei. Beim Reden steht der Kopf auf 40 %, im Kampf auf 36 % der Bildhöhe (Kapitel 13) |
+| Blase der Krawatte | unten Mitte | rechte Kante bei x 864, untere Kante bei y 630, im Kampf 670, bis 560 breit | Schrift 30, höchstens drei Zeilen, wächst von der Unterkante nach oben, ein Zipfel reicht bis zur Spitze. Im Trip Schrift 40, zwei Zeilen |
 | Blase von Blondie | unten Mitte | 1430, 730, 450 × 110 | nur im Trip, neben dem Messer in der rechten Hand, Schrift 26 (Kapitel 22) |
-| Fistus' eigene Sätze | unten Mitte | 250, 780, 520 × 150 | links über dem Porträt, Schrift 28, höchstens vier Zeilen, wächst von der Unterkante nach oben |
+| Fistus' eigene Sätze | unten Mitte | rechte Kante bei x 650, untere Kante bei y 960, bis 520 breit | links neben der Leber, Schrift 28, höchstens vier Zeilen, wächst von der Unterkante nach oben |
 | Punkte | oben rechts | 1560, 36, 320 × 48 | rechtsbündig, Courier Prime 44 |
 | Multiplikator | oben rechts | 1470, 36, 80 × 58 | ab ×2, Bungee 40, darunter ein 6 hoher Balken mit der restlichen Zeit der Kombi |
 | Wunsch der Krawatte | oben rechts | 1360, 104, 520 × 66 | unter den Punkten, nur in Zone 2. Schild in #c2141c, helle Schrift Lilita One 24, höchstens zwei Zeilen |
@@ -1773,24 +2144,24 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 | Einführungstafeln | oben Mitte | 460, 40, 1000 × 90 | nur im Hinterhof, Courier Prime 28, höchstens zwei Zeilen (Kapitel 14) |
 | Mittelfeld | Mitte | 410, 300, 1100 × 160 | Zonentitel, Mischungen, neue Angriffe, „aufstehen" nach dem Filmriss, „Zustechen" nach der Messer-Szene und die große Raserei-Taste im Trip. Immer nur eines, das nächste wartet. Namen in Bungee 64, beim neuen Angriff darüber „FISTUS HATTE EINE IDEE" und darunter die Taste, beides in 28 |
 | Glühbirne | oben Mitte | 900, 0, 120 × 280 | nur beim neuen Angriff, so lange sind Boss-Leiste und Hinweis zum Benutzen ausgeblendet (Kapitel 10) |
-| Türprüfung | unten Mitte | Antworten 510, 600, 900 × 180, Wasserwaage 780, 800, 360 × 40 | Antworten mit 1 bis 3 und Zeitbalken, die Frage schwebt über dem Türsteher und endet über y 580. Die Krawatte schweigt so lange, ihr Hinweis kommt vor der ersten Frage (Kapitel 14) |
-| Losreißen | unten Mitte | 780, 750, 360 × 78 | oben Taste und „Losreißen!" in 28, darunter der Balken, 360 × 28 bei y 800. Die Krawatte schweigt so lange (Kapitel 12) |
-| Hinweis zum Benutzen | am Ziel | über dem angesehenen Ding | gelbe Taste, Handlung groß, darunter der Name, bei Zeugen das Auge. Das Ding selbst leuchtet dezent auf. Vor einem Gegner Schlagen, Treten, Beleidigen, Packen |
-| Tasten zur Lage | unten Mitte | wächst nach oben | nur wenn es etwas bewirkt: Trinken und Werfen mit etwas in der Hand, Ausweichen im Kampf, Pinkeln ab 50 % Harndrang, Raserei bei voller Wut |
-| Grundtasten | unten Mitte | eine Zeile am unteren Rand, F1 klappt sie nach oben auf | dauerhaft, was fast immer geht: Gehen, Umsehen, Rennen, Ausweichen, Schlagen, Treten, Pinkeln, Beleidigen und F1. F1 zeigt alle Tasten und merkt sich das |
-| Wegweiser | in der Welt | über dem Ziel, außerhalb des Bildes ein Pfeil am Rand | Raute mit Metern für die Aufgabe, rote Winkel für Gegner, eigene Zeichen für Türen, Heilung und Waffen. Aus der Nähe fast durchsichtig, nie über der Boss-Leiste |
+| Türprüfung | unten Mitte | Frage 460, 440, Antworten 560, 510, 800 × 140, Uhr bei y 662, Wasserwaage 760, 686, 400 × 34 | Antworten mit 1 bis 3 und Zeitbalken, die Frage schwebt über dem Türsteher. Die Krawatte schweigt so lange, ihr Hinweis kommt vor der ersten Frage (Kapitel 14) |
+| Losreißen | unten Mitte | 780, 640, 360 × 78 | oben Taste und „Losreißen!" in 28, darunter der Balken, 360 × 28 bei y 690. Die Krawatte schweigt so lange (Kapitel 12) |
+| Hinweis zum Benutzen | am Ziel | über dem angesehenen Ding | gelbe Taste, Handlung groß, darunter der Name, bei Zeugen das Auge. Das Ding selbst leuchtet dezent auf. Vor einem Gegner steht neben dem Zielpunkt nur Packen, alles andere steht schon unten |
+| Tasten zur Lage | unten Mitte | ab 1126, untere Kante bei y 866, wächst nach oben | nur was zu den Grundtasten dazukommt und gerade etwas bewirkt: Trinken und Werfen mit etwas in der Hand, Wegschnippen, Raserei bei voller Wut. Beim Tragen Schwingen, Werfen, Loslassen |
+| Grundtasten | unten Mitte | eine Zeile am unteren Rand, F1 klappt sie rechts zur vollen Liste auf | dauerhaft, was fast immer geht: Gehen, Umsehen, Rennen, Ausweichen, Schlagen, Treten, Pinkeln (gelb ab 50 % Harndrang), Beleidigen und F1. Was gerade nicht geht, etwa Pinkeln beim Tragen, fehlt so lange. Keine Taste steht zweimal im Bild. Sind die Tastennamen zu lang für das Bild, wird die Schrift kleiner |
+| Wegweiser | in der Welt | über dem Ziel, außerhalb des Bildes ein Pfeil am Rand | Raute mit Metern für die Aufgabe, rote Winkel für Gegner, eigene Zeichen für Türen, Heilung und Waffen. Aus der Nähe fast durchsichtig. Zeichen und Pfeile weichen Anzeigen, Sprechblasen und einander aus |
 | Namen | in der Welt | über dem Kopf | nur bis 7 m und wenn Fistus hinsieht, im Kampf und in Szenen aus |
-| Aufgabe | oben links | 36, 36, 410 breit | was als Nächstes zu tun ist. Im Club mit Zähler: verschiedene Schandtaten und Wahnsinn bis Stufe 3 in Prozent, danach Tanzfläche, große Prügelei, Albrecht, Tür |
+| Aufgabe | oben links | 30, 30, bis 420 breit | was als Nächstes zu tun ist: der erste Satz in 25, alles Weitere in 19 darunter. Ein neues Ziel lässt den Rand kurz aufleuchten, ein Zähler nicht. Im Club mit Zähler: verschiedene Schandtaten und Wahnsinn bis Stufe 3 in Prozent, danach Tanzfläche, große Prügelei, Albrecht, Tür |
 | Fremde Sprechblasen | über dem Kopf | höchstens 460 × 130 | Schrift 26, höchstens vier Zeilen (Kapitel 17) |
-| Sprechblasen am Bildrand | links oder rechts, Mitte | 360 × 130 bei x 40 oder 1520, y 310, 450 und 590 | für Sprecher außerhalb des Bilds, von oben nach unten vergeben |
+| Sprechblasen am Bildrand | links oder rechts | bei x 20 oder am rechten Rand, y 330 | nur für Sprecher hinter Fistus. Wer vor ihm steht, behält seine Blase, auch wenn der Kopf über dem Bild liegt |
 | Karaoke-Zeile | unten Mitte | 410, 780, 1100 × 60 | nur auf der Schlussparty, ohne die übrigen Anzeigen. Fistus' Sätze hängen dort über seinem Kopf |
 | Überspringen | unten rechts | 1440, 1000, 440 × 50 | in Szenen außer der Schlussparty und beim neuen Angriff, ab dem zweiten Sehen (Kapitel 16) |
 | Messanzeige, Fehler in Wertedateien | oben links | 40, 40, 400 × 160 und 40, 210, 540 × 80 | nur in Testversionen |
 
 - **Ebenen von hinten nach vorn:** Bildeffekte und roter Bogen, fremde Sprechblasen, Krawatte, feste Anzeigen, Hinweis zum Benutzen, Zielpunkt.
 - **Hinweis zum Benutzen** steht rechts vom Gegenstand. Läge er dort auf einer anderen Anzeige, versucht er links, darunter und darüber, sonst steht er bei 700, 240. Er wechselt den Platz nur, wenn der alte verdeckt wird.
-- **Fremde Sprechblasen**, die über dem Kopf eine feste Anzeige verdecken würden, rücken an den Bildrand auf der Seite des Sprechers.
-- **Schließen sich aus:** Einführungstafeln gibt es nur im Hinterhof, Türprüfung nur in Zone 1, Wunsch und Losreißen nur in Zone 2, Dampf erst ab der Raserei in Zone 4, Blondies Blase nur im Trip. Alle anderen Anzeigen können gleichzeitig da sein. Außer beim Zielpunkt überdecken sich ihre Rechtecke nicht (nachgerechnet für 1920 × 1080, 1920 × 1200, 1920 × 1440, 2560 × 1080 und 3840 × 1080).
+- **Sprechblasen, Marken und Pfeile** kennen alle belegten Flächen (`Hilfen.belegt()`, `Sprechblasen.belegt()`) und rücken auf dem kürzesten Weg daneben (`Flaechen.weiche_aus`). Wichtige Sprecher bekommen den Platz zuerst, der Zielpunkt bleibt frei.
+- **Schließen sich aus:** Einführungstafeln gibt es nur im Hinterhof, Türprüfung nur in Zone 1, Wunsch und Losreißen nur in Zone 2, Dampf erst ab der Raserei in Zone 4, Blondies Blase nur im Trip. Alle anderen Anzeigen können gleichzeitig da sein. Außer beim Zielpunkt überdecken sich ihre Rechtecke nicht. `test_anzeige.gd` prüft das mit vier Sprechern in 1920 × 1080, 1280 × 1024, 1920 × 1200, 1024 × 768, 2560 × 1080 und 3840 × 1080, dazu ob alles ganz im Bild liegt.
 
 **Zustände für `--bogen=anzeigen`.** Zusammen zeigen sie jede Anzeige. Der Bogen hat 3840 × 2160 Pixel, vier Bilder je Reihe. Daneben speichert er jeden Zustand einzeln in 1920 × 1080 als `<pfad>_<name>.png`.
 
@@ -1822,7 +2193,9 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 
 ### Pausenmenü (L-MENU-04)
 
-Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert, beim Laden gleich danach. Nur dann ist der Mauszeiger zu sehen. Im laufenden Spiel prüft `Spiel` in jedem Bild, ob die Maus gefangen ist, und fängt sie sonst wieder ein. „Zone neu starten" und „Aufgeben" fragen nach. Der aktuelle Wunsch der Krawatte steht daneben.
+Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert, beim Laden gleich danach. Nur dann ist der Mauszeiger zu sehen. Im laufenden Spiel prüft `Spiel` in jedem Bild, ob die Maus gefangen ist, und fängt sie sonst wieder ein. „Zone neu starten" und „Aufgeben" fragen nach.
+
+Rechts neben der Liste liegt ein Bierdeckel (`Pausenzettel`) mit Zone, Ziel, Punkten, Arten von Unfug, Stufe des Wahnsinns und allen Angriffen samt Taste. Was Fistus noch nicht kann, steht blass mit einem Hinweis darunter, wie er darauf kommt. Der aktuelle Wunsch der Krawatte kommt mit Meilenstein 7 dazu. Hände, Krawatte und Anzeigen sind so lange unsichtbar.
 
 ### Einstellungen (L-MENU-05, L-MENU-07)
 
@@ -1836,9 +2209,9 @@ Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert, beim Laden gle
 | Auflösung | die des Monitors und alle kleineren aus 3840 × 2160, 2560 × 1440, 1920 × 1080, 1600 × 900, 1280 × 720 | die des Monitors |
 | Vollbild | an, aus (auch F11) | an |
 
-Änderungen gelten sofort und werden beim Verlassen gespeichert.
+Die Punkte stehen in drei Gruppen: Ton, Steuerung, Bild. Änderungen gelten sofort und werden beim Verlassen gespeichert.
 
-**Auflösung:** Im Fenster ist sie die Fenstergröße. Im Vollbild stellt Godot den Monitor nie um ([Doku](https://docs.godotengine.org/en/4.8/classes/class_displayserver.html)). Dort wird nur das 3D-Bild kleiner gerechnet, Anzeigen und Texte bleiben scharf: `scaling_3d_scale` = Höhe der Auflösung ÷ Höhe des Monitors × Wert der Grafikstufe. Die Rechnung ist eine reine Funktion und wird ohne Fenster getestet, das Umschalten selbst mit `xvfb-run`.
+**Auflösung:** Im Fenster ist sie die Fenstergröße, höchstens so groß, dass es mit Rahmen neben die Taskleiste passt (`Einstellungen.passe_ins`). Sonst ragt das Bild rechts und unten aus dem Monitor. Im Vollbild stellt Godot den Monitor nie um ([Doku](https://docs.godotengine.org/en/4.8/classes/class_displayserver.html)). Dort wird nur das 3D-Bild kleiner gerechnet, Anzeigen und Texte bleiben scharf: `scaling_3d_scale` = Höhe der Auflösung ÷ Höhe des Monitors × Wert der Grafikstufe. Die Rechnung ist eine reine Funktion und wird ohne Fenster getestet, das Umschalten selbst mit `xvfb-run`.
 
 | Risiko | Lösung |
 |---|---|
@@ -1859,12 +2232,12 @@ Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert, beim Laden gle
 
 ### Laden und Speichern (L-ALLG-04, L-ZONE-06, L-MENU-08)
 
-- **Ladebildschirm:** Ein Bierglas füllt sich mit dem Fortschritt, darunter ein zufälliger Spruch (Kapitel 22). Geladen wird mit `ResourceLoader.load_threaded_request`.
+- **Ladebildschirm:** Vor einer Zone steht ihr Bild (`bilder/laden_1.jpg` bis `_4`, aus `quellen/zonenbilder.gd`, nach jeder Änderung am Grundriss neu), darauf ein Bierglas, das sich mit dem Fortschritt füllt, der Name der Zone, ein zufälliger Spruch und ein Tipp zur Zone (Kapitel 22). Ohne Zone nur Glas und Spruch. Geladen wird mit `ResourceLoader.load_threaded_request`.
 - Alles liegt in `user://`, also unter `%APPDATA%\Godot\app_userdata\Fistus Fest`.
 
 | Datei | Inhalt | Geschrieben |
 |---|---|---|
-| `spielstand.json` | Version, Zone, Punkte, Statistik, Anzahl der Taten je Schwerpunkt (Kapitel 18), erfüllte Wünsche und schon erledigte, die noch nicht an der Reihe waren, samt Zahl der nach dem Lied Gefragten, Kleidung, Flecken, verletzte und tote Figuren mit Namen, Zerstörtes, Merker (geschmuggelt oder Türsteher besiegt, Prügelei gewonnen, Shake weg), Liste der Fotos | beim Betreten einer Zone und nach der großen Prügelei |
+| `spielstand.json` | Version, Zone, Punkte, Statistik, Anzahl der Taten je Schwerpunkt (Kapitel 18), erfüllte Wünsche und schon erledigte, die noch nicht an der Reihe waren, samt Zahl der nach dem Lied Gefragten, Kleidung, Flecken, verletzte und tote Figuren mit Namen, Zerstörtes, Merker (geschmuggelt oder Türsteher besiegt, Prügelei gewonnen, Shake weg, letzter Zwischenspeicher mit einer Zahl dazu), Liste der Fotos | beim Betreten einer Zone, an jedem Zwischenspeicher und nach der großen Prügelei |
 | – Abschnitt „dauerhaft" darin | Wahnsinn, gelernte Angriffe, Messer, Pflicht-Bier getrunken, große Prügelei ausgelöst, schon begangene Arten von Schandtaten, auch die im Club, Niederlagen je Boss und in der großen Prügelei, schon gegebene Hinweise der Krawatte | sofort bei jeder Änderung, höchstens alle 2 s |
 | `fotos/` | Kandidaten für die Partyfotos | mit dem Spielstand |
 | `einstellungen.cfg` | Kapitel 19 | beim Verlassen des Menüs |
@@ -1872,7 +2245,7 @@ Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert, beim Laden gle
 
 - Geschrieben wird erst eine neue Datei, dann wird umbenannt. Die vorige bleibt als `.alt` liegen. Ist der Spielstand kaputt, wird `.alt` geladen. Geht auch das nicht, verhält sich das Spiel wie ohne Spielstand.
 - Passt der Spielstand nicht mehr zur Version, steht im Menü: „Alter Spielstand passt nicht mehr. Neu anfangen."
-- **Niederlage und „Zone neu starten"** laden den letzten Stand, übernehmen aber den Abschnitt „dauerhaft". Startwerte stehen in Kapitel 8. Namenlose Gäste, Beute und Gegner sind frisch. Zerstörtes, Kleidung, Flecken und Figuren mit Namen sind wie im Stand.
+- **Niederlage und „Zone neu starten"** laden den letzten Stand, übernehmen aber den Abschnitt „dauerhaft". Startwerte stehen in Kapitel 8. Mit Zwischenspeicher geht es dort weiter. Namenlose Gäste, Beute und Gegner sind frisch. Zerstörtes, Kleidung, Flecken und Figuren mit Namen sind wie im Stand.
 - Spielstand und Fotos dürfen in die Steam-Cloud, Einstellungen nicht (Kapitel 5).
 
 ## 20. Musik und Ton
@@ -2298,14 +2671,13 @@ Maßstab sind die beiden Referenzbilder. Flächen und Klarheit kommen aus Bild 2
 | Art | Höchstens |
 |---|---|
 | Fistus (Kopf 2.500, Körper 3.500) | 6.000 |
-| Jannik, Kai, Albrecht, Detlef | 5.000 |
-| Figuren mit Namen | 5.100 |
-| Gäste, Security, Roadies | 3.500 |
+| Jannik, Kai, Albrecht, Detlef und alle Figuren mit Namen | 5.100 |
+| Gäste, Security, Roadies | 4.500, ab mittlerer Entfernung ein vereinfachtes Netz |
 | Dichte Menge | 1.800, wirft keinen Schatten |
 | Einrichtung groß / klein | 1.500 / 300 |
 | Discokugel | 2.500 |
 
-Gezählt wird, was gleichzeitig zu sehen ist: Von vier Köpfen, vier Handformen oder drei Zuständen einer Flasche zählt je eine Fassung. Die Grenzen für Figuren mit Namen und für die Menge gelten so seit der Grafikrunde 0.2.0, die Bildrate hat Luft (PLAN.md). Die Pillen aus der Probeszene liegen darüber und werden ersetzt. Wie viele Skelette rechnen dürfen, steht in Kapitel 3.
+Gezählt wird, was gleichzeitig zu sehen ist: Von vier Köpfen, vier Handformen oder drei Zuständen einer Flasche zählt je eine Fassung. Die Grenzen für Figuren mit Namen und für die Menge gelten so seit der Grafikrunde 0.2.0, die Bildrate hat Luft (PLAN.md). Sie sind seit dem 25.12.2026 bestätigt. Die Pillen aus der Probeszene liegen darüber und werden ersetzt. Wie viele Skelette rechnen dürfen, steht in Kapitel 3.
 
 ### Fistus (L-GRAFIK-03, L-DARST-01)
 
@@ -2405,7 +2777,7 @@ Merkmale siehe Lastenheft, Kapitel 8. Hier Größe, Bau und Grundfarben im Model
 | `bjoern` | 1,83 m, 6 | schlank | Anzug #f2efe8, Hemd #2a2a34, Socken #3f7d5a und #d89c25, Haare #2d2018 |
 | `paar_1`, `paar_2` | 1,80 m und 1,68 m, 6 | schlank | Shirts #d34d32 mit weißem Pfeil, Hosen #2f3f5a |
 | `security` | 1,90 m, 5,5 | breit | Shirt #17171d, Aufdruck #f2efe8, Hose #2a2a33, Haare #2d2018, kurz |
-| `roadie_1` bis `_3` | 1,85 m, 5,5 | Bierbauch | Shirt #1c1c24, Hose #4a4030, Haare lang #6b4a2e, als Zopf #3a2a1e, als Halbglatze #4a4a55 |
+| `roadie_1` bis `_12` | 1,68–1,95 m, 5,5 | meist Bierbauch, jeder anders | schwarze Shirts mit eigenem Aufdruck, Kopf, Haare, Statur und Kleidung je Figur in `quellen/roadies.py` |
 | `baertiger` | 1,80 m, 5,5 | kräftig | Pulli #3a3348, Hose #5a5048, Mütze #2a2730, Bart #3a2218 (wie auf Bild 1) |
 | `banane` | 1,75 m, 5 | Kostüm als gebogener Körper | #f2cf3a, Enden #5a3a1c |
 | `gast_01` bis `_24` | 1,65–1,90 m, 5,5–6 | dünn, normal oder dick, Frauen und Männer | Haare #2d2018, #573020, #8a5a2e, #c79a55, #4a4a55 |
@@ -2636,7 +3008,7 @@ Unterhosen und Fundstücke dürfen grell sein, sie sollen auffallen. Muster sind
 
 | Name | Eigenschaften |
 |---|---|
-| Farbe | Vertexfarbe, Rauheit 0,72, Glanz 0,35, zweifarbiges Randlicht mit Stärke 0,45 |
+| Farbe | Vertexfarbe, zweifarbiges Randlicht mit Stärke 0,45. Rauheit und Glanz kommen aus der Stoffklasse in den UV-Werten: Standard, Metall, Lack, Leder, Stoff, Haut, Holz, Glas, Nässe, Gummi, Haar, Putz (`shader/stoffe.gdshaderinc`). Dazu eckige Flecken, Kratzer und Schmutz aus der Rechnung, ohne Bildtexturen |
 | Flecken | wie Farbe, dazu Stufe und drei Zähler für Blut, Bier und Kotze an Hemd, Krawatte und Fäusten von Fistus (Kapitel 10), ein vierter namens `nass` nur an seiner Hose |
 | Metall | Rauheit 0,35, metallisch 0,6: Bierfass, Dosen, Geländer |
 | Glas | halb durchsichtig, Rauheit 0,08, helles Randlicht. Flüssigkeit als eigenes Netz darin |
@@ -3411,7 +3783,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-ZONE-03 | In Zone 3 greifen Gegner an, es erscheint nie eine Boss-Leiste | T | 1 |
 | L-ZONE-04 | Ist Detlef besiegt, folgt das Ende | T | 1 |
 | L-ZONE-05 | Kampfdauer = Leben ÷ Schaden je Sekunde bei leichten Schlägen, ohne Trick, Turm und Detlefs dritte Phase. Bei 0 % und Wahnsinn Stufe 1, also im Entzug, dauert jeder Boss mindestens viermal so lang wie bei 80 % in Stufe 2 (draußen) oder 3. Nirgends eine Sperre nach Pegel | T | 1 |
-| L-ZONE-06 | Nach einer Niederlage: Zonenanfang, Leben 100, Pegel 25, Punkte wie gespeichert, der Abschnitt „dauerhaft" (Kapitel 19) wie zuletzt. Nach einer Niederlage gegen Albrecht ist die große Prügelei weiter gewonnen. „Zone neu starten" wirkt gleich, ohne Szene | T | 1 |
+| L-ZONE-06 | Nach einer Niederlage: letzter Zwischenspeicher, sonst Zonenanfang, Leben 100, Pegel 25, Punkte wie gespeichert, der Abschnitt „dauerhaft" (Kapitel 19) wie zuletzt. Nach einer Niederlage gegen Albrecht ist die große Prügelei weiter gewonnen. „Zone neu starten" wirkt gleich, ohne Szene | T | 1 |
 | L-ZONE-07 | Jede der vier Szenen dauert 5 s (±0,5), zeigt den richtigen Ort und eine Ausrede aus A.5 | T, B | 10 |
 | L-ZONE-08 | Vor der gewonnenen Prügelei endet jedes Ansprechen und jeder Angriff bis 2,5 m mit Klaps und Wurf ohne Schaden, danach hetzt die Krawatte. Nach dem Sieg beginnt der Kampf. In Meilenstein 1 zählen nur die Tasten, die es schon gibt | T | 1 |
 | L-ZONE-09 | Jeder Übergang geht nur unter seiner Bedingung auf, kein Weg führt zurück | T | 1 |
@@ -3419,6 +3791,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-ZONE-11 | Beim Betreten von Zone 3 und 4 stehen vier Bier bereit, auch nach einer Niederlage | T | 1 |
 | L-ZONE-12 | Für jede Szene aus der Liste in Kapitel 16 außer der Endabrechnung gilt: beim ersten Mal nicht überspringbar, ab dem zweiten Mal mit 0,6 s Halten, die Schlussparty über das Pausenmenü, auch nach „Neu anfangen". Ihr Ergebnis tritt trotzdem ein | T | 11 |
 | L-ZONE-13 | Vier Bilder zeigen DRAUSSEN, DRINNEN, HINTEN und OBEN in den Buchstaben des Logos, je 2,5 s | T, B | 12 |
+| L-ZONE-14 | Je Zone: Weg vom Start zum Ausgang im Wegenetz, Rundweg (zwei getrennte Wege zwischen zwei Räumen), zwei Höhen über 2 m Unterschied, Kampfplätze mit 8 × 8 m freier Fläche und zwei Ausgängen, mindestens drei Entdeckungen im Grundriss. Dazu je Zone ein Test, der trödelt, alle umhaut und verliert und danach trotzdem weiterkommt. Grundriss und Fotos in Augenhöhe je Raum | T, B | 10 |
 | L-DRAUSSEN-01 | Der Weg Verkleidung funktioniert. Das Hemd bleibt liegen, wenn der Gast aufsteht, er trägt dann ein Unterhemd. Die Neigung wächst bei 100 % Pegel sechsmal so schnell wie bei 0 % | T, S | 6 |
 | L-DRAUSSEN-02 | Ohne Hemd endet jeder Versuch bei jedem Pegel mit einem Schubs, der nicht als erwischt zählt | T | 6 |
 | L-DRAUSSEN-03 | Der Weg Aufhetzen funktioniert, Jannik und Kai verlassen dabei die Tür | T, S | 6 |
@@ -3599,6 +3972,8 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-DARST-04 | Der Selbstlauf steuert nur über erzeugte Tasten- und Mausereignisse und kommt durch. Jede Aktion aus Kapitel 7 hat eine Taste | T | 1 |
 | L-DARST-05 | `--bogen=anzeigen` zeigt alle 15 Zustände aus Kapitel 19, darin jede Anzeige an ihrem Platz. Ein Test stellt jeden Zustand in 1920 × 1080, 1920 × 1440 und 2560 × 1080 her: Außer beim Zielpunkt überdecken sich keine gleichzeitig sichtbaren Rechtecke, kein Text ragt heraus, in Szenen steht nur, was Kapitel 19 dort erlaubt | T, B | 12 |
 | L-DARST-06 | Jede genannte Aktion hat eine Taste und wirkt. Springen gibt es nicht | T | 11 |
+| L-DARST-07 | M zeigt und versteckt den Bierdeckel, Gehen geht weiter, ein Kampf steckt ihn weg. Räume, Türen und Treppen kommen aus dem Grundriss der Zone, unbekannte Räume fehlen, Standort und Ziel stimmen auf 0,5 m | T, B | 6 |
+| L-DARST-08 | Je Substanz mindestens vier Momente als Bild: Die Sache liegt ganz im Bild, wird sichtbar weniger, Bier und Schnaps sind auf jedem sofort zu unterscheiden. Eine Bewegung dauert höchstens 1 s länger als die Wirkzeit in den Werten von 0.2.2 | T, B | 4 |
 | L-MENU-01 | Text wörtlich, beim ersten Start mit Bestätigung, danach 3 s | T, B | 12 |
 | L-MENU-02 | Das Bild des Hauptmenüs entspricht der Beschreibung. In einem Film von 60 s regt sich Fistus zwei- bis viermal | B, S | 12 |
 | L-MENU-03 | „Weitersaufen" gibt es nur mit Spielstand, „Neu anfangen" fragt nach, wenn einer da ist | T | 12 |

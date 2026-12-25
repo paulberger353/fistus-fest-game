@@ -29,6 +29,8 @@ func test_holger() -> void:
 	var h: Holger = z.holger
 	var f := Spiel.fistus
 	lauf.pruefe(z.lager.verschlossen and z.treppe.hinweis(f) == "", "Lager und Treppe sind zu")
+	lauf.pruefe("Holger" in z.lager.grund and "Holger" in z.treppe.grund, "Beide nennen den Grund")
+	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.zone3"), "Erst muss er ihn finden")
 	await _stelle(Vector3(5.6, 0.02, 0.9))
 	lauf.pruefe(z.flur_leute.all(func(r: Roadie) -> bool: return r.wuetend), "Im Flur greifen beide Roadies an")
 	_hau(h, 999.0)
@@ -55,10 +57,10 @@ func test_holger() -> void:
 	lauf.pruefe(z.lager_leute.filter(func(r: Roadie) -> bool: return r.wuetend).size() == 3, "Drei Roadies im Lager")
 	z._ruft = 0.0
 	await Arena.warte(lauf, 0.05)
-	lauf.pruefe(z.lager_leute.size() == 5, "Er ruft zwei neue")
+	lauf.pruefe(z.lager_leute.size() == 5 and h.rufe_uebrig() == 2, "Er ruft zwei neue, ein Zettel ist weg")
 	z._ruft = 0.0
 	await Arena.warte(lauf, 0.05)
-	lauf.pruefe(z.lager_leute.size() == 5, "Nie mehr als fünf")
+	lauf.pruefe(z.lager_leute.size() == 5 and h.rufe_uebrig() == 1, "Nie mehr als fünf, der Zettel ist trotzdem weg")
 	_hau(h, 5.0, true)
 	lauf.pruefe(h.betaeubt_zeit > 1.4 and h.ist_offen(), "Ein schwerer Treffer legt ihn 1,5 s lahm")
 	lauf.pruefe(z.treppe.hinweis(f) == "", "Die Treppe wartet noch")
@@ -104,3 +106,238 @@ func test_bjoerns_tisch() -> void:
 	z.vip.benutze(Spiel.fistus)
 	lauf.pruefe(z.vip.offen, "Der VIP-Raum ist freiwillig offen")
 	await Zonenlauf.weg(z, lauf)
+
+
+## L-GEGN-03: drei Rufe, sichtbar am Klemmbrett. Danach kommt keiner mehr, und er wird langsamer.
+func test_drei_rufe() -> void:
+	var z := await _im_lager()
+	var h: Holger = z.holger
+	Spiel.fistus.schutz_zeit = 999.0
+	lauf.pruefe(h.brett._liste.size() == 3 and h.rufe_uebrig() == 3, "Drei Zettel stecken am Klemmbrett")
+	lauf.pruefe("3" in z.aufgabe(), "Die Aufgabe zählt mit: " + z.aufgabe())
+	var schnell := h.lauftempo()
+	for i in 3:
+		for r: Variant in z.lager_leute:
+			if is_instance_valid(r) and not r.liegt:
+				_hau(r, 999.0)
+		var vorher: Array = z.lager_leute.duplicate()
+		z._ruft = 0.0
+		await Arena.warte(lauf, 0.1)
+		lauf.pruefe(h.velocity.length() < 0.1 and h.figur._oben_clip == "zuprosten", "Beim Rufen steht er und hält das Klemmbrett hoch")
+		var neue: Array = z.lager_leute.filter(func(r: Variant) -> bool: return not r in vorher)
+		lauf.pruefe(neue.size() == 2 or i == 2 and neue.size() >= 1, "Ruf %d bringt %d" % [i + 1, neue.size()])
+		lauf.pruefe(h.rufe_uebrig() == 2 - i and h.brett._liste.size() == 2 - i, "Noch %d Zettel" % h.rufe_uebrig())
+	var zahl: int = z.lager_leute.size()
+	await Arena.warte(lauf, 1.6)
+	lauf.pruefe(h.brett.find_children("*", "MeshInstance3D", true, false).filter(func(n: MeshInstance3D) -> bool: return Bau.ton_von(n.material_override if n.material_override else n.mesh.surface_get_material(0)).is_equal_approx(Klemmbrett.ZETTEL)).is_empty(), "Auch im Bild ist keiner mehr am Brett")
+	for i in 4:
+		z._ruft = 0.0
+		await Arena.warte(lauf, 0.1)
+	lauf.pruefe(z.lager_leute.size() <= zahl, "Danach kommt keiner mehr")
+	lauf.pruefe(h.ausser_puste and h.lauftempo() < schnell * 0.6 and h.lauftempo() < Werte.zahl("fistus", "bewegung.gehen"), "Er ist langsamer als ein gehender Fistus: %.1f" % h.lauftempo())
+	h.geduckt = 1.0
+	h.leben = 100.0
+	h.betaeubt_zeit = 0.0
+	h.offen_zeit = 0.0
+	_hau(h, 10.0)
+	lauf.pruefe(h.leben <= 90.0, "Das Klemmbrett schützt ihn nicht mehr: %.0f" % h.leben)
+	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.holger_muede"), z.aufgabe())
+	await Zonenlauf.weg(z, lauf)
+
+
+## Direkt in Holgers letzten Kampf
+func _im_lager() -> Zone:
+	var z := await Zonenlauf.neu(lauf, 3)
+	z.set_physics_process(false)
+	z.lager.verschlossen = false
+	z.lager.oeffne()
+	z.schritt_nr = z.Schritt.LAGER
+	z.holger.global_position = Vector3(32, 0, -2.6)
+	z.holger.lage = Holger.Lage.LAGER
+	z.holger.nicht_packbar = false
+	z._ruft = 99.0
+	await _stelle(Vector3(25.5, 0.02, 0))
+	z.set_physics_process(true)
+	await Arena.warte(lauf, 0.05)
+	return z
+
+
+## Leiste, Zieltext und goldene Marke gibt es in jedem Schritt, auch wenn ein Wütender danebensteht
+func test_ziel_in_jedem_schritt() -> void:
+	var z := await Zonenlauf.neu(lauf, 3)
+	var f := Spiel.fistus
+	var h: Holger = z.holger
+	var texte := {}
+	f.schutz_zeit = 999.0
+	for r: Kaempfer in lauf.get_nodes_in_group("figuren"):
+		if r is Roadie:
+			r.set_physics_process(false)
+	h.set_physics_process(false)
+	z.set_physics_process(false)
+	for s: String in z.Schritt.keys():
+		z.schritt_nr = z.Schritt[s]
+		z.flur_leute[0].werde_wuetend()
+		z.flur_leute[0].global_position = f.global_position + f.vorn() * 1.2
+		var ziel: Vector3 = z.wegziel()
+		lauf.pruefe(ziel.is_finite(), "%s hat eine Marke" % s)
+		lauf.pruefe(ziel.distance_to(z.flur_leute[0].global_position) > 2.5, "%s: Sie zeigt nicht auf den Roadie" % s)
+		var text: String = z.aufgabe()
+		lauf.pruefe(not text.is_empty() and (not texte.has(text) or s in ["LAGER"]), "%s hat einen eigenen Zieltext: %s" % [s, text])
+		texte[text] = true
+	lauf.pruefe(z.wegziel().distance_to(z.treppe.global_position) < 1.0, "Zuletzt zeigt sie auf die Treppe")
+	z.schritt_nr = z.Schritt.TUER
+	z.garderobe.oeffne()
+	h.lage = Holger.Lage.GARDEROBE
+	h.global_position = Vector3(14, 0, 6.2)
+	f.global_position = Vector3(14, 0.02, 3)
+	z.set_physics_process(true)
+	await Arena.warte(lauf, 0.3)
+	lauf.pruefe(z.anzeige._boss == h and z.anzeige._boss_feld.visible and z.anzeige._boss_name.text == "Holger", "Holger hat eine Lebensleiste")
+	h.leben = 60.0
+	await Arena.warte(lauf, 0.1)
+	lauf.pruefe(absf(z.anzeige._boss_leiste._wert - 0.5) < 0.05, "Sie zeigt sein Leben: %.2f" % z.anzeige._boss_leiste._wert)
+	h.lage = Holger.Lage.LAGER
+	h.nimm_treffer(Treffer.neu(f, "leicht", 999.0))
+	await Arena.warte(lauf, 0.1)
+	lauf.pruefe(h.liegt and not z.anzeige._boss_feld.visible, "Liegt er, ist sie weg")
+	await Zonenlauf.weg(z, lauf)
+
+
+## Die Krawatte sagt beim ersten Weglaufen, was zu tun ist
+func test_krawatte_nennt_holger() -> void:
+	var z := await Zonenlauf.neu(lauf, 3)
+	lauf.pruefe("Holger um" in Texte.text("hinweis.holger") and "Bändchen" in Texte.text("hinweis.holger"), Texte.text("hinweis.holger"))
+	_hau(z.holger, 5.0)
+	await Arena.warte(lauf, 0.1)
+	_hau(z.holger, 5.0)
+	await Arena.warte(lauf, 0.1)
+	var kennt: Array = z.krawatte._wartend.map(func(w: Dictionary) -> String: return w.name) + Spiel.stand.dauerhaft.hinweise
+	lauf.pruefe("holger" in kennt, "Der Hinweis kommt: %s" % [kennt])
+	await Zonenlauf.weg(z, lauf)
+
+
+## L-BACK-02: In der Raucherpause ist er friedlich, gibt eine Zigarette ab und hört sich das Lied an. Danach kämpft er weiter.
+func test_raucherpause() -> void:
+	var z := await Zonenlauf.neu(lauf, 3)
+	var f := Spiel.fistus
+	for r: Kaempfer in lauf.get_nodes_in_group("figuren"):
+		if r is Roadie and r != z.flur_leute[0]:
+			r.mach_feierabend()
+	var r: Roadie = z.flur_leute[0]
+	z.holger.set_physics_process(false)
+	z.set_physics_process(false)
+	f.schutz_zeit = 999.0
+	r.werde_wuetend()
+	await _stelle(Vector3(6, 0.02, 0.5))
+	r.global_position = f.global_position + f.vorn() * 1.6
+	r._mache_pause()
+	lauf.pruefe(r.raucht > 0.0 and not r.wuetend and r.ist_offen(), "Er raucht und ist nicht mehr wütend")
+	await Arena.warte(lauf, 0.1)
+	r.werde_wuetend()
+	r.beleidigt()
+	lauf.pruefe(not r.wuetend, "Nichts bringt ihn aus der Ruhe")
+	lauf.pruefe(f.anquatschen._zuhoerer(3.0) == r, "Er hört zu")
+	var was := []
+	f.anquatschen.geschnorrt.connect(func(wer: Kaempfer, w: String) -> void: was.append([wer, w]))
+	r.raucht = 0.6
+	await Arena.tippe(lauf, "schnorren")
+	await Arena.warte(lauf, 2.0)
+	lauf.pruefe(was.size() == 1 and was[0][0] == r, "Schnorren mit der Taste kommt an, auch wenn die Pause fast um ist: %s" % [was])
+	r.raucht = 5.0
+	var ja := range(300).filter(func(_i: int) -> bool: return f.anquatschen.bettle(r, "") == "zigarette").size()
+	lauf.pruefe(ja > 85 and ja < 155, "In 40 %% gibt er eine: %d von 300" % ja)
+	lauf.pruefe(f.anquatschen.spiele_vor(r), "Beim Lied lacht er")
+	r.raucht = 0.05
+	await _bis(func() -> bool: return r.wuetend, 1.0)
+	lauf.pruefe(r.wuetend, "Nach der Pause kämpft er weiter")
+	await Zonenlauf.weg(z, lauf)
+
+
+## Nie zwei gleiche in der Zone, auch nicht mit Nachschub, Liegenden und Heimgehern
+func test_keine_doppelgaenger() -> void:
+	lauf.pruefe(Roadie.MODELLE.size() >= 8, "Mindestens acht verschiedene: %d" % Roadie.MODELLE.size())
+	var gleich := 0
+	var hoechstens := 0
+	var gesehen := {}
+	var z := await _im_lager()
+	Spiel.fistus.schutz_zeit = 9999.0
+	var alle: Array[Roadie] = []
+	for schritt in 60:
+		var da := {}
+		alle.clear()
+		for r: Kaempfer in lauf.get_nodes_in_group("figuren"):
+			if r is Roadie:
+				alle.append(r)
+				gleich += 1 if da.has(r.aussehen) else 0
+				da[r.aussehen] = true
+				gesehen[r.aussehen] = true
+		hoechstens = maxi(hoechstens, alle.size())
+		if schritt % 10 == 5:
+			for r in alle:
+				if not r.liegt and Spiel.zufall.randf() < 0.6:
+					_hau(r, 999.0)
+			z._ruft = 0.0
+		await Arena.warte(lauf, 0.5)
+	lauf.pruefe(gleich == 0, "Nie doppelt: %d-mal" % gleich)
+	lauf.pruefe(hoechstens >= 10 and hoechstens <= Roadie.MODELLE.size(), "Höchstens %d zugleich" % hoechstens)
+	lauf.pruefe(gesehen.size() == Roadie.MODELLE.size(), "Alle kommen dran: %d" % gesehen.size())
+	# Sind alle da, kommt keiner. Geht einer, wird sein Aussehen frei
+	while true:
+		var r: Roadie = z._roadie(Vector3(20, 0, 0), 0)
+		if r == null:
+			break
+	lauf.pruefe(Roadie.freies_aussehen(lauf) == "", "Sind alle da, ist keines frei")
+	var weg: Roadie = lauf.get_nodes_in_group("figuren").filter(func(k: Kaempfer) -> bool: return k is Roadie)[0]
+	var seins := weg.aussehen
+	weg.queue_free()
+	await lauf.process_frame
+	await lauf.process_frame
+	lauf.pruefe(Roadie.freies_aussehen(lauf) == seins, "Wer geht, macht seines frei")
+	await Zonenlauf.weg(z, lauf)
+
+
+## Der schlimmste Fall: alle umhauen, 60 s trödeln, die Aufgestandenen wieder umhauen, in jedem Schritt zweimal. Es geht immer weiter.
+func test_troedeln_und_alle_umhauen() -> void:
+	var z := await Zonenlauf.neu(lauf, 3)
+	var f := Spiel.fistus
+	var h: Holger = z.holger
+	f.schutz_zeit = 99999.0
+	await _stelle(Vector3(5.6, 0.02, 0.9))
+	lauf.pruefe(z.schritt_nr == z.Schritt.FLUR, "Holger ist entdeckt")
+	await _raeume_auf(2)
+	lauf.pruefe(z.schritt_nr == z.Schritt.TUER and h.lage == Holger.Lage.GARDEROBE, "Holger wartet in der Garderobe")
+	lauf.pruefe(z.wegziel().is_finite(), "Die Marke zeigt hin")
+	if not z.garderobe.offen:
+		z.garderobe.benutze(f)
+	await _stelle(Vector3(14, 0.02, 2.6))
+	await Arena.warte(lauf, 0.2)
+	await _raeume_auf(3)
+	lauf.pruefe(z.schritt_nr == z.Schritt.LAGER and z.lager.offen, "Ohne einen Schlag gegen Holger geht das Lager auf")
+	await _bis(func() -> bool: return h.lage == Holger.Lage.LAGER, 10.0)
+	await _stelle(Vector3(25.5, 0.02, 0))
+	await _raeume_auf(3)
+	lauf.pruefe(h.ausser_puste and h.rufe_uebrig() == 0, "Nach drei Rufen ist Schluss")
+	lauf.pruefe(not lauf.get_nodes_in_group("figuren").any(func(k: Kaempfer) -> bool: return k is Roadie and k.im_dienst()), "Kein Roadie kämpft mehr")
+	# Hinterher und schlagen: Zu Fuß ist er jetzt einzuholen
+	var zeit := 0.0
+	while not h.liegt and zeit < 60.0:
+		var weg := h.global_position - f.global_position
+		weg.y = 0
+		if weg.length() > 1.2:
+			f.global_position += weg.normalized() * Werte.zahl("fistus", "bewegung.gehen") / 60.0
+		elif Engine.get_physics_frames() % 40 == 0:
+			_hau(h, 8.0)
+		zeit += 1.0 / 60.0
+		await lauf.physics_frame
+	lauf.pruefe(h.liegt and z.treppe.aktiv, "Zu Fuß eingeholt und umgehauen nach %.0f s" % zeit)
+	await Zonenlauf.weg(z, lauf)
+
+
+## Alle umhauen, 60 s warten und von vorn
+func _raeume_auf(runden: int) -> void:
+	for i in runden:
+		for k: Kaempfer in lauf.get_nodes_in_group("figuren"):
+			if k is Roadie and not k.liegt and (k.wuetend or k.raucht > 0.0 or k.besiegt):
+				_hau(k, 999.0)
+		for n in 6:
+			await Arena.warte(lauf, 10.0)

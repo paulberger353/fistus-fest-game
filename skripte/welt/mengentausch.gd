@@ -3,9 +3,6 @@ extends Node
 ## Tauscht Figuren der dichten Menge gegen echte Gäste, solange Fistus nah ist, und wieder zurück.
 ## Wer dabei etwas abbekommen hat, bleibt ein normaler Gast. Pflichtenheft, Kapitel 12.
 
-## Wer in der Menge steht (Menge.VORBILDER), abwechselnd aus beiden Listen, dazu der Anteil an der ganzen Menge in Prozent
-const MODELLE := [{"gast_05": 17, "gast_15": 25, "gast_22": 12}, {"gast_01": 17, "gast_09": 16, "gast_19": 13}]
-
 var menge: Menge
 var aktiv := true
 ## Nummer in der Menge -> Gast, der dort gerade steht
@@ -75,7 +72,8 @@ func _pruefe(f: Fistus) -> void:
 
 
 func _hole(i: int, f: Fistus) -> void:
-	var g := Gast.aus_menge(modell(i), Gast.HEMDEN[menge.hemd(i)])
+	var g := Gast.aus_menge(menge.modell(i), Gast.HEMDEN[menge.hemd(i)])
+	g.groesse *= menge.groesse(i)
 	g.set_meta("menge", true)
 	g.position = menge.ort(i)
 	g.platz = {"ort": menge.ort(i), "blick": menge.blick, "haltung": g.haltung, "wer": g}
@@ -88,21 +86,6 @@ func _hole(i: int, f: Fistus) -> void:
 	Spiel.zone.add_child(g)
 	# Er weicht aus, statt im Weg zu stehen
 	f.add_collision_exception_with(g)
-
-
-## Wer an diesem Platz steht, ist immer derselbe
-static func modell(i: int) -> String:
-	var arten: Dictionary = MODELLE[i % 2]
-	var ganz := 0
-	for a: String in arten:
-		ganz += arten[a]
-	# Der goldene Schnitt verteilt die Anteile gleichmäßig über die Fläche
-	var wahl := fmod((i / 2) * 0.618034, 1.0) * ganz
-	for a: String in arten:
-		wahl -= arten[a]
-		if wahl < 0.0:
-			return a
-	return arten.keys()[0]
 
 
 ## Hat ihm niemand etwas getan?

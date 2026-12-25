@@ -45,5 +45,7 @@ func griffpunkt() -> Vector3:
 func nimm_treffer(t: Treffer) -> bool:
 	if not Spiel.stand.dauerhaft.pflichtbier:
 		Ton.spiele("holztor_wackelt", global_position, "einrichtung")
+		if t.taeter == Spiel.fistus and Spiel.zone.anzeige:
+			Spiel.zone.anzeige.hilfen.rueckmeldung.gesperrt(Texte.text("wort.tor_zu"))
 		return false
 	return super(t)

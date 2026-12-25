@@ -67,17 +67,20 @@ def strich(b, punkte, breite, nach, col, g=None, t=1.0, spitz=True):
     b.t = 1.0
 
 
-def schale(b, m, r, reihen, farben, g, x0=0.0, x1=1.0, n=6, skal=(1, 1, 1), toene=None):
-    """Lid oder Tränensack: Kugelstreifen um die Querachse. reihen: (Höhe in Grad, 0 vorn, 90 oben; Halbmesser in r)."""
+def schale(b, m, r, reihen, farben, g, x0=0.0, x1=1.0, n=6, skal=(1, 1, 1), toene=None, zu=None):
+    """Lid oder Tränensack: Kugelstreifen um die Querachse. reihen: (Höhe in Grad, 0 vorn, 90 oben; Halbmesser in r).
+    zu: dieselben Reihen bei geschlossenem Auge."""
     idx = []
-    for grad, f in reihen:
+    def ort(grad, f, i):
         a = math.radians(grad)
-        zeile = []
-        for i in range(n + 1):
-            w = math.pi * (x0 + (x1 - x0) * i / n)
-            q = 1 + (f - 1) * max(0, math.sin(w)) ** .7 if f > 1.1 else f
-            zeile.append(b._punkt(m + Vector((math.cos(w) * q * skal[0], -math.sin(w) * math.cos(a) * q * skal[1], math.sin(w) * math.sin(a) * q * skal[2])) * r, g))
-        idx.append(zeile)
+        w = math.pi * (x0 + (x1 - x0) * i / n)
+        q = 1 + (f - 1) * max(0, math.sin(w)) ** .7 if f > 1.1 else f
+        return m + Vector((math.cos(w) * q * skal[0], -math.sin(w) * math.cos(a) * q * skal[1], math.sin(w) * math.sin(a) * q * skal[2])) * r
+    for k, (grad, f) in enumerate(reihen):
+        idx.append([b._punkt(ort(grad, f, i), g) for i in range(n + 1)])
+        if zu:
+            for i in range(n + 1):
+                b.forme('lid_zu', idx[-1][i], ort(*zu[k], i) - ort(grad, f, i))
     for i in range(len(idx) - 1):
         for j in range(n):
             b.t = toene[i] if toene else 1.0
@@ -87,6 +90,7 @@ def schale(b, m, r, reihen, farben, g, x0=0.0, x1=1.0, n=6, skal=(1, 1, 1), toen
 
 def auge(b, m, r, weiss, iris, blick=(0, 0), g=None, gross=.62, pupille=.40, seg=10, ringe=6, glanz=True, ecken=8):
     """Augapfel mit aufgesetzter Iris und Pupille. blick: Grad nach +x und nach oben."""
+    ab = len(b.v)
     b.kugel(m, r, weiss, g, seg, ringe)
     R = Matrix.Rotation(math.radians(blick[0]), 3, 'Z') @ Matrix.Rotation(math.radians(-blick[1]), 3, 'X')
     def scheibe(f, hoch, col, versatz=(0, 0)):
@@ -105,6 +109,9 @@ def auge(b, m, r, weiss, iris, blick=(0, 0), g=None, gross=.62, pupille=.40, seg
         q = m + R @ Vector((.22 * r, -r * 1.10, .24 * r))
         s = r * .13
         b.plaettchen([q + Vector((-s, 0, -s)), q + Vector((s, 0, -s)), q + Vector((s, 0, s)), q + Vector((-s, 0, s))], (0, -1, 0), '#ffffff', g)
+    b.glas.update(range(ab, len(b.v)))
+    for i in range(ab, len(b.v)):  # weicht zurück, damit das kantige Lid nichts durchlässt
+        b.forme('lid_zu', i, (0, r * .30, 0))
 
 
 def ohr(b, v, m, h, haut, g, ab=.30, gross=1.0):

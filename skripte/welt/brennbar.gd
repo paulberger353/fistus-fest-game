@@ -208,8 +208,8 @@ static func _schwaerze(wurzel: Node) -> void:
 	for n: Node in netze:
 		if n is Label3D:
 			n.modulate = SCHWARZ.lightened(0.12)
-		elif n.material_override is StandardMaterial3D:
-			var alt: Color = n.material_override.albedo_color
+		elif n.material_override is StandardMaterial3D or n is MeshInstance3D and n.mesh is BoxMesh and n.material_override != null:
+			var alt := Bau.ton_von(n.material_override)
 			n.material_override = Bau.farbe(Color(SCHWARZ.lerp(alt, 0.08), alt.a), 0.0, 1.0)
 		else:
 			n.set_instance_shader_parameter("toenung", Color("#2c2623"))

@@ -11,7 +11,10 @@ var laeuft := false
 var variante := ""
 var welle := 0
 var huckepack: Huckepack
+## Alle der laufenden Welle, auch wer schon erledigt ist
 var _gegner: Array[Security] = []
+## Wer in dieser Welle einmal lag. Er zählt auch dann noch, wenn er wieder aufsteht und geht.
+var _besiegt := {}
 var _gaeste: Array[Gast] = []
 var _paar := {}
 var _still := 0.0
@@ -31,9 +34,19 @@ func beginne(zone: Zone) -> void:
 		if k is Gegner:
 			k.beruhige_dich()
 	Spiel.kampf.ruhe = 0.0
+	if variante == "security":
+		# Platz für alle drei Wellen, damit sich auch zwischen ihnen kein Gesicht wiederholt
+		var alle := 0
+		for w in 3:
+			alle += int(Werte.zahl("zonen", "pruegelei.welle_%d" % (w + 1)))
+		Security.schaffe_platz(get_tree(), alle)
 	zone.menge.weiche([Rect2(-14, -11.4, 5, 1.6), Rect2(-8.6, -11.4, 16, 1.4), Rect2(9, -5, 5, 2), Rect2(-6, 9, 14, 2.4), Rect2(8.4, 0.4, 5.6, 4.4)])
-	for i in int(Werte.zahl("zonen", "pruegelei.gaeste")):
+	var modelle := _verschiedene(int(Werte.zahl("zonen", "pruegelei.gaeste")))
+	for i in modelle.size():
 		var g := Gast.neu("meckerer")
+		g.nimm_modell(modelle[i])
+		g.ton_farbe = Gast._ziehe_farbe(modelle[i])
+		g.groesse *= Spiel.zufall.randf_range(0.96, 1.05)
 		g.gesteuert = true
 		g.steht_fest = true
 		g.position = Vector3(-5.2 + (i % 5) * 2.6 + (i % 2) * 0.4, 0, -7.4 + (i / 5) * 2.7)
@@ -43,10 +56,24 @@ func beginne(zone: Zone) -> void:
 		_paar[_gaeste[i]] = _gaeste[(i ^ 1) % _gaeste.size()]
 
 
+## Lauter verschiedene Modelle, zuerst die, die im Club gerade am seltensten herumstehen
+static func _verschiedene(zahl: int) -> Array[String]:
+	var alle: Array[String] = []
+	alle.assign(Gast.MODELLE.keys())
+	var da := {}
+	for name_ in alle:
+		da[name_] = Gast._mit_modell(name_).size() + Spiel.zufall.randf() * 0.5
+	alle = alle.filter(func(n: String) -> bool: return not (n in Gast.EINMALIG and da[n] >= 1.0))
+	alle.sort_custom(func(a: String, b: String) -> bool: return da[a] < da[b])
+	alle.resize(mini(zahl, alle.size()))
+	return alle
+
+
 func _physics_process(delta: float) -> void:
 	if not laeuft:
 		return
 	Spiel.kampf.ruhe = 0.0
+	_pruefe_welle()
 	if _still > 0.0:
 		_still -= delta
 		if _still <= 0.0:
@@ -89,7 +116,10 @@ func _beginne_welle() -> void:
 		return
 	welle += 1
 	_gegner.clear()
-	for i in int(Werte.zahl("zonen", "pruegelei.welle_%d" % welle)):
+	_besiegt.clear()
+	var viele := int(Werte.zahl("zonen", "pruegelei.welle_%d" % welle))
+	Security.schaffe_platz(get_tree(), viele)
+	for i in viele:
 		var s := Security.neu(welle == 3)
 		s.welle = true
 		s.position = _zone.ausgang + Vector3((i % 2) * 1.2 - 0.6, 0, -1.6 + (i / 2) * 1.2)
@@ -100,17 +130,55 @@ func _beginne_welle() -> void:
 		Ereignisse.liegt.connect(_bei_liegt)
 
 
-func _bei_liegt(_wer: Kaempfer, _tot: bool, _durch: bool) -> void:
-	if not laeuft or _gegner.is_empty() or not _gegner.all(func(s: Security) -> bool: return s.liegt):
+## Einmal umgehauen heißt erledigt, egal ob er danach liegen bleibt, wieder aufsteht oder geht.
+func _bei_liegt(wer: Kaempfer, _tot: bool, _durch: bool) -> void:
+	if laeuft and wer is Security and wer in _gegner:
+		wer.erledigt = true
+		_besiegt[wer.get_instance_id()] = true
+		_pruefe_welle()
+
+
+## Wer aus der Welt gefallen oder verschwunden ist, hält niemanden auf.
+func _pruefe_welle() -> void:
+	if _gegner.is_empty() or verbleibend() > 0:
 		return
-	# Wer einmal lag, steht während der Prügelei nicht wieder auf
-	for s in _gegner:
-		s.bleibt_liegen = true
 	_gegner.clear()
 	if welle >= 3:
 		_gewinne()
 	else:
 		_naechste = Werte.zahl("zonen", "pruegelei.welle_pause")
+
+
+func _kaempft_noch(s: Variant) -> bool:
+	return is_instance_valid(s) and not s.is_queued_for_deletion() and not s.liegt and not _besiegt.has(s.get_instance_id()) and s.global_position.y > -5.0
+
+
+## So viele der laufenden Welle stehen noch
+func verbleibend() -> int:
+	return _gegner.filter(_kaempft_noch).size()
+
+
+## Der nächste Gegner, den Fistus noch umhauen muss, null in den Pausen
+func naechster_gegner() -> Kaempfer:
+	if huckepack and not huckepack.liegt:
+		return huckepack
+	var bester: Kaempfer = null
+	for s: Variant in _gegner:
+		if _kaempft_noch(s) and (bester == null or s.abstand(Spiel.fistus) < bester.abstand(Spiel.fistus)):
+			bester = s
+	return bester
+
+
+## Ein Satz für die Anzeige: wer noch steht, oder was gleich kommt
+func aufgabe() -> String:
+	if _still > 0.0:
+		return Texte.text("aufgabe.pruegelei")
+	if variante == "duo":
+		return Texte.text("aufgabe.pruegelei_duo")
+	var noch := verbleibend()
+	if noch == 0:
+		return Texte.text("aufgabe.pruegelei_pause") % mini(welle + 1, 3)
+	return Texte.text("aufgabe.pruegelei_einer" if noch == 1 else "aufgabe.pruegelei_welle") % ([welle] if noch == 1 else [welle, noch])
 
 
 ## Szene erst starten, wenn der laufende Treffer verrechnet ist
@@ -138,6 +206,7 @@ func _gewinne() -> void:
 	if not laeuft:
 		return
 	laeuft = false
+	_gegner.clear()
 	for g in _gaeste:
 		if is_instance_valid(g) and not g.liegt:
 			g.gesteuert = false

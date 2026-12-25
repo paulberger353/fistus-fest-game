@@ -61,8 +61,13 @@ func _bei_schandtat(art: String, _ort: Vector3, opfer: Node) -> void:
 		provoziere(opfer)
 
 
+## Zu wenige prügeln sich nicht
+func genug_da() -> bool:
+	return gaeste().size() >= int(Werte.zahl("zonen", "aufhetzen.gaeste"))
+
+
 func provoziere(_g: Gast) -> void:
-	if lage != Lage.RUHIG or gesperrt or _seit < Werte.zahl("zonen", "aufhetzen.abstand") or gaeste().size() < int(Werte.zahl("zonen", "aufhetzen.gaeste")):
+	if lage != Lage.RUHIG or gesperrt or _seit < Werte.zahl("zonen", "aufhetzen.abstand") or not genug_da():
 		return
 	_seit = 0.0
 	provokationen += 1

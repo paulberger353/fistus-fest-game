@@ -269,6 +269,7 @@ def hals(b):
 
 def koerper_fistus(b, p):
     b.p.update(MASS)
+    b.haut = HAUT_
     for teil in (hemd, krawatte, aermel, hose, hals, lambda q: kopf_fistus(q, 1, einfach=True)):
         vorher = fein.dreiecke(b)
         teil(b)
@@ -308,6 +309,7 @@ def gesicht_y(x, z):
 def kopf_fistus(b, i, einfach=False):
     """Kopf für Stufe i + 1. einfach: der grobe im Körpermodell, das Spiel ersetzt ihn."""
     s, g, h = STUFEN[i], 'Head', HAUT_
+    b.haut = h
     zufall = random.Random(40 + i)
     v0 = len(b.v)
     # Schädel aus kantigen Ringen
@@ -404,9 +406,9 @@ def kopf_fistus(b, i, einfach=False):
         haut_lid = mischen(h, s['sack'], .45)
         # Oberlid, darüber die Lidfalte. In Stufe 4 ist das Auge aufgerissen
         if s['lid'] is not None:
-            schale(b, m, r, ((s['lid'], 1.10), ((s['lid'] + 92) / 2, 1.09), (100, 1.06)), (haut_lid, mischen(h, s['sack'], .3)), g, 0, 1, 6, toene=(1.0, .88))
-            schale(b, m, r, ((s['lid'] - 7, 1.055), (s['lid'] + 3, 1.12)), (mischen(h, s['sack'], .8),), g, .02, .98, 6, toene=(.62,))
-        schale(b, m, r, ((74 if s['lid'] is None else max(62, s['lid'] + 14), 1.16), (88, 1.24), (108, 1.10)), (mischen(h, s['sack'], .55), h), g, -.04, 1.04, 6, toene=(.80, .92))
+            schale(b, m, r, ((s['lid'], 1.10), ((s['lid'] + 92) / 2, 1.09), (100, 1.06)), (haut_lid, mischen(h, s['sack'], .3)), g, 0, 1, 6, toene=(1.0, .88), zu=((-20, 1.17), (40, 1.16), (100, 1.08)))
+            schale(b, m, r, ((s['lid'] - 7, 1.055), (s['lid'] + 3, 1.12)), (mischen(h, s['sack'], .8),), g, .02, .98, 6, toene=(.62,), zu=((-25, 1.13), (-16, 1.19)))
+        schale(b, m, r, ((74 if s['lid'] is None else max(62, s['lid'] + 14), 1.16), (88, 1.24), (108, 1.10)), (mischen(h, s['sack'], .55), h), g, -.04, 1.04, 6, toene=(.80, .92), zu=((-20, 1.18), (40, 1.20), (108, 1.10)) if s['lid'] is None else None)
         # Tränensack in zwei Wülsten, unten hängend
         tief = (.0, .10, .24, .40)[i]
         schale(b, m, r, ((-20 - i * 1.5, 1.06), (-30, 1.16 + tief * .3), (-52, 1.30 + tief * .55), (-70, 1.34 + tief), (-84, 1.22 + tief)), (s['sack2'], s['sack'], s['sack'], mischen(h, s['sack'], .6)), g, -.02, 1.02, 7, skal=(1.0, .92, 1), toene=(1.10, 1.0, .86, .72))
@@ -414,6 +416,7 @@ def kopf_fistus(b, i, einfach=False):
             schale(b, m, r, ((-66, 1.70), (-76, 1.86), (-88, 1.66)), ('#7c3b58', '#5c283f'), g, .06, .94, 6, skal=(1, .78, 1), toene=(1.0, .8))
         # Balkenbraue: zwei Stücke mit Knick, Enden schräg, einzelne Haare stehen ab
         w0, hoch = s['braue']
+        ab = len(b.v)
         for a, (dx, dz, w, br, di) in enumerate(((-.017, .0, w0 - 4, .040, .026), (.018, .001, w0 + 14, .044, .022))):
             z = 1.752 + r * 1.12 + .010 + hoch + dz + (-dx) * math.tan(math.radians(-w0)) * .9
             x_ = v * (.0525 + dx)
@@ -425,6 +428,7 @@ def kopf_fistus(b, i, einfach=False):
                 x_ = v * (.024 + q * .013)
                 z = 1.752 + r * 1.12 + .020 + hoch + (.0525 - abs(x_)) * math.tan(math.radians(-w0)) * .9
                 b.zacke((x_, gesicht_y(x_, min(z, 1.86)) - .010, z), (v * (.5 + .2 * q), -.3, .9), .0050, .013 + .003 * (q % 2), HAAR, g, 3)
+        braue_formen(b, ab, .0525)
         ohr(b, v, (v * .104, .016, 1.728), .084, h, g, .42 + .05 * i, 1.0)
     # Mund: dunkle Höhle zwischen kantigen Lippen, die Winkel ziehen nach oben, einer mehr
     W, H_, C = s['mund']
@@ -444,6 +448,7 @@ def kopf_fistus(b, i, einfach=False):
         b.plaettchen([fl(x, z, .003) for x, z in pts], vorn, '#3a0d12', g)
         b.kasten((0, -.110, zm - .004), (W * 1.3, .008, .010), s['zahn'], g)
     else:
+        ab = len(b.v)
         oben_, unten_ = [lippe(t, False) for t in ts], [lippe(t, True) for t in ts]
         for k in range(N_):
             q = [oben_[k], oben_[k + 1], unten_[k + 1], unten_[k]]
@@ -457,17 +462,20 @@ def kopf_fistus(b, i, einfach=False):
             y = gesicht_y(x, z) - .0058
             b.t = zufall.uniform(.90, 1.06)
             b.kasten((x, y, z), (br, .0075, hz), s['zahn'], g, rot=rot('y', kipp, 'z', math.degrees(math.atan2(x, .16))), spitz=(1.0, 1))
+        z0_ = len(b.v)
         for j in range(7):
             t = (j - 3) / 3.75
             x, z = lippe(t, False)
             if j not in s['luecke']:
                 hz = min(.019 if j in (2, 3, 4) else .015, H_ * .66)
                 zahn(x, z - hz * .42, W * .245, hz, zufall.uniform(-3, 3) * (1 + i * 1.6))
+        z1_ = len(b.v)
         for j in range(5):
             t = (j - 2) / 3.1
             x, z = lippe(t, True)
             if j + 10 not in s['luecke'] and H_ > .018:
                 zahn(x, z + .0045, W * .23, .011, zufall.uniform(-4, 4) * (1 + i * 1.5))
+        z2_ = len(b.v)
         # Lippen als Wulst
         for unten, dick in ((False, .0060), (True, .0095)):
             innen, mitte_, aus = [], [], []
@@ -485,6 +493,7 @@ def kopf_fistus(b, i, einfach=False):
                 b.t = 1.02 if not unten else .82
                 b._flaeche([mitte_[k], mitte_[k + 1], aus[k + 1], aus[k]], lf if not unten else mischen(lf, h, .3), 'Farbe')
         b.t = 1.0
+        mund_formen(b, ab, W, lambda t: lippe(t, False)[1], lambda t: lippe(t, True)[1], (range(z0_, z1_),), (range(z1_, z2_),))
         for v in (1, -1):
             x, z = lippe(v * 1.0, False)
             strich(b, [fl(x - v * .002, z - .003, .004), fl(x + v * .008, z + .005, .002)], .007, vorn, h, g, .56)

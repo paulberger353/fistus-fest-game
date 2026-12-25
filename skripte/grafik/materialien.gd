@@ -61,6 +61,7 @@ static func _bauen(name_: String) -> Material:
 		# Wände und Einrichtung ohne den farbigen Saum, damit sich die Figuren abheben
 		f.set_shader_parameter("kante", 0.12)
 		f.set_shader_parameter("saum", 0.12)
+		f.set_shader_parameter("abnutzung", 1.0)
 	return f
 
 

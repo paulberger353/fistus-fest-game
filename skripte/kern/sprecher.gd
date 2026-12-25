@@ -35,8 +35,9 @@ const SAETZE := {
 	"bernd": ["malte.vortrag", "malte.lastenrad"] + ANGEQUATSCHT,
 	"vivi": ["vivi.filmt", "vivi.boden"] + ANGEQUATSCHT,
 	"leopold": ["konstantin.prahlt", "konstantin.gin", "konstantin.anwalt"] + ANGEQUATSCHT,
-	"holger": ["holger.frage", "holger.ruft", "holger.flucht", "holger.boden"],
+	"holger": ["holger.frage", "holger.ruft", "holger.leer", "holger.flucht", "holger.boden"],
 	"security": ["security.meckern", "security.rauswurf", "security.schlagstock", "security.loeschen", "security.abgehaengt", "security.einmarsch"],
+	"security_frau": ["security.meckern", "security.rauswurf", "security.schlagstock", "security.loeschen", "security.abgehaengt", "security.einmarsch"],
 	"roadie": ["roadie.trommel", "roadie.pause", "roadie.kampf"],
 	"raucher": ["harry", "harry.joint_weg", "harry.getroffen"] + ANGEQUATSCHT,
 	"mann_1": ["gast.meckerer"] + GAST,
@@ -62,7 +63,7 @@ static func fuer(wer: Node) -> String:
 		if KENNUNG.has(wer.kennung):
 			return KENNUNG[wer.kennung]
 		if wer is Security or wer is Loescher:
-			return "security"
+			return "security_frau" if wer.stimme == "frau" else "security"
 		if wer is Roadie:
 			return "roadie"
 	var s := Ton.stimme_von(wer)
@@ -76,6 +77,11 @@ static func fuer(wer: Node) -> String:
 static func hoehe(wer: Node) -> float:
 	if wer is Gast and Ton.stimme_von(wer) in ["frau", "mann_tief", "mann_hell"]:
 		return 0.95 + 0.025 * (_nummer(wer) * 2 % 5)
+	if wer is Security:
+		return Werte.zahl("figuren", "security_stimme." + wer.aussehen) if not wer.aussehen.is_empty() else 1.0
+	# Zwölf Roadies teilen sich eine Stimme
+	if wer is Roadie:
+		return Werte.zahl("figuren", "roadie_stimme." + wer.aussehen)
 	return 1.0
 
 

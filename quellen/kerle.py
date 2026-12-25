@@ -1,4 +1,4 @@
-"""Die Breiten: Albrecht (chef), Jannik (kante), Security und Roadies. Alle auf einem Muskelkörper mit eigenem Profil."""
+"""Die Breiten: Albrecht (chef) und Jannik (kante), dazu das Gerüst für Security (security.py) und Roadies (roadies.py). Alle auf einem Muskelkörper mit eigenem Profil."""
 from figuren import *
 from gesicht import *
 
@@ -329,7 +329,7 @@ def dreieckig(x):
     return 4 * abs(x - .5) - 1
 
 
-# ---------- Hemdträger: Security, Jannik, Roadies ----------
+# ---------- Hemdträger: Jannik, Security, Roadies ----------
 def hemdfalten(z, w):
     s = abs(w)
     h = .010 * gauss(z, 1.37, .06) * gauss(s, 30, 24)
@@ -370,74 +370,6 @@ def funkgeraet(b, w=-62, z=.955, g='Hips'):
     b.kasten(m + R @ Vector((0, -.022, .017)), (.036, .030, .004), '#1c1c22', g, rot=R)
     b.kasten(m + R @ Vector((-.016, .085, 0)), (.010, .075, .010), '#1c1c22', g, rot=R)
     b.kasten(m + R @ Vector((.014, .056, 0)), (.014, .012, .014), '#c8402e', g, rot=R)
-
-
-def security(b, p):
-    haut, col, hose_ = p['haut'], farbe(p['hemd']), p['hose']
-    bund(b, hose_, '#4a4248', '#b8bcc6', .945, .004, .044, 18)
-    beine(b, hose_, 1.10, 1.0, '#3c3840', '#26242c', 'stiefel', gr=1.12, taschen=True)
-    shirt(b, col, .965, .004)
-    weiss = '#f2efe8'
-    b.schrift('SECURITY', 1.375, 180, .062, 9.6, .0135, weiss, .014)
-    b.t = .9
-    for z in (1.325, 1.425):
-        b.linie(z, 126, 234, .009, weiss, .014, 6)
-    b.t = 1.0
-    b.schrift('SECURITY', 1.375, 27, .024, 3.4, .0065, weiss, .018, luecke=.35)
-    b.linie(1.352, 9, 45, .006, '#d0402e', .018, 3)
-    # Ausweis am Band
-    for v in (1, -1):
-        strich(b, [b.auf(1.490, v * 34, .014), b.auf(1.43, v * 24, .016), b.auf(1.36, v * 15, .018), b.auf(1.28, v * 8, .016), b.auf(1.20, v * 1.5, .016)], .012, (0, -1, 0), '#c8402e', lambda q: rumpfgewicht(q.z), 1, False)
-    b.platte(1.160, 0, (.060, .080, .008), farbe('#e8e4d8'), 4, .014)
-    b.platte(1.176, -2.5, (.024, .028, .010), farbe('#5a6a8a'), 4, .015)
-    b.platte(1.135, 0, (.044, .008, .010), farbe('#c8402e'), 4, .015)
-    funkgeraet(b, -66)
-    # Taschenlampe und Handschellen
-    m = b.auf(.935, 72, .034)
-    rohr(b, [(m + Z * .045, .020, .020, 'Hips'), (m + Z * .022, .020, .020, 'Hips'), (m + Z * .012, .014, .014, 'Hips'), (m - Z * .070, .014, .014, 'Hips')], '#5a5a66', X, Y, 7)
-    for k in (0, .036):
-        b.ring(b.auf(.915, 118, .018) + Vector((k, 0, -k * .6)), b.lage(.92, 118), .024, .0045, '#b8bcc6', 'Hips', 8)
-    for s, v in (('Left', 1), ('Right', -1)):
-        stoffarm(b, s, v, .070, col, .175, haut, 1.0, ton(col, .7))
-        pranke(b, v, v * (.19 * b.sx + .52), s + 'Hand', haut, 'faust', 1.22, '#34343e')
-        # Armbinde
-        x = v * (.19 * b.sx + .120)
-        if v > 0:
-            rohr(b, [((x - .034, 0, 1.45), .099, .104, s + 'UpperArm'), ((x + .034, 0, 1.45), .096, .101, s + 'UpperArm')], '#d8b02e', Z, Y, 11, (1.0, .92), False)
-            for w in (-60, -30, 0):
-                a = math.radians(w)
-                b.plaettchen([Vector((x + dx, math.sin(a + da) * .107, 1.45 + math.cos(a + da) * .102)) for dx, da in ((-.018, -.14), (.018, -.14), (.018, .14), (-.018, .14))], (0, math.sin(a), math.cos(a)), '#26262f', s + 'UpperArm')
-    ab = len(b.v)
-    nacken(b, haut, 1.10, 2)
-    schatten = mischen(haut, '#4a4048', .26)
-    f0, f1 = schaedel(b, haut, 1.0, 1.06, schatten, 1.66)
-    nase(b, haut, 1.08)
-    blick(b, haut, .0235, '#eee6da', '#4a3a2a', (0, 0), 18, -24, 0, p['haar'], 14, -.002, .020)
-    mund(b, haut, 'strich' if not p.get('bart') else 'grimmig', .046, 1.632)
-    for v in (1, -1):
-        ohr(b, v, (v * .103, .016, 1.725), .074, haut, 'Head', .26)
-    ohrhoerer(b, 1)
-    # Bügel mit Mikrofon
-    b.loft([(Vector((.118, -.004, 1.708)), .004, .004, 'Head'), (Vector((.096, -.090, 1.655)), .004, .004, 'Head')], '#26262f', X, Z, 0)
-    b.kasten((.090, -.106, 1.648), (.022, .024, .020), '#1c1c22', 'Head', spitz=(.7, .7))
-    haar, hell, dunkel = p['haar'], mischen(p['haar'], '#ffffff', .14), mischen(p['haar'], '#000000', .35)
-    if p.get('frisur') == 'buerste':
-        # Bürstenschnitt: rasierte Seiten, oben ein flaches Brett aus Büscheln
-        b.loft([((0, .050, 1.660), .088, .062, 'Head', .3), ((0, .036, 1.720), .108, .084, 'Head', .3), ((0, .030, 1.780), .1125, .092, 'Head', .3), ((0, .022, 1.832), .111, .104, 'Head', .3), ((0, .016, 1.868), .100, .096, 'Head', .3)], mischen(haut, haar, .72))
-        for i in range(4):
-            for j in range(4):
-                x, y = (i - 1.5) * .046, -.062 + j * .050
-                b.t = .9 + .06 * ((i * 3 + j) % 4)
-                b.kasten((x, y, 1.892 - abs(i - 1.5) * .005 - (j == 3) * .010), (.046, .050, .044 + .006 * ((i + j) % 2)), (haar, hell, dunkel)[(i + 2 * j) % 3], 'Head', rot=rot('x', -6), spitz=(.72, .72))
-        b.t = 1.0
-    else:
-        b.loft([((0, .050, 1.660), .088, .062, 'Head', .3), ((0, .036, 1.720), .109, .084, 'Head', .3), ((0, .030, 1.780), .1135, .092, 'Head', .3), ((0, .022, 1.836), .112, .106, 'Head', .3), ((0, .014, 1.880), .094, .092, 'Head', .3), ((0, .012, 1.897), .062, .062, 'Head', .3)], haar)
-        for i in range(6):
-            keil(b, ((i - 2.5) * .032, -.078 + abs(i - 2.5) * .006, 1.862), ((i - 2.5) * .1, .5, 1), .050, .020, .022, (haar, hell)[i % 2], 'Head', (0, .5, -.2))
-    if p.get('bart'):
-        vollbart(b, haar, .9)
-    stoppeln(b, f0, f1, 40, haar, 3)
-    kopfmass(b, ab, 1.03)
 
 
 def jannik(b, p):
@@ -509,159 +441,20 @@ def jannik(b, p):
     kopfmass(b, ab, 1.0)
 
 
-def roadie(b, p):
-    haut, col, hose_ = p['haut'], farbe(p['hemd']), p['hose']
-    bund(b, hose_, '#6b4a2e', '#b8bcc6', .930, .004, .048, 18)
-    beine(b, hose_, 1.10, 1.08, '#7a5a38', '#3a3230', 'stiefel', gr=1.12, taschen=True, knie=ton(hose_, 1.5))
-    # Bauch schaut unter dem zu kurzen Shirt heraus
-    b.tuch((.955, 1.0, 1.07), lambda z, w: farbe(haut) if abs(w) < 100 else None, -.006, 16, teilen=False)
-    b.punkt(1.005, 0, .012, ton(haut, .4), 6, -.004)
-    for i in range(2):
-        q = b.auf(1.030 - i * .012, (i % 3 - 1) * 2, -.003)
-        strich(b, [q, q + Vector((.004 * (i % 3 - 1), -.004, -.012))], .004, (0, -1, 0), '#4a3626', 'Spine')
-    shirt(b, col, 1.010, .004)
-    ab_ = .014
-    hell = p['druck']
-    # Bandlogo: Schädel mit Blitz oder flammender Lautsprecher, darüber Schrift, hinten die Tourliste
-    b.schrift(p['band'], 1.380, 0, .044, 9.0, .011, hell, ab_)
-    if p['motiv'] == 'schaedel':
-        u = ((-.045, .030), (-.030, .058), (.0, .066), (.030, .058), (.045, .030), (.036, .0), (.022, -.012), (.022, -.036), (-.022, -.036), (-.022, -.012), (-.036, 0))
-        m = b.auf(1.228, 0, ab_ + .001)
-        P = lambda x, z: b.auf(1.228 + z, x * 290, ab_)
-        for i in range(len(u)):
-            b.plaettchen([m, P(*u[i]), P(*u[(i + 1) % len(u)])], (0, -1, 0), hell, rumpfgewicht(1.25))
-        for x, z, r in ((-.018, .020, .012), (.018, .020, .012), (0, .000, .006)):
-            b.plaettchen([b.auf(1.228 + z + math.sin(a) * r, (x + math.cos(a) * r) * 290, ab_ + .003) for a in (.3, 1.4, 2.6, 3.8, 5.0)], (0, -1, 0), '#26262f', rumpfgewicht(1.25))
-        for x in (-.008, .008):
-            strich(b, [P(x, -.016) + Vector((0, -.003, 0)), P(x, -.034) + Vector((0, -.003, 0))], .004, (0, -1, 0), '#26262f', rumpfgewicht(1.22), 1, False)
-        for v in (1, -1):
-            strich(b, [P(v * .072, .050), P(-v * .072, -.062)], .012, (0, -1, 0), hell, rumpfgewicht(1.24), .8, False)
-    else:
-        for r, c in ((.062, hell), (.046, '#26262f'), (.034, '#c8402e'), (.014, hell)):
-            b.plaettchen([b.auf(1.235 + math.sin(a) * r, math.cos(a) * r * 290, ab_ + (.066 - r) * .06) for a in (math.tau * i / 9 for i in range(9))], (0, -1, 0), c, rumpfgewicht(1.255))
-        for i in range(5):
-            a = math.radians(30 + i * 30)
-            b.plaettchen([b.auf(1.235 + math.sin(a + da) * r, math.cos(a + da) * r * 290, ab_) for r, da in ((.064, -.18), (.100 + .014 * (i % 2), 0), (.064, .18))], (0, -1, 0), '#e07a2a', rumpfgewicht(1.3))
-    b.schrift('CREW', 1.385, 180, .056, 13, .015, hell, .020)
-    for i in range(5):
-        b.linie(1.325 - i * .026, 180 - 24 * (1 - .15 * (i % 3)), 180 + 24 * (1 - .15 * (i % 3)), .009, ton(hell, .8), ab_, 2)
-    # Löcher und Farbspritzer
-    for z, w, r, c in ((1.12, 34, .012, haut), (1.09, -40, .010, haut), (1.17, -30, .010, '#a8a49c')):
-        b.plaettchen([b.auf(z + math.sin(a) * r, w + math.cos(a) * r * 260, ab_) for a in (0, 1.2, 2.4, 3.5, 4.9)], (math.sin(math.radians(w)), -math.cos(math.radians(w)), 0), c, rumpfgewicht(z))
-    werkzeug(b)
-    for s, v in (('Left', 1), ('Right', -1)):
-        stoffarm(b, s, v, .066, col, .165, haut, 1.05, ton(col, .7))
-        pranke(b, v, v * (.19 * b.sx + .52), s + 'Hand', haut, 'faust', 1.16)
-        # Armband, Tattoo aus Noten
-        x = v * (.19 * b.sx + .488)
-        rohr(b, [((x - .018, 0, 1.45), .053, .057, s + 'LowerArm'), ((x + .018, 0, 1.45), .052, .056, s + 'LowerArm')], '#c8402e' if v > 0 else '#3a3230', Z, Y, 9, (1.0, .85), False)
-        for i in range(1, 3):
-            q = Vector((v * (.19 * b.sx + .315 + i * .040), -.044, 1.45 + .062 - i * .004))
-            strich(b, [q, q + Vector((v * .004, -.010, -.018))], .012 if i % 2 else .006, (0, -.7, .7), '#34507a', s + 'LowerArm', 1, False)
-    ab = len(b.v)
-    nacken(b, haut, 1.04, 1)
-    f0, f1 = schaedel(b, haut, 1.02, 1.08, mischen(haut, p['haar'], .22), 1.66)
-    b.loft([((0, -.034, 1.530), .062, .056, {'Neck': .4, 'Head': .6}, .4), ((0, -.034, 1.580), .082, .068, 'Head', .4)], haut)
-    nase(b, haut, 1.25, mischen(haut, '#c8503e', .42))
-    blick(b, haut, .0245, '#eee0d4', '#4a3a2a', (0, -2), 10, -18, 0, mischen(p['haar'], '#000000', .25), 2, .000, .022, mischen(haut, '#7a4048', .40))
-    mund(b, haut, 'reden', .046, 1.636, '#dcc890')
-    for v in (1, -1):
-        ohr(b, v, (v * .105, .016, 1.725), .076, haut, 'Head', .30)
-    maehne(b, p)
-    if p.get('bart') == 'voll':
-        vollbart(b, p['haar'], 1.25)
-    elif p.get('bart') == 'schnauzer':
-        for v in (1, -1):
-            b.loft([((v * .004, -.128, 1.657), .015, .017, 'Head', .3), ((v * .034, -.125, 1.650), .017, .015, 'Head', .3), ((v * .058, -.112, 1.622), .013, .012, 'Head', .3), ((v * .062, -.104, 1.585), .009, .010, 'Head', .3)], p['haar'], Z, Y)
-        stoppeln(b, f0, f1, 24, p['haar'], 5)
-    else:
-        stoppeln(b, f0, f1, 60, p['haar'], 5)
-    kopfmass(b, ab, 1.04)
-
-
-def werkzeug(b):
-    """Werkzeuggürtel: Ledertaschen, Hammer, Schraubendreher, Klebeband und der Schlüsselbund"""
-    g, leder = 'Hips', '#8a5a34'
-    for w, br in ((58, .090), (-64, .100)):
-        m = b.auf(.905, w, .034)
-        R = b.lage(.905, w)
-        b.kasten(m, (br, .120, .044), leder, g, rot=R, spitz=(.92, .92))
-        strich(b, [m + R @ Vector((-br / 2, .020, .023)), m + R @ Vector((br / 2, .020, .023))], .008, R @ Z, leder, g, .55, False)
-    m, R = b.auf(.950, 66, .040), b.lage(.92, 66)
-    # Hammer steckt kopfüber mit dem Stiel nach unten
-    b.kasten(m + R @ Vector((.010, -.075, .020)), (.018, .200, .018), '#c9a45a', g, rot=R)
-    b.kasten(m + R @ Vector((.010, .036, .020)), (.090, .026, .028), '#8a929c', g, rot=R, spitz=(.9, .9))
-    m, R = b.auf(.950, -58, .040), b.lage(.92, -58)
-    for i, c in enumerate(('#d0402e', '#e0b030')):
-        b.kasten(m + R @ Vector((-.022 + i * .036, .044, .004)), (.020, .062, .018), c, g, rot=R, spitz=(.8, .8))
-    # Klebebandrolle hinten, Schlüsselring vorn
-    m, R = b.auf(.910, 128, .030), b.lage(.910, 128)
-    b.ring(m, R, .038, .016, '#4a4a55', g, 6)
-    m, R = b.auf(.925, 28, .032), b.lage(.925, 28)
-    b.ring(m, R, .022, .003, '#d8dce4', g, 6)
-    for i in range(4):
-        a = math.radians(-50 + i * 33)
-        d = Vector((math.sin(a), -math.cos(a), .1 * (i % 2)))
-        q = m + R @ (d * .024)
-        D = R @ d
-        c = ('#d0a648', '#b8bcc6', '#c9922e', '#d8dce4', '#b8bcc6')[i]
-        s = D.cross(R @ Z).normalized()
-        b.loft([(q, .008, .003, g), (q + D * .018, .010, .003, g), (q + D * .050, .0035, .003, g)], c, s, R @ Z, 0)
-
-
-def maehne(b, p):
-    g, c = 'Head', p['haar']
-    hell, dunkel = mischen(c, '#ffffff', .16), mischen(c, '#000000', .32)
-    far = (c, hell, dunkel, c)
-    glatze_ = p['frisur'] == 'halbglatze'
-    if glatze_:
-        b.loft([((0, .056, 1.640), .094, .060, g, .3), ((0, .042, 1.700), .113, .084, g, .3), ((0, .038, 1.765), .1175, .092, g, .3), ((0, .040, 1.806), .112, .086, g, .3)], dunkel)
-        for i in range(3):
-            keil(b, (-.030 + i * .030, -.030, 1.884), (.25, 1, .15), .110, .010, .008, far[i], g, (0, 0, -.2))
-    else:
-        b.loft([((0, .056, 1.640), .094, .060, g, .3), ((0, .036, 1.740), .1175, .094, g, .3), ((0, .024, 1.832), .115, .110, g, .3), ((0, .016, 1.880), .096, .098, g, .3), ((0, .014, 1.902), .060, .064, g, .3)], dunkel)
-        for v in (1, -1):
-            for i in range(3):
-                keil(b, (v * .006, -.078 + i * .064, 1.900 - .004 * i), (v, -.14 + i * .10, -.10), .115, .034, .016, far[(i + (v > 0)) % 4], g, (v * .1, 0, -.55))
-    if p['frisur'] == 'zopf':
-        b.kasten((0, .124, 1.780), (.042, .036, .040), '#c8402e', g)
-        for i, (y, z, r) in enumerate(((.142, 1.752, .040), (.158, 1.690, .044), (.160, 1.620, .042), (.156, 1.550, .036), (.152, 1.485, .026))):
-            b.t = 1.0 if i % 2 else .88
-            b.loft([((0, y, z + .040), r * .8, r * .7, g if z > 1.6 else 'UpperChest', .4), ((0, y + .004, z), r, r * .85, g if z > 1.65 else {g: .4, 'UpperChest': .6} if z > 1.5 else 'UpperChest', .4), ((0, y, z - .034), r * .72, r * .6, g if z > 1.7 else 'UpperChest', .4)], far[i % 2])
-        b.t = 1.0
-        return
-    # Lange Strähnen seitlich und hinten bis auf die Schultern
-    for i in range(8):
-        w = math.radians(62 + i * 33.7)
-        r = .118
-        q = Vector((math.sin(w) * r, .020 - math.cos(w) * r * .95, 1.770 if not glatze_ else 1.750))
-        lang = .30 + .04 * ((i * 5) % 3)
-        a = Vector((math.sin(w), -math.cos(w), 0))
-        s = Vector((math.cos(w), math.sin(w), 0))
-        u = Vector((0, 0, -1))
-        W = {'UpperChest': .7, g: .3}
-        b.t = .92 + .05 * (i % 3)
-        b.loft([(q, .040, .014, g, 0), (q + u * lang * .33 + a * .012, .041, .017, g, 0), (q + u * lang * .68 + a * .020 + Y * .010, .038, .015, W, 0), (q + u * lang + a * .014 + Y * .016 + s * .010 * ((i % 3) - 1), .008, .005, 'UpperChest', 0)], far[i % 4], s, a, unten=False)
-    b.t = 1.0
-
-
 PROFIL_BERG = ((.80, (.185, .140, .150)), (.93, (.205, .175, .152)), (1.05, (.222, .205, .152)), (1.17, (.248, .205, .166)), (1.29, (.284, .205, .184)), (1.38, (.300, .196, .190)), (1.44, (.290, .160, .176)), (1.48, (.230, .118, .140)), (1.51, (.150, .096, .110)))
-PROFIL_BREIT = ((.80, (.166, .124, .134)), (.93, (.176, .140, .134)), (1.05, (.180, .146, .130)), (1.18, (.204, .154, .138)), (1.31, (.244, .164, .150)), (1.40, (.252, .150, .152)), (1.45, (.228, .118, .132)), (1.485, (.165, .094, .108)), (1.51, (.112, .082, .090)))
 PROFIL_FASS = ((.80, (.172, .128, .138)), (.90, (.180, .140, .142)), (.95, (.206, .200, .146)), (1.02, (.226, .246, .150)), (1.10, (.232, .258, .150)), (1.19, (.226, .230, .146)), (1.29, (.226, .186, .144)), (1.38, (.232, .150, .144)), (1.45, (.208, .112, .126)), (1.485, (.155, .092, .104)), (1.51, (.108, .080, .088)))
+PROFIL_BREIT = ((.80, (.166, .124, .134)), (.93, (.176, .140, .134)), (1.05, (.180, .146, .130)), (1.18, (.204, .154, .138)), (1.31, (.244, .164, .150)), (1.40, (.252, .150, .152)), (1.45, (.228, .118, .132)), (1.485, (.165, .094, .108)), (1.51, (.112, .082, .090)))
 
 KERLE = (
     dict(name='chef', bauen=albrecht, sx=1.55, haut='#d9a07c', hemd='#4e3a52', hose='#54434e', profil=PROFIL_BERG, relief=muskeln, haar='#3a2a22'),
     dict(name='kante', bauen=jannik, sx=1.48, haut='#d99a78', hemd='#3a3c4c', hose='#4a4c5c', profil=PROFIL_BREIT, relief=hemdfalten, haar='#4a3426'),
-    dict(name='security', bauen=security, sx=1.38, haut='#d99a78', hemd='#30303c', hose='#3e3e4a', profil=PROFIL_BREIT, relief=hemdfalten, haar='#4a3424', frisur='buerste'),
-    dict(name='security_2', bauen=security, sx=1.42, haut='#8a5a3c', hemd='#30303c', hose='#3e3e4a', profil=PROFIL_BREIT, relief=hemdfalten, haar='#2a201c', frisur='kurz', bart=True),
-    dict(name='roadie_1', bauen=roadie, sx=1.32, haut='#e8b898', hemd='#363644', hose='#6a5a42', profil=PROFIL_FASS, relief=hemdfalten, haar='#6b4a2e', frisur='lang', bart='voll', band='KROM', motiv='schaedel', druck='#e8e2d2'),
-    dict(name='roadie_2', bauen=roadie, sx=1.32, haut='#8a5a3c', hemd='#5a2c34', hose='#4e5260', profil=PROFIL_FASS, relief=hemdfalten, haar='#3a2a1e', frisur='zopf', bart='schnauzer', band='WUMMS', motiv='box', druck='#e0b030'),
-    dict(name='roadie_3', bauen=roadie, sx=1.32, haut='#b87a58', hemd='#2f4a44', hose='#6a5a42', profil=PROFIL_FASS, relief=hemdfalten, haar='#7a7a86', frisur='halbglatze', band='LAUT', motiv='schaedel', druck='#d8d0c0'),
 )
 
 
 def baue(namen=None):
-    for p in KERLE:
+    import security as wache
+    from roadies import ROADIES
+    for p in KERLE + wache.LEUTE + ROADIES:
         if namen and p['name'] not in namen:
             continue
         figur(p['name'], p, ('drohen',) if p['name'] == 'chef' else (), p['bauen'], klasse=Kerl, fein_=dict(weite=.12, kraft=.62, streuung=.045, putzen=True, frei=lambda m, c: .80 < m.z < .935 and abs(m.x) < .17))

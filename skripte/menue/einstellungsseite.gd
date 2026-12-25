@@ -1,6 +1,6 @@
 class_name Einstellungsseite
 extends Control
-## Alle Einstellungen und die Tastenbelegung. Alles gilt sofort, gespeichert wird beim Verlassen.
+## Alle Einstellungen, geordnet nach Ton, Steuerung und Bild, und die Tastenbelegung. Alles gilt sofort, gespeichert wird beim Verlassen.
 
 signal zu
 
@@ -31,22 +31,54 @@ func _wechsle(neu: Control) -> void:
 
 func _zeige_haupt() -> void:
 	var l := Liste.new()
+	var spalten := HBoxContainer.new()
+	spalten.add_theme_constant_override("separation", 40)
+	l.add_child(spalten)
+	var links := VBoxContainer.new()
+	links.add_theme_constant_override("separation", 28)
+	spalten.add_child(links)
+	var ton := _gruppe(links, "ton")
 	for name_: String in ["musik", "geraeusche"]:
-		_regler(l, name_, 0.0, 1.0, 0.05)
-	_regler(l, "maus", 0.2, 3.0, 0.1)
-	_schalter(l, "rennen", func() -> String: return Texte.text("menue.umschalten" if Einstellungen.werte.rennen_umschalten else "menue.halten"),
+		_regler(ton, name_, 0.0, 1.0, 0.05)
+	var hand := _gruppe(links, "steuerung")
+	_regler(hand, "maus", 0.2, 3.0, 0.1)
+	_schalter(hand, "rennen", func() -> String: return Texte.text("menue.umschalten" if Einstellungen.werte.rennen_umschalten else "menue.halten"),
 		func() -> void: Einstellungen.setze("rennen_umschalten", not Einstellungen.werte.rennen_umschalten))
-	_schalter(l, "grafik", func() -> String: return Texte.text("menue.stufe_" + Einstellungen.werte.grafikstufe),
-		func() -> void: Einstellungen.setze("grafikstufe", STUFEN[(STUFEN.find(Einstellungen.werte.grafikstufe) + 1) % STUFEN.size()]))
-	_schalter(l, "aufloesung", func() -> String:
+	hand.punkt(Texte.text("menue.tasten"), _zeige_tasten)
+	var bild := _gruppe(spalten, "bild")
+	_schalter(bild, "vollbild", func() -> String: return Texte.text("menue.an" if Einstellungen.werte.vollbild else "menue.aus"),
+		func() -> void: Einstellungen.setze("vollbild", not Einstellungen.werte.vollbild))
+	_schalter(bild, "aufloesung", func() -> String:
 		var a := Einstellungen.aufloesung()
 		return "%d × %d" % [a.x, a.y], _naechste_aufloesung)
-	_schalter(l, "vollbild", func() -> String: return Texte.text("menue.an" if Einstellungen.werte.vollbild else "menue.aus"),
-		func() -> void: Einstellungen.setze("vollbild", not Einstellungen.werte.vollbild))
-	l.punkt(Texte.text("menue.tasten"), _zeige_tasten)
+	_schalter(bild, "grafik", func() -> String: return Texte.text("menue.stufe_" + Einstellungen.werte.grafikstufe),
+		func() -> void: Einstellungen.setze("grafikstufe", STUFEN[(STUFEN.find(Einstellungen.werte.grafikstufe) + 1) % STUFEN.size()]))
+	var platz := Control.new()
+	platz.custom_minimum_size.y = 14
+	l.add_child(platz)
 	var z := l.punkt(Texte.text("menue.zurueck"), schliesse)
 	_wechsle(l.mitte())
 	z.grab_focus()
+
+
+## Dunkles Brett mit Überschrift, darin eine Liste
+func _gruppe(eltern: Control, name_: String) -> Liste:
+	var p := PanelContainer.new()
+	var k := Flaechen.kasten(Color("#1c0f1c", 0.82), Color("#8a5a4a"), 12, 3)
+	k.content_margin_left = 30
+	k.content_margin_right = 30
+	k.content_margin_top = 18
+	k.content_margin_bottom = 28
+	p.add_theme_stylebox_override("panel", k)
+	p.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	eltern.add_child(p)
+	var l := Liste.new()
+	l.alignment = BoxContainer.ALIGNMENT_BEGIN
+	p.add_child(l)
+	var t := Flaechen.text(Texte.text("menue.gruppe_" + name_), 30, "titel", Flaechen.GELB)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.add_child(t)
+	return l
 
 
 func _naechste_aufloesung() -> void:

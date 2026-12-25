@@ -7,8 +7,10 @@ extends Node3D
 const GLIEDER := 12
 const TIEFE := -0.42
 ## Höhe der Spitze im Bild, 0 unten, 1 oben: beim Reden und im Kampf
-const HOCH := 0.43
-const HOCH_KAMPF := 0.245
+const HOCH := 0.40
+const HOCH_KAMPF := 0.36
+## So weit links von der Mitte steht ihr Kopf, in halben Bildhöhen. Bildmitte und Porträt bleiben frei.
+const SEITLICH := -0.36
 ## Je Stufe: Größe und Augen
 const GROESSE := [1.0, 1.15, 1.3, 1.5]
 const AUGEN := ["", "krawatte_lider", "krawatte_augen", "krawatte_augen_rot"]
@@ -94,7 +96,7 @@ func stelle(k: Camera3D, f: float, gross: float) -> void:
 	for i in GLIEDER + 1:
 		var a := float(i) / GLIEDER
 		var y := lerpf(minf(fuss, hals - breit * 2.0), hals, a)
-		var quer := sin(_uhr * 1.9 - a * 2.6) * breit * 0.34 * a + sin(a * PI) * breit * 0.20
+		var quer := sin(_uhr * 1.9 - a * 2.6) * breit * 0.34 * a - sin(a * PI) * breit * 0.35 + halb * SEITLICH * smoothstep(0.0, 0.75, a)
 		var vor := -sin(a * PI) * breit * 0.7 + a * a * breit * 0.6
 		var ruhe: Array = liegt[i]
 		# Auf dem Weg nach oben holt sie nach vorn aus

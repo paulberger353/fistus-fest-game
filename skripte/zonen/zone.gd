@@ -72,6 +72,9 @@ func _ready() -> void:
 	_backe()
 	_stelle_fistus_auf()
 	_bevoelkere()
+	var ab: String = Spiel.stand.merker.speicher
+	if not ab.is_empty():
+		_ab_zwischenspeicher(ab)
 	add_child(Unruhe.neu(self))
 	if umwelt:
 		wende_grafik_an()
@@ -176,7 +179,7 @@ func war_schon_dran(kennung: String) -> bool:
 
 func fistus_nah(ort: Vector3, weite: float) -> bool:
 	var f := Spiel.fistus
-	return f != null and Vector2(f.global_position.x - ort.x, f.global_position.z - ort.z).length() < weite
+	return f != null and Kaempfer.weit(f.global_position, ort) < weite
 
 
 func _stelle_fistus_auf() -> void:
@@ -207,11 +210,49 @@ func wegziel() -> Vector3:
 	# Wer gerade kämpft, hat schon sein rotes Zeichen
 	if not is_instance_valid(n) or (n is Gegner and n.wuetend) or (n is Boss and n.kampf_laeuft):
 		return Vector3.INF
-	return n.kopf() + Vector3.UP * 0.45 if n is Kaempfer else n.global_position + Vector3.UP * 1.6
+	return n.kopf() + Vector3.UP * 0.62 if n is Kaempfer else n.global_position + Vector3.UP * 1.6
 
 
 func _baue() -> void:
 	pass
+
+
+# --- Zwischenspeicher ------------------------------------------------------
+
+## Direkt vor einem Boss: Nach einer Niederlage geht es hier weiter statt am Eingang.
+## Gespeichert wird je Zone der letzte. wert hebt die Zone auf, was sie dafür braucht, etwa ein Restleben.
+func zwischenspeicher(kennung: String, wert := 0.0) -> void:
+	var m := Spiel.stand.merker
+	if m.speicher == kennung:
+		return
+	m.speicher = kennung
+	m.speicher_wert = wert
+	Spiel.speichere()
+	anzeige.hilfen.rueckmeldung.melde(Texte.text("anzeige.gespeichert"))
+
+
+## Stellt die Zone so hin, wie sie an diesem Zwischenspeicher war: Fistus davor, Bier in Reichweite.
+func _ab_zwischenspeicher(_kennung: String) -> void:
+	pass
+
+
+## Fistus steht hier und schaut dorthin, neben ihm ein Kasten Bier
+func stelle_ab(ort: Vector3, blick: Vector3, kasten: Vector3) -> void:
+	var f := Spiel.fistus
+	f.position = ort + Vector3.UP * 0.02
+	f.rotation.y = atan2(ort.x - blick.x, ort.z - blick.z)
+	bierkasten(kasten)
+
+
+## Bierkasten, aus dem immer etwas nachkommt
+func bierkasten(ort: Vector3, wo := "kasten", zahl := 4) -> void:
+	bau.sperre(ort, Vector3(0.4, 0.3, 0.3))
+	bau.netz("bierkasten", ort)
+	var v := Vorrat.neu(wo, ort + Vector3.UP * 0.12)
+	for i in zahl:
+		v.platz(["flasche_braun"], Vector3(-0.12 + (i % 2) * 0.24, 0, -0.07 + (i / 2) * 0.14))
+	v.immer_bier = true
+	add_child(v)
 
 
 func _bevoelkere() -> void:

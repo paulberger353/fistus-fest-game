@@ -62,6 +62,36 @@ static func kasten(farbe: Color, rand := DUNKEL, ecke := 14, dick := 4) -> Style
 	return s
 
 
+## Schiebt ein Rechteck auf dem kürzesten Weg aus allen anderen heraus, ohne das Bild zu verlassen.
+## Findet sich kein freier Fleck, kommt der zuletzt versuchte zurück.
+static func weiche_aus(r: Rect2, sperren: Array[Rect2], bild: Rect2, luft := 8.0) -> Rect2:
+	r.position = r.position.clamp(bild.position, (bild.end - r.size).max(bild.position))
+	for i in 10:
+		var im_weg := sperren.filter(func(s: Rect2) -> bool: return s.intersects(r))
+		if im_weg.is_empty():
+			return r
+		var beste := r
+		var kurz := INF
+		for s: Rect2 in sperren:
+			if not s.intersects(r):
+				continue
+			for ort: Vector2 in [Vector2(r.position.x, s.position.y - r.size.y - luft), Vector2(r.position.x, s.end.y + luft), Vector2(s.position.x - r.size.x - luft, r.position.y), Vector2(s.end.x + luft, r.position.y)]:
+				var neu := Rect2(ort, r.size)
+				if not bild.encloses(neu):
+					continue
+				var strafe := ort.distance_to(r.position)
+				for t in sperren:
+					if t.intersects(neu):
+						strafe += 700.0
+				if strafe < kurz:
+					kurz = strafe
+					beste = neu
+		if beste == r:
+			return r
+		r = beste
+	return r
+
+
 ## Textkasten, dessen Größe dem Text folgt
 static func blase(gross: int, farbe: Color, schriftfarbe: Color) -> PanelContainer:
 	var p := PanelContainer.new()

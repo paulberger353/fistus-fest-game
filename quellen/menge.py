@@ -1,4 +1,4 @@
-"""Dichte Menge: sechs jubelnde Leute, jeder sieht aus wie der Gast, gegen den er getauscht wird, wenn Fistus nah ist.
+"""Dichte Menge: zwölf jubelnde Leute, jeder sieht aus wie der Gast, gegen den er getauscht wird, wenn Fistus nah ist.
 Höchstens 1.800 Dreiecke, ein Netz ohne Knochen. Weiße Flächen färbt der Shader menge mit der Hemdfarbe ein."""
 from figuren import *
 from gesicht import *
@@ -141,6 +141,11 @@ def fan(b, p):
     if p.get('brille') == 'rund':
         for v in (1, -1):
             b.ring((v * .049, -.138, 1.750), rot('x', 90), .034, .005, '#26262f', 'Head', 8)
+    if p.get('bart') == 'voll':
+        dunkel = mischen(p['haar'], '#000000', .25)
+        b.loft([((0, -.034, 1.545), .054, .056, 'Head', .35), ((0, -.020, 1.606), .103, .100, 'Head', .35), ((0, .004, 1.690), .1085, .086, 'Head', .35)], dunkel, oben=False)
+        for v in (1, -1):
+            b.loft([((v * .004, -.122, 1.662), .010, .014, 'Head', .3), ((v * .050, -.114, 1.652), .010, .012, 'Head', .3)], p['haar'], Z, Y)
     if p.get('bart') == 'kinn':
         b.kasten((0, -.096, 1.578), (.056, .050, .046), p['haar'], 'Head', spitz=(1.15, .9))
     b.scheitel = 1.892
@@ -151,6 +156,14 @@ def fanhaar(b, p):
     hell, dunkel = mischen(c, '#ffffff', .18), mischen(c, '#000000', .30)
     far = (c, hell, dunkel)
     kurz = p['frisur'] in ('hochstehend', 'igel')
+    if p['frisur'] in ('geschoren', 'duenn'):
+        # Fast kahl: nur ein Schatten auf dem Schädel, dazu ein paar Strähnen
+        b.loft([((0, .052, 1.660), .089, .060, g, .3), ((0, .036, 1.735), .110, .088, g, .3), ((0, .022, 1.832), .1125, .107, g, .3), ((0, .014, 1.886), .074, .078, g, .3)], mischen(p['haut'], c, .55))
+        n = 5 if p['frisur'] == 'geschoren' else 3
+        for i in range(n):
+            q = ((.020 + i * .018, -.050 + i * .022, 1.890 - i * .006), (.7, -.2 + i * .15, -.35)) if n == 5 else ((-.040 + i * .036, -.050, 1.888), (.5, 1, .05))
+            keil(b, q[0], q[1], .115, .024 if n == 5 else .010, .020 if n == 5 else .010, far[i % 3], g, (0, 0, -.3))
+        return
     b.loft([((0, .056, 1.645), .092, .056, g, .3), ((0, .036, 1.730), .1155, .090, g, .3), ((0, .020, 1.832), .115, .110, g, .3), ((0, .014, 1.892), .076, .080, g, .3)], dunkel if kurz else c)
     if kurz:
         for i in range(5):
@@ -159,6 +172,14 @@ def fanhaar(b, p):
     elif p['frisur'] == 'pony_kurz':
         for i in range(5):
             keil(b, ((i - 2) * .036, -.060, 1.890), ((i - 2) * .05, -1, -.55), .115, .022, .024, far[i % 2], g, (0, .1, -.4))
+    elif p['frisur'] in ('seitenscheitel', 'mittelscheitel', 'zurueck'):
+        for i in range(5):
+            x = (i - 2) * .038
+            ri = {'seitenscheitel': (1, -.35 + i * .12, .06), 'mittelscheitel': (.9 if x >= 0 else -.9, -.6, -.55), 'zurueck': (x, 1, .15)}[p['frisur']]
+            q = (-.066, -.076 + i * .034, 1.886) if p['frisur'] == 'seitenscheitel' else (x * .5, -.066, 1.890) if p['frisur'] == 'mittelscheitel' else (x, -.090, 1.866)
+            keil(b, q, ri, .150, .026, .022, far[i % 3], g, (0, 0, -.35))
+        if p['frisur'] == 'zurueck':
+            b.loft([((0, .118, 1.800), .034, .026, g, .3), ((0, .142, 1.730), .030, .024, g, .3), ((0, .134, 1.640), .010, .010, g, .3)], c)
     elif p['frisur'] == 'zopf_hoch':
         for i in range(4):
             keil(b, ((i - 1.5) * .040, -.070, 1.886), ((i - 1.5) * .3, -1, -.75), .080, .024, .020, far[i % 2], g)
@@ -190,20 +211,29 @@ POSEN = {
     'gast_01': _pose(66, (10, 14), 44, (52, 12), (-16, -6), -3),
     'gast_09': _pose(54, (34, 10), 60, (20, 10), (-12, 8), 5),
     'gast_19': _pose(38, (56, 20), 42, (50, 20), (-8, 0), 0),
+    'gast_03': _pose(70, (6, 8), -46, (24, 92), (-10, 4), 4),
+    'gast_06': _pose(30, (62, 34), 34, (58, 34), (-6, -8), -5),
+    'gast_08': _pose(-52, (30, 96), 72, (4, 6), (-18, 0), -3),
+    'gast_16': _pose(-30, (10, 118), -30, (10, 118), (-4, 10), 6),
+    'gast_17': _pose(58, (-24, 30), 40, (40, 60), (-14, -8), 3),
+    'gast_23': _pose(44, (44, 6), 44, (44, 6), (-10, 12), -6),
 }
-# Reihenfolge = menge1 bis menge6, dieselbe wie Menge.VORBILDER
+# Reihenfolge = menge1 bis menge12, dieselbe wie Menge.VORBILDER
 FANS = (('gast_01', dict(becher=-1, becherfarbe='#2f6fb0', armband='#d0509a')), ('gast_05', dict(becher=1, becherfarbe='#c8322e', armband='#e0b030')), ('gast_09', dict(becher=0, armband='#3f9a5a')),
-        ('gast_15', dict(becher=1, becherfarbe='#d8d0c4', armband='#26262f')), ('gast_19', dict(becher=0, armband='#e07a2a')), ('gast_22', dict(becher=-1, becherfarbe='#c8322e', armband='#2f6fb0')))
+        ('gast_15', dict(becher=1, becherfarbe='#d8d0c4', armband='#26262f')), ('gast_19', dict(becher=0, armband='#e07a2a')), ('gast_22', dict(becher=-1, becherfarbe='#c8322e', armband='#2f6fb0')),
+        ('gast_03', dict(becher=1, becherfarbe='#3f7d5a')), ('gast_06', dict(becher=0, armband='#c9a45a')), ('gast_08', dict(becher=-1, becherfarbe='#d8b02e')),
+        ('gast_16', dict(becher=0, armband='#c8402e')), ('gast_17', dict(becher=0, armband='#e8b83a')), ('gast_23', dict(becher=1, becherfarbe='#2f6fb0')))
 
 
 def baue():
-    groessen = {'gast_01': 1.68, 'gast_05': 1.78, 'gast_09': 1.72, 'gast_15': 1.86, 'gast_19': 1.66, 'gast_22': 1.75}  # wie Gast.MODELLE
+    groessen = {'gast_01': 1.68, 'gast_05': 1.78, 'gast_09': 1.72, 'gast_15': 1.86, 'gast_19': 1.66, 'gast_22': 1.75, 'gast_03': 1.80, 'gast_06': 1.65, 'gast_08': 1.90, 'gast_16': 1.74, 'gast_17': 1.70, 'gast_23': 1.88}  # wie Gast.MODELLE
     for nr, (vorbild, mehr) in enumerate(FANS, 1):
         leeren()
         p = dict(next(q for q in GAESTE if 'gast_%02d' % q['nr'] == vorbild), schuhakzent=('#b8402e', '#2f6fb0', '#3f7d5a')[nr % 3], **mehr)
         name = 'menge%d' % nr
         b = Fan(p)
         fan(b, p)
+        b.formen = {}  # die Menge hat keine Mimik, das spart Speicher
         ob = fein.objekt(b, name, weite=.12, kraft=.62, streuung=.05, saat=nr, putzen=True)
         sk = skelett(name + '_skelett', b.sx)
         ob.parent = sk
