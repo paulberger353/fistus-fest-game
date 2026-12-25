@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
     paths: [project.godot, .github/workflows/testversion.yml]
+  # Von Hand, wenn ein Bau ohne neue Nummer wiederholt werden soll
+  workflow_dispatch:
 
 permissions:
   contents: write

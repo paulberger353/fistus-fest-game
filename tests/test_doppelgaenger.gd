@@ -51,6 +51,9 @@ func test_security_nie_doppelt() -> void:
 			if Spiel.zufall.randf() < 0.7 and not s.liegt:
 				s.nimm_treffer(Treffer.neu(null, "leicht", 9999.0))
 		await Arena.warte(lauf, 0.3)
+	# Wer noch sichtbar herumsteht, geht erst. Nur sein Gesicht kann bis dahin fehlen.
+	var stehen := _security().filter(func(s: Security) -> bool: return not s.liegt and Spiel.fistus.sieht(s)).size()
+	var moeglich := mini(10, Security.MODELLE.size() - stehen)
 	z.beginne_pruegelei()
 	await Arena.warte(lauf, 1.2)
 	var gesehen := {}
@@ -62,7 +65,7 @@ func test_security_nie_doppelt() -> void:
 			s.nimm_treffer(Treffer.neu(Spiel.fistus, "leicht", 9999.0))
 		if w < 2:
 			await Arena.warte(lauf, 2.2)
-	lauf.pruefe(gesehen.size() == 10, "Zehn Gegner, zehn Gesichter: %d" % gesehen.size())
+	lauf.pruefe(gesehen.size() >= moeglich, "Zehn Gegner, %d Gesichter möglich: %d" % [moeglich, gesehen.size()])
 	var l := Loescher.new()
 	l.position = z.ausgang
 	z.add_child(l)

@@ -1586,7 +1586,7 @@ Das Ziel ist in jedem Schritt markiert, auch wenn ein Wütender danebensteht. Wa
 | Variante | Gegner | Messer-Szene |
 |---|---|---|
 | Duo | Jannik und Kai huckepack (Kapitel 15) | sobald die Hälfte ihres Lebens weg ist |
-| Security | drei Wellen: 3 Leute, 3 Leute, 4 mit Schlagstöcken, zehn verschiedene Gesichter. Die nächste kommt 2 s, nachdem der Letzte der vorigen umgehauen ist | vor der dritten Welle |
+| Security | drei Wellen: 3 Leute, 3 Leute, 4 mit Schlagstöcken, zehn verschiedene Gesichter, solange beim Beginn höchstens vier andere sichtbar herumstehen. Die nächste kommt 2 s, nachdem der Letzte der vorigen umgehauen ist | vor der dritten Welle |
 
 - **Einmal umgehauen heißt erledigt.** Wer wieder aufsteht, geht nach Hause und zählt weiter als besiegt. Die Aufgabe nennt Welle und verbleibende Gegner, die Marke den nächsten.
 - **Gewonnen,** wenn alle Gegner erledigt sind. Es wird sofort gespeichert, die Gäste klopfen Fistus auf die Schulter, die Party geht weiter.

@@ -72,7 +72,9 @@ static func schaffe_platz(baum: SceneTree, viele: int) -> void:
 	if fehlen <= 0:
 		return
 	var f := Spiel.fistus
-	var liegende := _alle(baum).filter(func(s: Security) -> bool: return s.liegt)
+	# Auch wer gerade ungesehen nach Hause geht, macht Platz
+	var liegende := _alle(baum).filter(func(s: Security) -> bool:
+		return s.liegt or s.geht_heim() and (f == null or not f.sieht(s)))
 	var rang := func(s: Security) -> float:
 		if f == null:
 			return 0.0
@@ -225,6 +227,11 @@ func _verhalten(delta: float) -> void:
 			queue_free()
 	elif laufe_zu(posten.ort, 1.8):
 		schaue_zu(posten.blick, delta * 0.3)
+
+
+## Kein Posten, kein Ärger: Er ist auf dem Weg zum Ausgang
+func geht_heim() -> bool:
+	return posten.is_empty() and not wuetend and not welle and not traegt and auftrag.is_empty() and not kommt_dazu
 
 
 func abstand_vom(ort: Vector3) -> float:
