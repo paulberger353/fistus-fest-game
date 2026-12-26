@@ -134,7 +134,7 @@ func clip_fuer(_name: String) -> String:
 
 func _fuehre_aus(delta: float) -> void:
 	if Spiel.fistus and ansage_rest > 0.12:
-		schaue_zu(Spiel.fistus.global_position, delta * 0.5)
+		schaue_zu(zielt_auf(), delta * 0.5)
 	ansage_rest -= delta
 	if ansage_rest > 0.0:
 		return
@@ -147,6 +147,11 @@ func _fuehre_aus(delta: float) -> void:
 		figur.schlage_durch(_clip)
 	Ton.spiele("wischen", global_position)
 	triff(name_)
+
+
+## Wohin er beim Ausholen schaut
+func zielt_auf() -> Vector3:
+	return Spiel.fistus.global_position
 
 
 func pause_nach(_name: String) -> float:

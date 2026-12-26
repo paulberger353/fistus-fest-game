@@ -423,7 +423,7 @@ func test_rauswurf_haltung() -> void:
 
 ## Von selbst würde eine Figur erst ab 60 m einfacher. In der vollen Prügelei wären das über 350.000 Dreiecke im Bild.
 func test_leute_werden_in_der_ferne_einfach() -> void:
-	var alle: Array = range(1, 15).map(func(i: int) -> String: return "security_%d" % i) + ["chef", "chef_riss"] + range(1, 25).map(func(i: int) -> String: return "gast_%02d" % i)
+	var alle: Array = range(1, 15).map(func(i: int) -> String: return "security_%d" % i) + ["albrecht", "albrecht_riss"] + range(1, 25).map(func(i: int) -> String: return "gast_%02d" % i)
 	for n: String in alle:
 		var s: Node = load("res://modelle/%s.glb" % n).instantiate()
 		for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):

@@ -34,7 +34,7 @@ func test_lichtpult() -> void:
 	await _benutze(o + Vector3(0, 0, -9.15), f.hebel[0])
 	lauf.pruefe(z.raum.lichtspiel.strobo > 3.0, "Strobo läuft")
 	await Arena.warte(lauf, 1.0)
-	lauf.pruefe(saetze.any(func(s: String) -> bool: return s in Texte.alle("ingo.lichtpult")), "Detlef schimpft über die Anlage")
+	lauf.pruefe(saetze.any(func(s: String) -> bool: return s in Texte.alle("ingo.lichtpult")), "Udo schimpft über die Anlage")
 	f._pultpause = 0.0
 	await _benutze(o + Vector3(0, 0, -8.6), f.hebel[1])
 	var aus := func() -> int: return z.find_children("*", "Light3D", true, false).filter(func(l: Light3D) -> bool: return not l.visible).size()
@@ -120,14 +120,14 @@ func test_merch() -> void:
 	Ereignisse.sprechblase.connect(hoere)
 	Spiel.stand.kleidung = ["pylon"]
 	await _benutze(Vector3(-4.8, 0.02, 18.1), z.funde.shirts)
-	lauf.pruefe(Spiel.stand.kleidung == ["pylon", Aussehen.DETLEFSHIRT], "Er trägt das Shirt und behält den Rest an: %s" % [Spiel.stand.kleidung])
+	lauf.pruefe(Spiel.stand.kleidung == ["pylon", Aussehen.UDOSHIRT], "Er trägt das Shirt und behält den Rest an: %s" % [Spiel.stand.kleidung])
 	var netz: MeshInstance3D = Spiel.fistus.figur.skelett.find_children("*", "MeshInstance3D", false, false)[0]
 	var rosa := Array(netz.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]).filter(func(c: Color) -> bool: return c.r > c.g * 3.0 and c.b > c.g * 1.5).size()
 	lauf.pruefe(rosa > 50, "Das Hemd ist rosa: %d Ecken" % rosa)
 	await Arena.warte(lauf, 1.5)
-	lauf.pruefe(Texte.text("ingo.merch_weg") in saetze, "Detlef feiert den ersten Verkauf")
+	lauf.pruefe(Texte.text("ingo.merch_weg") in saetze, "Udo feiert den ersten Verkauf")
 	Filmriss.ziehe_an("klobrille")
-	lauf.pruefe(Aussehen.DETLEFSHIRT in Spiel.stand.kleidung, "Ein Fundstück verdrängt es nicht")
+	lauf.pruefe(Aussehen.UDOSHIRT in Spiel.stand.kleidung, "Ein Fundstück verdrängt es nicht")
 	z.raum.anbauten.merch.pinkel_an(5.0)
 	await Arena.warte(lauf, 2.0)
 	lauf.pruefe(z.raum.anbauten.merch.kaputt and Texte.text("ingo.merch_nass") in saetze, "Angepinkelt: Preissenkung per Durchsage")

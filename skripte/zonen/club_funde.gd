@@ -66,7 +66,7 @@ func _lichtpult() -> void:
 			b.aktiv = false
 		raum.lichtspiel.strobo = STROBO
 		_menge_groelt()
-		_detlef("ingo.lichtpult", 1.5))
+		_udo("ingo.lichtpult", 1.5))
 
 
 func _hebel(nr: int) -> void:
@@ -79,15 +79,15 @@ func _hebel(nr: int) -> void:
 		1: _mach_dunkel(true)
 		2: schleudert = SCHLEUDER
 	_menge_groelt()
-	_detlef("ingo.lichtpult", 1.5)
+	_udo("ingo.lichtpult", 1.5)
 
 
 func _menge_groelt() -> void:
 	Ton.spiele("menge_groelen", Vector3(0, 1.6, -3), "stimmen", "Stimmen")
 
 
-## Detlef meldet sich über die Anlage, außer es wird gerade gekämpft.
-func _detlef(schluessel: String, nach: float) -> void:
+## Udo meldet sich über die Anlage, außer es wird gerade gekämpft.
+func _udo(schluessel: String, nach: float) -> void:
 	await zone.get_tree().create_timer(nach, false).timeout
 	if not is_inside_tree() or zone.pruegelei.laeuft or zone.broesel.kampf_laeuft or Spiel.szene != null:
 		return
@@ -102,7 +102,7 @@ func beworfen() -> void:
 	if _beworfen_pause > 0.0:
 		return
 	_beworfen_pause = Werte.zahl("zonen", "zone2.beworfen_pause")
-	_detlef("ingo.beworfen", 0.5)
+	_udo("ingo.beworfen", 0.5)
 
 
 ## Nur die Halle geht aus, draußen und in den Nebenräumen bleibt es hell.
@@ -190,20 +190,20 @@ func _merch() -> void:
 	var stand := raum.anbauten.merch
 	shirts = Benutzbar.neu(Texte.text("wort.anziehen"), MERCH + Vector3(0.2, 1.05, -0.2), func() -> void:
 		Spiel.fistus.haende.greife(0.9, func() -> void:
-			if not shirts.aktiv or Aussehen.DETLEFSHIRT in Spiel.stand.kleidung:
+			if not shirts.aktiv or Aussehen.UDOSHIRT in Spiel.stand.kleidung:
 				return
 			shirts.aktiv = false
-			Spiel.stand.kleidung.append(Aussehen.DETLEFSHIRT)
+			Spiel.stand.kleidung.append(Aussehen.UDOSHIRT)
 			Aussehen.wende_an(Spiel.fistus.figur, -1, Spiel.stand.kleidung, true)
 			Ton.spiele("ausziehen", Spiel.fistus.global_position, "koerper")
 			Spiel.fistus.haende.melde_diebstahl(shirts.global_position)
-			_detlef("ingo.merch_weg", 2.0)))
+			_udo("ingo.merch_weg", 2.0)))
 	shirts.ragt = 0.3
-	shirts.aktiv = not stand.kaputt and not Aussehen.DETLEFSHIRT in Spiel.stand.kleidung
+	shirts.aktiv = not stand.kaputt and not Aussehen.UDOSHIRT in Spiel.stand.kleidung
 	add_child(shirts)
 	stand.zerstoert.connect(func() -> void:
 		shirts.aktiv = false
-		_detlef("ingo.merch_nass" if stand._nass > 0.0 else "ingo.merch_platt", 1.5))
+		_udo("ingo.merch_nass" if stand._nass > 0.0 else "ingo.merch_platt", 1.5))
 
 
 func _klappstuhl() -> void:

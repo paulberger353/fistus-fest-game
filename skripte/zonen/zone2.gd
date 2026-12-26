@@ -218,11 +218,11 @@ func _stelle_personal() -> void:
 	ingo.stimme = "ingo"
 	ingo.position = Vector3(0, 1.0, -18.2)
 	add_child(ingo)
-	ingo_figur = Figur.spielfigur("detlef", Color.WHITE, "DJ Detlef")
+	ingo_figur = Figur.spielfigur("udo", Color.WHITE, "DJ Udo")
 	ingo_figur.rotation.y = PI
 	ingo_figur.grundhaltung = "tanzen_1"
 	ingo.add_child(ingo_figur)
-	sprecher["Detlef"] = ingo
+	sprecher["Udo"] = ingo
 	for p in _posten():
 		neue_wache(p, p.ort)
 
@@ -415,7 +415,7 @@ func _pruefe_security(delta: float) -> void:
 		neue_wache(frei[0], ausgang)
 
 
-## Was auf die Bühne fliegt, kommentiert Detlef über die Anlage (L-CLUB-15).
+## Was auf die Bühne fliegt, kommentiert Udo über die Anlage (L-CLUB-15).
 func wurf_landet(ort: Vector3) -> void:
 	if ort.z < ClubAnbauten.BUEHNE.end.y + 0.1 and ort.x > ClubAnbauten.BUEHNE.position.x and ort.x < ClubAnbauten.BUEHNE.end.x:
 		funde.beworfen()

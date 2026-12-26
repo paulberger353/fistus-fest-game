@@ -10,6 +10,8 @@ var _eigene_rest := 0.0
 ## Was schon im Bild steht: Porträt, Aufgabe, Tasten. Dort liegt nie eine Blase.
 var sperren: Array[Rect2] = []
 
+## Blondie und die brüllende Krawatte, nur im Trip
+var im_trip := Tripblasen.new()
 var _krawatte: PanelContainer
 var _krawatte_rest := 0.0
 ## Noch folgende Teile laufender Gespräche: rest, wer, text, dauer
@@ -24,6 +26,7 @@ func _ready() -> void:
 	for b: Control in [_eigene, _krawatte]:
 		b.visible = false
 		add_child(b)
+	add_child(im_trip)
 	Ereignisse.sprechblase.connect(_bei_blase)
 	Ereignisse.krawatte.connect(_bei_krawatte)
 
@@ -73,10 +76,12 @@ func _zeige(wer: Node3D, text: String, dauer: float) -> void:
 		if da[0].rang > rang:
 			return
 		da[0].rest = 0.0
-	var p := Flaechen.blase(26, Flaechen.HELL, Flaechen.DUNKEL)
+	# Der Riesenkopf spricht in Gelb und größer
+	var ton: Color = wer.get("blasenfarbe") if "blasenfarbe" in wer else Flaechen.HELL
+	var p := Flaechen.blase(26 if ton == Flaechen.HELL else 34, ton, Flaechen.DUNKEL)
 	add_child(p)
-	Flaechen.fuelle(p, text, 460)
-	_fremde.append({"wer": wer, "rest": dauer, "feld": p, "rang": rang})
+	Flaechen.fuelle(p, text, 460 if ton == Flaechen.HELL else 620)
+	_fremde.append({"wer": wer, "rest": dauer, "feld": p, "rang": rang, "ton": ton})
 	Ton.rede(wer, text, dauer)
 
 
@@ -89,6 +94,8 @@ func breite_bei(wer: Node) -> float:
 
 
 func _rang(wer: Node3D) -> int:
+	if "blasenfarbe" in wer:
+		return 4
 	if wer is Kaempfer:
 		if wer.ist_boss:
 			return 3
@@ -97,8 +104,9 @@ func _rang(wer: Node3D) -> int:
 
 
 func _bei_krawatte(text: String, dauer: float) -> void:
-	# In einer Szene schweigt sie, auch wenn jemand anderes sie reden lassen will
-	if Spiel.szene != null:
+	# Im Trip schreit sie nebenan schon Blondie an, zweimal zugleich redet sie nicht.
+	# In einer Szene schweigt sie, auch wenn jemand anderes sie reden lassen will.
+	if im_trip.krawatte.visible or Spiel.szene != null:
 		return
 	_krawatte_rest = dauer
 	_krawatte.visible = not text.is_empty()
@@ -117,15 +125,19 @@ func _process(delta: float) -> void:
 	_eigene_rest -= delta
 	_eigene.visible = _eigene_rest > 0.0
 	# Links neben Leber und Porträt
-	_eigene.position = Vector2(size.x / 2.0 - 310.0 - _eigene.size.x, size.y - 120.0 - _eigene.size.y)
+	_eigene.position = Vector2(size.x / 2.0 - 310.0 - _eigene.size.x, minf(size.y - 120.0, bildfeld().end.y) - _eigene.size.y)
 	_krawatte_rest -= delta
 	_krawatte.visible = _krawatte_rest > 0.0
+	if im_trip.krawatte.visible:
+		_krawatte_rest = 0.0
+		_krawatte.visible = false
 	# Links unter dem Zielpunkt, wo sie sich aufrichtet. Die Bildmitte bleibt frei.
 	_krawatte.position = Vector2(size.x / 2.0 - 96.0 - _krawatte.size.x, size.y - (410.0 if Spiel.kampf.laeuft() else 450.0) - _krawatte.size.y)
 	var belegt := sperren.duplicate()
 	for b: Control in [_eigene, _krawatte]:
 		if b.visible:
 			belegt.append(b.get_rect())
+	belegt.append_array(im_trip.belegt())
 	# Wichtige zuerst, sie bekommen den besten Platz
 	_fremde.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.rang > b.rang)
 	for b in _fremde:
@@ -140,6 +152,13 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Wo Blasen liegen dürfen. In einer Zwischenszene endet das an den schwarzen Balken, sie würden den Text abschneiden.
+func bildfeld() -> Rect2:
+	var s := Spiel.szene as Zwischenszene
+	var rand := size.y * Zwischenszene.BALKEN if s and s.balken else 0.0
+	return Rect2(20, 20.0 + rand, size.x - 40.0, size.y - 60.0 - rand * 2.0)
+
+
 ## Über dem Kopf. Steht er am oder über dem Bildrand, bleibt die Blase im Bild auf seiner Höhe.
 ## Nur wer hinter Fistus steht, spricht vom linken oder rechten Rand.
 func _platziere(b: Dictionary, belegt: Array[Rect2], delta: float) -> void:
@@ -148,10 +167,7 @@ func _platziere(b: Dictionary, belegt: Array[Rect2], delta: float) -> void:
 		return
 	var kopf: Vector3 = b.wer.kopf() if b.wer.has_method("kopf") else b.wer.global_position + Vector3.UP * 2.0
 	var g: Vector2 = b.feld.size
-	var bild := Rect2(20, 20, size.x - 40.0, size.y - 60.0)
-	if Spiel.szene and Spiel.szene.balken:
-		# Nicht unter die schwarzen Balken
-		bild = Rect2(20, size.y * 0.12 + 14.0, size.x - 40.0, size.y * 0.76 - 28.0)
+	var bild := bildfeld()
 	var im_raum := k.global_basis.inverse() * (kopf - k.global_position)
 	var soll := Vector2.ZERO
 	# Knapp hinter der Kamera springt nichts hin und her
@@ -190,7 +206,7 @@ func _draw() -> void:
 		var ziel := Vector2(-400.0 if im_raum.x < 0.0 else size.x + 400.0, r.get_center().y)
 		if im_raum.z < -0.15:
 			ziel = k.unproject_position(kopf)
-		_zipfel(r, ziel, Flaechen.HELL)
+		_zipfel(r, ziel, b.ton)
 	if _krawatte.visible:
 		_zipfel(_krawatte.get_rect(), Vector2(size.x / 2.0 - 190.0, size.y - 360.0), Flaechen.ROT)
 	if _eigene.visible:
@@ -198,6 +214,10 @@ func _draw() -> void:
 
 
 func _zipfel(r: Rect2, ziel: Vector2, ton: Color) -> void:
+	zipfel_auf(self, r, ziel, ton)
+
+
+static func zipfel_auf(bild: Control, r: Rect2, ziel: Vector2, ton: Color) -> void:
 	var z := zipfel(r, ziel)
 	if z.is_empty():
 		return
@@ -205,8 +225,8 @@ func _zipfel(r: Rect2, ziel: Vector2, ton: Color) -> void:
 	var weg: Vector2 = z[1]
 	var q: Vector2 = z[2]
 	var zurueck := weg.normalized() * 6.0
-	draw_colored_polygon(PackedVector2Array([an - q * 1.45 - zurueck, an + weg * 1.3, an + q * 1.45 - zurueck]), Flaechen.DUNKEL)
-	draw_colored_polygon(PackedVector2Array([an - q * 0.9 - zurueck, an + weg, an + q * 0.9 - zurueck]), ton)
+	bild.draw_colored_polygon(PackedVector2Array([an - q * 1.45 - zurueck, an + weg * 1.3, an + q * 1.45 - zurueck]), Flaechen.DUNKEL)
+	bild.draw_colored_polygon(PackedVector2Array([an - q * 0.9 - zurueck, an + weg, an + q * 0.9 - zurueck]), ton)
 
 
 ## Ansatz am Rand der Blase, Weg zur Spitze und halbe Breite. Leer heißt: Dafür ist kein Platz.
@@ -227,7 +247,7 @@ static func zipfel(r: Rect2, ziel: Vector2) -> Array[Vector2]:
 
 ## Alle sichtbaren Blasen, damit keine Marke darauf liegt
 func belegt() -> Array[Rect2]:
-	var liste: Array[Rect2] = []
+	var liste: Array[Rect2] = im_trip.belegt()
 	for b: Control in [_eigene, _krawatte]:
 		if b.visible:
 			liste.append(b.get_rect())
@@ -245,6 +265,7 @@ func leere() -> void:
 	_spaeter.clear()
 	_eigene_rest = 0.0
 	_krawatte_rest = 0.0
+	im_trip.leere()
 	_eigene.visible = false
 	_krawatte.visible = false
 	queue_redraw()

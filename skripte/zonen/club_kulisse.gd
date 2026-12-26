@@ -15,7 +15,7 @@ const BUNT: Array[Color] = [Color("#ff5fb0"), Color("#ffc24a"), Color("#4fe0d0")
 ## alles: auch die Räume neben der Halle
 static func stelle_auf(wurzel: Node3D, alles := true) -> void:
 	for t: Array in [["halle", _halle], ["decke", _decke], ["theke", _theke], ["buehne", _buehne], ["klos", _klos], ["ecken", _ecken]]:
-		if t[0] != "klos" or alles:
+		if not t[0] in ["klos", "buehne"] or alles:
 			_haenge(wurzel, t[0], t[1])
 
 

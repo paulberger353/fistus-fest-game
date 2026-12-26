@@ -9,7 +9,7 @@ Krawatte
 Blondie
 Fistus
 Albrecht
-Detlef
+Udo
 Gast
 
 [beleidigung.jeder]
@@ -262,11 +262,11 @@ Alles gut, Blondie. Wir bleiben heut auf'm Sofa. Nach dem Typen da.
 Hat hier jemand 'ne Wärmflasche? Is für mein Messer.
 
 [ingo.lichtpult]
-Wer ist an meinem Licht?! Detlef sieht im Dunkeln fantastisch aus, aber IHR sollt es sehen!
+Wer ist an Udos Licht?! Udo sieht im Dunkeln fantastisch aus, aber IHR sollt es sehen!
 Finger weg vom Pult da oben! Das Licht ist Teil der KUNST!
 
 [ingo.merch_weg]
-Achtung, historisch: Das erste DETLEF-Shirt ist weg. Geklaut zählt als verkauft!
+Achtung, historisch: Das erste UDO-Shirt ist weg. Geklaut zählt als verkauft!
 
 [ingo.merch_nass]
 Preissenkung am Merch-Stand! Die Shirts sind jetzt halb so teuer. Und feucht. Fragt nicht.
@@ -729,62 +729,85 @@ Süß. Du hast meinen Shake. ... DU HAST MEINEN SHAKE.
 So. Raus. Wie letztes Mal. Und das Mal davor.
 
 [ingo.eroeffnung]
-Leute, der Typ hier will sich ein LIED wünschen! Bei DETLEF! Detlef spielt keine Lieder. Detlef spielt KUNST.
+Leute, der Typ hier will sich ein LIED wünschen! Bei UDO! Udo spielt keine Lieder. Udo spielt KUNST.
 
 [ingo.durchsage]
-Detlef sieht euch. Detlef fühlt euch. Detlef verkauft auch T-Shirts.
-Dieser Übergang hat Detlef drei Jahre Therapie gekostet.
-Detlef spielt jetzt denselben Ton. Aber anders.
+Udo sieht euch. Udo fühlt euch. Udo verkauft auch T-Shirts.
+Dieser Übergang hat Udo drei Jahre Therapie gekostet.
+Udo spielt jetzt denselben Ton. Aber anders.
 Wer jetzt aufs Klo geht, hasst Kunst.
-Detlef hört kein Klatschen. Detlef hört nur Neid.
-Detlef grüßt Detlef.
+Udo hört kein Klatschen. Udo hört nur Neid.
+Udo grüßt Udo.
 
 [ingo.beworfen]
-Detlef wurde beworfen. Detlef nennt das Konfetti.
+Udo wurde beworfen. Udo nennt das Konfetti.
 
 [ingo.platte]
 Das ist Vinyl! Das ist ORIGINAL! *wirft*
 
 [ingo.phase_2]
-Auf Ibiza nannten sie Detlef den Staubsauger!
+Auf Ibiza nannten sie Udo den Staubsauger!
 
 [ingo.riesenkopf]
-DETLEF IST ÜBERALL. DETLEF IST BASS.
-DETLEF HAT DICH NICHT AUF DER LISTE. DETLEF IST DIE LISTE.
-DEIN LIED HAT DREI TÖNE. DETLEF BRAUCHT NUR EINEN.
-DETLEF RIECHT DICH BIS HIER OBEN.
-TANZ, DU MÜLLTONNE! TANZ FÜR DETLEF!
+UDO IST ÜBERALL. UDO IST BASS.
+UDO HAT DICH NICHT AUF DER LISTE. UDO IST DIE LISTE.
+DEIN LIED HAT DREI TÖNE. UDO BRAUCHT NUR EINEN.
+UDO RIECHT DICH BIS HIER OBEN.
+TANZ, DU MÜLLTONNE! TANZ FÜR UDO!
+
+[ingo.jubelband]
+UDO HÖRT EUCH! UDO LIEBT EUCH AUCH!
+
+[ingo.konfetti]
+DAS KONFETTI WAR FÜR UDOS ZUGABE!
 
 [ingo.boden]
-Detlef ... war nie ... auf Ibiza. Detlef war ... auf Usedom.
+Udo ... war nie ... auf Ibiza. Udo war ... auf Usedom.
 
 [ingo.ansage]
-Da ist der mit dem Lied. BUHT, LEUTE! DETLEF SAGT, IHR SOLLT BUHEN!
+Da ist der mit dem Lied. BUHT, LEUTE! UDO SAGT, IHR SOLLT BUHEN!
 
 [ingo.pose]
-Detlef posiert. Bitte warten.
+Udo posiert. Bitte warten.
 Nicht ins Gesicht! Das Gesicht ist das LOGO!
 
 [ingo.selbst_getroffen]
-Detlef wurde von sich selbst getroffen!
+Udo wurde von sich selbst getroffen!
 
 [ingo.kokain]
-Detlef ist jetzt SCHNELLER als sein eigener Beat!
+Udo ist jetzt SCHNELLER als sein eigener Beat!
 
 [ingo.schnaps]
-Detlef schwankt nicht. Das ist der Rhythmus.
+Udo schwankt nicht. Das ist der Rhythmus.
 
 [ingo.pilze]
 Mama? Was machst du denn im Lautsprecher?
 
 [ingo.pult_leer]
-Wo ist Detlefs Frühstück?!
+Wo ist Udos Frühstück?!
 
 [ingo.turm]
 DIE WAREN GEMIETET!
 
+[ingo.nebel]
+Wo ist er hin?! Udo sieht nur noch Udo!
+
+[ingo.pyro]
+UDOS HAARE! DIE WAREN NOCH NICHT ABBEZAHLT!
+
+[ingo.pult_brennt]
+DAS WAR KEINE NEBELSHOW! DAS WAR UDOS FRÜHSTÜCK!
+
+[ingo.vorhang_brennt]
+DER VORHANG! UDO IST NOCH GAR NICHT FERTIG!
+
+[ingo.pilze_redet]
+Ibiza! Setz dich doch! Willst du was trinken?
+Nein, Papa. Das IST ein richtiger Beruf.
+Hört ihr das auch? Der Vorhang klatscht.
+
 [ingo.trip]
-Dann eben ALLES. Detlef teilt nicht. Detlef VERNEBELT.
+Dann eben ALLES. Udo teilt nicht. Udo VERNEBELT.
 
 [angriff.schlagen]
 FAUST
@@ -973,6 +996,12 @@ Entwendung eines Beinkleids
 
 [schandtat.zerstoeren]
 Sachbeschädigung
+
+[schandtat.konfetti]
+Zugabe vorgezogen
+
+[schandtat.peruecken]
+Zwölf Perücken entehrt
 
 [schandtat.torte]
 Mord an einem Kuchen
@@ -1290,7 +1319,7 @@ Pack ihn, {taste:packen}. Wirf ihn, {taste:werfen}. Oder benutz ihn. Er hat ja s
 [hinweis.pause]
 Er macht Pause. Du nicht.
 
-; Detlefs Pult unter 4 m
+; Udos Pult unter 4 m
 [hinweis.pult]
 Seine ganze Apotheke. Nimm sie ihm weg, bevor er sie nimmt. {taste:benutzen}.
 
@@ -1403,6 +1432,15 @@ Zupfen
 
 [wort.abziehen]
 Socke abziehen
+
+[wort.jubelband]
+Jubel abspielen
+
+[wort.konfetti]
+Konfetti zünden
+
+[wort.stulle]
+Stulle essen
 
 [wort.schauen]
 Durchs Fernglas schauen
@@ -1739,7 +1777,7 @@ Zur Bühne geht es hinten durch. Finde den Tourmanager Holger.
 Holger lässt keinen ohne Bändchen durch. Hau seine Roadies um oder geh direkt auf ihn los.
 
 [aufgabe.holger_garderobe]
-Holger versteckt sich in Detlefs Garderobe. Geh hinterher.
+Holger versteckt sich in Udos Garderobe. Geh hinterher.
 
 [aufgabe.holger_haue]
 Hau Holger, bis er wieder wegrennt.
@@ -1757,7 +1795,7 @@ Holger hat keine Leute und keine Puste mehr. Hau ihn um.
 Holger liegt. Geh die Treppe hoch zur Bühne.
 
 [aufgabe.zone4]
-Hol Detlef von der Bühne.
+Hol Udo von der Bühne.
 
 [menue.frage_neu]
 Dann ist alles weg. Wie gestern.
@@ -1818,7 +1856,7 @@ Rollt eine Kabeltrommel auf dich zu, geh zur Seite, nicht nach hinten.
 [tipp.zone4]
 Vom Bühnenrand geht es weit runter. Für alle.
 Volle Wut ist kein Problem. Volle Wut ist {taste:raserei}.
-Detlef lügt mit jedem Knopf, den er drückt.
+Udo lügt mit jedem Knopf, den er drückt.
 
 [marke.bier_1]
 Hopfenunglück
@@ -1878,7 +1916,7 @@ KLO-MOBIL. WIR MACHEN IHR GESCHÄFT.
 
 [schild.bus]
 Mo
-DJ DETLEF. EINE NACHT. SEIN LEBEN. EUER GELD.
+DJ UDO. EINE NACHT. SEIN LEBEN. EUER GELD.
 Hier wartete Ronny.
 
 [schild.lastenrad]
@@ -1892,10 +1930,13 @@ Currywurst 4,50. Currywurst vom Boden 2,00. Pommes 3,00. Pommes, kalt 3,50. Gabe
 Bin gleich wieder da (seit Donnerstag)
 FÜR GARDEROBE KEINE HAFTUNG. FÜR ALLES ANDERE AUCH NICHT.
 
+[schild.hinaus]
+HINAUS
+
 [schild.buehne]
-DETLEFS FEST
-DETLEF LINKS
-DETLEF RECHTS
+UDOPIA
+UDO LINKS
+UDO RECHTS
 
 [schild.tuer]
 NUR MIT BÄNDCHEN
@@ -1925,7 +1966,7 @@ BULLENREITEN 2,-. Rekord: 4 Sekunden. Oma Hilde.
 CONTENT
 
 [schild.flur]
-DETLEF. NICHT STAPELN.
+UDO. NICHT STAPELN.
 EGAL (KABEL)
 BÜHNE
 
@@ -1934,26 +1975,28 @@ WER FRAGT, IST KEINER
 SOCKEN × APP = MILLIARDEN
 
 [schild.ingo]
-DETLEF (EINZELKABINE)
-DETLEF-SHIRTS, 2.000 STÜCK, UNVERKAUFT
-Du bist Detlef.
+UDO (EINZELKABINE)
+UDO-SHIRTS, 2.000 STÜCK, UNVERKAUFT
+Du bist Udo.
 
 [schild.fernglas]
-DETLEF
+UDO
 
-[fernglas.detlef]
-Detlef ist BEREIT! ... Nochmal. Detlef IST bereit!
+[fernglas.udo]
+Udo ist BEREIT! ... Nochmal. Udo IST bereit!
 
 [schild.lager]
 SCHICHTPLAN: ALLE. IMMER.
 
 [schild.ende]
-FISTUS FEST
+Fistus  fest
 
 [schild.zone4]
-1. Detlef 2. Detlef (Remix) 3. Detlef (lang)
+1. Udo 2. Udo (Remix) 3. Udo (lang)
 NUR WASSER EINFÜLLEN!!!
 NICHT TRETEN
+UDO LINKS
+UDO RECHTS
 
 [menue.warnung]
 Dieses Spiel enthält flackerndes Licht, das epileptische Anfälle auslösen kann, dazu Drogen, Gewalt und Blut. Ab 18.
@@ -2085,8 +2128,8 @@ Hoch
 [szene.tasche]
 {taste:benutzen} In die Tasche greifen
 
-[szene.detlefs_fest]
-DETLEFS FEST
+[szene.udopia]
+UDOPIA
 
 [szene.doedoe]
 DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!
@@ -2113,7 +2156,7 @@ Jannik und Kai
 Albrecht
 
 [boss.ingo]
-DJ Detlef
+DJ Udo
 
 [aktion.vor]
 Vorwärts
@@ -2344,6 +2387,9 @@ Nimmt kein Geld. Nimmt Tritte
 [gesperrt.tor]
 Die Kette ist neu. Der Schlüssel liegt im Gully
 
+[gesperrt.jubelband]
+Applaus gibt es erst, wenn der Kampf läuft
+
 [gesperrt.eingeschlossen]
 Spitzer hat sich eingeschlossen. Erst die Prügelei gewinnen
 
@@ -2480,6 +2526,12 @@ Hey! Mein Hut! Meine Altersvorsorge!
 [fistus.zwei_euro]
 ZWEI EURO!
 
+[fistus.peruecken]
+Zwölf Perücken. Und trotzdem sieht er so aus.
+
+[fistus.stulle]
+Angebissen. Schmeckt nach Feierabend.
+
 [fistus.gully]
 Nein. Nein! NEIN! Gully. Immer der Gully.
 
@@ -2569,6 +2621,18 @@ Halle
 [raum.buehne]
 Bühne
 
+[raum.seite_ost]
+Seitenbühne
+
+[raum.seite_west]
+Perückenlager
+
+[raum.lichtbruecke]
+Lichtbrücke
+
+[raum.unterbuehne]
+Unterbühne
+
 [raum.empore]
 Empore
 
@@ -2615,7 +2679,7 @@ Buffet
 Bierpong
 
 [marke.garderobe]
-Detlef
+Udo
 
 [marke.club_eingang]
 Eingang
@@ -2642,7 +2706,7 @@ Der Garderobier
 Der Automat
 
 [entdeckung.merch]
-400 DETLEF-Shirts
+400 UDO-Shirts
 
 [entdeckung.klappstuhl]
 Klappstuhl mit Aussicht
@@ -2704,7 +2768,7 @@ Instrumente
 Catering
 
 [raum.garderobe]
-Detlefs Garderobe
+Udos Garderobe
 
 [raum.kostuem]
 Kostümgang
@@ -2725,7 +2789,7 @@ Laufsteg
 Laderampe
 
 [marke.kopf]
-Detlefs Kopf
+Udos Kopf
 
 [marke.essen]
 Essen
@@ -2733,8 +2797,20 @@ Essen
 [marke.buehne]
 Bühne
 
+[entdeckung.jubelband]
+Hier wohnt der Applaus
+
+[entdeckung.konfetti]
+Konfetti für Udos Zugabe
+
+[entdeckung.peruecken]
+Perücken 1 bis 12, Nr. 7 fehlt
+
+[entdeckung.stulle]
+Die Stulle des Beleuchters
+
 [entdeckung.torte]
-Die Torte ist nur für Detlef
+Die Torte ist nur für Udo
 
 [entdeckung.thron]
 Der goldene Thron
@@ -2755,10 +2831,31 @@ Der beste Platz mit Blick auf die Bühne
 400 linke Socken
 
 ; Backstage: was an Wänden, Zetteln und Kisten steht. Ein Schrägstrich ist ein Zeilenumbruch.
+[wand.buehne]
+UDO HIER
+UDO AUCH HIER
+REST EGAL
+UNTER DIE BÜHNE
+ZUM LICHT / (windig)
+ZUM LAGER / ist zu, sagt Holger
+ABLAUF / 20:00 Udo / 21:00 Udo / 22:00 Applaus / 22:05 Udo / 23:00 Rest
+RUHE! UDO HÖRT UDO.
+PERÜCKEN 1 BIS 12 / Nr. 7 fehlt. / KEINER GEHT HEIM.
+Du bist schön, Udo.
+MEINE STULLE! / Finger weg. / Der Beleuchter
+KOPF EINZIEHEN
+Hier wohnt der Applaus
+VERSENKUNG / klemmt seit 1998 / (Udo drin gewesen)
+OBEN IST ES LAUTER
+JUBEL, LAUT
+JUBEL, SEHR LAUT
+NUR FÜR / UDOS ZUGABE
+Kaputt. / Auch kaputt. / Der hier geht.
+
 [wand.flur]
 WER WAR DAS?
-DETLEF
-Detlef
+UDO
+Udo
 det lef
 VERMISST / Schokoriegel / Fach D4 / seit 2009
 HIER KEINE KABEL
@@ -2774,7 +2871,7 @@ RAUCHER
 INSTRUMENTE
 
 [wand.gang]
-TAGE OHNE DETLEF: 0
+TAGE OHNE UDO: 0
 HOLGERS BLUTDRUCK / 180 Kalle / 210 Ronny / 240 Uwe / 300 der Arzt
 KOPF EINZIEHEN
 ABKÜRZUNG (STEHT IN KEINEM PLAN)
@@ -2790,8 +2887,8 @@ NOCH 1 BIER
 [wand.kueche]
 HEUTE: SUPPE / GESTERN: SUPPE / MORGEN: WASSER
 KOCH GESUCHT / ab gestern
-NUR FÜR DETLEF
-HÄNDE WASCHEN / Detlef: BEIDE
+NUR FÜR UDO
+HÄNDE WASCHEN / Udo: BEIDE
 
 [wand.raucher]
 DANKE TILL
@@ -2802,7 +2899,7 @@ KONTRABASS 1 BIS 8 / im Programm: 0
 BESETZT
 
 [wand.klo]
-NUR DETLEF
+NUR UDO
 ALLE ANDEREN
 
 [wand.kostuem]

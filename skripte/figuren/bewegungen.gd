@@ -2,7 +2,7 @@ class_name Bewegungen
 ## Gemeinsame Bibliothek aller Bewegungen. Jeder Clip kann in Teilen laufen: Der eine
 ## AnimationPlayer bewegt die Beine, der andere Arme oder Oberkörper, sie teilen sich nie einen Knochen.
 
-const DATEIEN := ["bewegung_1", "bewegung_2", "bewegung_3", "bewegung_4", "bewegung_unfug", "bewegung_leute", "bewegung_platz", "bewegung_backstage", "bewegung_schlaegerei"]
+const DATEIEN := ["bewegung_1", "bewegung_2", "bewegung_3", "bewegung_4", "bewegung_unfug", "bewegung_leute", "bewegung_platz", "bewegung_backstage", "bewegung_schlaegerei", "bewegung_buehne"]
 const ARME := ["LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand"]
 const LINKS := ["LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand"]
 const RUMPF := ["Spine", "Chest", "UpperChest", "Neck", "Head"]
@@ -46,11 +46,30 @@ static func _leite_ab() -> void:
 	_roh["treffer_rechts"] = _biege("treffer_kopf", {"Head": Vector3(-8, 58, 24), "Neck": Vector3(0, 24, 8), "Chest": Vector3(0, 30, 6), "Spine": Vector3(0, 14, 0)})
 	_roh["treffer_bauch"] = _biege("treffer_brust", {"Spine": Vector3(46, 0, 0), "Chest": Vector3(40, 0, 0), "Head": Vector3(22, 0, 0)})
 	_roh["treffer_ruecken"] = _biege("treffer_brust", {"Spine": Vector3(-16, 0, 0), "Chest": Vector3(-16, 0, 0), "Head": Vector3(-24, 0, 0)})
+	# Aus Pappe: Udos Pose, eingefroren
+	_roh["pose_starr"] = _standbild("pose", 1.0)
 	# Schwere Treffer: derselbe Ort, dazu fliegen die Arme und die Knie geben nach
 	for n: String in SCHWER:
 		var grad: Dictionary = SCHWER[n].duplicate()
 		grad.merge(WEICHE_KNIE)
 		_roh[n + "_schwer"] = _biege(n, grad, 0.13)
+
+
+## Ein einziger Augenblick eines Clips als stehendes Bild
+static func _standbild(name_: String, zeit: float) -> Animation:
+	var neu: Animation = _roh[name_].duplicate(true)
+	for i in neu.get_track_count():
+		var wert: Variant = null
+		match neu.track_get_type(i):
+			Animation.TYPE_ROTATION_3D: wert = neu.rotation_track_interpolate(i, zeit)
+			Animation.TYPE_POSITION_3D: wert = neu.position_track_interpolate(i, zeit)
+			_: continue
+		while neu.track_get_key_count(i) > 0:
+			neu.track_remove_key(i, 0)
+		neu.track_insert_key(i, 0.0, wert)
+	neu.length = 1.0
+	neu.loop_mode = Animation.LOOP_LINEAR
+	return neu
 
 
 ## Kürzt einen Clip auf den Anteil bis und blendet das Ende über dauer in die letzte Haltung von ziel

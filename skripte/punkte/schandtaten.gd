@@ -27,6 +27,8 @@ const LISTE := {
 	"buffet": "randale",
 	"dixi": "randale",
 	"torte": "randale",
+	"konfetti": "randale",
+	"peruecken": "randale",
 	"thron": "wildpinkeln",
 	"kunde_vier": "wildpinkeln",
 	"handy": "randale",

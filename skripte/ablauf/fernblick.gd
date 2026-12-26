@@ -20,11 +20,11 @@ func _spiele() -> void:
 	schwarz(1.0)
 	zeige_bild("fernglas")
 	flaeche.add_child(Maske.new())
-	var satz := Texte.text("fernglas.detlef")
+	var satz := Texte.text("fernglas.udo")
 	var l := Flaechen.text(satz, 44, "blase")
 	Flaechen.setze(l, Flaechen.Anker.MITTE, 260, 860, 1400, 120)
 	flaeche.add_child(l)
-	Ton.erzaehle("detlef", satz)
+	Ton.erzaehle("udo", satz)
 
 
 func _schritt(_delta: float) -> void:

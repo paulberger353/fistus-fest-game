@@ -2,6 +2,9 @@ class_name Brennbar
 extends Node3D
 ## Eine Sache, die Glut anzünden kann: glimmt, brennt eine Weile, bleibt schwarz.
 
+## So hoch ist die Leuchtwand vor dem Bühnenvorhang, vom Bühnenboden aus
+const LEUCHTWAND := 2.7
+
 enum Lage { KALT, GLIMMT, BRENNT, VERRUSST }
 
 ## Vor den Namen im Spielstand, so weiß der nächste Besuch, was schwarz ist
@@ -100,8 +103,13 @@ func _brenne() -> void:
 	var weit := Vector2(maxf(groesse.x / 2.0 - halb.x, 0.0), maxf(groesse.z / 2.0 - halb.y, 0.0))
 	feuer.position = Vector3(clampf(l.x, -weit.x, weit.x), groesse.y * (0.0 if groesse.y > 0.3 else 1.0), clampf(l.z, -weit.y, weit.y))
 	# In und auf festen Sachen brennt es oben heraus, sonst verschwänden die Flammen darin
-	if groesse.y > 0.5 and groesse.y < 1.6 and minf(groesse.x, groesse.z) > 0.25 and not (ding and ding.kaputt):
+	if groesse.y > 0.5 and groesse.y < 1.8 and minf(groesse.x, groesse.z) > 0.25 and not (ding and ding.kaputt):
 		feuer.oben = groesse.y * 0.82
+	if kennung == "buehnenvorhang":
+		# Unten steht die Leuchtwand davor, erst darüber sieht man ihn brennen
+		feuer.oben = LEUCHTWAND
+		# Vor den Falten, dahinter sähe man nur einzelne Zungen
+		feuer.position.z += 0.45
 	add_child(feuer)
 	Ton.spiele("feuer_zuendet", feuer.global_position, "einrichtung")
 	schwaerze()

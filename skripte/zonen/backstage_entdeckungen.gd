@@ -173,7 +173,7 @@ static func _kabelboden(z: Zone) -> void:
 	z.add_child(v)
 
 
-## Durchs Fernglas: Detlef übt auf der Bühne seine Einsätze
+## Durchs Fernglas: Udo übt auf der Bühne seine Einsätze
 static func _ausguck(z: Zone) -> void:
 	var b := Benutzbar.neu(Texte.text("wort.schauen"), Vector3(41.2, OBEN + 0.9, -7.35))
 	b.name = "Fernglas"
@@ -183,7 +183,7 @@ static func _ausguck(z: Zone) -> void:
 
 # --- Teile mit eigener Regel ------------------------------------------------
 
-## „NUR FÜR DETLEF". Essen heilt, alles andere ist eine Schandtat.
+## „NUR FÜR UDO". Essen heilt, alles andere ist eine Schandtat.
 class Torte extends Zerstoerbar:
 	var teil: Benutzbar
 
@@ -244,7 +244,7 @@ class Torte extends Zerstoerbar:
 			k.quader(Vector3(0.1, 0.1, 0.12), Vector3(0.2, 0.05, 0.03), Color("#22222a"), 0.01, 30)))
 
 
-## Detlefs Porträt. Ein Tritt oder Fistus' Kopf reißt ein Loch hinein, das bleibt.
+## Udos Porträt. Ein Tritt oder Fistus' Kopf reißt ein Loch hinein, das bleibt.
 class Leinwand extends Zerstoerbar:
 	static func neue() -> Leinwand:
 		var l := Leinwand.new()

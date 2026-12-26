@@ -95,7 +95,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | Warteschlange | Absperrband in Schleifen, etwa zwölf Gäste, ganz hinten der im Hawaiihemd, dazu Mülleimer und Standaschenbecher | klauen, schnorren, aufhetzen, Hemd holen |
 | Parkplatz | geparkte Autos, ein alter Kombi mit offenem Kofferraum voller Getränke und scheppernder Anlage, Campingstühle, etwa sechs Leute beim Vorglühen | wichtigster Nachschub: Bier, Schnaps und Joints. Der Kofferraum gilt als Tisch und füllt sich nach |
 | Dixi-Klos | zwei Stück, zwei Wartende davor, einer drin | umtreten, anpinkeln, Aufwach-Ort nach einem Filmriss |
-| Bushaltestelle | flackernde Laterne, Wartehäuschen mit Detlef-Plakat, ein Fahrplan mit einer einzigen Abfahrt („Mo"), der Schlafende im Bananenkostüm | ihn beklauen, das Plakat anpinkeln |
+| Bushaltestelle | flackernde Laterne, Wartehäuschen mit Udo-Plakat, ein Fahrplan mit einer einzigen Abfahrt („Mo"), der Schlafende im Bananenkostüm | ihn beklauen, das Plakat anpinkeln |
 | Lastenrad | Bio-Bernd mit Klapptisch, Unterschriftenliste und Pappschild „DEIN BECHER HASST DICH" | Vorträge anhören, kämpfen, Pilze holen |
 | Imbisswagen | „Winge's Würstchen", ein alter, verrosteter Kastenwagen mit schäbigem Schild. Drinnen steht Winge, wendet Würste, trinkt Bier und schwankt, reagiert aber auf nichts. Davor ein überquellender Mülleimer und ein Stehtisch mit Resten | räudiges Essen suchen, Reste trinken |
 
@@ -116,16 +116,16 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-CLUB-08 | Die Aktivistin klebt am Rand der Bar, unabhängig von der Theke und dem Barkeeper | Muss | Kernidee |
 | L-CLUB-09 | Mülleimer lassen sich auskippen und durchsuchen. Darin sind Reste, räudiges Essen und Flaschen. Einer steht direkt an der Tanzfläche | Muss | Kernidee |
 | L-CLUB-10 | Bierpong: Fistus wird zum Mitspielen eingeladen und trinkt einfach alle Becher aus, während die anderen zuschauen. Das gibt viel Pegel auf einmal | Muss | Ergänzung |
-| L-CLUB-15 | Kleine Gags: Ein Gast macht am Bierfass Kopfstand wie auf Bild 1 und fällt beim Schubsen um. Wirft man etwas auf die Bühne, bewirkt das nichts, aber Detlef kommentiert es per Durchsage (A.13) | Muss | Ergänzung |
+| L-CLUB-15 | Kleine Gags: Ein Gast macht am Bierfass Kopfstand wie auf Bild 1 und fällt beim Schubsen um. Wirft man etwas auf die Bühne, bewirkt das nichts, aber Udo kommentiert es per Durchsage (A.13) | Muss | Ergänzung |
 | L-CLUB-11 | Klospiegel: Fistus sieht sich selbst. Sein Spiegelbild macht ihm Komplimente („Du siehst fantastisch aus"), obwohl er jedes Mal schlimmer aussieht | Muss | Ergänzung |
 
 #### Bereiche des Clubs (L-CLUB-04, Muss, Ergänzung)
 
 | Bereich | Was dort ist | Was man dort tun kann |
 |---|---|---|
-| Eingang und Garderobe | Vorhang aus Plastikstreifen, unbesetzte Garderobe mit Schild „Bin gleich wieder da (seit Donnerstag)", Ständer voller Jacken, Pappaufsteller von Detlef | in die Garderobe pinkeln, Ständer umwerfen, den Pappaufsteller anquatschen |
+| Eingang und Garderobe | Vorhang aus Plastikstreifen, unbesetzte Garderobe mit Schild „Bin gleich wieder da (seit Donnerstag)", Ständer voller Jacken, Pappaufsteller von Udo | in die Garderobe pinkeln, Ständer umwerfen, den Pappaufsteller anquatschen |
 | Tanzfläche | leuchtende Bodenplatten, Discokugel, dichte Menge, an den Ecken Boxen, am Rand ein Mülleimer | klauen, schnorren, nach dem Lied fragen, Mülleimer auskippen, große Prügelei |
-| Bühne | DJ-Pult, Lautsprechertürme, Neonschild „DETLEFS FEST", davor Absperrgitter | nicht erreichbar, nur bewerfen |
+| Bühne | DJ-Pult, Lautsprechertürme, Neonschild „UDOPIA", davor Absperrgitter | nicht erreichbar, nur bewerfen |
 | Backstage-Tür | neben der Bühne in warmem Lichtkegel, davor der Security-Chef, sein Eiweißshake steht auf einem Hocker | sich auslachen lassen, Bosskampf, Shake klauen |
 | Bar | lange Theke mit Zapfhähnen und Schnapsregal, dahinter Spitzer, am Ende klebt Greta | sich selbst bedienen, prügeln, Greta ärgern |
 | Bierpong und Buffet | Spieltisch voller roter Becher, seit Tagen vergammelndes Buffet, Bierfass mit Kopfstand-Gast | alles austrinken, Buffet umwerfen oder anpinkeln, zapfen, schubsen |
@@ -138,7 +138,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 
 | ID | Anforderung | Priorität | Herkunft |
 |---|---|---|---|
-| L-BACK-01 | Aufbau: ein enger Flur voller Kisten und Kabel. Davon gehen ab: VIP-Raum mit Sofa und Stoff, Garderobe des DJs mit einem riesigen Porträt von ihm selbst, einem Schminkspiegel, der wie der Klospiegel antwortet (L-CLUB-11), und Kartons voller unverkaufter „DETLEF"-T-Shirts, Lager der Roadies. Am Ende führt eine Treppe zur Bühne, bewacht vom Tourmanager. Spielzeit etwa 6–10 Minuten | Muss | Ergänzung |
+| L-BACK-01 | Aufbau: ein enger Flur voller Kisten und Kabel. Davon gehen ab: VIP-Raum mit Sofa und Stoff, Garderobe des DJs mit einem riesigen Porträt von ihm selbst, einem Schminkspiegel, der wie der Klospiegel antwortet (L-CLUB-11), und Kartons voller unverkaufter „UDO"-T-Shirts, Lager der Roadies. Am Ende führt eine Treppe zur Bühne, bewacht vom Tourmanager. Spielzeit etwa 6–10 Minuten | Muss | Ergänzung |
 | L-BACK-02 | Normale Gäste gibt es im Backstage nicht. Dafür lassen sich Roadies in ihrer Raucherpause anschnorren und nach dem Lied fragen | Muss | Ergänzung |
 
 ### Zone 4: Bühne
@@ -186,16 +186,16 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-BOSS-05 | Der DJ ist ein arroganter Mochtegern-Star: Mitte 40, dicker Bauch, Vokuhila, Sonnenbrille im Dunkeln. Er spricht von sich in der dritten Person, nennt seine Musik „Kunst" und war angeblich mal auf Ibiza | Muss | Kernidee |
 | L-BOSS-06 | DJ, Phase 1: Prügelei auf der Bühne. Er kommt mit dem Mikrofonständer vom Pult und wirft Schallplatten. Nach jedem dritten Schlag posiert er eitel fürs Publikum und ist offen. Die Platten lassen sich mit der Faust zurückhauen | Muss | Kernidee |
 | L-BOSS-07 | DJ, Phase 2: Er nimmt ständig Drogen vom Pult und bekommt dieselben Effekte wie Fistus. Man sieht ihm jede Droge an: Kokain macht ihn schnell, Schnaps torkelig, auf Pilzen schlägt er in die Luft. Man kann ihm das Zeug vorher wegschnappen und selbst nehmen. Ist das Pult leer oder verbrannt, bleibt er nüchtern und schwächer | Muss | Kernidee |
-| L-BOSS-08 | DJ, Phase 3: Gemeinsamer Trip. Detlef kippt seinen geheimen Vorrat in die Nebelmaschine, und beide atmen den bunten Nebel ein. Das passiert immer, auch wenn das Pult leer ist. Die Bühne löst sich auf, am Himmel hängt ein riesiger DJ-Kopf, die Menge hat Fistus' Gesicht, Krawatte und Messer reden durcheinander, die Musik ist völlig verzerrt. Drei Detlefs greifen an. Zwei tun nicht weh und zerplatzen beim Treffer zu Konfetti, tauchen aber neu auf, bis die Wut-Anzeige voll ist. Der dritte hält stand und schlägt hart zurück. Der Riesenkopf ist Kulisse, lästert und spuckt Schallplatten, die nicht wehtun | Muss | Kernidee |
+| L-BOSS-08 | DJ, Phase 3: Gemeinsamer Trip. Udo kippt seinen geheimen Vorrat in die Nebelmaschine, und beide atmen den bunten Nebel ein. Das passiert immer, auch wenn das Pult leer ist. Die Bühne löst sich auf, am Himmel hängt ein riesiger DJ-Kopf, die Menge hat Fistus' Gesicht, Krawatte und Messer reden durcheinander, die Musik ist völlig verzerrt. Drei Udos greifen an. Zwei tun nicht weh und zerplatzen beim Treffer zu Konfetti, tauchen aber neu auf, bis die Wut-Anzeige voll ist. Der dritte hält stand und schlägt hart zurück. Der Riesenkopf ist Kulisse, lästert und spuckt Schallplatten, die nicht wehtun | Muss | Kernidee |
 | L-BOSS-09 | Am Ende von Phase 3 füllt sich die Wut-Anzeige garantiert, die Raserei ist der Schlussschlag. Dann folgt ein harter Schnitt in die Wirklichkeit: Der DJ liegt längst besoffen am Boden, und Fistus hat die ganze Zeit auf dessen Pappaufsteller eingeprügelt. Während des Trips gibt es keinen Blackout, kein Kotzen und keinen Entzug | Muss | Ergänzung |
 
 ### Das Ende
 
 | ID | Anforderung | Priorität | Herkunft |
 |---|---|---|---|
-| L-ENDE-05 | Fistus' Lied ist auf einer der Platten, mit denen Detlef im Kampf geworfen hat. Fistus hebt zufällig genau diese vom Bühnenboden auf | Muss | Ergänzung |
+| L-ENDE-05 | Fistus' Lied ist auf einer der Platten, mit denen Udo im Kampf geworfen hat. Fistus hebt zufällig genau diese vom Bühnenboden auf | Muss | Ergänzung |
 | L-ENDE-01 | Fistus legt sein Lied auf. Der Spieler steuert ihn etwa eine Minute frei über die Tanzfläche, mit eigener Tanz-Taste. Diese Minute läuft in Außenansicht: Man sieht seine Can-Can-Beine, alle geklauten Klamotten und den mittanzenden Club. Trinken, Pinkeln und Beleidigen gehen weiter, alle lachen darüber, jeder Angriff wird zur Umarmung. Es gibt keinen Entzug, kein Kotzen, keinen Blackout und keine Punkte mehr. Der Club sieht so verwüstet aus, wie der Spieler ihn hinterlassen hat, die Musik klingt aber wieder sauber. Eine Karaoke-Zeile mit hüpfendem Ball zeigt ernsthaft sein Gegröle an („DÖÖÖ DÖ-DÖ AAAH \*rülps\* HEY HEY"). Jeder Tastendruck lässt ihn etwas anderes brüllen, die Menge grölt mit. Die Besiegten aus allen vier Zonen feiern mit Verbänden mit, die Toten werden mit Partyhütchen in die Polonaise eingebaut | Muss | Ergänzung |
-| L-ENDE-04 | Über der Bühne hängt das ganze Spiel über ein Neonschild „DETLEFS FEST". Nach dem Sieg über den DJ, noch vor dem Lied, fällt „DETLEFS" herunter, und Fistus schmiert „FISTUS" davor, mit Ketchup und Senf vom vergammelten Buffet. So entsteht der Spieltitel erst am Schluss | Muss | Ergänzung |
+| L-ENDE-04 | Über der Bühne hängt das ganze Spiel über ein Neonschild „UDOPIA". Nach dem Sieg über den DJ, noch vor dem Lied, kracht das ganze Schild herunter, und Fistus schmiert „Fistus  fest" an die leere Wand, mit Ketchup und Senf vom vergammelten Buffet: bewusst klein geschrieben, mit zwei Leerzeichen, vercrackt und unordentlich. So entsteht der Spieltitel erst am Schluss | Muss | Ergänzung |
 | L-ENDE-02 | Schlussgag: Die Menge will mehr, aber Fistus kennt nur ein Lied und spielt es immer wieder, als Zeitraffer. Beim fünften Mal stöhnen alle. Der Security-Chef trägt ihn hinaus und wirft ihn wieder in den Müllcontainer. Der Kreis zum Anfang schließt sich | Muss | Ergänzung |
 | L-ENDE-03 | Danach laufen Partyfotos, Titel, Statistik und ein kurzer Abspann: „Ein Spiel von Paul", dann die verwendeten Lizenzen. Danach ist im Menü nur noch „Neu anfangen" möglich | Muss | Ergänzung |
 
@@ -382,8 +382,8 @@ Bunte Pillen wirken jedes Mal rein zufällig: Superkraft, riesige Fäuste, Monds
 
 | ID | Anforderung | Priorität | Herkunft |
 |---|---|---|---|
-| L-MUSIK-01 | Draußen dröhnt nur dumpfer Bass durch die Wand. Im Club läuft treibender, eintöniger Techno, den Detlef per Durchsage als Kunst lobt (verzerrtes Gebrabbel plus Textblase) und der in Kämpfen schneller wird | Muss | Ergänzung |
-| L-MUSIK-02 | Im Backstage läuft gedämpfte Clubmusik, dazu billiger Fahrstuhl-Jazz. Auf der Bühne läuft Detlefs bombastisches Eigenlob-Stück | Muss | Ergänzung |
+| L-MUSIK-01 | Draußen dröhnt nur dumpfer Bass durch die Wand. Im Club läuft treibender, eintöniger Techno, den Udo per Durchsage als Kunst lobt (verzerrtes Gebrabbel plus Textblase) und der in Kämpfen schneller wird | Muss | Ergänzung |
+| L-MUSIK-02 | Im Backstage läuft gedämpfte Clubmusik, dazu billiger Fahrstuhl-Jazz. Auf der Bühne läuft Udos bombastisches Eigenlob-Stück | Muss | Ergänzung |
 | L-MUSIK-03 | Der Can-Can am Ende soll dagegen wie eine Erlösung wirken. Er ist vorher nie zu hören, auch nicht als Andeutung. Einzige Ausnahme ist der schiefe Rhythmus in Fistus' Gegröle (L-STORY-05) | Muss | Ergänzung |
 
 ## 8. Grafikstil
@@ -410,7 +410,7 @@ Vorlagen: [Bild 1](referenz/bild1_rot.png) (zugleich Titelbild des Spiels, für 
 | Jannik | über zwei Meter groß, breit, Bürstenschnitt, schwarze Bomberjacke |
 | Kai | klein und dürr, Gelfrisur, dieselbe Jacke, aber viel zu groß |
 | Albrecht | riesiger Muskelmann mit Glatze, dunkles Tanktop, darunter das Tattoo „Mutti" |
-| DJ Detlef | Mitte 40, dicker Bauch, Vokuhila, Sonnenbrille, Glitzerhemd offen bis zum Bauch, Goldkette mit „DETLEF", weiße Hose |
+| DJ Udo | Mitte 40, dicker Bauch, Vokuhila, Sonnenbrille, Glitzerhemd offen bis zum Bauch, Goldkette mit „UDO", weiße Hose |
 | Gast im Hawaiihemd | buntes Hemd mit Blüten, darunter ein Unterhemd, kurze Khakihose, Turnschuhe |
 | Bio-Bernd | Dutt, Strickpulli, Jutebeutel, Fahrradhelm, selbst gemalte Buttons |
 | Greta Grün | erwachsen, typisch schwedisch: blonde Zöpfe, blaue Latzhose, gelbes Oberteil, selbst gemalte Buttons, Megafon |
@@ -467,7 +467,7 @@ Sie geben nur Punkte, zählen nicht als „verschiedene Schandtaten" und werden 
 | Figur oder Ort | Name |
 |---|---|
 | Club | Spitzer's Schuppen |
-| DJ | DJ Detlef |
+| DJ | DJ Udo |
 | Türsteher | Jannik (groß), Kai (klein) |
 | Security-Chef | Albrecht, von seiner Mutter „Bärchen" genannt |
 | Öko draußen | Bio-Bernd |
@@ -769,15 +769,15 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 - Phase 3: „MUTTI HAT GESAGT, ICH SOLL MICH NICHT ÄRGERN LASSEN!"
 - K. o.: „Bärchen ... müde ..."
 
-### A.13 DJ Detlef
+### A.13 DJ Udo
 
-- Eröffnung: „Leute, der Typ hier will sich ein LIED wünschen! Bei DETLEF! Detlef spielt keine Lieder. Detlef spielt KUNST."
-- Durchsagen im Club: „Detlef sieht euch. Detlef fühlt euch. Detlef verkauft auch T-Shirts." / „Dieser Übergang hat Detlef drei Jahre Therapie gekostet."
-- Etwas fliegt auf die Bühne: „Detlef wurde beworfen. Detlef nennt das Konfetti."
+- Eröffnung: „Leute, der Typ hier will sich ein LIED wünschen! Bei UDO! Udo spielt keine Lieder. Udo spielt KUNST."
+- Durchsagen im Club: „Udo sieht euch. Udo fühlt euch. Udo verkauft auch T-Shirts." / „Dieser Übergang hat Udo drei Jahre Therapie gekostet."
+- Etwas fliegt auf die Bühne: „Udo wurde beworfen. Udo nennt das Konfetti."
 - Phase 1: „Das ist Vinyl! Das ist ORIGINAL! *wirft*"
-- Phase 2: „Auf Ibiza nannten sie Detlef den Staubsauger!"
-- Phase 3, riesiger Kopf: „DETLEF IST ÜBERALL. DETLEF IST BASS."
-- Am Boden: „Detlef ... war nie ... auf Ibiza. Detlef war ... auf Usedom."
+- Phase 2: „Auf Ibiza nannten sie Udo den Staubsauger!"
+- Phase 3, riesiger Kopf: „UDO IST ÜBERALL. UDO IST BASS."
+- Am Boden: „Udo ... war nie ... auf Ibiza. Udo war ... auf Usedom."
 
 ### A.14 Namen der Angriffe („FISTUS HATTE EINE IDEE")
 

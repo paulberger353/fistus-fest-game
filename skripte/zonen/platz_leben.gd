@@ -427,7 +427,7 @@ func beginne_vorspiel() -> void:
 	_uhr = 0.0
 	var h := Hawaiigast.neuer()
 	h.kennung = ""
-	h.modell = "gast"
+	h.modell = "hawaiigast"
 	h.ton_farbe = Color.WHITE
 	h.groesse = 1.0
 	h.sache = null

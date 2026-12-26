@@ -38,7 +38,7 @@ func _ready() -> void:
 	leben_max = Werte.zahl(DATEI, "broesel.leben")
 	leben = leben_max
 	kerben = [Werte.zahl(DATEI, "broesel.phase_2"), Werte.zahl(DATEI, "broesel.phase_3")]
-	_nimm_figur("chef")
+	_nimm_figur("albrecht")
 	figur.grundhaltung = "arme_verschraenkt"
 	_blendung = Blendung.new()
 	add_child(_blendung)
@@ -48,7 +48,7 @@ func _ready() -> void:
 	_glatze_in = Werte.zahl(DATEI, "broesel.glatze_erste")
 
 
-## Modell chef oder, mit zerrissenem Tanktop und Tränen, chef_riss
+## Modell albrecht oder, mit zerrissenem Tanktop und Tränen, albrecht_riss
 func _nimm_figur(modell: String) -> void:
 	var neu_ := Figur.spielfigur(modell, Color.WHITE, name_text)
 	neu_.scale = Vector3.ONE * 1.17
@@ -156,7 +156,7 @@ func _zerreisse() -> void:
 	create_tween().tween_callback(func() -> void:
 		if liegt:
 			return
-		_nimm_figur("chef_riss")
+		_nimm_figur("albrecht_riss")
 		figur.spiele("shirt_reissen", 0.0, "", RISS)
 		figur.mimik.ruhe = "heult"
 		Ton.spiele("stoff_reisst", global_position)

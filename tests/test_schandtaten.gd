@@ -44,6 +44,8 @@ const A16 := {
 	"ei_schild": ["Sachbeschädigung mit Apostroph", 500],
 	"ei_stille": ["Stilles Nichtstun", 300],
 	"ei_punktlandung": ["Punktlandung", 500],
+	"konfetti": ["Zugabe vorgezogen", 100],
+	"peruecken": ["Zwölf Perücken entehrt", 60],
 }
 
 

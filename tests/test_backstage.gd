@@ -354,7 +354,7 @@ func test_entdeckungen() -> void:
 	# Ausguck
 	await _stelle(Vector3(40.4, 2.82, -7.0), Vector3(41.2, 3.7, -7.35))
 	z.get_node("Fernglas").benutze(f)
-	lauf.pruefe(Spiel.szene is Fernblick, "Durchs Fernglas sieht man Detlef")
+	lauf.pruefe(Spiel.szene is Fernblick, "Durchs Fernglas sieht man Udo")
 	await lauf.process_frame
 	var masken: Array = Spiel.szene.find_children("*", "Control", true, false).filter(func(m: Control) -> bool: return m is Fernblick.Maske)
 	lauf.pruefe(masken.size() == 1 and masken[0].size.y > 500.0, "Mit rundem Rand wie bei einem Fernglas")

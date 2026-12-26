@@ -1,9 +1,14 @@
 class_name Tripwelt
 extends Node3D
-## Was Fistus im Trip auf der Bühne sieht: Spirale statt Vorhang, Augen, die ihm folgen, Pilze, die aus dem Boden wachsen,
-## kreisende Flaschen und Ringe. Nichts davon hat Kollision, alles bleibt außerhalb des Kampfplatzes.
+## Was Fistus im Trip auf der Bühne sieht: Die Wände fliegen davon, die Bühne schwebt in Farbwirbeln, jeder in der Menge hat sein Gesicht.
+## Dazu Augen, die ihm folgen, Pilze, kreisende Flaschen und Ringe. Nichts davon hat Kollision, alles bleibt außerhalb des Kampfplatzes.
 
 const MITTE := Vector3(0, 1.0, -15.6)
+## Was ganz hier drin steht, bleibt: Pult, Türme, Bierkasten, Nebelmaschine
+const BUEHNE := AABB(Vector3(-7.95, 0.98, -23.6), Vector3(15.9, 5.2, 11.7))
+const FLIEGT := 1.8
+## So viel größer als ihr eigener sitzt sein Kopf auf den Leuten
+const KOPF := 1.32
 const BUNT: Array[Color] = [Color("#ff3fae"), Color("#29d8e6"), Color("#ffc23a"), Color("#8a4bff"), Color("#5fe06a"), Color("#ff6a3a")]
 
 var _uhr := 0.0
@@ -13,24 +18,31 @@ var _augen: Array[Node3D] = []
 var _pilze: Array[Node3D] = []
 var _kreis: Node3D
 var _ringe: Array[Node3D] = []
+## Netz -> alter Ort, dazu die Richtung, in die es davonfliegt
+var _versteckt: Array[Dictionary] = []
+var _luft := {}
+var _toene: Array[ShaderMaterial] = []
+var _koepfe: MultiMeshInstance3D
+var _verdeckt := Callable()
 
 
 func _ready() -> void:
 	name = "Tripwelt"
+	_raeume_welt_weg()
+	_baue_himmel()
+	_setze_koepfe_auf()
 	_spirale = _teil("spirale", _baue_spirale)
-	_spirale.position = Vector3(0, 4.6, -19.3)
 	_gegen = _teil("strahlen", _baue_strahlen)
-	_gegen.position = Vector3(0, 4.6, -19.5)
 	var z := RandomNumberGenerator.new()
 	z.seed = 4
 	for i in 11:
 		var a := _teil("auge_%d" % (i % 3), _baue_auge.bind(i % 3))
 		var w := lerpf(-1.15, 1.15, i / 10.0)
-		a.position = Vector3(sin(w) * 9.0, 4.4 + (i % 3) * 1.1, -10.2 - cos(w) * 1.5 + (i % 2) * 0.8) if i % 2 else Vector3(sin(w) * 7.0, 5.0 + (i % 3) * 0.7, -18.6)
+		a.position = Vector3(sin(w) * 9.0, 4.4 + (i % 3) * 1.1, -10.2 - cos(w) * 1.5 + (i % 2) * 0.8) if i % 2 else Vector3(sin(w) * 7.0, 5.0 + (i % 3) * 0.7, -22.6)
 		a.set_meta("gross", z.randf_range(0.7, 1.5))
 		a.set_meta("ort", a.position)
 		_augen.append(a)
-	for p: Array in [[Vector3(-7.0, 1, -16.6), 2.6], [Vector3(6.9, 1, -16.4), 2.2], [Vector3(-6.3, 1, -19.0), 3.4], [Vector3(4.3, 1, -19.2), 2.9], [Vector3(-3.0, 1, -19.3), 1.9], [Vector3(6.6, 1, -18.9), 3.6], [Vector3(-7.2, 1, -12.6), 1.5], [Vector3(7.2, 1, -12.6), 1.7]]:
+	for p: Array in [[Vector3(-7.1, 1, -18.9), 2.6], [Vector3(7.1, 1, -19.4), 2.2], [Vector3(-6.4, 1, -23.2), 3.4], [Vector3(4.0, 1, -23.2), 2.9], [Vector3(-3.0, 1, -23.3), 1.9], [Vector3(6.7, 1, -22.6), 3.6], [Vector3(-7.2, 1, -12.6), 1.5], [Vector3(7.2, 1, -12.6), 1.7]]:
 		var n := _teil("pilz_%d" % (_pilze.size() % 3), _baue_pilz.bind(_pilze.size() % 3))
 		n.position = p[0]
 		n.set_meta("gross", p[1])
@@ -41,6 +53,128 @@ func _ready() -> void:
 	for i in 5:
 		var r := _teil("ring_%d" % i, _baue_ring.bind(BUNT[i]))
 		_ringe.append(r)
+
+
+## Alles außer der Bühne selbst, den Figuren und der Menge verschwindet, Großes fliegt sichtbar davon.
+func _raeume_welt_weg() -> void:
+	for wurzel in Spiel.zone.get_children():
+		if wurzel == self or wurzel is Menge or wurzel is Kaempfer or wurzel is Fistus or wurzel is Figur or wurzel is Riesenkopf or not wurzel is Node3D:
+			continue
+		var netze := wurzel.find_children("*", "VisualInstance3D", true, false)
+		netze.append(wurzel)
+		for n: Node in netze:
+			if not n is GeometryInstance3D or not n.visible:
+				continue
+			var kasten: AABB = n.global_transform * n.get_aabb()
+			# Von der Kulisse der Bühne bliebe sonst Stückwerk stehen
+			if BUEHNE.encloses(kasten) and not "Buehne_" in str(n.get_path()):
+				continue
+			var weg := kasten.get_center() - MITTE
+			_versteckt.append({"netz": n, "ort": n.position, "weg": weg.normalized() + Vector3.UP * 0.4, "gross": kasten.get_longest_axis_size() > 3.0 and kasten.position.y < 9.0})
+	var sicht := get_viewport()
+	_luft = {"verdeckt": sicht.use_occlusion_culling}
+	sicht.use_occlusion_culling = false
+	var u := Spiel.zone.umwelt
+	for e: String in ["background_color", "fog_enabled", "volumetric_fog_enabled", "ambient_light_energy", "ambient_light_color"]:
+		_luft[e] = u.get(e)
+	u.background_color = Color("#120420")
+	u.fog_enabled = false
+	u.volumetric_fog_enabled = false
+	u.ambient_light_color = Color("#c8a0e0")
+	u.ambient_light_energy = maxf(u.ambient_light_energy, 1.1)
+
+
+func _baue_himmel() -> void:
+	var kugel := SphereMesh.new()
+	kugel.radius = 46.0
+	kugel.height = 92.0
+	kugel.radial_segments = 40
+	kugel.rings = 20
+	_flaeche(kugel, MITTE, 0.26, false)
+	# Die Bühne ist eine Scholle, darunter dreht sich alles weiter
+	var platte := BoxMesh.new()
+	platte.size = Vector3(16.0, 0.16, 12.0)
+	_flaeche(platte, Vector3(0, 0.92, -18), 0.34, true)
+	var scheibe := CylinderMesh.new()
+	scheibe.top_radius = 21.0
+	scheibe.bottom_radius = 21.0
+	scheibe.height = 0.02
+	scheibe.radial_segments = 40
+	_flaeche(scheibe, Vector3(0, -0.04, -9.0), 0.22, true)
+	var scholle := MeshInstance3D.new()
+	var kegel := CylinderMesh.new()
+	kegel.top_radius = 1.0
+	kegel.bottom_radius = 0.55
+	kegel.height = 0.84
+	kegel.radial_segments = 14
+	scholle.mesh = kegel
+	scholle.scale = Vector3(8.6, 1.0, 6.5)
+	scholle.position = Vector3(0, 0.42, -18)
+	scholle.material_override = Bau.farbe(Color("#3a1450"))
+	add_child(scholle)
+
+
+func _flaeche(netz: Mesh, ort: Vector3, hell: float, boden: bool) -> void:
+	var m := MeshInstance3D.new()
+	m.mesh = netz
+	m.position = ort
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var s := ShaderMaterial.new()
+	s.shader = load("res://shader/trip_himmel.gdshader")
+	s.set_shader_parameter("hell", hell)
+	s.set_shader_parameter("boden", 1.0 if boden else 0.0)
+	s.set_shader_parameter("da", 0.0)
+	m.material_override = s
+	_toene.append(s)
+	add_child(m)
+
+
+## Auf jedem Hals in der Menge sitzt Fistus. Der Kopf hüpft im selben Takt wie der Körper darunter.
+func _setze_koepfe_auf() -> void:
+	var menge := Spiel.zone.menge
+	if menge == null:
+		return
+	# Die Wände sind weg, also verdecken sie auch keinen mehr
+	_verdeckt = menge.verdeckt
+	menge.verdeckt = Callable()
+	var vorlage: Node = load("res://modelle/trip.glb").instantiate()
+	var netz: Mesh = vorlage.find_children("*", "MeshInstance3D", true, false)[0].mesh
+	vorlage.free()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = netz
+	mm.instance_count = menge.anzahl()
+	var hals := Vector3(0, 1.52, 0)
+	for i in menge.anzahl():
+		var p := menge.ort(i)
+		var weg := menge.blick - p
+		var steht := Transform3D(Basis(Vector3.UP, atan2(weg.x, weg.z) + menge.dreh(i)).scaled(Vector3.ONE * menge.groesse(i)), p + Vector3.UP * menge.hoehe)
+		mm.set_instance_transform(i, steht * Transform3D(Basis.from_scale(Vector3.ONE * KOPF), hals - hals * KOPF))
+		mm.set_instance_custom_data(i, menge.takt(i))
+	_koepfe = MultiMeshInstance3D.new()
+	_koepfe.name = "Koepfe"
+	_koepfe.multimesh = mm
+	_koepfe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var s := ShaderMaterial.new()
+	s.shader = load("res://shader/trip_kopf.gdshader")
+	_koepfe.material_override = s
+	add_child(_koepfe)
+
+
+## Danach ist alles wieder, wie es war
+func _exit_tree() -> void:
+	for v in _versteckt:
+		if is_instance_valid(v.netz):
+			v.netz.position = v.ort
+			v.netz.visible = true
+	_versteckt.clear()
+	if Spiel.zone and is_instance_valid(Spiel.zone.menge):
+		Spiel.zone.menge.verdeckt = _verdeckt
+	get_viewport().use_occlusion_culling = _luft.verdeckt
+	for e: String in _luft:
+		if e != "verdeckt" and Spiel.zone and Spiel.zone.umwelt:
+			Spiel.zone.umwelt.set(e, _luft[e])
 
 
 func _teil(name_: String, macht: Callable) -> Node3D:
@@ -130,10 +264,20 @@ func _baue_ring(k: Kulisse, ton: Color) -> void:
 func _process(delta: float) -> void:
 	_uhr += delta
 	var da := smoothstep(0.0, 1.6, _uhr)
-	_spirale.rotation.z = -_uhr * 0.9
-	_spirale.scale = Vector3.ONE * da * (1.0 + sin(_uhr * 2.2) * 0.06)
-	_gegen.rotation.z = _uhr * 0.12
-	_gegen.scale = Vector3(da, da, 1.0) * 0.72
+	if _uhr - delta < FLIEGT:
+		var t := _uhr / FLIEGT
+		for v in _versteckt:
+			if is_instance_valid(v.netz):
+				v.netz.position = v.ort + v.weg * t * t * 34.0
+				v.netz.visible = v.gross and t < 1.0
+		for s in _toene:
+			s.set_shader_parameter("da", clampf(t, 0.0, 1.0))
+	# Beide drehen sich wie ein Heiligenschein hinter dem Riesenkopf und verdecken ihn so nie
+	var riese: Node3D = Spiel.zone.get_node_or_null("Riesenkopf") if is_instance_valid(Spiel.zone) else null
+	var lage := riese.global_transform.orthonormalized() if riese else Transform3D(Basis.IDENTITY, MITTE + Vector3(0, 8.4, -25.0))
+	var weit := maxf(da, 0.001) * (1.0 + sin(_uhr * 2.2) * 0.06)
+	_spirale.global_transform = lage * Transform3D(Basis(Vector3.BACK, -_uhr * 0.9).scaled(Vector3(weit, weit, 1.0) * 3.3), Vector3(0, 0, -7.0))
+	_gegen.global_transform = lage * Transform3D(Basis(Vector3.BACK, _uhr * 0.12).scaled(Vector3(weit, weit, 1.0) * 2.1), Vector3(0, 0, -7.8))
 	_kreis.rotation.y = _uhr * 0.35
 	_kreis.scale = Vector3.ONE * da
 	var auge := Spiel.fistus.augen() if is_instance_valid(Spiel.fistus) else MITTE

@@ -25,6 +25,9 @@ signal entdeckt(name_: String, zahl: int, alle: int)
 ## Anzeigen
 signal sprechblase(wer: Node3D, text: String, dauer: float)
 signal krawatte(text: String, dauer: float)
+## Im Trip reden beide durcheinander: Blondie klein in Rosa, die Krawatte riesig in Rot
+signal blondie(text: String, dauer: float)
+signal krawatte_schreit(text: String, dauer: float)
 signal einblendung(text: String)
 signal mittelfeld(oben: String, gross: String, unten: String, dauer: float)
 signal tafel(text: String)

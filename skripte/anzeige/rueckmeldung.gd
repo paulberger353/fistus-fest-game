@@ -8,6 +8,12 @@ var _liegt := 0.0
 var _nein := 0.0
 var _meldungen: Array[Dictionary] = []
 var _hand: Sache
+## Unterkante der Aufgabe oben links
+var aufgabe_ende := 30.0
+
+## Breiter passt es nicht neben die linke Hand und die Krawatte
+const SCHMAL := 215.0
+const GROSS := 30
 
 
 func _init() -> void:
@@ -36,7 +42,7 @@ func _ready() -> void:
 		Ton.spiele("pappe", null, "koerper"))
 
 
-## Kurze Zeile über der linken Hand
+## Kurze Zeile über der linken Hand, eine lange steht oben links unter der Aufgabe
 func melde(text: String, ton := Flaechen.HELL) -> void:
 	if text.is_empty():
 		return
@@ -90,6 +96,31 @@ func _pruefe_gesperrt(f: Fistus) -> void:
 		gesperrt(Texte.text("gesperrt.hand"))
 
 
+## Alle Meldungen im Bild, dort liegt weder eine Blase noch eine Marke
+func belegt() -> Array[Rect2]:
+	var liste: Array[Rect2] = []
+	for e in _meldungen:
+		liste.append(_feld(e).grow(3.0))
+	return liste
+
+
+func _feld(e: Dictionary) -> Rect2:
+	var g := _masse(e)
+	var lang := g.x > SCHMAL
+	var davor := 0
+	for a in _meldungen:
+		if a == e:
+			break
+		davor += int((_masse(a).x > SCHMAL) == lang)
+	if lang:
+		return Rect2(Vector2(36.0, maxf(aufgabe_ende + 14.0, 104.0) + davor * 44.0), g)
+	return Rect2(Vector2(maxf(size.x / 2.0 - 560.0, 24.0), size.y - 400.0 + davor * 44.0), g)
+
+
+func _masse(e: Dictionary) -> Vector2:
+	return Flaechen.schrift("blase").get_string_size(e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, GROSS)
+
+
 ## Versatz des Zielpunkts beim Rütteln
 func ruetteln() -> float:
 	return sin(_nein * 30.0) * 11.0 * _nein
@@ -115,13 +146,9 @@ func _draw() -> void:
 		draw_line(o + Vector2(-13, -13), o + Vector2(13, 13), Color("#ff6a5a", _nein), 6.0, true)
 		draw_line(o + Vector2(13, -13), o + Vector2(-13, 13), Color("#ff6a5a", _nein), 6.0, true)
 	var s := Flaechen.schrift("blase")
-	var y := size.y - 330.0
-	for i in _meldungen.size():
-		var e := _meldungen[_meldungen.size() - 1 - i]
+	for e in _meldungen:
 		var da := clampf(e.alter * 8.0, 0.0, 1.0)
 		var weg := clampf(e.rest * 3.0, 0.0, 1.0)
-		# Lange Zeilen rücken nach links, rechts daneben steht die Krawatte
-		var breite := s.get_string_size(e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-		var ort := Vector2(maxf(minf(size.x / 2.0 - 560.0, size.x / 2.0 - 295.0 - breite), 24.0) - (1.0 - da) * 40.0, y - i * 40.0)
-		draw_string_outline(s, ort, e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 10, Color(Flaechen.DUNKEL, weg))
-		draw_string(s, ort, e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(e.ton, weg))
+		var ort: Vector2 = _feld(e).position + Vector2(-(1.0 - da) * 40.0, s.get_ascent(GROSS))
+		draw_string_outline(s, ort, e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, GROSS, 10, Color(Flaechen.DUNKEL, weg))
+		draw_string(s, ort, e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, GROSS, Color(e.ton, weg))

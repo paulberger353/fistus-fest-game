@@ -1,4 +1,4 @@
-"""Was die Gäste, Kai und Detlef unverwechselbar macht: Kopfform, Nase, Falten, Lippen, Haarsträhnen, Schmuck und Kram.
+"""Was die Gäste, Kai und Udo unverwechselbar macht: Kopfform, Nase, Falten, Lippen, Haarsträhnen, Schmuck und Kram.
 Augen, Brauen und Mund bleiben an ihrer festen Stelle, dort setzt die Mimik an."""
 from gesicht import *
 from mathutils.bvhtree import BVHTree
@@ -587,6 +587,6 @@ CHARAKTER = {
     'malte': dict(nase='haken', kinn_vor=.002, wange=-.006, joch=.006, lippen=.9, saecke=.5, stirnfalten=2, wangenrot=1.0, sommersprossen=8, haar=.5, kram=(('bändchen', 1, ('#3f9a5a', '#e0b030')),)),
     'banane': dict(nase='knolle', wulst=.003, wange=.005, lippen=1.2, saecke=1.4, wangenrot=1.6, stoppeln=18, haar=0),
     'kai': dict(nase='schmal', kinn_vor=.007, kinn_breit=-.26, kinn_lang=.008, wange=-.012, joch=.009, schlaefe=.006, lippen=1.0, saecke=1.0, pickel=((.052, 1.600), (-.066, 1.660)), stoppeln=22, haar=1.5, kopf=(('braue', -1, '#d8d4c8'), ('stecker', 1, 3, '#d0a648')), kram=(('kette', '#d0a648', 'muenze', .070),)),
-    'detlef': dict(nase='knolle', wange=.008, kinn_vor=.005, kinn_breit=.10, wulst=.005, lippen=1.2, stirnfalten=2, mundfalte=1.4, wangenrot=1.3, saecke=.3, haar=.1, kopf=(('stecker', -1, 1, '#f0c24a'),)),
-    'gast': dict(nase='gerade', wange=.005, kinn_breit=.05, lippen=1.2, stirnfalten=1, kraehe=2, wangenrot=1.4, saecke=.5, stoppeln=30, sommersprossen=8, haar=1.0, kram=(('uhr', 1, '#d8c890', '#ece6da'), ('bändchen', -1, ('#d0509a',)))),
+    'udo': dict(nase='knolle', wange=.008, kinn_vor=.005, kinn_breit=.10, wulst=.005, lippen=1.2, stirnfalten=2, mundfalte=1.4, wangenrot=1.3, saecke=.3, haar=.1, kopf=(('stecker', -1, 1, '#f0c24a'),)),
+    'hawaiigast': dict(nase='gerade', wange=.005, kinn_breit=.05, lippen=1.2, stirnfalten=1, kraehe=2, wangenrot=1.4, saecke=.5, stoppeln=30, sommersprossen=8, haar=1.0, kram=(('uhr', 1, '#d8c890', '#ece6da'), ('bändchen', -1, ('#d0509a',)))),
 }

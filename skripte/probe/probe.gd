@@ -254,12 +254,12 @@ func _menge() -> void:
 
 
 func _figuren() -> void:
-	var chef := Figur.neu("chef")
-	chef.scale = Vector3.ONE * 1.3
-	chef.position = Vector3(0.7, 0, -6.6)
-	add_child(chef)
-	chef.spieler.play("drohen")
-	gast = Figur.neu("gast")
+	var albrecht := Figur.neu("albrecht")
+	albrecht.scale = Vector3.ONE * 1.3
+	albrecht.position = Vector3(0.7, 0, -6.6)
+	add_child(albrecht)
+	albrecht.spieler.play("drohen")
+	gast = Figur.neu("hawaiigast")
 	add_child(gast)
 	gast.position = Vector3(-0.55, 0, 0.1)
 	gast.rotation_degrees.y = 20
@@ -280,7 +280,7 @@ func _figuren() -> void:
 	pulle.translate_object_local(Vector3(0, -0.14, 0))
 	pulle.visible = ansicht == "titel"
 	for i in 3:
-		var k := Figur.neu("gast")
+		var k := Figur.neu("hawaiigast")
 		add_child(k)
 		k.position = Vector3([-1.6, 2.7, 3.0][i], 0, [-4.6, -4.4, -5.6][i])
 		k.rotation_degrees.y = [70, -40, 160][i]

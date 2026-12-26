@@ -58,4 +58,6 @@ func test_zaehlen() -> void:
 	z.beginne_trip()
 	z._sieg()
 	lauf.pruefe(not Spiel.stand.dauerhaft.niederlagen.has("ingo"), "Nach dem Sieg zählt es neu")
+	# Übergang und Schnitt beginnen erst am Ende des Bildes
+	await lauf.process_frame
 	await Zonenlauf.weg(z, lauf)

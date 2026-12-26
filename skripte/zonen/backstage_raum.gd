@@ -513,8 +513,8 @@ static func _zarge(k: Kulisse, x: float, breite: float, hoch: float, ton := Colo
 	k.quader(Vector3(x, hoch, 0.035), Vector3(breite + 0.3, 0.12, 0.07), ton.lightened(0.08), 0.012)
 
 
-static func _boden_dreck(k: Kulisse, f: Rect2, risse: int, flecken: int) -> void:
-	k.stelle(Vector3.ZERO)
+static func _boden_dreck(k: Kulisse, f: Rect2, risse: int, flecken: int, hoehe := 0.0) -> void:
+	k.stelle(Vector3.UP * hoehe)
 	for i in flecken:
 		var p := Vector3(k.zufall.randf_range(f.position.x, f.end.x), 0.003 + i % 3 * 0.001, k.zufall.randf_range(f.position.y, f.end.y))
 		fleck(k, p, k.zufall.randf_range(0.12, 0.4), [Color("#34302e"), Color("#3a332a"), Color("#55524e")][i % 3])

@@ -209,3 +209,157 @@ func test_pause_zeigt_stand() -> void:
 func test_fenster_passt() -> void:
 	lauf.pruefe(Einstellungen.passe_ins(Vector2i(1920, 1080), Vector2i(1920, 1000)) == Vector2i(1777, 1000), "Kleiner im selben Verhältnis: %s" % Einstellungen.passe_ins(Vector2i(1920, 1080), Vector2i(1920, 1000)))
 	lauf.pruefe(Einstellungen.passe_ins(Vector2i(1280, 720), Vector2i(1920, 1000)) == Vector2i(1280, 720), "Kleine bleiben")
+
+
+## Im Trip schreien Krawatte, Blondie und der Riesenkopf zugleich. Auch dann liegt nichts aufeinander.
+func test_trip_blasen() -> void:
+	var z := await Zonenlauf.neu(lauf, 4)
+	Spiel.fistus.schutz_zeit = 999.0
+	var vorher := lauf.root.size
+	var b: Sprechblasen = z.anzeige.blasen
+	var riese := Riesenkopf.new()
+	z.add_child(riese)
+	z.starte_boss("ingo", 1)
+	z.ingo.set_physics_process(false)
+	# Erst die Begrüßung der Zone ausreden lassen
+	await Arena.warte(lauf, 6.0)
+	for g: Vector2i in BILDER:
+		lauf.root.size = g
+		for n in 6:
+			b.leere()
+			var teile := Texte.dialog(Texte.text("trip.%d" % (n + 1)))
+			Ereignisse.blondie.emit(teile[0].text, 4.0)
+			Ereignisse.krawatte_schreit.emit(teile[1].text, 4.0)
+			Ereignisse.sprechblase.emit(riese, Texte.alle("ingo.riesenkopf")[n % 5], 4.0)
+			Ereignisse.krawatte.emit("Das hier darf jetzt nicht dazwischenreden.", 4.0)
+			await Arena.warte(lauf, 0.4)
+			var name_ := "%d × %d, Paar %d" % [g.x, g.y, n + 1]
+			var bild := Rect2(Vector2.ZERO, b.size)
+			var blasen := b.belegt()
+			lauf.pruefe(blasen.size() == 3, name_ + ": Drei Blasen, %d" % blasen.size())
+			for i in blasen.size():
+				lauf.pruefe(bild.encloses(blasen[i]), "%s: %s ganz im Bild %s" % [name_, blasen[i], bild.size])
+				for j in i:
+					lauf.pruefe(not blasen[i].intersects(blasen[j]), "%s: Blasen %s und %s" % [name_, blasen[i], blasen[j]])
+				for r: Rect2 in z.anzeige.hilfen.belegt():
+					lauf.pruefe(not blasen[i].intersects(r), "%s: Blase %s auf Anzeige %s" % [name_, blasen[i], r])
+			for t: Control in [b.im_trip.blondie, b.im_trip.krawatte]:
+				var l: Label = t.get_child(0)
+				lauf.pruefe(l.get_line_count() <= 2, "%s: Höchstens zwei Zeilen: %s" % [name_, l.text])
+	lauf.root.size = vorher
+	await Zonenlauf.weg(z, lauf)
+
+
+## Neben der Hand, der Krawatte und den Blasen bleibt jede Meldung ganz lesbar, auch die längste und auch im Kampf.
+func test_meldungen_lesbar() -> void:
+	var z := await Zonenlauf.neu(lauf, 2)
+	var f := Spiel.fistus
+	var vorher := lauf.root.size
+	var r: Rueckmeldung = z.anzeige.hilfen.rueckmeldung
+	var b: Sprechblasen = z.anzeige.blasen
+	var wer := _stelle_auf(f)
+	var lang := ""
+	for n: String in _alle_entdeckungen():
+		var t := Texte.text("anzeige.entdeckt") % [4, 4, Texte.text(n)]
+		lang = t if t.length() > lang.length() else lang
+	lauf.pruefe(lang.length() > 25, "Die längste Entdeckung: %s" % lang)
+	for g: Vector2i in BILDER:
+		lauf.root.size = g
+		b.leere()
+		r._meldungen.clear()
+		wer[0].sagt(LANG % 1)
+		f.sagt("Ich bin der König vom Schuppen hier, und ihr seid mein Volk.")
+		Ereignisse.krawatte.emit("Der da vorne hat ein Bier. Du hast keins. Findest du das gerecht?", 4.0)
+		for t: String in [lang, "+6 % Pegel", "+ Bier"]:
+			r.melde(t)
+		await Arena.warte(lauf, 0.4)
+		var name_ := "%d × %d" % [g.x, g.y]
+		var felder := r.belegt()
+		var andere: Array[Rect2] = z.anzeige.hilfen.belegt().filter(func(a: Rect2) -> bool: return not a in felder)
+		if z.anzeige._boss_feld.visible:
+			andere.append(z.anzeige._boss_feld.get_rect())
+		lauf.pruefe(felder.size() == 3 and andere.size() >= 4, "%s: Drei Meldungen zwischen %d Anzeigen" % [name_, andere.size()])
+		# Hier ragen in der Ichsicht die Krawatte und die Hände ins Bild
+		var haende := Rect2(b.size.x / 2.0 - 330.0, b.size.y - 480.0, 660.0, 480.0)
+		for i in felder.size():
+			lauf.pruefe(Rect2(Vector2.ZERO, b.size).encloses(felder[i]), "%s: Meldung %s liegt ganz im Bild" % [name_, felder[i]])
+			lauf.pruefe(not felder[i].intersects(haende), "%s: Meldung %s liegt neben Hand und Krawatte" % [name_, felder[i]])
+			for a in andere + b.belegt() + felder.slice(0, i):
+				lauf.pruefe(not felder[i].intersects(a), "%s: Meldung %s auf %s" % [name_, felder[i], a])
+	lauf.root.size = vorher
+	await Zonenlauf.weg(z, lauf)
+
+
+func _alle_entdeckungen() -> Array:
+	return Texte._abschnitte.keys().filter(func(k: String) -> bool: return k.begins_with("entdeckung.") and k.count(".") == 1)
+
+
+## Die Raute der Aufgabe steht über dem Namen der Figur und nie auf Text, egal wie nah und aus welcher Höhe.
+func test_marken_nie_auf_text() -> void:
+	for nr: int in [1, 3, 4]:
+		var z := await Zonenlauf.neu(lauf, nr)
+		var f := Spiel.fistus
+		var w: Wegweiser = z.anzeige.hilfen._wegweiser
+		var wer: Kaempfer = {1: z.get("kante"), 3: z.get("holger"), 4: z.get("ingo")}[nr]
+		wer.process_mode = Node.PROCESS_MODE_DISABLED
+		var schild: Label3D = wer.figur.schild
+		lauf.pruefe(schild != null and not schild.text.is_empty(), "Zone %d: %s trägt einen Namen" % [nr, wer.name_text])
+		await Arena.warte(lauf, 0.3)
+		f.process_mode = Node.PROCESS_MODE_DISABLED
+		z.anzeige.process_mode = Node.PROCESS_MODE_DISABLED
+		var k := lauf.root.get_camera_3d()
+		var gesehen := 0
+		for weit: float in [2.4, 3.5, 5.0, 6.5]:
+			for hoch: float in [0.0, 1.2]:
+				k.look_at_from_position(wer.global_position + Vector3(0.3, 1.6 + hoch, weit), wer.kopf())
+				schild.visible = true
+				# Der schlimmste Fall: Marke und rotes Zeichen genau auf dem Namen
+				w._zeichen = [{"art": "aufgabe", "ort": schild.global_position}, {"art": "gegner", "ort": schild.global_position, "wer": wer}]
+				w.queue_redraw()
+				for i in 2:
+					await lauf.process_frame
+				var namen := w.schilder(k)
+				var name_ := "Zone %d, %.1f m, %.1f m hoch" % [nr, weit, hoch]
+				lauf.pruefe(not namen.is_empty(), name_ + ": Der Name ist im Bild")
+				for i in w._marken.size():
+					var m: Dictionary = w._marken[i]
+					gesehen += 1
+					for n in namen + w.sperren:
+						lauf.pruefe(not n.intersects(m.feld), "%s: %s %s auf Text %s" % [name_, m.art, m.feld, n])
+					for j in i:
+						lauf.pruefe(not w._marken[j].feld.intersects(m.feld), "%s: Marken aufeinander" % name_)
+				if w._marken.size() == 2 and namen[0].position.y > 180.0:
+					lauf.pruefe(w._marken[-1].art == "aufgabe" and w._marken[-1].feld.end.y <= w._marken[0].feld.position.y, name_ + ": Die Raute steht über dem roten Zeichen")
+				for p in w._pfeile:
+					lauf.pruefe(not (namen + w.sperren).any(func(r: Rect2) -> bool: return r.intersects(p)), name_ + ": Der Pfeil liegt frei")
+		lauf.pruefe(gesehen >= 8, "Zone %d: %d Marken geprüft" % [nr, gesehen])
+		f.process_mode = Node.PROCESS_MODE_INHERIT
+		z.anzeige.process_mode = Node.PROCESS_MODE_INHERIT
+		await Zonenlauf.weg(z, lauf)
+
+
+## „Packen" steht nur da, wenn es auch geht: nicht bei Udo und nicht bei Unverwundbaren
+func test_packen_nur_wenn_es_geht() -> void:
+	var z := await Zonenlauf.neu(lauf, 4)
+	var f := Spiel.fistus
+	var h: Hilfen = z.anzeige.hilfen
+	Einstellungen.werte.steuerung_zeigen = false
+	f.schutz_zeit = 999.0
+	z.ingo.set_physics_process(false)
+	z.ingo.global_position = Vector3(0, 1, -17)
+	f.global_position = Vector3(1.3, 1.02, -17)
+	f.schaue_an(z.ingo.global_position + Vector3.UP * 1.1)
+	await Arena.warte(lauf, 0.4)
+	lauf.pruefe(Spiel.kann("packen") and h._im_visier(f) == z.ingo, "Udo steht direkt vor ihm")
+	lauf.pruefe(h._ziel._zeilen.is_empty(), "Bei ihm steht kein Packen")
+	var g := Gast.neu("meckerer")
+	z.add_child(g)
+	g.set_physics_process(false)
+	z.ingo.global_position = Vector3(-6, 1, -20)
+	g.global_position = Vector3(0, 1, -17)
+	await Arena.warte(lauf, 0.4)
+	lauf.pruefe(h._im_visier(f) == g and not h._ziel._zeilen.is_empty(), "Bei einem Gast schon")
+	g.unverwundbar = true
+	await Arena.warte(lauf, 0.2)
+	lauf.pruefe(h._ziel._zeilen.is_empty(), "Unverwundbare kann er nicht packen")
+	await Zonenlauf.weg(z, lauf)

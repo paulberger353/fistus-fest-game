@@ -52,6 +52,7 @@ func _enter_tree() -> void:
 		_daempfe_hoehen(n)
 	_baue_stimmbus("Mikrofon", 300.0, 3400.0, 0.25)
 	_baue_stimmbus("Megafon", 600.0, 2800.0, 0.55)
+	_baue_hallbus()
 	_verzeichne("res://ton/")
 	_verzeichne("res://ton/stimme/")
 	eigene_stimmen(OS.get_executable_path().get_base_dir() + "/stimme/")
@@ -102,6 +103,23 @@ func _baue_stimmbus(name_: String, von: float, bis: float, verzerrt: float) -> v
 	var hoch := AudioEffectLowPassFilter.new()
 	hoch.cutoff_hz = bis
 	AudioServer.add_bus_effect(bus, hoch)
+
+
+## Riesenkopf und Blondie sind trocken aufgenommen, den Nachhall gibt dieser Bus dazu
+func _baue_hallbus() -> void:
+	if AudioServer.get_bus_index("Hall") >= 0:
+		return
+	AudioServer.add_bus()
+	var bus := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(bus, "Hall")
+	AudioServer.set_bus_send(bus, "Stimmen")
+	var h := AudioEffectReverb.new()
+	h.room_size = Werte.zahl("ton", "hall.raum")
+	h.damping = Werte.zahl("ton", "hall.daempfung")
+	h.wet = Werte.zahl("ton", "hall.anteil")
+	h.dry = 0.85
+	h.hipass = 0.15
+	AudioServer.add_bus_effect(bus, h)
 
 
 ## Aufnahmen aus dem Ordner „stimme" neben der EXE gelten statt der gleichnamigen Dateien im Spiel
@@ -240,8 +258,10 @@ func stimme_von(wer: Node) -> String:
 	return wer.stimme if wer and "stimme" in wer else "fistus"
 
 
-## Detlef spricht durchs Mikrofon, Greta durchs Megafon, solange sie stehen
+## Udo spricht durchs Mikrofon, Greta durchs Megafon, solange sie stehen. Sein Riesenkopf hallt.
 func bus_fuer(wer: Node) -> String:
+	if stimme_von(wer) == "riesenkopf":
+		return "Hall"
 	if wer is Kaempfer and not wer.liegt:
 		match wer.stimme:
 			"ingo": return "Mikrofon"
@@ -312,6 +332,12 @@ func erzaehle(stimme_: String, satz: String, bus := "Stimmen") -> bool:
 		s.bus = bus
 		s.play()
 	return a != null
+
+
+## Länge einer Aufnahme ohne Figur, 0 ohne Aufnahme
+func satzlaenge(stimme_: String, satz: String) -> float:
+	var a := Sprecher.hole(stimme_, satz)
+	return a.get_length() if a else 0.0
 
 
 ## Tempo und Tonhöhe, mit denen eine Figur ihre Aufnahmen spricht

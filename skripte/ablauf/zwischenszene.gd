@@ -12,6 +12,8 @@ var kennung := ""
 var zeit := 0.0
 var beendet := false
 var balken := true
+## So hoch ist jeder der beiden, als Anteil am Bild
+const BALKEN := 0.12
 ## Wer beim Beginn noch redet, wird unterbrochen. Im Film steht nur, was die Szene selbst sagen lässt.
 var unterbricht := true
 ## Hier kommen Texte und Bilder der Szene hinein
@@ -68,8 +70,8 @@ func _baue_flaeche() -> void:
 			var r := ColorRect.new()
 			r.color = Color.BLACK
 			r.anchor_right = 1.0
-			r.anchor_top = 0.0 if oben else 0.88
-			r.anchor_bottom = 0.12 if oben else 1.0
+			r.anchor_top = 0.0 if oben else 1.0 - BALKEN
+			r.anchor_bottom = BALKEN if oben else 1.0
 			flaeche.add_child(r)
 
 

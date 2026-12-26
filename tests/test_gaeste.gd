@@ -122,7 +122,7 @@ func test_hawaiihemd() -> void:
 	var a := await Arena.neu(lauf)
 	var h := Hawaiigast.neuer()
 	a.add_child(h)
-	lauf.pruefe(h.modell == "gast", "Er hat sein eigenes Modell")
+	lauf.pruefe(h.modell == "hawaiigast", "Er hat sein eigenes Modell")
 	var zaehle := func() -> int:
 		var zahl := 0
 		for m: MeshInstance3D in _netze(h.figur):

@@ -360,7 +360,7 @@ static func _buffet(k: Kulisse) -> void:
 	zettel_mit(k, _wort("wand.kueche", 2), Vector2(7.5, 1.72), Vector2(0.62, 0.2), 3, Color("#ffe08a"), Color("#c4262c"), "blase")
 
 
-## Torte in Form von Detlef, 0,5 m breit, steht auf 0,92 m. Eigenes Netz, sie verschwindet beim Essen.
+## Torte in Form von Udo, 0,5 m breit, steht auf 0,92 m. Eigenes Netz, sie verschwindet beim Essen.
 static func torte(k: Kulisse) -> void:
 	k.walze(Vector3.ZERO, 0.3, 0.02, STAHL, 16)
 	k.walze(Vector3(0, 0.02, 0), 0.26, 0.13, Color("#f0c8d8"), 14)
@@ -613,7 +613,7 @@ static func garderobe(k: Kulisse) -> void:
 				x += 0.34
 			k.quader(Vector3((f.x + f.y) / 2.0, decke - 0.14, 0.03), Vector3(f.y - f.x, 0.09, 0.06), Color("#3a2420"), 0.015)
 		zargen(k, w)
-	# Detlef hinter Detlef neben Detlef
+	# Udo hinter Udo neben Udo
 	var gruende := [Color("#2a3a5a"), Color("#5a2a30"), Color("#2f5a4a"), Color("#4a2a5a")]
 	var haenge := func(s: String, plaetze: Array) -> void:
 		seite(k, "garderobe", s)

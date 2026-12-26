@@ -1,6 +1,6 @@
 class_name Eroeffnungsfilm
 extends Filmbild
-## Bilder der Eröffnung: über die Menge zum Pult, Detlef am Mikrofon, alle lachen, Albrecht trägt Fistus hinaus,
+## Bilder der Eröffnung: über die Menge zum Pult, Udo am Mikrofon, alle lachen, Albrecht trägt Fistus hinaus,
 ## Container, Blick durch den Spalt. Die Szene gibt die Zeit vor, siehe stelle().
 
 ## Beginn der Einstellungen in Sekunden
@@ -18,7 +18,7 @@ var _saal_teile: Node3D
 var _hof: Node3D
 var _menge: Menge
 var _gasse: Array[Menge] = []
-var _detlef: Figur
+var _udo: Figur
 var _fistus: Figur
 var _nah: Filmfistus
 var _albrecht: Figur
@@ -57,7 +57,7 @@ func _eroeffnung() -> void:
 	_welt = _hof
 	_baue_hof()
 	_welt = alles
-	_albrecht = _figur("chef", Vector3.ZERO, 0.0, "stehen")
+	_albrecht = _figur("albrecht", Vector3.ZERO, 0.0, "stehen")
 	_albrecht.scale = Vector3.ONE * 1.17
 	_getragen = _figur("fistus", Vector3.ZERO, 0.0, "getragen_werden")
 	var a := Klebearm.new()
@@ -68,7 +68,7 @@ func _eroeffnung() -> void:
 
 func _baue_saal() -> void:
 	var name_ := Label3D.new()
-	name_.text = Texte.text("szene.detlefs_fest")
+	name_.text = Texte.text("szene.udopia")
 	name_.font = Flaechen.schrift("titel")
 	name_.font_size = 200
 	name_.pixel_size = 0.0062
@@ -88,7 +88,7 @@ func _baue_saal() -> void:
 		for z: float in [3.0, 6.0, 9.0]:
 			k.traverse(Vector3(-8.5, 4.6, z), Vector3(8.5, 4.6, z), 0.3)
 			k.lichterkette(Vector3(-8.5, 4.2, z + 0.4), Vector3(8.5, 4.2, z + 0.4), 0.5, [Color("#ffd890"), Color("#ff7ac0"), Color("#7ad0ff")])))
-	_detlef = _figur("detlef", Vector3(1.0, 0, -2.6), PI, "arme_verschraenkt")
+	_udo = _figur("udo", Vector3(1.0, 0, -2.6), PI, "arme_verschraenkt")
 	_netz("mikrofonstaender", Vector3(1.45, 0, 0.05), 20)
 	_fistus = _figur("fistus", Vector3.ZERO, 0.0, "stehen")
 	var arm := Klebearm.new()
@@ -230,7 +230,7 @@ func _schneide(n: int) -> void:
 	_fistus.visible = n < 3
 	_albrecht.visible = n >= 4
 	_getragen.visible = n == 4 or n == 5
-	_detlef.visible = n < 3
+	_udo.visible = n < 3
 	_schulter.visible = n == 2
 	_vorn[1].visible = n != 3
 	for l in _vorn:
@@ -247,10 +247,10 @@ func _schneide(n: int) -> void:
 		1:
 			# Ohne Musik hüpft keiner mehr
 			_menge.huepfe(7.0, 0.0)
-			_detlef.position = Vector3(1.0, 0, -0.5)
-			_detlef.rotation.y = PI - 0.45
-			_detlef.grundhaltung = "rufen"
-			_detlef.mimik.zeige("reden", 7.0)
+			_udo.position = Vector3(1.0, 0, -0.5)
+			_udo.rotation.y = PI - 0.45
+			_udo.grundhaltung = "rufen"
+			_udo.mimik.zeige("reden", 7.0)
 			_fistus.transform = Transform3D(Basis(Vector3.UP, PI - 0.75), Vector3(-0.75, 0, -0.75))
 			_fistus.grundhaltung = "stehen"
 			_arme[1].kraft["Right"] = 0.0
@@ -260,7 +260,7 @@ func _schneide(n: int) -> void:
 			_menge.nimm_haltung("lacht", 1.0, 0.1)
 			_menge.huepfe(16.0, 0.02)
 			_fistus.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(-0.3, 0, -0.35))
-			_detlef.grundhaltung = "auslachen"
+			_udo.grundhaltung = "auslachen"
 		4:
 			for m in _gasse:
 				m.huepfe(7.0, 0.07)
@@ -277,7 +277,7 @@ func _schneide(n: int) -> void:
 			_albrecht.loese()
 
 
-## 0 bis 4: über die Köpfe hinweg zum Pult, Fistus rudert zu Detlef hinüber
+## 0 bis 4: über die Köpfe hinweg zum Pult, Fistus rudert zu Udo hinüber
 func _zum_pult(t: float) -> void:
 	var s := smoothstep(0.0, 1.0, t / 4.0)
 	_kamera.fov = lerpf(62.0, 46.0, s)
@@ -287,7 +287,7 @@ func _zum_pult(t: float) -> void:
 	_arme[1].ziele["Right"] = Vector3(0.75 + sin(t * 5.0) * 0.12, 1.35 + cos(t * 5.0) * 0.16, -1.75)
 
 
-## 4 bis 11: Detlef von unten, über ihm sein Name
+## 4 bis 11: Udo von unten, über ihm sein Name
 func _ansage(t: float) -> void:
 	_kamera.fov = 52.0
 	var s := t / 7.0

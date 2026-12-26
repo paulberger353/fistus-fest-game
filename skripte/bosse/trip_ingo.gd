@@ -7,13 +7,14 @@ signal getroffen(echt: bool)
 var echt := false
 ## So lange ist ein falscher noch Konfetti
 var weg := 0.0
+var _uhr := 0.0
 
 
 static func neu(echt_: bool, ort: Vector3) -> TripIngo:
 	var i := TripIngo.new()
 	i.echt = echt_
 	i.position = ort
-	i.name_text = "Detlef"
+	i.name_text = "DJ Udo"
 	i.stimme = "ingo"
 	i.angriff_datei = "bosse"
 	i.angriffe = ["trip_ingo"]
@@ -27,9 +28,13 @@ static func neu(echt_: bool, ort: Vector3) -> TripIngo:
 
 func _ready() -> void:
 	super()
-	figur = Figur.spielfigur("detlef", Color.WHITE, "DJ Detlef")
+	figur = Figur.spielfigur("udo", Color.WHITE, "DJ Udo")
 	figur.scale = Vector3.ONE * 1.04
 	add_child(figur)
+	if echt:
+		# Er ist aus Pappe: immer dieselbe Pose, auch beim Laufen
+		figur.grundhaltung = "pose_starr"
+		figur.gangart = "pose_starr"
 	werde_wuetend()
 
 
@@ -48,9 +53,17 @@ func _verhalten(delta: float) -> void:
 			_erscheine()
 		return
 	super(delta)
-	# Pappe hüpft steif
 	if echt:
-		figur.position.y = absf(sin(Time.get_ticks_msec() * 0.008)) * 0.12
+		_huepfe(delta)
+
+
+## Pappe hüpft steif, kippelt dabei und zeigt Fistus immer nur die Vorderseite.
+func _huepfe(delta: float) -> void:
+	_uhr += delta * (8.0 if velocity.length() > 0.2 else 3.0)
+	figur.position.y = absf(sin(_uhr)) * 0.12
+	figur.rotation.z = sin(_uhr) * 0.06
+	var weg := Spiel.fistus.global_position - global_position
+	rotation.y = atan2(-weg.x, -weg.z)
 
 
 func triff(name_: String) -> void:

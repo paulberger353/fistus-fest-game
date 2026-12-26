@@ -40,7 +40,7 @@ func test_boden_klingt() -> void:
 		await Zonenlauf.weg(z, lauf)
 
 
-## L-CLUB-15: Fliegt etwas auf die Bühne, meldet sich Detlef, aber nicht bei jeder Flasche
+## L-CLUB-15: Fliegt etwas auf die Bühne, meldet sich Udo, aber nicht bei jeder Flasche
 func test_wurf_auf_die_buehne() -> void:
 	var z := await Zonenlauf.neu(lauf, 2)
 	Spiel.fistus.schutz_zeit = 999.0

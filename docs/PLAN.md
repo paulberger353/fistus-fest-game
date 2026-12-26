@@ -12,7 +12,7 @@
 | 7 | Zone 2: Räume, Figuren, Eröffnung | STORY 1 · START 1 · CLUB 1, 3–5, 7, 8, 10, 11, 13, 15 · GAST 3, 4, 9 · BLACK 2 · PUNKT 1 · GRAFIK 4–7 | gebaut |
 | 8 | Zone 2: große Prügelei, Messer-Szene, Albrecht | DRAUSSEN 6 · CLUB 6, 12, 14 · BOSS 2–4, 10 · MESSER 1–8 | gebaut |
 | 9 | Zone 3 fertig | BACK 1, 2 · GAST 5, 6 · GEGN 2, 3 · BLACK 3 | gebaut |
-| 10 | Zone 4 fertig: Detlef und der Trip | ZONE 7, 14 · CLUB 2 · BUEHNE 1–4 · BOSS 1, 5–9 · MESSER 9 · BLACK 4 · MENU 6 · GRAFIK 10 · HUMOR 7 | offen |
+| 10 | Zone 4 fertig: Udo und der Trip | ZONE 7, 14 · CLUB 2 · BUEHNE 1–4 · BOSS 1, 5–9 · MESSER 9 · BLACK 4 · MENU 6 · GRAFIK 10 · HUMOR 7 | gebaut |
 | 11 | Schlussparty, Schlussgag, Endabrechnung | STORY 3 · ZONE 12 · ENDE 1–5 · PUNKT 2, 4 · DARST 6 · MUSIK 3 | offen |
 | 12 | Menüs, Anzeigen, Logo, Stufe Niedrig | ZONE 13 · DARST 1, 5 · MENU 1–4, 8 · GRAFIK 8 · TECH 4 | offen |
 | 13 | Feinschliff: Werte, Leistung, Fehler | ALLG 2, 3, 5 · GRAFIK 9 · TECH 1, 3, 5 · HUMOR 3, 4 | offen |
@@ -39,7 +39,7 @@ Reihe der Versionen, jede ein Commit und ein Release. Die Nummern dürfen tausch
 | 0.2.5 | Vorplatz neu, Meilenstein 6 | veröffentlicht 26.12.2026 |
 | 0.2.6 | Club neu, Meilenstein 7 | veröffentlicht 26.12.2026 |
 | 0.2.7 | Große Prügelei, Messer-Szene, Albrecht, Meilenstein 8 | veröffentlicht 26.12.2026 |
-| 0.2.8 | Bühne, Detlef und der Trip, Meilenstein 10 | offen |
+| 0.2.8 | Bühne, Udo und der Trip, Meilenstein 10 | veröffentlicht 26.12.2026 |
 | ab 0.2.9 | Detail und Tiefe: Trefferreaktionen, Umfallen und Aufstehen, Hände, Kotzstrahl, Pfützen, Verhalten der Gäste | offen |
 
 Version 0.2.3 im Einzelnen:
@@ -49,7 +49,7 @@ Version 0.2.3 im Einzelnen:
 - [x] C. 12 Roadies, 12 Security, keine Doppelgänger nebeneinander
 - [x] D. Konsum in der Ich-Sicht, je Substanz vier Momente
 - [x] E. Anzeige: großes Porträt mit Wahnsinnsring, Sprechblasen, Pausenmenü, Einstellungen, Ladebildschirm
-- [x] F. Materialien mit eigenem Glanz, Mimik für alle, feinere Gäste, Kai und Detlef
+- [x] F. Materialien mit eigenem Glanz, Mimik für alle, feinere Gäste, Kai und Udo
 
 Version 0.2.4 im Einzelnen:
 
@@ -74,7 +74,7 @@ Version 0.2.6 im Einzelnen:
 
 - [x] Club neu gebaut: begehbare Empore, Kühlraum, Ecke mit Kicker, Automat und Merch, belebter Raucherhof, Abkürzung über die Außentreppe
 - [x] Meilenstein 7: Wunschliste der Krawatte, echter Klospiegel, Kampf mit Greta, Kopfstand-Gast, Bärtiger auf dem Sofa, Vivis Handy, Leopold mit eigenem Modell
-- [x] Volle Eröffnungsszene mit Schnitten, Detlef, Menge und Rauswurf durch Albrecht
+- [x] Volle Eröffnungsszene mit Schnitten, Udo, Menge und Rauswurf durch Albrecht
 - [x] Neue Sätze für Greta, Leopold, Vivi, Spitzer und die Gäste im Club
 
 Version 0.2.7 im Einzelnen:
@@ -83,6 +83,15 @@ Version 0.2.7 im Einzelnen:
 - [x] Messer-Szene mitten in der Prügelei, danach sticht die Taste sofort
 - [x] Albrecht in drei Phasen: Griff und Wurf, Shake, zerrissenes Tanktop
 - [x] Gäste machen im Kampf gegen Albrecht den Ring frei
+
+Version 0.2.8 im Einzelnen:
+
+- [x] Bühne neu gebaut: Hauptbühne, zwei Seitenbühnen, Lichtbrücke und Unterbühne, zwei Rundwege, vier Entdeckungen
+- [x] Udo in drei Phasen: Ständer, Platten, Pose nach jedem dritten Schlag, drei Drogen vom Pult
+- [x] Turm, Pyro, Nebelmaschine und Pult lassen sich gegen ihn einsetzen
+- [x] Der Trip: Riesenkopf, Menge mit Fistus' Gesicht, drei Udos, Blondie spricht, harter Schnitt zum Pappaufsteller
+- [x] Fest heißt UDOPIA, der DJ heißt Udo, 30 Sätze neu eingesprochen. Nach dem Sieg kracht das Schild herunter, „Fistus  fest" steht aus Ketchup und Senf an der Wand
+- [x] Vier Szenen nach einer Niederlage, neue Aufwach-Orte in Basstrommel und Vorhang
 
 ## Offene Punkte
 
@@ -99,7 +108,7 @@ Rückmeldungen aus dem Testspiel vom 25.12.2026, Version 0.2.2. Gefallen haben S
 Aus der Grafikrunde vom 24.12.2026, Version 0.2.0:
 
 - [ ] Bildrate auf dem Testrechner neu messen, die Grafik ist deutlich dichter. Übersicht des Vorplatzes: 922.000 Primitive, 591 Zeichenaufrufe
-- [x] Gäste, Kai und Detlef sind sichtbar feiner (0.2.3)
+- [x] Gäste, Kai und Udo sind sichtbar feiner (0.2.3)
 
 Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.0:
 

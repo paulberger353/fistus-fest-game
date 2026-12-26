@@ -291,7 +291,7 @@ func test_eroeffnung() -> void:
 		bilder += 1
 	lauf.pruefe(gesehen == ["", Texte.text("szene.doedoe"), Texte.text("ingo.eroeffnung")], "Texte in dieser Reihenfolge: %s" % [gesehen])
 	lauf.pruefe(absf(zeit - 26.0) < 0.2 and not lauf.paused, "Dauert 26 s: %.1f" % zeit)
-	lauf.pruefe(schnitte == [0, 1, 2, 3, 4, 5, 6], "Pult, Detlef, Gelächter, Gesicht, Hinaustragen, Container, Spalt: %s" % [schnitte])
+	lauf.pruefe(schnitte == [0, 1, 2, 3, 4, 5, 6], "Pult, Udo, Gelächter, Gesicht, Hinaustragen, Container, Spalt: %s" % [schnitte])
 	lauf.pruefe(Ton.musikstueck == "", "Danach übernimmt die Zone die Musik")
 	lauf.pruefe(Spiel.gesehen("eroeffnung"), "Ab jetzt überspringbar")
 	await lauf.process_frame

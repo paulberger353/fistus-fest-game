@@ -16,7 +16,7 @@ const ORTE := {
 	2: [["eingangsvorhang", Vector3(-12, 0.1, 12), Vector3(1.8, 2.3, 0.12)], ["sofa", Vector3(13.6, 0, 8.4), Vector3(1.0, 1.0, 2.3)],
 		["theke", Vector3(-11, 0, -3), Vector3(0.95, 1.18, 10.2)]],
 	3: [["vip_sofa", Vector3(2.9, 0.6, -6.5), Vector3(1.0, 1.0, 2.6)], ["portraet", Vector3(16, 0.4, 14.8), Vector3(2.1, 3.1, 0.2)]],
-	4: [["buehnenvorhang", Vector3(0, 1.0, -19.78), Vector3(15.4, 6.2, 0.16)], ["djpult", Vector3(0, 1.0, -17.2), Vector3(4.0, 1.75, 1.3)]],
+	4: [["buehnenvorhang", Vector3(0, 1.0, -23.78), Vector3(15.4, 6.2, 0.16)], ["djpult", Vector3(0, 1.0, -22), Vector3(4.0, 1.75, 1.3)]],
 }
 
 

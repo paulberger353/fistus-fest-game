@@ -1,6 +1,6 @@
 class_name Eroeffnung
 extends Zwischenszene
-## Vor Zone 1, 26 Sekunden: Fistus will sein Lied, Detlef macht ihn fertig, alle lachen, Albrecht wirft ihn in den
+## Vor Zone 1, 26 Sekunden: Fistus will sein Lied, Udo macht ihn fertig, alle lachen, Albrecht wirft ihn in den
 ## Container. Danach schaut er durch den Spalt hinaus, und das Spiel beginnt genau dort.
 
 const SPALT := 0.16
@@ -51,7 +51,7 @@ func _ablauf() -> Array:
 			Ton.musik("")
 			Ton.spiele("mikro_knackt")
 			_text.text = Texte.text("ingo.eroeffnung")
-			if not Ton.erzaehle("detlef", _text.text, "Mikrofon"):
+			if not Ton.erzaehle("udo", _text.text, "Mikrofon"):
 				Ton.spiele("ingo_brabbeln", null, "stimmen", "Stimmen")],
 		[11.0, func() -> void:
 			_text.text = ""

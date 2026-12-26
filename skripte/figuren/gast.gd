@@ -51,7 +51,7 @@ var redet := ""
 var redet_von := 10.0
 var redet_bis := 16.0
 var hoerweite := 8.0
-var modell := "gast"
+var modell := "hawaiigast"
 var ton_farbe := Color.WHITE
 var groesse := 1.0
 ## Nimmt am Alltag nicht teil, die Zone steuert ihn

@@ -1,9 +1,9 @@
 class_name Filmbild
 extends SubViewportContainer
 ## Kleine 3D-Kulisse hinter den Texttafeln: eigene Welt, eigenes Licht, ohne Kollision und ohne laufende Zone.
-## Arten: „lied" und „durchsage" (Eröffnung), „container", „klo" und „kiste" (Niederlagen), „abrechnung", „fernglas" (Ausguck im Backstage).
+## Arten: „lied" und „durchsage" (Eröffnung), „container", „klo", „kiste" und „haende" (Niederlagen), „abrechnung", „fernglas" (Ausguck im Backstage).
 
-const ARTEN := ["lied", "durchsage", "container", "klo", "kiste", "abrechnung", "fernglas"]
+const ARTEN := ["lied", "durchsage", "container", "klo", "kiste", "haende", "abrechnung", "fernglas"]
 
 var art := ""
 var _buehne: SubViewport
@@ -29,6 +29,9 @@ static func neu(art_: String) -> Filmbild:
 
 
 func _ready() -> void:
+	# Das Bild deckt alles ab, die Zone dahinter muss niemand malen
+	add_to_group("filmbild")
+	get_viewport().disable_3d = true
 	_buehne = SubViewport.new()
 	_buehne.own_world_3d = true
 	_buehne.msaa_3d = get_viewport().msaa_3d
@@ -42,6 +45,13 @@ func _ready() -> void:
 	if _kamera:
 		_kamera.make_current()
 	_bewege(0.0)
+
+
+func _exit_tree() -> void:
+	remove_from_group("filmbild")
+	# Folgt gleich das nächste Bild, bleibt die Zone aus
+	if get_tree().get_nodes_in_group("filmbild").all(func(n: Node) -> bool: return n.get_viewport() != get_viewport()):
+		get_viewport().disable_3d = false
 
 
 func _process(delta: float) -> void:
@@ -59,6 +69,8 @@ func _bewege(delta: float) -> void:
 	_kamera.look_at_from_position(_von.lerp(_nach, t) + wackel, _ziel)
 	if _deckel:
 		_packe_ein(delta)
+	if art == "haende":
+		_reiche_durch(delta)
 
 
 ## Zwei Roadies drücken ihn in die Kiste, bei 2,5 s ist der Deckel zu, bei 3,5 s sitzen sie darauf
@@ -80,6 +92,24 @@ func _packe_ein(delta: float) -> void:
 			r.position.y += 0.012 * maxf(0.0, sin(_uhr * 9.0)) if _uhr > 3.7 else 0.0
 	# Unter den beiden rumpelt es noch einmal
 	_figuren[0].visible = _uhr < 2.5
+
+
+## Die Menge reicht ihn bis zum Ausgang durch, bei 2,45 s ist niemand mehr da, der ihn hält
+func _reiche_durch(delta: float) -> void:
+	var f := _figuren[0]
+	var weg := minf(_uhr, 2.45)
+	f.position.x = -3.5 + weg * 2.35
+	var tief := clampf((_uhr - 2.45) / 0.32, 0.0, 1.0)
+	f.position.y = lerpf(1.42 + 0.05 * sin(_uhr * 7.0), 0.02, tief * tief)
+	if _uhr >= 2.77 and _uhr - delta < 2.77:
+		Ton.spiele("klatschen_klaps")
+		f.grundhaltung = "liegen"
+		f.loese()
+	# Wer ihn gerade nicht trägt, jubelt
+	for i in range(1, _figuren.size()):
+		var g := _figuren[i]
+		var nah := absf(g.position.x - f.position.x) < 1.0 and tief <= 0.0
+		g.grundhaltung = "faeuste_hoch" if nah else "jubeln" if i % 3 else "huepfen"
 
 
 func _blick(von: Vector3, nach: Vector3, ziel: Vector3, weite: float) -> void:
@@ -207,7 +237,7 @@ func _saal() -> void:
 func _lied() -> void:
 	_saal()
 	_figur("fistus", Vector3(0.1, 0, -0.35), PI + 0.1, "faeuste_hoch")
-	_figur("detlef", Vector3(2.0, 0, -1.5), PI + 0.7, "arme_verschraenkt")
+	_figur("udo", Vector3(2.0, 0, -1.5), PI + 0.7, "arme_verschraenkt")
 	_strahl(Vector3(0.6, 4.2, 2.6), Vector3(0.1, 1.0, -0.4), Color("#ffe0b0"), 16.0, 20.0, true)
 	_strahl(Vector3(3.4, 4.0, 1.4), Vector3(2.0, 1.2, -1.5), Color("#ffb0e0"), 8.0, 20.0)
 	_blick(Vector3(-1.5, 0.55, 3.6), Vector3(-0.9, 0.75, 2.7), Vector3(0.35, 1.25, -0.8), 48.0)
@@ -215,7 +245,7 @@ func _lied() -> void:
 
 func _durchsage() -> void:
 	_saal()
-	_figur("detlef", Vector3(1.0, 0, -0.5), PI - 0.85, "auslachen")
+	_figur("udo", Vector3(1.0, 0, -0.5), PI - 0.85, "auslachen")
 	_netz("mikrofonstaender", Vector3(1.55, 0, 0.1), 20)
 	_figur("fistus", Vector3(-0.75, 0, -0.55), PI - 0.75, "stehen")
 	_strahl(Vector3(2.2, 4.2, 2.8), Vector3(1.0, 1.2, -0.5), Color("#ffe0b0"), 17.0, 20.0, true)
@@ -288,6 +318,42 @@ func _klo() -> void:
 	_blick(Vector3(0.75, 1.75, 2.75), Vector3(0.4, 1.5, 2.3), Vector3(0, 0.98, -0.6), 56.0)
 
 
+## Der Hinterausgang des Clubs: Hände bis zur Tür, dahinter nur noch Boden
+func _haende() -> void:
+	_luft(Color("#140c22"), Color("#7a6a92"), 0.55)
+	Kulisse.haenge_an(_welt, Kulisse.hole("film_haende", 27, func(k: Kulisse) -> void:
+		k.dielen(Rect2(-6, -3, 12, 8), 0.0, Color("#3a2a34"), 0.5, 2.0)
+		k.quader(Vector3(0, 0, -2.4), Vector3(12, 5, 0.2), Color("#3a2534"))
+		k.stelle(Vector3(0, 0, -2.29))
+		k.mauer(Vector2(-6, 0), Vector2(1.45, 4.4), Color("#5c3444"))
+		k.mauer(Vector2(3.15, 0), Vector2(6, 4.4), Color("#5c3444"))
+		k.plakat(Vector2(-2.9, 2.75), Vector2(0.85, 1.15), Color("#d8b03a"), Color("#a02848"), 1, 4)
+		k.plakat(Vector2(-0.4, 2.85), Vector2(0.8, 1.05), Color("#2f8a94"), Color("#f0c040"), 2, -6)
+		k.stelle(Vector3.ZERO)
+		# Tür mit Rahmen und Notriegel, halb offen
+		k.quader(Vector3(2.3, 0, -2.3), Vector3(1.75, 2.5, 0.1), Color("#1a1420"), 0.01)
+		k.quader(Vector3(2.3, 0, -2.25), Vector3(1.4, 2.32, 0.06), Color("#0c0a14"))
+		k.quader(Vector3(1.42, 0.02, -1.72), Vector3(0.06, 2.28, 1.05), Color("#4c5a62"), 0.01)
+		k.rohr(Vector3(1.48, 1.05, -2.15), Vector3(1.48, 1.05, -1.3), 0.025, Color("#c04a3a"), 6)
+		k.stoff = "hell"
+		k.quader(Vector3(2.3, 2.62, -2.24), Vector3(1.0, 0.3, 0.05), Color("#3fd07a"), 0.01)
+		k.stoff = "matt"
+		k.lage = Transform3D(Basis(), Vector3(2.3, 2.77, -2.208))
+		BackstageRaum.schreibe(k, Texte.text("schild.hinaus"), Vector2.ZERO, 0.16, Color("#10301c"), 0, "titel", 0.9, 0.05)
+		k.lage = Transform3D.IDENTITY
+		k.muell(Rect2(-5, -1.8, 10, 6), 90, 0.006)))
+	var f := _figur("fistus", Vector3(-3.5, 1.42, -0.55), -PI / 2.0, "auf_haenden", 4)
+	Aussehen.joint(f, true)
+	for i in 10:
+		var vorn := i % 2 == 0
+		var g := _figur(Menge.VORBILDER[i % Menge.VORBILDER.size()], Vector3(-3.6 + (i / 2) * 1.05 + (0.4 if vorn else 0.0), 0, -0.15 if vorn else -1.15), PI + (0.5 if i % 4 < 2 else -0.4), "jubeln")
+		g.scale = Vector3.ONE * (0.94 + (i % 3) * 0.03)
+	_strahl(Vector3(-1.0, 4.8, 3.2), Vector3(0.6, 1.0, -0.6), Color("#ffc896"), 14.0, 42.0, true)
+	_lampe(Vector3(-4.2, 2.8, 0.8), Color("#ff4fb4"), 3.4, 7.0)
+	_lampe(Vector3(2.6, 2.4, -1.4), Color("#4fe08a"), 2.6, 4.5)
+	_blick(Vector3(-0.6, 1.75, 5.4), Vector3(0.6, 1.5, 4.6), Vector3(0.35, 1.15, -0.8), 48.0)
+
+
 func _kiste() -> void:
 	_luft(Color("#141018"), Color("#8c8070"), 0.5)
 	var ton := Color("#4a2c22")
@@ -345,7 +411,7 @@ func _kiste() -> void:
 	_blick(Vector3(-1.5, 1.6, 3.6), Vector3(-0.9, 1.4, 2.7), Vector3(0, 0.72, -0.6), 44.0)
 
 
-## Blick durchs Fernglas vom Laufsteg: Detlef übt seine Einsätze, das Publikum ist noch aus Pappe
+## Blick durchs Fernglas vom Laufsteg: Udo übt seine Einsätze, das Publikum ist noch aus Pappe
 func _fernglas() -> void:
 	_luft(Color("#1a0c26"), Color("#7a6a8c"), 0.45)
 	Kulisse.haenge_an(_welt, Kulisse.hole("film_fernglas", 26, func(k: Kulisse) -> void:
@@ -370,7 +436,7 @@ func _fernglas() -> void:
 			var x := -2.7 + i * 0.9
 			k.quader(Vector3(x, 0, 2.1 + 0.2 * (i % 2)), Vector3(0.5, 0.7 + 0.1 * (i % 3), 0.03), c)
 			k.walze(Vector3(x, 0.72 + 0.1 * (i % 3), 2.1 + 0.2 * (i % 2)), 0.15, 0.3, c.darkened(0.1), 10)), true)
-	var d := _figur("detlef", Vector3(0, 0, -0.25), PI, "tanzen_1")
+	var d := _figur("udo", Vector3(0, 0, -0.25), PI, "tanzen_1")
 	d.halte_oben("jubeln", "oben")
 	_strahl(Vector3(2.4, 4.4, 3.0), Vector3(0, 1.2, -0.2), Color("#ffe0b0"), 16.0, 24.0, true)
 	_strahl(Vector3(-3.0, 4.0, 1.0), Vector3(0, 1.0, -0.6), Color("#ff4fb4"), 11.0, 30.0)

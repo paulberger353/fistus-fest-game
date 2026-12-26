@@ -26,9 +26,10 @@ static func neu(lauf: SceneTree, nummer: int, vorher := Callable()) -> Zone:
 static func weg(z: Zone, lauf: SceneTree) -> void:
 	for aktion: String in Belegung.STANDARD:
 		Input.action_release(aktion)
+	# Erst abmelden: Sonst folgt auf die beendete Szene gleich die nächste
+	z.queue_free()
 	if Spiel.szene:
 		Spiel.szene.ende()
-	z.queue_free()
 	await lauf.process_frame
 	await lauf.process_frame
 

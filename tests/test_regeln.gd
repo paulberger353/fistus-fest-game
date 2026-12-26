@@ -36,7 +36,7 @@ func _zaehle(z: Zone, wo: String) -> Dictionary:
 
 
 func _bier_am_start(z: Zone) -> int:
-	return _vorraete(z).filter(func(v: Vorrat) -> bool: return v.immer_bier and v.global_position.distance_to(z.start) < 4.0).reduce(func(n: int, v: Vorrat) -> int: return n + v.stuecke().size(), 0)
+	return _vorraete(z).filter(func(v: Vorrat) -> bool: return v.immer_bier and v.global_position.distance_to(z.start) < 4.5).reduce(func(n: int, v: Vorrat) -> int: return n + v.stuecke().size(), 0)
 
 
 ## L-ZONE-05: Gleicher Boss, gleiche Schläge. Nüchtern im Entzug dauert er mindestens viermal so lang.

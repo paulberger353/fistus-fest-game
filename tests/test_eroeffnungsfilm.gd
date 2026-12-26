@@ -21,7 +21,7 @@ func test_einstellungen_sind_sparsam() -> void:
 		lauf.pruefe(zahl < GRENZE, "Einstellung %d: %d Dreiecke, höchstens %d" % [n, zahl, GRENZE])
 	film.stelle(Eroeffnungsfilm.SCHNITTE[3] + 0.3)
 	film._bewege(0.016)
-	lauf.pruefe(not film._menge.visible and not film._detlef.visible and film._nah.visible, "Beim Blick in sein Gesicht rechnet niemand den Saal hinter der Kamera")
+	lauf.pruefe(not film._menge.visible and not film._udo.visible and film._nah.visible, "Beim Blick in sein Gesicht rechnet niemand den Saal hinter der Kamera")
 	e.ende()
 	await lauf.process_frame
 

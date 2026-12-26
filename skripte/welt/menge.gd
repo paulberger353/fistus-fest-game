@@ -442,6 +442,12 @@ func dreh(i: int) -> float:
 	return sin(i * 2.4) * 0.35
 
 
+## Farbe und Hüpftakt, wie der Shader sie liest
+func takt(i: int) -> Color:
+	var h := HEMDEN[_hemden[i]].srgb_to_linear()
+	return Color(h.r, h.g, h.b, _zufall[i])
+
+
 func modell(i: int) -> String:
 	return VORBILDER[_art[i]]
 

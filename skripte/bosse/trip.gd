@@ -12,7 +12,17 @@ var ingos: Array[TripIngo] = []
 var ingo: Ingo
 var welt: Tripwelt
 
-var _rest := 0.0
+const PAARE := 6
+
+var riese: Riesenkopf
+## So viele Wortwechsel gab es schon
+var paare := 0
+
+var _bereit := false
+var _paar_in := 0.0
+var _antwort := ""
+var _antwort_in := -1.0
+var _laestern_in := 1.0
 ## Wut aus Treffern, die noch nicht verrechnet ist
 var _offen := 0.0
 var _blinkt := 0.0
@@ -25,45 +35,84 @@ static func neu(ingo_: Ingo) -> Trip:
 
 
 func _ready() -> void:
-	_rest = Werte.zahl("bosse", "trip.uebergang")
 	Spiel.koerper.steht_still = true
-	ingo.sagt(Texte.text("ingo.trip"))
+	# Im Trip schreit sie nur noch, Hinweise und Hetze sind aus
+	Spiel.zone.krawatte.process_mode = Node.PROCESS_MODE_DISABLED
+	Ereignisse.krawatte.emit("", 0.0)
 	Ton.musik("")
-	Ton.spiele("nebelmaschine", ingo.global_position)
+	_beginne.call_deferred()
+
+
+## Erst die Szene, dann steigt der Wahnsinn. Fehlt die Raserei noch, kommt jetzt ihr Moment.
+func _beginne() -> void:
+	await Uebergang.neu(ingo).starte(Spiel.zone)
+	if is_inside_tree():
+		Spiel.koerper.mindestens_wahnsinn(Werte.zahl("bosse", "trip.wahnsinn"))
+		_bereit = true
 
 
 func _physics_process(delta: float) -> void:
 	match teil:
-		Teil.UEBERGANG: _gehe_ueber(delta)
-		Teil.KAMPF: _sammle(delta)
-		Teil.WARTET: _warte(delta)
+		Teil.UEBERGANG:
+			if _bereit and Spiel.kann("raserei") and Spiel.szene == null:
+				_verwandle()
+		Teil.KAMPF:
+			_sammle(delta)
+			_rede(delta)
+		Teil.WARTET:
+			_warte(delta)
+			_rede(delta)
 		Teil.RASTET_AUS:
 			if Spiel.fistus.raserei_zeit <= 0.0:
 				_schnitt()
 
 
-func _gehe_ueber(delta: float) -> void:
-	_rest -= delta
-	Spiel.kampf.ruhe = 0.0
-	ingo.figur.halte("knien")
-	if _rest <= 2.0:
-		Spiel.koerper.mindestens_wahnsinn(Werte.zahl("bosse", "trip.wahnsinn"))
-	# Fehlt die Raserei noch, kommt jetzt erst ihr Moment
-	if _rest > 0.0 or not Spiel.kann("raserei") or Spiel.szene != null:
-		return
+func _verwandle() -> void:
 	teil = Teil.KAMPF
+	Spiel.kampf.ruhe = 0.0
 	ingo.visible = false
 	ingo.collision_layer = 0
 	Spiel.zone.anzeige.trip = 1.0
 	welt = Tripwelt.new()
 	Spiel.zone.add_child(welt)
+	riese = Riesenkopf.new()
+	Spiel.zone.add_child(riese)
 	Ton.musik("trip")
-	var mitte := ingo.global_position
+	_paar_in = Werte.zahl("bosse", "trip.rede_erst")
 	for i in 3:
-		var t := TripIngo.neu(i == 2, Vector3(-3.5 + i * 3.5, mitte.y, -16.2 + (i % 2) * 1.4))
+		var t := TripIngo.neu(i == 2, Vector3(-3.5 + i * 3.5, ingo.global_position.y, -16.2 + (i % 2) * 1.4))
 		t.getroffen.connect(_bei_treffer)
 		Spiel.zone.add_child(t)
 		ingos.append(t)
+
+
+## Krawatte und Blondie, sechs Paare in fester Reihenfolge, danach schweigen beide. Dazwischen lästert der Kopf am Himmel.
+func _rede(delta: float) -> void:
+	if _antwort_in > 0.0:
+		_antwort_in -= delta
+		if _antwort_in <= 0.0:
+			Ereignisse.krawatte_schreit.emit(_antwort, Sprechblasen.dauer_fuer(_antwort))
+			Ton.spiele("krawatte_fauchen", null, "stimmen", "Stimmen")
+	_paar_in -= delta
+	if _paar_in <= 0.0:
+		_paar_in = Spiel.zufall.randf_range(Werte.zahl("bosse", "trip.rede_von"), Werte.zahl("bosse", "trip.rede_bis"))
+		if paare < PAARE:
+			paare += 1
+			_beginne_paar()
+	_laestern_in -= delta
+	if _laestern_in <= 0.0:
+		_laestern_in = Werte.zahl("bosse", "trip.laestern_alle")
+		riese.laestere()
+
+
+func _beginne_paar() -> void:
+	var teile := Texte.dialog(Texte.text("trip.%d" % paare))
+	var satz: String = teile[0].text
+	var lang := maxf(Sprechblasen.dauer_fuer(satz), Ton.satzlaenge("blondie", satz) + 0.3)
+	Ereignisse.blondie.emit(satz, lang)
+	Ton.erzaehle("blondie", satz, "Hall")
+	_antwort = teile[1].text
+	_antwort_in = minf(lang * 0.6, 2.6)
 
 
 func _bei_treffer(echt: bool) -> void:
@@ -100,9 +149,14 @@ func _schnitt() -> void:
 	for i in ingos:
 		i.queue_free()
 	ingos.clear()
-	if is_instance_valid(welt):
-		welt.queue_free()
+	for n: Node in [welt, riese]:
+		if is_instance_valid(n):
+			n.queue_free()
+	for n in get_tree().get_nodes_in_group("spuckplatten"):
+		n.queue_free()
 	Spiel.zone.anzeige.trip = 0.0
+	Spiel.zone.anzeige.blasen.leere()
+	Spiel.zone.krawatte.process_mode = Node.PROCESS_MODE_INHERIT
 	Ton.musik("")
 	vorbei.emit()
 

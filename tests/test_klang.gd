@@ -75,15 +75,21 @@ func test_daempfung() -> void:
 	h.free()
 
 
-## L-DARST-03: Winge und Spitzer haben eigene Stimmen, Detlef spricht durchs Mikrofon, Greta durchs Megafon
+## L-DARST-03: Winge und Spitzer haben eigene Stimmen, Udo spricht durchs Mikrofon, Greta durchs Megafon
 func test_wer_wie_klingt() -> void:
 	var i := Kaempfer.new()
 	i.stimme = "ingo"
-	lauf.pruefe(Ton.bus_fuer(i) == "Mikrofon", "Detlef am Mikrofon")
+	lauf.pruefe(Ton.bus_fuer(i) == "Mikrofon", "Udo am Mikrofon")
 	i.stimme = "runa"
 	lauf.pruefe(Ton.bus_fuer(i) == "Megafon", "Greta am Megafon")
 	i.liegt = true
 	lauf.pruefe(Ton.bus_fuer(i) == "Stimmen", "Am Boden ohne Megafon")
+	i.liegt = false
+	var riese := Riesenkopf.new()
+	lauf.pruefe(Ton.bus_fuer(riese) == "Hall", "Der Riesenkopf hallt")
+	riese.free()
+	var hall := AudioServer.get_bus_index("Hall")
+	lauf.pruefe(hall >= 0 and AudioServer.get_bus_send(hall) == "Stimmen" and AudioServer.get_bus_effect(hall, 0) is AudioEffectReverb, "Der Hall gehört zu den Stimmen und folgt ihrem Regler")
 	i.free()
 	for s: String in ["winge", "spitzer"]:
 		lauf.pruefe(Ton.gibt_es(s + "_brabbeln"), s + " hat eine eigene Stimme")
@@ -182,7 +188,7 @@ func test_techno() -> void:
 ## L-MUSIK-02 und L-STORY-02: Jazz und gedämpfter Techno im Backstage, Can-Can mit 120 Schlägen und 60 s
 func test_stuecke_je_zone() -> void:
 	lauf.pruefe(Werte.zahl("ton", "raum.backstage") == 800.0 and "durch_die_wand(\"techno\")" in FileAccess.get_file_as_string("res://skripte/zonen/zone3.gd"), "Techno durch die Wand")
-	lauf.pruefe("Ton.musik(\"ingo\")" in FileAccess.get_file_as_string("res://skripte/zonen/zone4.gd"), "„Detlef über Detlef“ in Zone 4")
+	lauf.pruefe("Ton.musik(\"ingo\")" in FileAccess.get_file_as_string("res://skripte/zonen/zone4.gd"), "„Udo über Udo“ in Zone 4")
 	lauf.pruefe(Ton.TAKTE.cancan == 120.0 and absf((load("res://musik/cancan.ogg") as AudioStream).get_length() - 60.0) < 0.1, "Can-Can: 120 Schläge, 60 s")
 
 

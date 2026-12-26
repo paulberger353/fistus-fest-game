@@ -1,4 +1,4 @@
-"""Die Breiten: Albrecht (chef) und Jannik (kante), dazu das Gerüst für Security (security.py) und Roadies (roadies.py). Alle auf einem Muskelkörper mit eigenem Profil."""
+"""Die Breiten: Albrecht und Jannik (kante), dazu das Gerüst für Security (security.py) und Roadies (roadies.py). Alle auf einem Muskelkörper mit eigenem Profil."""
 from figuren import *
 from gesicht import *
 
@@ -11,7 +11,7 @@ class Kerl(Gastbau):
         self.sx = p['sx']
         self.profil = p['profil']
         self.relief = p.get('relief')
-        self.boss = p['name'] in ('chef', 'chef_riss', 'kante')   # Bosse dürfen 5.000 Dreiecke haben, die übrigen 3.500
+        self.boss = p['name'] in ('albrecht', 'albrecht_riss', 'kante')   # Bosse dürfen 5.000 Dreiecke haben, die übrigen 3.500
 
     def mass(self, z):
         return weich(z, self.profil)
@@ -489,8 +489,8 @@ PROFIL_FASS = ((.80, (.172, .128, .138)), (.90, (.180, .140, .142)), (.95, (.206
 PROFIL_BREIT = ((.80, (.166, .124, .134)), (.93, (.176, .140, .134)), (1.05, (.180, .146, .130)), (1.18, (.204, .154, .138)), (1.31, (.244, .164, .150)), (1.40, (.252, .150, .152)), (1.45, (.228, .118, .132)), (1.485, (.165, .094, .108)), (1.51, (.112, .082, .090)))
 
 KERLE = (
-    dict(name='chef', bauen=albrecht, sx=1.55, haut='#d9a07c', hemd='#4e3a52', hose='#54434e', profil=PROFIL_BERG, relief=muskeln, haar='#3a2a22'),
-    dict(name='chef_riss', bauen=albrecht, riss=True, sx=1.55, haut='#d9a07c', hemd='#4e3a52', hose='#54434e', profil=PROFIL_BERG, relief=muskeln, haar='#3a2a22'),
+    dict(name='albrecht', bauen=albrecht, sx=1.55, haut='#d9a07c', hemd='#4e3a52', hose='#54434e', profil=PROFIL_BERG, relief=muskeln, haar='#3a2a22'),
+    dict(name='albrecht_riss', bauen=albrecht, riss=True, sx=1.55, haut='#d9a07c', hemd='#4e3a52', hose='#54434e', profil=PROFIL_BERG, relief=muskeln, haar='#3a2a22'),
     dict(name='kante', bauen=jannik, sx=1.48, haut='#d99a78', hemd='#3a3c4c', hose='#4a4c5c', profil=PROFIL_BREIT, relief=hemdfalten, haar='#4a3426'),
 )
 
@@ -502,5 +502,5 @@ def baue(namen=None):
     for p in KERLE + wache.LEUTE + ROADIES + vip.LEUTE:
         if namen and p['name'] not in namen:
             continue
-        figur(p['name'], p, ('drohen',) if p['name'] == 'chef' else (), p['bauen'], klasse=Kerl, fein_=dict(weite=.12, kraft=.62, streuung=.045, putzen=True, frei=lambda m, c: .80 < m.z < .935 and abs(m.x) < .17))
-        verdichte(os.path.join(ZIEL, p['name'] + '.glb')) if p['name'] != 'chef' else None
+        figur(p['name'], p, ('drohen',) if p['name'] == 'albrecht' else (), p['bauen'], klasse=Kerl, fein_=dict(weite=.12, kraft=.62, streuung=.045, putzen=True, frei=lambda m, c: .80 < m.z < .935 and abs(m.x) < .17))
+        verdichte(os.path.join(ZIEL, p['name'] + '.glb')) if p['name'] != 'albrecht' else None

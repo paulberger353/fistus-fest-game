@@ -111,7 +111,7 @@ func test_lager() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
-## Auf der Bühne ist der Anfang schon direkt vor Detlef, dort steht auch der Kasten
+## Auf der Bühne ist der Anfang schon direkt vor Udo, dort steht auch der Kasten
 func test_buehne() -> void:
 	var z := await _ab(4, "")
 	await _guter_start(z, z.ingo.global_position, 10.0)

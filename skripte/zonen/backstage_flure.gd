@@ -1,6 +1,6 @@
 class_name BackstageFlure
 extends BackstageRaum
-## Wege im Backstage: Flur mit Nischen, Kreuzung mit Detlefs Kopf, Flur Ost, Kostümgang, Technikgang, Kabelboden.
+## Wege im Backstage: Flur mit Nischen, Kreuzung mit Udos Kopf, Flur Ost, Kostümgang, Technikgang, Kabelboden.
 
 const ROT := Color("#c4262c")
 const BLAU := Color("#3f78c0")
@@ -259,7 +259,7 @@ static func kreuzung(k: Kulisse) -> void:
 			v = p
 
 
-## Detlefs Kopf aus Pappmaché, 2,5 m hoch, Unterkante auf 0, schaut nach +z. Die Brille leuchtet.
+## Udos Kopf aus Pappmaché, 2,5 m hoch, Unterkante auf 0, schaut nach +z. Die Brille leuchtet.
 static func kopf(k: Kulisse) -> void:
 	var haut := Color("#e0a882")
 	var blond := Color("#e8c45a")

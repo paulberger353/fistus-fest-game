@@ -1519,7 +1519,7 @@ def kai_kopf(b, vorn, ar):
 GLITZER = ('#5a2a8a', '#5a2a8a', '#7a3ab0', '#3c1a64', '#9a5ad0', '#d8a838', '#f0cc60', '#b08020')
 
 
-def detlef_extra(b):
+def udo_extra(b):
     p, haut = b.p, b.p['haut']
     gold, lila = '#f0c24a', farbe('#5a2a8a')
     random.seed(5)
@@ -1550,7 +1550,7 @@ def detlef_extra(b):
     b.kasten((d, 0, 1.500), (.034, .036, .012), '#1c1c24', 'LeftLowerArm')
 
 
-def detlef_kopf(b, vorn, ar):
+def udo_kopf(b, vorn, ar):
     g, gold = 'Head', '#e0b040'
     for v in (1, -1):
         # Große Pilotenbrille
@@ -1716,7 +1716,7 @@ NAMEN = (
       extra=winge_extra, kopf_extra=winge_kopf, gesicht=dict(lid={1: .12, -1: .02})),
     N('kai', 'm', 'dünn', '#e8b898', 'gel', '#1a1418', 'bomber', 'ueberlang', '#2b2b38', fest='#2a2a36', muster='fest', saum=.92, aermelweite=1.34, schultern=1.16, extra=kai_extra, kopf_extra=kai_kopf, nase=1.15, ohren=1.2, schuh='#3a2a2e',
       gesicht=dict(auge={1: 1.12, -1: 1.12}, blick={1: (-.006, .001), -1: (-.006, .001)}, lid={1: .70, -1: .45}, braue_w={1: -14, -1: 14}, braue_z={1: .010, -1: -.004}, mund='grinsen')),
-    N('detlef', 'm', 'dick', '#c47a4a', 'vokuhila', '#c9a45a', 'offen', 'kurz', '#f2efe8', fest='#5a2a8a', muster='fest', bauch=1.08, extra=detlef_extra, kopf_extra=detlef_kopf, guertel='#2a1a14', schnalle='#f0c24a', schuh='#e8e4da', doppelkinn=True,
+    N('udo', 'm', 'dick', '#c47a4a', 'vokuhila', '#c9a45a', 'offen', 'kurz', '#f2efe8', fest='#5a2a8a', muster='fest', bauch=1.08, extra=udo_extra, kopf_extra=udo_kopf, guertel='#2a1a14', schnalle='#f0c24a', schuh='#e8e4da', doppelkinn=True,
       gesicht=dict(mund='grinsen')),
     N('holger', 'm', 'dünn', '#b87a58', 'wellig', '#4a3428', 'jacke', 'kurz', '#4a4438', fest='#6b6a45', muster='fest', unten='#8fa0a8', aermelfarbe='#8fa0a8', kragen='#8fa0a8', extra=holger_extra, kopf_extra=holger_kopf, schultern=1.04, nase=1.2,
       gesicht=dict(lid={1: .75, -1: .75}, blick={1: (0, 0), -1: (0, 0)}, braue_w={1: 14, -1: 14}, mund='offen')),
@@ -1728,7 +1728,7 @@ NAMEN = (
 
 
 # Der letzte in der Schlange. Hemd, Kragen und Blüten haben genau die Farben aus hawaiigast.gd
-HAWAII = N('gast', 'm', 'normal', '#d9a07a', 'wellig', '#5a3a22', 'hemd', 'kurz', '#8a7a4b', nr=5, art='aengstlich', fest='#1f8c9a', muster='fest', saumton=1.0, kragen='#1b7c8c', unterteil='kurz', guertel='#4a2f1f', schnalle='#c9a45a', bauch=.42, fein=True,
+HAWAII = N('hawaiigast', 'm', 'normal', '#d9a07a', 'wellig', '#5a3a22', 'hemd', 'kurz', '#8a7a4b', nr=5, art='aengstlich', fest='#1f8c9a', muster='fest', saumton=1.0, kragen='#1b7c8c', unterteil='kurz', guertel='#4a2f1f', schnalle='#c9a45a', bauch=.42, fein=True,
            saum=.875, aermelweite=1.12, socken='#e9e6df', schuh='#e9e6df', schuhakzent='#f27a1c', gesicht=dict(mund='grinsen', auge={1: 1.12, -1: 1.05}, lid={1: .62, -1: .74}, braue_w={1: -14, -1: -14}))
 
 
@@ -1782,7 +1782,7 @@ if __name__ == '__main__':
         figur('fistus', dict(fistus.MASS), ('ruhe', 'schlag', 'titelpose'), fistus.koerper_fistus, fein_=fistus.FEIN)
         sys.exit()
     if '--hawaii' in sys.argv:
-        figur('gast', HAWAII, ('ruhe', 'umfallen'), hawaii_koerper, fein_=HAWAII_ART)
+        figur('hawaiigast', HAWAII, ('ruhe', 'umfallen'), hawaii_koerper, fein_=HAWAII_ART)
         sys.exit()
     if '--menge' in sys.argv:
         import menge
@@ -1792,7 +1792,7 @@ if __name__ == '__main__':
         menge.baue()
         menge.haltungen()
         sys.exit()
-    kerle_ = next((a.split('=')[1:] for a in sys.argv if a.split('=')[0] == '--kerle'), None)  # --kerle oder --kerle=chef,security
+    kerle_ = next((a.split('=')[1:] for a in sys.argv if a.split('=')[0] == '--kerle'), None)  # --kerle oder --kerle=albrecht,security
     if kerle_ is not None:
         import kerle
         kerle.baue(kerle_[0].split(',') if kerle_ else None)
@@ -1802,7 +1802,7 @@ if __name__ == '__main__':
         sys.exit()
     import fistus
     figur('fistus', dict(fistus.MASS), ('ruhe', 'schlag', 'titelpose'), fistus.koerper_fistus, fein_=fistus.FEIN)
-    figur('gast', HAWAII, ('ruhe', 'umfallen'), hawaii_koerper, fein_=HAWAII_ART)
+    figur('hawaiigast', HAWAII, ('ruhe', 'umfallen'), hawaii_koerper, fein_=HAWAII_ART)
     import kerle
     kerle.baue()
     import menge

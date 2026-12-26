@@ -72,13 +72,14 @@ func zeige(f: Fistus) -> void:
 	_zeige_uebersicht(f)
 	var text := Spiel.zone.aufgabe() if Spiel.zone else ""
 	_aufgabe.schreibe(text)
+	rueckmeldung.aufgabe_ende = _aufgabe.get_rect().end.y if _aufgabe.visible else 30.0
 
 
 ## Wen die Faust jetzt träfe
 func _im_visier(f: Fistus) -> Kaempfer:
 	for k: Kaempfer in f.get_tree().get_nodes_in_group("figuren"):
 		var weg := k.global_position + Vector3.UP * 1.1 - f.augen()
-		if not k.liegt and Vector2(weg.x, weg.z).length() < 1.9 and rad_to_deg(f.vorn().angle_to(Vector3(weg.x, 0, weg.z))) < 24.0:
+		if not k.liegt and k.is_visible_in_tree() and Vector2(weg.x, weg.z).length() < 1.9 and rad_to_deg(f.vorn().angle_to(Vector3(weg.x, 0, weg.z))) < 24.0:
 			return k
 	return null
 
@@ -95,7 +96,7 @@ func _zeige_ziel(f: Fistus, z: Node3D, gegner: Kaempfer) -> void:
 		_tafel.visible = false
 	var zeilen := []
 	# Schlagen, Treten und Beleidigen stehen schon unten
-	if gegner and Spiel.kann("packen") and not f.angriffe.gepackter and not Einstellungen.werte.steuerung_zeigen:
+	if gegner and not gegner.nicht_packbar and not gegner.unverwundbar and Spiel.kann("packen") and not f.angriffe.gepackter and not Einstellungen.werte.steuerung_zeigen:
 		zeilen.append([[_taste("packen")], Texte.text("steuerung.packen"), Flaechen.HELL])
 	_ziel.zeige(zeilen)
 	_ziel.position = (size / 2.0 + Vector2(58, -_ziel.size.y / 2.0 + 24)).round()
@@ -198,6 +199,7 @@ func belegt() -> Array[Rect2]:
 	for c: Control in [_aufgabe, _tafel, _ziel, _hand, _uebersicht]:
 		if c.visible and c.size.x > 20.0 and not (c is Tastenliste and c._zeilen.is_empty()):
 			liste.append(Rect2(c.position, c.size))
+	liste.append_array(rueckmeldung.belegt())
 	return liste
 
 

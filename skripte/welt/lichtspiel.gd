@@ -15,6 +15,8 @@ const PUNKTTAKT := 1.0 / 24.0
 const TOENE: Array[Color] = [Color("#fff0d0"), Color("#ff9ad8"), Color("#9ae8ff"), Color("#ffd080")]
 
 ## Sekunden Strobo, höchstens drei Blitze je Sekunde
+## So weit hinten hängt die Balkenwand der Bühne
+var wand_z := -19.62
 var strobo := 0.0
 ## 0 bis 1: So stark schleudert die Discokugel
 var schleuder := 0.0
@@ -65,7 +67,7 @@ func _schwarm(netz: Mesh, zahl: int, stoff: Material) -> MultiMesh:
 	m.multimesh = mm
 	m.material_override = stoff
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.custom_aabb = AABB(Vector3(-15, 0, -20), Vector3(30, 8, 32))
+	m.custom_aabb = AABB(Vector3(-15, 0, -24), Vector3(30, 8, 36))
 	add_child(m)
 	return mm
 
@@ -96,7 +98,7 @@ func _ready() -> void:
 	_wand = _schwarm(kachel, SPALTEN * ZEILEN, _stoff(false))
 	_hoehe.resize(SPALTEN)
 	for i in SPALTEN * ZEILEN:
-		_wand.set_instance_transform(i, Transform3D(Basis(), Vector3(-7.1 + (i % SPALTEN) * 0.49, 1.2 + (i / SPALTEN) * 0.30, -19.62)))
+		_wand.set_instance_transform(i, Transform3D(Basis(), Vector3(-7.1 + (i % SPALTEN) * 0.49, 1.2 + (i / SPALTEN) * 0.30, wand_z)))
 	for i in 4:
 		var s: Array = ClubKulisse.LEUCHTEN_OBEN[i]
 		_kegel.append(_baue_kegel(s[0], s[1], s[2]))

@@ -23,6 +23,7 @@ var _nach := Transform3D.IDENTITY
 var _ziel := Vector3.ZERO
 var _innen := Transform3D.IDENTITY
 var _baeriger: Figur
+var _schwankt: Node3D
 var _versteckt: Array[Node3D] = []
 
 
@@ -45,7 +46,7 @@ static func brennt(z: Zone, ort_: String) -> bool:
 
 static func lage(ort_: String) -> Vector3:
 	return {"dixi": Vector3(-17.5, 0, 4.8), "lastenrad": Vector3(-4, 0, 0.6), "discokugel": Vector3(0, 5.4, -3), "sofa": Vector3(13.6, 0, 8.4),
-		"plattenkoffer": Vector3(12.0, 0, 14.4), "portraet": Vector3(16, 1.7, 14.8), "basstrommel": Vector3(-5, 1, -18), "vorhang": Vector3(2.2, 4.6, -18.6),
+		"plattenkoffer": Vector3(12.0, 0, 14.4), "portraet": Vector3(16, 1.7, 14.8), "basstrommel": Vector3(-5.2, 1, -22), "vorhang": Vector3(2.2, 4.6, -22.6),
 		"muelleimer_vorplatz": Vector3(1.0, 0, -5.4), "muelleimer_imbiss": Vector3(15.4, 0, -3.4)}[ort_]
 
 
@@ -223,51 +224,41 @@ func _portraet(m: Vector3) -> void:
 
 
 func _basstrommel(m: Vector3) -> void:
-	var rot := Color("#b0413e")
-	var trommel := MeshInstance3D.new()
-	var z := CylinderMesh.new()
-	z.top_radius = 0.62
-	z.bottom_radius = 0.62
-	z.height = 0.75
-	z.cap_top = false
-	z.radial_segments = 20
-	z.material = Bau.farbe(rot).duplicate()
-	z.material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	trommel.mesh = z
-	trommel.position = m + Vector3(0, 0.62, 0.9)
-	trommel.rotation.x = PI / 2.0
+	# Die heile Trommel vor dem Schlagzeug ist so lange weg, vor dem Trommler liegt die offene mit Fistus darin
+	var trommel := Buehnenteile.basstrommel_offen()
+	trommel.position = m + Vector3(0, 0, 0.98)
 	add_child(trommel)
 	_figur("boden_sitzen")
-	_halter.position = m + Vector3(0, 0.12, 0.95)
+	_halter.position = m + Vector3(0, 0.10, 0.80)
 	_halter.rotation.y = PI
-	_halter.scale = Vector3.ONE * 0.74
-	boden = m + Vector3(0.6, 0.02, 2.0)
+	_halter.scale = Vector3.ONE * 0.80
+	boden = m + Vector3(0.6, 0.02, 2.4)
 	blick = deg_to_rad(-90)
-	_auge(m + Vector3(1.7, 1.5, 3.4), m + Vector3(0, 0.7, 0.8))
-	_innen = Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.BACK, 0.2), m + Vector3(0, 0.8, 1.1))
+	_auge(m + Vector3(1.25, 1.35, 3.6), m + Vector3(0, 0.78, 0.8))
+	_innen = Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.BACK, 0.2), m + Vector3(0, 0.85, 1.35))
 
 
 func _vorhang(m: Vector3) -> void:
-	add_child(_kiste(m + Vector3(0, 0.45, 0), Vector3(5.0, 0.1, 0.1), Color("#4a4a55")))
-	var rolle := MeshInstance3D.new()
-	var z := CylinderMesh.new()
-	z.top_radius = 0.34
-	z.bottom_radius = 0.34
-	z.height = 1.35
-	z.material = Bau.farbe(Color("#7a1424"))
-	rolle.mesh = z
-	rolle.position = m + Vector3(0, 0.02, 0)
-	rolle.rotation.z = PI / 2.0
-	add_child(rolle)
-	for s: float in [-0.55, 0.55]:
-		add_child(_kiste(m + Vector3(s, 0.3, 0), Vector3(0.05, 0.75, 0.05), Color("#d99a2b")))
+	# Er hängt über der Bühne, nur der Kopf schaut heraus
+	_schwankt = Node3D.new()
+	_schwankt.position = m + Vector3(0, 1.16, 0)
+	add_child(_schwankt)
+	add_child(_kiste(m + Vector3(0, 1.18, 0), Vector3(5.0, 0.07, 0.07), Color("#4a4a55")))
+	var rolle := Buehnenteile.vorhang_rolle()
+	rolle.position.y = -1.16
+	_schwankt.add_child(rolle)
 	_figur("stehen")
-	_halter.position = m + Vector3(-0.85, 0.02, 0)
+	remove_child(_halter)
+	_schwankt.add_child(_halter)
+	_halter.position = Vector3(-1.0, -1.16, 0)
 	_halter.rotation = Vector3(0, 0, deg_to_rad(-90))
+	for k: Node in _puppe.skelett.get_children():
+		if k is MeshInstance3D and k.skin:
+			k.visible = false
 	boden = Vector3(m.x, 1.02, m.z + 1.6)
 	blick = deg_to_rad(-90)
-	_auge(m + Vector3(1.4, -0.7, 2.6), m + Vector3(0.2, 0.05, 0))
-	_innen = Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, deg_to_rad(-38)) * Basis(Vector3.BACK, 1.2), m + Vector3(0.75, 0, 0.25))
+	_auge(m + Vector3(1.9, -0.5, 2.5), m + Vector3(0.25, 0.1, 0))
+	_innen = Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, deg_to_rad(-38)) * Basis(Vector3.BACK, 1.2), m + Vector3(0.75, 0, 0.35))
 
 
 static func _kiste(ort_: Vector3, groesse: Vector3, farbe: Color) -> MeshInstance3D:
@@ -387,9 +378,17 @@ func _process(delta: float) -> void:
 			var trommler: Variant = zone.get("_trommler")
 			if is_instance_valid(trommler):
 				trommler.process_mode = Node.PROCESS_MODE_ALWAYS
+				trommler.laufe(0.0)
 			if _takt <= 0.0:
 				_takt = 0.47
 				Ton.spiele("basstrommel")
+				if _halter:
+					_halter.position.y += 0.05
+			# Jeder Schlag hebt ihn an
+			if _halter:
+				_halter.position.y = lerpf(_halter.position.y, lage(ort).y + 0.10, 1.0 - exp(-delta * 9.0))
+		"vorhang":
+			_schwankt.rotation.x = sin(_uhr * 1.7) * 0.10
 
 
 ## Räumt weg, was nur für den Augenblick da war
@@ -402,6 +401,9 @@ func raeume_auf() -> void:
 		_baeriger.visible = false
 	if _halter:
 		_halter.visible = false
+	var trommler: Variant = zone.get("_trommler")
+	if is_instance_valid(trommler):
+		trommler.process_mode = Node.PROCESS_MODE_INHERIT
 	set_process(false)
 
 

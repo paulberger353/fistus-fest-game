@@ -21,7 +21,7 @@ const KOPFGELENK := 1.57
 const FUNDSTUECKE := ["pylon", "brautschleier", "taucherbrille", "klobrille", "schwimmfluegel"]
 
 ## Aus dem Merch-Stand im Club: rosa statt Hemd, auf dem Rücken steht der Name
-const DETLEFSHIRT := "detlef_shirt"
+const UDOSHIRT := "udo_shirt"
 
 const HEMD := ["#ddd6cb", "#a8845d", "#b6956f", "#cec7ba"]
 const KRAWATTE := "#c21919"
@@ -59,7 +59,7 @@ static func wende_an(figur: Figur, stufe := -1, kleidung: Array = Spiel.stand.kl
 		_netze[-s] = _koerpernetz(_netze[0], koerper.skin, s, true)
 	koerper.set_meta("roh", _netze[0])
 	koerper.mesh = _netze[s]
-	if DETLEFSHIRT in kleidung:
+	if UDOSHIRT in kleidung:
 		if not _netze.has(s + 10):
 			_netze[s + 10] = _faerbe_hemd(_netze[s])
 		koerper.mesh = _netze[s + 10]
@@ -163,14 +163,14 @@ static func _faerbe_hemd(netz: ArrayMesh) -> ArrayMesh:
 	return neu
 
 
-## „DETLEF" quer über den Rücken
+## „UDO" quer über den Rücken
 static func _haenge_aufdruck(figur: Figur) -> void:
 	var b := BoneAttachment3D.new()
 	b.bone_name = "UpperChest"
 	b.set_meta("aussehen", true)
 	figur.skelett.add_child(b)
 	var l := Label3D.new()
-	l.text = "DETLEF"
+	l.text = "UDO"
 	l.font = Flaechen.schrift("titel")
 	l.font_size = 64
 	l.pixel_size = 0.0011

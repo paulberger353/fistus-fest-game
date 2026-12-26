@@ -362,6 +362,17 @@ func in_hand(netz: Node3D, seite := "Left", griff := 0.10, kopfueber := false) -
 		netz.translate_object_local(Vector3(0, -griff, 0))
 
 
+## Hängt etwas an den Kopf. ort: von der Mitte des Kopfknochens aus, wie die Figur in Ruhe steht (vorn ist -z).
+func am_kopf(netz: Node3D, ort: Vector3) -> void:
+	var b := BoneAttachment3D.new()
+	b.bone_name = "Head"
+	skelett.add_child(b)
+	var ruhe := skelett.get_bone_global_rest(skelett.find_bone("Head"))
+	b.add_child(netz)
+	netz.transform = ruhe.affine_inverse() * Transform3D(Basis.IDENTITY, ruhe.origin + ort)
+	netz.tree_exited.connect(b.queue_free)
+
+
 func _halterung(seite: String) -> BoneAttachment3D:
 	if not _griff.has(seite):
 		var b := BoneAttachment3D.new()

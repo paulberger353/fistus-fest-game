@@ -105,7 +105,7 @@ func test_phase_drei() -> void:
 	var z := await _kampf(2)
 	var b: Broesel = z.broesel
 	var f := Spiel.fistus
-	lauf.pruefe(b.figur.name == "chef", "Bis dahin ist das Tanktop heil: %s" % b.figur.name)
+	lauf.pruefe(b.figur.name == "albrecht", "Bis dahin ist das Tanktop heil: %s" % b.figur.name)
 	b.global_position = Vector3(2, 0.03, 7)
 	f.global_position = Vector3(9, 0.02, 7)
 	b.beginne("broesel_ramme")
@@ -117,9 +117,9 @@ func test_phase_drei() -> void:
 	b.leben = b.kerben[1]
 	b.naechste_phase()
 	b._geht_trinken = false
-	lauf.pruefe(b.figur.name == "chef", "Erst greift er zu")
+	lauf.pruefe(b.figur.name == "albrecht", "Erst greift er zu")
 	await Arena.warte(lauf, 0.8)
-	lauf.pruefe(b.figur.name.begins_with("chef_riss") and b.figur.mimik.ruhe == "heult", "Dann reißt es, und er heult: %s" % b.figur.name)
+	lauf.pruefe(b.figur.name.begins_with("albrecht_riss") and b.figur.mimik.ruhe == "heult", "Dann reißt es, und er heult: %s" % b.figur.name)
 	lauf.pruefe(b.find_children("*", "Skeleton3D", true, false).size() == 1, "Es gibt ihn nur einmal")
 	await Arena.warte(lauf, 0.4)
 	b._wild_in = 0.0

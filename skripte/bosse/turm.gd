@@ -53,9 +53,12 @@ func _falle() -> void:
 	weg = weg.normalized()
 	_modell.rotation = Vector3.ZERO
 	var achse := (global_basis.inverse() * Vector3.UP.cross(weg)).normalized()
-	create_tween().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD).tween_property(_modell, "quaternion", Quaternion(achse, deg_to_rad(88.0)), 0.45)
-	await get_tree().create_timer(0.4, false, true).timeout
+	var kippt := create_tween()
+	kippt.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD).tween_property(_modell, "quaternion", Quaternion(achse, deg_to_rad(88.0)), 0.45)
+	await get_tree().create_timer(0.45, false, true).timeout
+	kippt.kill()
 	Ton.spiele(klang, ingo.global_position, "einrichtung")
+	_zerbrich(weg)
 	Ereignisse.wucht.emit(0.1, 0.3)
 	Ereignisse.zerstoert.emit(kennung, global_position)
 	Ereignisse.schandtat.emit(art, global_position, null)
@@ -73,3 +76,13 @@ func _falle() -> void:
 	ingo.sagt(Texte.text("ingo.turm"))
 	Ton.blechern(true)
 	gefallen.emit()
+
+
+## Liegend ist er ein Trümmerhaufen: aufgeplatzte Boxen, Lautsprecher am Kabel, Spannholz
+func _zerbrich(weg: Vector3) -> void:
+	for k in _modell.get_children():
+		k.queue_free()
+	_modell.quaternion = Quaternion.IDENTITY
+	var haufen := Buehnenteile.turm_kaputt()
+	haufen.rotation.y = atan2(-weg.x, -weg.z) - global_rotation.y
+	_modell.add_child(haufen)

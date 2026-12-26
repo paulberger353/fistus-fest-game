@@ -94,7 +94,7 @@ func _ist_licht(m: MeshInstance3D) -> bool:
 	return s is BaseMaterial3D and s.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 
 
-func _groesstes_quadrat(r: Rect2, voll: Dictionary) -> Array:
+func _groesstes_quadrat(r: Rect2, voll: Dictionary, kampfplaetze: Array[Rect2] = ClubAnbauten.KAMPFPLAETZE) -> Array:
 	var von := _feld(r.position)
 	var bis := _feld(r.end)
 	var bestes := 0
@@ -104,7 +104,7 @@ func _groesstes_quadrat(r: Rect2, voll: Dictionary) -> Array:
 		for y in range(von.y, bis.y):
 			var f := Vector2i(x, y)
 			var mitte := (Vector2(f) + Vector2(0.5, 0.5)) * RASTER
-			if voll.has(f) or ClubAnbauten.KAMPFPLAETZE.any(func(k: Rect2) -> bool: return k.has_point(mitte)):
+			if voll.has(f) or kampfplaetze.any(func(k: Rect2) -> bool: return k.has_point(mitte)):
 				continue
 			var n: int = 1 + mini(seite.get(f + Vector2i.LEFT, 0), mini(seite.get(f + Vector2i.UP, 0), seite.get(f - Vector2i.ONE, 0)))
 			seite[f] = n

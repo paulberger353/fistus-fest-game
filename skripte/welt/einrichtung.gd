@@ -149,7 +149,7 @@ static func chilltisch(g: Vector3) -> Node3D:
 		k.quader(Vector3(-0.32, g.y, -0.18), Vector3(0.09, 0.012, 0.13), Color("#c8b888"), 0.0, 12))
 
 
-## Pappkamerad: Detlef, zum Umtreten
+## Pappkamerad: Udo, zum Umtreten
 static func aufsteller() -> Node3D:
 	return hole("aufsteller", 2, func(k: Kulisse) -> void:
 		k.quader(Vector3(0, 0, -0.02), Vector3(0.5, 0.03, 0.24), Color("#8a6a42"))

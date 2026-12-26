@@ -109,7 +109,7 @@ skripte/      Spiellogik (.gd), je Thema ein Unterordner
   kern/       Ablauf, Werte, Texte, Speichern, Einstellungen, Ereignisse
   fistus/     Bewegung, Körperwerte, Hand, Angriffe, Substanzen, Lallen
   figuren/    figur.gd lädt Figur, Skelett und Animationen; Gäste, Security, besondere Figuren
-  bosse/      Jannik und Kai, Huckepack, Albrecht, Detlef
+  bosse/      Jannik und Kai, Huckepack, Albrecht, Udo
   welt/       Gegenstände, Tische, Zerstörbares, Feuer, Pfützen, Spiegel, Menge
   zonen/      gemeinsame Zonenlogik und je Zone ein Skript
   ablauf/     Zwischenszenen
@@ -183,12 +183,12 @@ Alle Angaben lassen sich verbinden, unbekannte Namen beenden das Spiel mit Code 
 | Neuer Angriff mit Glühbirne (L-KAMPF-12) | `--szene=zone1 --moment=idee_flasche`, `--szene=zone2 --moment=idee_kopfnuss`, `--szene=zone3 --moment=idee_packen`, `--szene=zone4 --moment=idee_raserei` |
 | Schlussparty (L-ENDE-01) | `--szene=party --spielstand=tests/stand_ende.json --zeit=20`, dazu `--ort=party_polonaise`, `party_bar`, `party_schaeden` und `party_fistus` |
 
-**`tests/stand_ende.json`** hat alle Felder aus `spielstand.json` (Kapitel 19) und zeigt den Stand nach dem Sieg über Detlef. Ein Test lädt ihn, damit er zu jeder Fassung passt.
+**`tests/stand_ende.json`** hat alle Felder aus `spielstand.json` (Kapitel 19) und zeigt den Stand nach dem Sieg über Udo. Ein Test lädt ihn, damit er zu jeder Fassung passt.
 
 | Inhalt | Wert |
 |---|---|
 | Fistus | Wahnsinn 100, Blut, Bier und Kotze je 0,6, trägt Armbinde und Blumenkette |
-| Verletzt | Jannik, Kai, Bio-Bernd, Greta, Vivi Vibes, Albrecht, Holger, Detlef |
+| Verletzt | Jannik, Kai, Bio-Bernd, Greta, Vivi Vibes, Albrecht, Holger, Udo |
 | Tot | Spitzer, Leopold von Schnöselburg, Till |
 | Zerstört | zwei Stehtische, der Mülleimer an der Tanzfläche, Buffet, eine Lautsprecherbox, Vivis Handy weg, Sofa verrußt |
 | Merker | Türsteher besiegt, Prügelei gewonnen, Shake weg |
@@ -385,11 +385,11 @@ Echte Bilder aus dem Spiel mit allen Anzeigen, in 1920 × 1080 und Stufe Hoch, o
 | 1 | Vorplatz: Schlange, Absperrband, Neonschild „Spitzer's Schuppen", Jannik und Kai, vorn der Gast im Hawaiihemd | Kai: „Der kommt hier nicht rein!" | Pegel 40, Stufe 1 | ja |
 | 2 | Türprüfung mit Wasserwaage und drei Antworten | Kai: „Warum schwankst du?" | Pegel 50, Stufe 2, Bild 12° schief | ja |
 | 3 | Tanzfläche mit Discokugel, Lasern und Menge, davor die aufgerichtete Krawatte | Krawatte: „Du bist nicht betrunken. Die Welt ist zu nüchtern." | Pegel 60, Stufe 2 | ja |
-| 4 | Detlef am Pult unter „DETLEFS FEST", von der Tanzfläche aus | Detlef: „Detlef sieht euch. Detlef fühlt euch. Detlef verkauft auch T-Shirts." | Pegel 40, Stufe 2 | ja |
+| 4 | Udo am Pult unter „UDOPIA", von der Tanzfläche aus | Udo: „Udo sieht euch. Udo fühlt euch. Udo verkauft auch T-Shirts." | Pegel 40, Stufe 2 | ja |
 | 5 | Greta, an der Bar festgeklebt, mit Megafon, dahinter Spitzer am Zapfhahn | Greta: „ICH KLEBE HIER FREIWILLIG!" | Pegel 40, Stufe 2 | ja |
 | 6 | große Prügelei: Jannik und Kai huckepack im Sturmlauf, Flasche in Fistus' Hand | Kai: „LINKS! Nein, dein anderes Links!" | Pegel 80, Stufe 3 | nein |
 | 7 | VIP-Raum mit Till, Flipchart und vollem Tisch | Till: „Wir sind quasi Carsharing, nur für Socken." | Pegel 70, Stufe 3 | nein |
-| 8 | Bühne: Detlef in Phase 1, eine Schallplatte fliegt auf Fistus zu | Detlef: „Das ist Vinyl! Das ist ORIGINAL!" | Pegel 90, Stufe 4 | nein |
+| 8 | Bühne: Udo in Phase 1, eine Schallplatte fliegt auf Fistus zu | Udo: „Das ist Vinyl! Das ist ORIGINAL!" | Pegel 90, Stufe 4 | nein |
 
 In Nr. 1 bis 5 sind weder Drogen noch Rauchwaren, Blut oder Liegende im Bild, und niemand schlägt. Gäste mit Joint oder Zigarette und die beiden Prügelnden im Club bleiben dort ausgeblendet. Kein Bild zeigt Trip, Schild, Schlussparty oder Endabrechnung.
 
@@ -406,7 +406,7 @@ In Nr. 1 bis 5 sind weder Drogen noch Rauchwaren, Blut oder Liegende im Bild, un
 | 25–33 s | große Prügelei: Flasche, Tritt, Sturmlauf des Huckepack-Duos in die Theke | `techno_schlaegerei` |
 | 33–41 s | Albrecht: Glatze blendet, Griff und Wurf auf die Tanzfläche | `techno_schlaegerei` |
 | 41–47 s | Backstage: einen Roadie packen und auf den nächsten werfen | `jazz` |
-| 47–56 s | Bühne: Detlef wirft Platten, eine fliegt zurück, der Lautsprecherturm kippt | `ingo` |
+| 47–56 s | Bühne: Udo wirft Platten, eine fliegt zurück, der Lautsprecherturm kippt | `ingo` |
 | 56–60 s | Logo auf #24082e | `ingo`, blendet aus |
 
 - **Nicht zu sehen und zu hören:** Messer-Szene, Trip, Schild, Schlussparty, Endabrechnung und der Can-Can.
@@ -642,13 +642,13 @@ So sind Bosse nüchtern kaum zu schaffen (L-ZONE-05), ohne dass es eine Sperre g
 | Töten | 3 |
 | Wunsch der Krawatte erfüllt | 5 |
 | Boss besiegt | 5 |
-| Treffer gegen Detlef, der ihm schadet | 1 |
+| Treffer gegen Udo, der ihm schadet | 1 |
 
-Ein K. o. oder Mord bringt beides, die Schandtat und die eigene Zeile. Zu Beginn der dritten Phase gegen Detlef steigt er auf mindestens 85. Zuwachs über der Obergrenze verfällt.
+Ein K. o. oder Mord bringt beides, die Schandtat und die eigene Zeile. Zu Beginn der dritten Phase gegen Udo steigt er auf mindestens 85. Zuwachs über der Obergrenze verfällt.
 
 ### Wut (L-KAMPF-13)
 
-Die Anzeige erscheint erst, wenn die Raserei gelernt ist. Jeder ausgeteilte oder eingesteckte Treffer +3, Konsum +5, kein Abbau. Sie ist damit im Kampf etwa alle 40 s voll. In Phase 3 gegen Detlef gelten eigene Werte (Kapitel 15).
+Die Anzeige erscheint erst, wenn die Raserei gelernt ist. Jeder ausgeteilte oder eingesteckte Treffer +3, Konsum +5, kein Abbau. Sie ist damit im Kampf etwa alle 40 s voll. In Phase 3 gegen Udo gelten eigene Werte (Kapitel 15).
 
 ### Start und Neustart
 
@@ -667,7 +667,7 @@ Die Anzeige erscheint erst, wenn die Raserei gelernt ist. Jeder ausgeteilte oder
 | `pruegelei` | alle Bedingungen für die große Prügelei erfüllt | am Rand der Tanzfläche |
 | `broesel` | Prügelei gewonnen | vor Albrecht |
 | `lager` | Holger flieht in sein Lager | vor der Lagertür, Holger mit dem Leben von vorher |
-| keine | Bühne | Zonenanfang, Detlef steht sofort da |
+| keine | Bühne | Zonenanfang, Udo steht sofort da |
 
 Nach jeder zweiten Niederlage in einer Zone gibt die Krawatte ihre Hinweise noch einmal.
 
@@ -787,7 +787,7 @@ Sie lösen aus, sobald beide Substanzen gleichzeitig wirken. Ihr Name steht dann
 |---|---|---|
 | Draußen | im umgekippten Dixi-Klo, das wieder umfällt, falls es stand | zugedeckt im Lastenrad. Bio-Bernd erzählt von Hafermilch. Ist er K. o., tot oder gegangen, schwebt seine Sprechblase trotzdem über dem Rad. Ist das Rad umgekippt, steht es dafür wieder |
 | Club | an der Discokugel, die sich langsam dreht. Aufstehen lässt ihn auf die Tanzfläche plumpsen | im Arm des Bärtigen auf dem Sofa, auch auf dem verrußten |
-| Backstage | zusammengefaltet im Plattenkoffer in Detlefs Garderobe | mit dem Kopf durch Detlefs Porträt gesteckt |
+| Backstage | zusammengefaltet im Plattenkoffer in Udos Garderobe | mit dem Kopf durch Udos Porträt gesteckt |
 | Bühne | in der Basstrommel, während ein Roadie weiterspielt | in den Vorhang eingerollt über der Bühne |
 
 - **Fundstück:** zufällig eines der fünf aus L-BLACK-05, das er gerade nicht trägt. Es ersetzt, was er an dieser Körperstelle trägt.
@@ -950,10 +950,10 @@ Wackeln: Die Kamera schlägt zufällig bis Wert × 4° und Wert × 8 cm aus und 
 | Radler-Automat, erst nach Tritten | leer, zwei Tritte je Ladung | 60 s |
 | Tills Tisch | 4 Kokain, 4 Pillen, 3 Pilze, 2 Joints, 2 Schnaps | 30 s |
 | Nest auf dem Kabelboden | 2 Bier, 1 Kokain | 120 s |
-| Detlefs Garderobe | 2 Kokain, 1 Schnaps, dazu ein Kasten mit 3 Bier (45 s) | 60 s |
+| Udos Garderobe | 2 Kokain, 1 Schnaps, dazu ein Kasten mit 3 Bier (45 s) | 60 s |
 | Lager | 6 Bier, am Boden 1 angebissene Pizza | 45 s |
 | **Bühne:** Treppenaufgang | 4 Bier | 45 s |
-| Detlefs Pult | 8 Portionen (Kapitel 15) | nie |
+| Udos Pult | 8 Portionen (Kapitel 15) | nie |
 
 - „Neu nach" gilt je Stück. Neues erscheint nur, wenn der Ort gerade nicht im Bild ist. Kofferraum und Kästen haben dann immer mindestens ein Bier. Umgeworfene Tische füllen sich nicht mehr.
 - **Bier geht nie aus:** Kofferraum, Zapfhahn, Bierfass und die Kästen an den Eingängen von Zone 3 und 4 sind unzerstörbar.
@@ -987,9 +987,9 @@ Ziel ist die nächste Figur in Blickrichtung, beim Beleidigen bis 6 m, sonst bis
 | Beleidigen C | 1,2 s, Pause 2 s | Gäste reagieren nach ihrer Art, Türsteher schimpfen zurück, bei der Türprüfung ist es ein Fehler, Bio-Bernd und Greta beginnen zu kämpfen. Feste Figuren wie Winge, der Musiker, die Fahrer und die Schläfer antworten nur |
 
 - Lehnt ein Schläger das Schnorren ab, greift er mit 25 % Chance an.
-- **Passende Beleidigung:** Die Gruppe richtet sich nach dem, was man sieht. Tanzstil nur bei Tanzenden, Bierwahl nur bei Radler, alkoholfreiem Bier, Strohhalm oder Hugo in der Hand, Mundgeruch nur unter 1,5 m, „Fettsack" nur bei Dicken, „Lauch" und „Spargel" nur bei Dünnen, Glatze und Nase nur, wo sie nach Kapitel 21 auffallen, Musikgeschmack nur im Club und gegen Detlef. Outfit und „Für jeden" passen immer.
+- **Passende Beleidigung:** Die Gruppe richtet sich nach dem, was man sieht. Tanzstil nur bei Tanzenden, Bierwahl nur bei Radler, alkoholfreiem Bier, Strohhalm oder Hugo in der Hand, Mundgeruch nur unter 1,5 m, „Fettsack" nur bei Dicken, „Lauch" und „Spargel" nur bei Dünnen, Glatze und Nase nur, wo sie nach Kapitel 21 auffallen, Musikgeschmack nur im Club und gegen Udo. Outfit und „Für jeden" passen immer.
 - Im Kampf ruft Fistus von selbst alle 4–7 s einen kurzen Spruch. Das bringt keine Punkte.
-- **Pappaufsteller von Detlef:** Er lässt sich anquatschen wie ein Gast und sagt nichts. Der nächste Gast antwortet: „Du redest seit fünf Minuten mit einem Pappaufsteller."
+- **Pappaufsteller von Udo:** Er lässt sich anquatschen wie ein Gast und sagt nichts. Der nächste Gast antwortet: „Du redest seit fünf Minuten mit einem Pappaufsteller."
 
 ### Zerstören (L-ASO-04, L-DRAUSSEN-18, L-BUEHNE-03, L-BUEHNE-04)
 
@@ -1081,9 +1081,9 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 | Pärchen (L-GAST-06) | Backstage | – | unverwundbar, steht in dem Raum im Weg, den Fistus als Nächstes betritt: Alle Raumtüren sind anfangs zu, beim Öffnen mit E steht es schon dahinter. Umgestellt wird nur, wenn er nicht hinsieht, und 1 m Durchgang bleibt immer frei |
 | Till (L-GAST-05) | Sofa im VIP-Raum | 60 | redet ohne Pause, bemerkt keinen Diebstahl und wehrt sich nie. Auch K. o. redet er weiter, nur tot ist er still |
 
-**Kennungen:** Im Code, in Wertedateien, Spielständen und Dateinamen behalten die Figuren ihre ersten Kennungen: `kante` Jannik, `strich` Kai, `broesel` Albrecht, `ingo` DJ Detlef, `malte` Bio-Bernd, `runa` Greta Grün, `ralle` Spitzer, `konstantin` Leopold von Schnöselburg, `bjoern` Till. Die Anzeigenamen stehen in `texte/deutsch.txt`. Neue Modelle tragen den Anzeigenamen.
+**Kennungen:** Im Code, in Wertedateien, Spielständen und Dateinamen behalten die Figuren ihre ersten Kennungen: `kante` Jannik, `strich` Kai, `broesel` Albrecht, `ingo` DJ Udo, `malte` Bio-Bernd, `runa` Greta Grün, `ralle` Spitzer, `konstantin` Leopold von Schnöselburg, `bjoern` Till. Die Anzeigenamen stehen in `texte/deutsch.txt`. Neue Modelle tragen den Anzeigenamen.
 
-**Figuren mit Namen** heißt überall: Jannik, Kai, Albrecht, Detlef, Bio-Bernd, Greta, Leopold von Schnöselburg, Vivi, Spitzer, Holger, Till, dazu Gast im Hawaiihemd, Mann im Dixi, beide Schläfer, Kopfstand-Gast, die vier Bierpong-Spieler, das Pärchen und der Trommler. Wo nichts anderes steht, reagieren sie auf Klauen, Beleidigen und Anpinkeln wie Meckerer. Vivi, Till und Holger reden dabei einfach weiter.
+**Figuren mit Namen** heißt überall: Jannik, Kai, Albrecht, Udo, Bio-Bernd, Greta, Leopold von Schnöselburg, Vivi, Spitzer, Holger, Till, dazu Gast im Hawaiihemd, Mann im Dixi, beide Schläfer, Kopfstand-Gast, die vier Bierpong-Spieler, das Pärchen und der Trommler. Wo nichts anderes steht, reagieren sie auf Klauen, Beleidigen und Anpinkeln wie Meckerer. Vivi, Till und Holger reden dabei einfach weiter.
 
 **Vivis Handy:** Jeder Treffer, Wurf oder E schlägt es ihr weg. Es liegt dann am Boden und streamt weiter. Die Zuschauerzahl hängt als kleines Schild daran, Start 312. Jede Schandtat im Bild erhöht sie um 15 %, das Weghauen verdoppelt sie sofort, danach steigt sie um 3 % je Sekunde bis 99.999.
 
@@ -1218,9 +1218,9 @@ Koordinaten in Metern: x nach Osten, z nach Süden, Ursprung in der Mitte. In de
 | Zone | Szene | Titel | Spielzeit | Figuren |
 |---|---|---|---|---|
 | 1 Vorplatz | `szenen/zone1_draussen.tscn` | DRAUSSEN | 10–15 min | 38 |
-| 2 Club | `szenen/zone2_club.tscn` | DRINNEN | 15–25 min | 28, Detlef auf der Bühne und 140 in der dichten Menge |
+| 2 Club | `szenen/zone2_club.tscn` | DRINNEN | 15–25 min | 28, Udo auf der Bühne und 140 in der dichten Menge |
 | 3 Backstage | `szenen/zone3_backstage.tscn` | HINTEN | 6–10 min | 9 Roadies und Verstärkung, Holger, Till, Pärchen |
-| 4 Bühne | `szenen/zone4_buehne.tscn`, nutzt den Club-Raum | OBEN | 5–8 min bis zum Ende der Schlussparty | Detlef, Trommler, 200 in der dichten Menge |
+| 4 Bühne | `szenen/zone4_buehne.tscn`, nutzt den Club-Raum | OBEN | 5–8 min bis zum Ende der Schlussparty | Udo, Trommler, 200 in der dichten Menge |
 
 **Betreten einer Zone (L-ALLG-04, L-ZONE-09, L-ZONE-13):** Abblende 0,5 s, Ladebildschirm mindestens 1,5 s, speichern, Aufblende, Titel für 2,5 s. Der Weg zurück ist zu.
 
@@ -1495,12 +1495,12 @@ z            #################
 | Raum | x | z | Höhe | Zweck | Licht | Schritte, Hall | Kleine Geschichte |
 |---|---|---|---|---|---|---|---|
 | Halle | −15 bis 15 | −12 bis 12 | 7, unter der Empore 3,5 | Party, alle Schandtaten | warme Inseln, Lila und Pink an der Tanzfläche | Holz, auf den Teppichen (Chill-Ecke, Eingang, vor Albrecht) Teppich, Tanzfläche Leuchtboden, ohne Hall | Zwei Gäste prügeln sich seit Stunden, keiner sieht mehr hin |
-| Bühne (nicht erreichbar) | −8 bis 8 | −20 bis −12 | 8, Boden 1 | Detlef, Durchsagen | Pink, Strahler, Laser | Leuchtboden | Auf dem Pult steht ein Schild: „Keine Wünsche. Doch: Ruhe." |
+| Bühne (nicht erreichbar) | −8 bis 8 | −20 bis −12 | 8, Boden 1 | Udo, Durchsagen | Pink, Strahler, Laser | Leuchtboden | Auf dem Pult steht ein Schild: „Keine Wünsche. Doch: Ruhe." |
 | Empore West | −15 bis −12,2 | −10 bis 8,8 | 3,2 | Blick auf Bar, Tanzfläche und Bühne, Lichtpult | Rot, Lichterkette am Geländer | Metall | Die Beleuchterin ist weg, am Pult klebt ihre Kündigung |
 | Empore Süd | −15 bis 15 | 8,8 bis 12 | 3,2 | Lümmelecke mit Matratzen, Weg nach draußen | Bernstein, zwei Stehlampen | Metall, auf dem Teppich Teppich | Jemand hat hier eine Woche gewohnt: Zahnbürste, Topfpflanze, Mietvertrag |
 | Kühlraum | −23 bis −15 | −11 bis −3 | 3 | Nachschub der Bar | kaltes Blau, eine flackernde Röhre, Dunst am Boden | Fliesen, kurzer blecherner Hall | Der Garderobier („Bin gleich wieder da, seit Donnerstag") sitzt eingewickelt auf einem Fass, weil die Tür von innen klemmt |
 | Leergutgang | −19 bis −15 | −3 bis 6 | 3 | Rückweg vom Kühlraum in die Halle | eine nackte Glühbirne | Beton | Türme aus Bierkästen, Strichliste an der Wand: „Pfand: unser Rentenplan" |
-| Spielecke | −10 bis −1 | 12 bis 20 | 3,5 | Kicker, Automat, Merch | Grün über dem Kicker, Automat leuchtet blau | Teppich | Der Merch-Stand: 400 DETLEF-Shirts, verkauft: 0, eines davon an Detlef |
+| Spielecke | −10 bis −1 | 12 bis 20 | 3,5 | Kicker, Automat, Merch | Grün über dem Kicker, Automat leuchtet blau | Teppich | Der Merch-Stand: 400 UDO-Shirts, verkauft: 0, eines davon an Udo |
 | Klos | −1 bis 9 | 12 bis 20 | 3 | Spiegel, Pinkeln, Rauswurf | kaltes Weiß | Nass, langer Hall | Kabine 2 ist seit der Eröffnung besetzt |
 | Gasse | 9 bis 18 | 12 bis 20 | offen | Hinterausgang der Klos | eine Natriumlampe, Blaulicht aus der Ferne | Asphalt | Neben dem Container steht der Lüfter der Klos, davor ein Klappstuhl mit Aussicht |
 | Raucherhof | 15 bis 29 | −7 bis 12 | offen | Luft holen, Joints, Freiluftschlägerei | Feuerschein, Heizpilz, Lichterketten, Nachthimmel | Asphalt, um die Feuertonne ein Kiesbett, Musik gedämpft | Eine Runde diskutiert seit Mitternacht, wer das Feuer ausmacht |
@@ -1511,7 +1511,7 @@ Die Klänge stehen als Rechtecke in `ClubAnbauten.KLAENGE`, der erste Treffer z�
 
 | Nr. | Ort | x, z |
 |---|---|---|
-| DJ, L | Pult, zwei Lautsprechertürme, Neonschild „DETLEFS FEST". Zum Club offen, davor Absperrgitter (=). Die unsichtbare Sperre darüber hält nur Fistus auf, auch von der Empore aus | −8 bis 8, −20 bis −12 |
+| DJ, L | Pult, zwei Lautsprechertürme, Neonschild „UDOPIA". Zum Club offen, davor Absperrgitter (=). Die unsichtbare Sperre darüber hält nur Fistus auf, auch von der Empore aus | −8 bis 8, −20 bis −12 |
 | . , 13 | Tanzfläche 12 × 10 m mit Leuchtplatten, darüber die Discokugel (Wahrzeichen) in 5,4 m | 0, −3 |
 | 1, h | Backstage-Tür (+) mit Albrecht, daneben der Hocker mit dem Shake | 11, −12 und 13, −10,4 |
 | 2 | Bierfass mit Kopfstand-Gast | −10, −10,4 |
@@ -1559,11 +1559,11 @@ Sonst ist keine Fläche über 5 × 5 m leer. `test_club_leere` misst das im Rast
 
 | Name | Ort | Was dort ist | Bringt |
 |---|---|---|---|
-| Lichtpult | Empore, −12,7, −8,6 | drei Hebel: Strobo, alles aus für 5 s, Discokugel im Schleudergang. Die Menge grölt, Detlef schimpft per Durchsage | Schandtat „Zerstören", wenn er es umtritt |
+| Lichtpult | Empore, −12,7, −8,6 | drei Hebel: Strobo, alles aus für 5 s, Discokugel im Schleudergang. Die Menge grölt, Udo schimpft per Durchsage | Schandtat „Zerstören", wenn er es umtritt |
 | Bier am Seil | Empore, −12,7, −4,45 | Gäste ziehen Bier in einem Eimer von der Bar hoch, wenn Spitzer wegsieht | jede Minute ein Bier, Klauen |
 | Der Garderobier | Kühlraum, −21, −9,5 | sitzt seit Donnerstag hier. Bedankt sich mit Schnaps und einem Kleidungsstück aus der Garderobe, klemmt sich danach wieder ein | Schnaps, Kleidung, Schlagzeile |
 | Automat | Spielecke, −9,45, 17 | nimmt kein Geld an. Drei Tritte: Er spuckt eine Tüte Pommes, Bier und einen fremden Zahn aus | Essen, Bier, „Zerstören" |
-| Merch | Spielecke, −5, 19 | Stapel DETLEF-Shirts, Strichliste „verkauft: 0" | anziehen, anpinkeln: Detlef erfährt es und kündigt per Durchsage Preissenkung an |
+| Merch | Spielecke, −5, 19 | Stapel UDO-Shirts, Strichliste „verkauft: 0" | anziehen, anpinkeln: Udo erfährt es und kündigt per Durchsage Preissenkung an |
 | Klappstuhl mit Aussicht | Gasse, 16,8, 18,6 | Schläfer hinter dem Container, auf seinem Bauch eine Pilzpfanne | Pilze, seltenes Essen, Hose ausziehen ohne Zeugen |
 | Wohnung auf der Empore | Empore, −4, 10,8 | Matratze, Zahnbürste, Mietvertrag „400 € kalt" | Joint unter dem Kissen, Matratze brennt |
 
@@ -1578,7 +1578,7 @@ Sonst ist keine Fläche über 5 × 5 m leer. `test_club_leere` misst das im Rast
 
 **Figuren:** 2 Security (Halle und Hoftür), Spitzer, Greta, Vivi, Leopold von Schnöselburg, Albrecht, Bärtiger, Kopfstand-Gast, 4 Bierpong-Spieler, dazu 25 Gäste ohne Namen an Tischen, Bar, Klos, im Hof und auf der Empore, 15 feste im Raucherhof (4 an der Feuertonne, zwei Runden an den Biertischen, eine an der Palettenbar unter dem Zelt, zwei am Grill, einer an der Mauer), 4 am Kicker, der Garderobier und der Schläfer. Zwei prügeln sich dauerhaft an der Südwand (−5, 10), daran haben sich alle gewöhnt. Auf der Tanzfläche wippt die dichte Menge. Keine zwei Security sehen gleich aus, Nachbarn in der Menge auch nicht.
 
-- Detlef legt auf und hält alle 60–90 s eine Durchsage. Fliegt etwas auf die Bühne, auch von der Empore, kommentiert er es über die Anlage, höchstens alle 20 s. Im Kampf schweigt er. Landet dort ein Gegner, holt ihn das Spiel nach 5 s herunter, denn Fistus kommt nicht hinauf.
+- Udo legt auf und hält alle 60–90 s eine Durchsage. Fliegt etwas auf die Bühne, auch von der Empore, kommentiert er es über die Anlage, höchstens alle 20 s. Im Kampf schweigt er. Landet dort ein Gegner, holt ihn das Spiel nach 5 s herunter, denn Fistus kommt nicht hinauf.
 - **Bierpong (L-CLUB-10):** Kommt Fistus unter 3 m, laden ihn die Spieler ein. E: Er trinkt in 5 s alle Becher. Die vier drehen sich zu ihm und schauen mit offenem Mund zu, bis 2 s danach.
 - **Wunschliste:** Alle zehn Wünsche bleiben am Erdgeschoss erfüllbar: Garderobe (−14, 9), Mülleimer (−5,6, 2,9), Theke und Fass, Bierpong, Sofa, Leopold, Vivi. Keiner verlangt den Kühlraum oder die Empore.
 - **Klospiegel, Rauswurf:** Waschbecken (8,6, 14,5) und Kabinen bleiben. Der Rauswurf endet wie bisher in Kabine 2 bei (5,2, 18,3), von dort geht es durch die Halle oder über die Gasse zurück.
@@ -1615,7 +1615,7 @@ Das Ziel ist in jedem Schritt markiert, auch wenn ein Wütender danebensteht. Wa
 
 **Bau und Leistung**
 
-- `ClubRaum.baue(anbauten)`: Zone 2 baut alles. In Zone 4 sind die Türen zu Kühlraum, Leergut, Klos, Spielecke und Hof zu, bis Detlef besiegt ist. Zur Schlussparty gehen Klos, Spielecke, Gasse, Hof und die Stahltür der Empore auf, damit hat er 60 s lang alle drei Rundwege bis auf den Hintereingang der Bar. Überall feiern Leute in Grüppchen (`ClubFest`), dazu 30 in einer zweiten dichten Menge. Sie sind Kulisse, und wer aus der Menge im Weg steht, tritt zur Seite. Von der Bühne aus wirkt der Raum voll, weil auch auf der Empore welche stehen.
+- `ClubRaum.baue(anbauten)`: Zone 2 baut alles. In Zone 4 sind die Türen zu Kühlraum, Leergut, Klos, Spielecke und Hof zu, bis Udo besiegt ist. Zur Schlussparty gehen Klos, Spielecke, Gasse, Hof und die Stahltür der Empore auf, damit hat er 60 s lang alle drei Rundwege bis auf den Hintereingang der Bar. Überall feiern Leute in Grüppchen (`ClubFest`), dazu 30 in einer zweiten dichten Menge. Sie sind Kulisse, und wer aus der Menge im Weg steht, tritt zur Seite. Von der Bühne aus wirkt der Raum voll, weil auch auf der Empore welche stehen.
 - Start (−12, 10,4), Ausgang (−12, 11), Bühne, Pult und Menge vorn (Zone 4) behalten ihre Koordinaten. Titelraum und Messer-Szene haben eigene Kulissen und ändern sich nicht.
 - Jeder Anbau ist ein eigener Knoten und nur sichtbar, wenn Fistus darin ist oder durch die offene Tür hineinsehen kann. Höchstens 350.000 Primitive je Bild, gemessen an der Hallentreppe, am Eingang, auf der Empore und im Hof.
 - **Abgenommen,** wenn ein Lauf alle drei Rundwege geht, jeder Verfolger beide Treppen schafft, Fistus an keiner Stelle vom Geländer fällt, alle Räume und Entdeckungen auf der Karte stehen und in keinem Schritt ein Raum eingesperrt bleibt.
@@ -1667,7 +1667,7 @@ x = 0 ist der Eingang aus dem Club, z = 0 die Mitte des Flurs, y = 0 der Boden. 
 | 5 | Catering-Küche | 6, 5,5 | 1–11 / 1,5–9,5 | 3,2 |
 | 6 | Raucherkammer | 13,5, −7,5 | 11–16 / −10 bis −5 | 3,0 |
 | 7 | Instrumentenkammer | 18,5, −7,5 | 16–21 / −10 bis −5 | 3,0 |
-| 8 | Detlefs Garderobe, k ist das Porträt, p der Plattenkoffer | 16, 10 | 11–21 / 5–15 | 3,8 |
+| 8 | Udos Garderobe, k ist das Porträt, p der Plattenkoffer | 16, 10 | 11–21 / 5–15 | 3,8 |
 | 9 | Kostümgang | 25, 7 | 21–29 / 6–8 | 2,8 |
 | 0 | Künstlerklo | 25, 4 | 22–28 / 1,5–6 | 2,8 |
 | L | Lager, B ist der Aufgang zur Bühne | 35, −1 | 29–42 / −8–8 | 6,0 |
@@ -1679,8 +1679,8 @@ x = 0 ist der Eingang aus dem Club, z = 0 die Mitte des Flurs, y = 0 der Boden. 
 - **Hauptweg:** Flur West, Kreuzung, Flur Ost, Lager, Bühne, immer geradeaus nach Osten. Der Abstecher in die Garderobe gehört durch Holgers Flucht dazu.
 - **Rundwege:** Flur – Küche – Kreuzung. Flur – VIP-Raum – Technikgang – Flur. Kreuzung – Garderobe – Kostümgang – Klo – Flur Ost – Kreuzung. Im Lager über den Laufsteg, er hat an beiden Enden eine Treppe.
 - **Abkürzung:** Der Technikgang beginnt gleich am Eingang, führt hinter allen Räumen entlang und über eine Treppe (x 23 bis 28) auf den Laufsteg. Seine Tür zum Lager geht mit den anderen beiden auf. Nach einer Niederlage oder einem Filmriss ist man so in 12 s wieder bei Holger, ohne durch den Flur zu müssen.
-- **Leitlinien am Boden,** von Hand aufgemalt, verwischt und mehrfach verbessert: rot zur Bühne, gelb zum Essen, blau durch den Technikgang, rosa zu Detlef. An der Kreuzung laufen alle durcheinander, eine fünfte in Grün läuft im Kreis und endet an einer Wand mit „ENTSCHULDIGUNG".
-- **Wahrzeichen:** Detlefs Kopf aus Pappmaché, 2,5 m hoch, mit leuchtender Sonnenbrille. Er hängt an einem Kettenzug über der Kreuzung (16 / 0, Unterkante 2,6 m) und ist vom Eingang, aus beiden Fluren und durch die offene Lagertür zu sehen.
+- **Leitlinien am Boden,** von Hand aufgemalt, verwischt und mehrfach verbessert: rot zur Bühne, gelb zum Essen, blau durch den Technikgang, rosa zu Udo. An der Kreuzung laufen alle durcheinander, eine fünfte in Grün läuft im Kreis und endet an einer Wand mit „ENTSCHULDIGUNG".
+- **Wahrzeichen:** Udos Kopf aus Pappmaché, 2,5 m hoch, mit leuchtender Sonnenbrille. Er hängt an einem Kettenzug über der Kreuzung (16 / 0, Unterkante 2,6 m) und ist vom Eingang, aus beiden Fluren und durch die offene Lagertür zu sehen.
 
 **Höhen:** Boden 0. Laufsteg an der Nordwand des Lagers und Kabelboden davor 2,8 m, darunter bleiben 2,6 m frei. Podest mit Tills Sofa 0,6 m, drei Stufen auf ganzer Breite bis x = 6,4. Laufsteg und Lagertreppen sind 1,6 m breit (Treppen bei x 29–30,65 und 40,35–42), darunter stehen Regale. Alle Treppen mit Geländer und Kollision, Steigung höchstens 32°. Roadies und Holger laufen auf dem Navigationsnetz mit hinauf, oben ist man also nicht sicher.
 
@@ -1696,19 +1696,19 @@ x = 0 ist der Eingang aus dem Club, z = 0 die Mitte des Flurs, y = 0 der Boden. 
 
 | Raum | Zweck | Licht | Bodenklang | Geschichte |
 |---|---|---|---|---|
-| Flur West | Ankommen, Slalom um zwei Case-Stapel | kaltgrüne Röhren als Inseln bei x = 1,5, 5,5 und 9,5, die mittlere flackert | Beton | Zettel über Zettel: „WER WAR DAS?", darunter elf verschiedene Handschriften mit „DETLEF" |
+| Flur West | Ankommen, Slalom um zwei Case-Stapel | kaltgrüne Röhren als Inseln bei x = 1,5, 5,5 und 9,5, die mittlere flackert | Beton | Zettel über Zettel: „WER WAR DAS?", darunter elf verschiedene Handschriften mit „UDO" |
 | Nischen | Automat (4 Radler, zwei Tritte), Spinde mit Telefon | Automat blau, Spinde dunkel | Beton | Im Automaten hängt seit 2009 ein Schokoriegel fest. Am Spind hängt eine Vermisstenanzeige für ihn |
 | Kreuzung | erster Kampf, Knoten aller Wege | ein warmer Kegel in der Mitte, Ränder dunkel, der Kopf leuchtet von selbst | Holz, hohl | Der Kopf war für die Bühne bestellt, passt aber durch keine Tür |
 | Küche | Bier und Essen, Umweg | warmes Gelb über der Kochinsel, rote Wärmelampen am Buffet | Fliesen, nass vor der Spüle | Der Koch ist vor drei Tagen gegangen. Der Topf kocht noch. Durchreiche mit Blick in die Garderobe |
 | VIP-Raum | Till und der meiste Stoff im Spiel, freiwillig | Rosa und Violett, Lichterkette | Teppich | Flipchart mit Umsatzkurve, die am Ende den Rahmen verlässt. An der Wand die Fotos seiner drei Kunden, alle drei sind er |
 | Raucherkammer | friedliche Roadies, Platz der Raucherpause | Glut, eine Funzel, Rauch, Lüfter vor kaltem Mondlicht | Kies aus Kippen | Über dem Rauchmelder steckt eine Socke, daneben „DANKE TILL" |
 | Instrumentenkammer | Kontrabasskiste der Niederlage | ein schmaler Streifen aus der Tür, sonst fast dunkel | Holz | Acht Kontrabässe, im ganzen Programm kein einziger |
-| Garderobe | zweiter Kampf, beide Aufwach-Orte | Birnen am Schminkspiegel, Discokugel | Teppich | Detlef hinter Detlef neben Detlef |
+| Garderobe | zweiter Kampf, beide Aufwach-Orte | Birnen am Schminkspiegel, Discokugel | Teppich | Udo hinter Udo neben Udo |
 | Kostümgang | Holgers Fluchtweg | eine rote Notleuchte | Teppich | Bühnenjacken nach Jahren sortiert, sie werden immer weiter |
 | Künstlerklo | Harndrang, Verbindung | kalt, über dem Thron ein Strahler | Fliesen | Goldener Sitz hinter einer Absperrkordel, daneben ein Eimer für alle anderen |
 | Flur Ost | letzter Anlauf | Rot, unter der Lagertür dringt Licht durch | Beton | Kritzeleien zählen die Meter bis zur Bühne herunter und verrechnen sich |
 | Lager | letzter Kampf gegen Holger | oben Neonröhren, Lichtkegel in der Mitte, Violett von der Bühne | Beton, auf dem Laufsteg Gitterrost | Im Kistenberg liegen 47 Kisten „ZUGABE", alle unbenutzt |
-| Technikgang | Abkürzung | blaue Punktlichter, durch die Spalten fällt das Licht der Räume | Gitterrost | Strichliste „TAGE OHNE DETLEF: 0", dazu die Wetten der Roadies auf Holgers Blutdruck |
+| Technikgang | Abkürzung | blaue Punktlichter, durch die Spalten fällt das Licht der Räume | Gitterrost | Strichliste „TAGE OHNE UDO: 0", dazu die Wetten der Roadies auf Holgers Blutdruck |
 
 **Tiefe und Durchblick:** Vom Start durch den Slalom auf den hängenden Kopf und Holger. Aus der Küche durch die Durchreiche (11 / 7,5) in die Garderobe. Aus dem Technikgang durch ein Lüftungsgitter (18,5 / −10) in die Instrumentenkammer und von oben durch die Regale ins Lager. Aus der Lagertür quer durch den Raum auf den Aufgang mit dem Schild BÜHNE, dahinter Nebel und die Schatten der Menge. Kein Raum hat Fenster nach draußen, an der Laderampe steht ein beladener Laster im Tor. Weltende gibt es also keins.
 
@@ -1716,12 +1716,12 @@ x = 0 ist der Eingang aus dem Club, z = 0 die Mitte des Flurs, y = 0 der Boden. 
 
 | Kennung | Ort | Was |
 |---|---|---|
-| `torte` | Küche, Buffet 7,5 / 2 | Torte in Form von Detlef, „NUR FÜR DETLEF". Essen gibt 15 Leben, anpinkeln oder hineinschlagen zählt als Schandtat (150 Punkte) |
+| `torte` | Küche, Buffet 7,5 / 2 | Torte in Form von Udo, „NUR FÜR UDO". Essen gibt 15 Leben, anpinkeln oder hineinschlagen zählt als Schandtat (150 Punkte) |
 | `thron` | Klo 27, 2,5 | Benutzen löst den Harndrang und zählt als Schandtat (100 Punkte), eine kurze Fanfare ertönt |
 | `kontrabass` | Instrumentenkammer 16,6 / −8,5 | E zupft einen Ton. Beim vierten geht die Kiste auf: 2 Schnaps und der Zettel „BESETZT" |
 | `socke` | Raucherkammer 14, −9 | Socke abziehen: Es piept, die Raucher gehen fluchend hinaus. Darin steckten 2 Joints |
 | `kabelboden` | 30, −9, Höhe 2,8 | Nest eines Roadies aus Vorhangstoff: Kissen mit Holgers Gesicht, 2 Bier, 1 Tütchen |
-| `ausguck` | Laufsteg 41, −7,2 | Klappstuhl und Fernglas mit Blick auf Detlef, der auf der Bühne seine Einsätze übt |
+| `ausguck` | Laufsteg 41, −7,2 | Klappstuhl und Fernglas mit Blick auf Udo, der auf der Bühne seine Einsätze übt |
 | `kunde_vier` | VIP-Raum, hinter dem Podest 2,6 / −3,6 | Karton mit 400 linken Socken. Anpinkeln macht 60 Punkte, Till merkt nichts |
 
 **Schminkspiegel** (Garderobe 11,2 / 10,5): antwortet wie der Klospiegel, solange kein Kampf läuft.
@@ -1751,21 +1751,73 @@ x = 0 ist der Eingang aus dem Club, z = 0 die Mitte des Flurs, y = 0 der Boden. 
 
 ### Zone 4: Bühne (L-BUEHNE-01 bis 04)
 
-Die Bühne aus Zone 2, jetzt begehbar: 16 × 8 m. Fistus kommt über die Treppe an der Ostseite.
+Stand 0.2.8, ersetzt die blanke Bühne von 16 × 8 m. Vorderkante, Menge und Halle bleiben, wo sie sind. Zum großen Auftritt ist der goldene Vorhang 4 m nach hinten gewandert und das DJ-Pult mit. Dazu kommen zwei Seitenbühnen, die Lichtbrücke darüber und die Unterbühne darunter. Alles steht nur in Zone 4 und beginnt hinter z = −12, Zone 2 zeigt weiter die Bühne aus `ClubRaum`. Fläche: vorher 128, jetzt etwa 430 m².
+
+Ein Zeichen sind etwa 1 m in x und 1 m in z, Norden oben, unten steht das Publikum.
+
+```
+ x  -13   -8              0              8    13
+ -24       ┌──────────V V V V V──────────┐
+ -23       │  S S      P P P P       A   │         V Vorhang, Neonschild   P Pult
+ -22 ┌─────┤  S S      P P P P           ├─────┐   S Schlagzeug            A Pappaufsteller
+ -21 │h   w│                             │  m h│   h Fuß der Brückentreppe m „Aus Mitleid"
+ -20 │H         · · · · · · · ·               H│   · Kampfplatz 8 × 8 m
+ -19 │H         · · · · · · · ·            s  H│   H Treppe zur Brücke, steigt nach Süden   s Start
+ -18 │H u  │    · · · · · · · ·          │  u H│   u Abgang zur Unterbühne
+ -17 │H u  │Y   · · · · · · · ·       N B│  u H│   Y Pyrotechnik           N Nebelmaschine, B Bier
+ -16 │H u  │    · · · · · · · ·          │  u H│
+ -15 │H u  │T   · · · · · · · ·         T│  u H│   T Lautsprecherturm
+ -14 │= u  │T   · · · · · · · ·         T│  u =│   = Lichtbrücke, 3,8 m über der Bühne
+ -13 │= = = = = = = = = = = = = = = = = = = = =│
+ -12 └─────┴─────────────────────────────┴─────┘   darunter die Vorderkante, davor die Menge
+```
+
+**Räume**
+
+| Raum | x | z | Boden, Höhe | Zweck | Licht | Schritte | Kleine Geschichte |
+|---|---|---|---|---|---|---|---|
+| Hauptbühne | −8 bis 8 | −24 bis −12 | 1,0 / 7 | Kampf, Trip | warmer Strahler, Pink und Türkis von den Seiten | Leuchtboden | Mit Klebeband markiert: „Udo hier", „Udo auch hier", „Rest egal" |
+| Seitenbühne Ost | 8 bis 13 | −22 bis −12 | 1,0 / 7 | Ankunft, Bier, Atempause | Blau, wie hinter jeder Bühne | Holz | Am Inspizientenpult hängt Holgers Ablaufplan, jeder Punkt heißt Udo |
+| Seitenbühne West | −13 bis −8 | −22 bis −12 | 1,0 / 7 | Umziehen, zweiter Rückweg | Rotlicht, ein Spiegel mit Birnen | Teppich | Zwölf gleiche Perücken auf zwölf Köpfen, eine fehlt |
+| Lichtbrücke | −13 bis 13 | −13,6 bis −12,35 | 4,8 / 3 | Überblick über Menge und Bühne | Rückseiten der Scheinwerfer, Gegenlicht aus dem Saal | Gitterrost | Der Beleuchter hat Stulle und Thermoskanne stehen lassen, die Stulle hat eine Bissspur |
+| Unterbühne | −7 bis 7 | −22 bis −15 | −1,6 / 2,2 | Abkürzung, Deckung | eine Glühbirne, Lichtstreifen durch die Bretter | Beton | Hier wohnt der Applaus: ein Tonband „JUBEL, LAUT", daneben „JUBEL, SEHR LAUT" |
+
+**Wichtige Orte**
 
 | Ding | x, z |
 |---|---|
-| Treppenaufgang mit Bier | 7, −16 |
-| DJ-Pult, 3 m breit, mit Detlefs Drogen | 0, −18 |
-| Schlagzeug mit Trommler (Roadie, unbeteiligt, unverwundbar, spielt immer weiter) | −5, −18 |
-| Lautsprechertürme, 4 m hoch | −7, −14 und 7, −14 |
-| Nebelmaschine, Pyrotechnik | 3, −14,5 und −3, −14,5 |
-| Pappaufsteller von Detlef | 5, −19 |
-| Vorhang, davor das Neonschild auf einer festen Platte: Unterkante 2,2 m über dem Bühnenboden, Buchstaben 0,8 m hoch, 7 m breit | z = −20 |
+| Start, Blick nach Westen durch das Portal; Kasten „Aus Mitleid" | 8,8 / −19,2; 9,2 / −21,5 |
+| Bierkasten, auf der Hauptbühne, damit er auch im Trip da ist | 7,35 / −17,3 |
+| Portale von den Seitenbühnen, je 3 m breit und 3 m hoch (Kampfausgänge) | ±8, −21 bis −18 |
+| DJ-Pult, 3 m breit, mit Udos Drogen | 0, −22 |
+| Schlagzeug mit Trommler (Roadie, unbeteiligt, unverwundbar, spielt immer weiter) | −5,2, −22 |
+| Lautsprechertürme, 4 m hoch | ±6,8, −14,8 |
+| Pyrotechnik, Nebelmaschine | −5,6, −16,8 und 5,6, −16,8 |
+| Pappaufsteller von Udo, Udos Handtuch über dem Ständer daneben | 5,2, −22,8 |
+| Vorhang, davor das Neonschild auf einer festen Platte: Unterkante 2,2 m über dem Bühnenboden, Buchstaben 0,8 m hoch, 7 m breit | z = −24 |
+| Treppen zur Brücke, 34° steil, 1,35 m breit | ±12,2, von −20 (unten) bis −14,4 |
+| Treppen zur Unterbühne, 34° steil, 1,3 m breit | ±10,65, von −14 (oben) bis −17,8, unten weiter nach innen |
 
-- **Vorderkante:** Wer sie berührt, wird von Händen 2 m zurückgeschubst, auch Detlef.
-- Der Boden ist um 1 m gegenüber der Tanzfläche erhöht, die Menge reicht bis an die Jannik.
-- Beim Betreten ruft Detlef die Menge auf zu buhen, nach 3 s beginnt der Kampf. Die Raserei wird frei, sobald Stufe 4 erreicht ist.
+- **Wege:** Rundweg 1 über die Brücke, Rundweg 2 unter der Bühne durch, beide verbinden Ost und West. **Wahrzeichen:** das Neonschild, man sieht es von der Bühne, der Brücke und durch beide Portale.
+- **Kampfplatz:** −4 bis 4 / −20,4 bis −12,4, ohne ein einziges Hindernis. Ausgänge sind die beiden Portale. Zum Umwerfen stehen Türme, Pyrotechnik, Nebelmaschine, Pult und Aufsteller am Rand. Zum Werfen liegen leere Flaschen hinter beiden Portalen.
+- **Nicht herunterfallen (L-BUEHNE-01):** Wer die Vorderkante berührt, wird von Händen 2 m zurückgeschubst, auch Udo. Brücke, Treppen und Abgänge haben Geländer von 1,1 m, die Sperre darüber reicht bis zur Decke. Unter keiner Kante ist eine Lücke. Wer trotzdem tiefer als −10 m gerät, steht sofort wieder am Start (gilt in jeder Zone).
+- **Wenn Fistus die Bühne verlässt:** Udo bleibt auf der Hauptbühne, sein Leben ändert sich nicht, er nimmt auch nichts vom Pult. Bis 2,5 m hinter einem Portal (gleiche Höhe) kämpft er normal weiter, geht selbst aber höchstens bis x = ±7,5. Reicht der Ständer nicht, wirft er. Weiter weg wirft er Platten, solange er Fistus sieht, sonst posiert er fürs Publikum. Vor Platten, die von außerhalb der Hauptbühne zurückkommen, duckt er sich weg. Ist Fistus unten, stampft er, und Staub rieselt. Die goldene Marke zeigt weiter auf ihn, von unten und oben erst auf die nächste Treppe. Von der Brücke geworfene Dinge treffen ihn normal. Feste Möbel haben Körper (`BuehnenPlan.MOEBEL`). Man kann also trödeln, aber nie gewinnen, ohne zu kämpfen, und nie festhängen.
+- **Trip:** Beginnt er, steht Fistus auf der Hauptbühne, egal wo er vorher war. Alles außerhalb von −8 bis 8 / −24 bis −12 fliegt davon, der Rand schubst an allen vier Seiten. Danach ist alles wieder da.
+- Der Boden ist um 1 m gegenüber der Tanzfläche erhöht, die Menge reicht bis an die Kante.
+- Beim Betreten der Hauptbühne ruft Udo die Menge auf zu buhen, nach 3 s beginnt der Kampf. Steht Fistus nach 20 s immer noch an der Seite, beginnt er trotzdem. Die Raserei wird frei, sobald Stufe 4 erreicht ist.
+
+**Entdeckungen** (`bau.entdeckung`, jede mit Text, auf der Karte)
+
+| Kennung | Ort | Was |
+|---|---|---|
+| `jubelband` | Unterbühne −3 / −20,8 | E startet das Tonband: Jubel aus allen Boxen. Udo hält ihn für echt, verbeugt sich und ist einmal je Kampf 8 s offen, genug für den Weg nach oben |
+| `konfetti` | Lichtbrücke 0 / −12,75 | Konfettikanone „NUR FÜR UDOS ZUGABE". E schießt sie in die Menge, 100 Punkte Schandtat |
+| `peruecken` | Seitenbühne West −12,1 / −21,5 | Zwölf Perücken. Zerschlagen oder anpinkeln, 60 Punkte Schandtat |
+| `stulle` | Lichtbrücke West −12,6 / −12,5 | Stulle des Beleuchters, 10 Leben, daneben 2 Bier |
+
+**Bau und Leistung:** `buehnen_plan.gd` (Böden, Wände, Sperren), `buehnen_kulisse.gd` (Aussehen, Licht) und `buehnen_funde.gd` (Entdeckungen). `ClubRaum.baue(false)` stellt nur noch Halle und Empore, eigene Rückwand und Pult der Bühne lässt es in Zone 4 weg. Jeder Raum ist ein eigener Knoten. Die Unterbühne ist unsichtbar, solange man nicht an einem Abgang steht. Höchstens 350.000 Primitive je Bild, gemessen an Start, Bühnenmitte mit Blick in die Menge, Brücke, Unterbühne und im Trip.
+
+**Abgenommen,** wenn nach 100 Versuchen an jeder Kante niemand gefallen ist, ein Lauf beide Rundwege geht, Trödeln (10 min an jedem Ort), Verlieren und Trip von Brücke und Unterbühne aus in keinem Schritt hängen und der Kampfplatz im Raster von 0,25 m frei ist.
 
 ## 15. Bosse
 
@@ -1782,7 +1834,7 @@ Die Bühne aus Zone 2, jetzt begehbar: 16 × 8 m. Fistus kommt über die Treppe 
 | Jannik und Kai | 500 gemeinsam | 1,7 und 5,0 m/s | 28 |
 | Huckepack | 600 | 3,0 m/s | 25 |
 | Albrecht | 1.200, Phasen bei 800 und 400 | 2,6 m/s, mit Shake 3,9 | 20 |
-| Detlef | Phase 1: 900, Phase 2: 1.100, Phase 3: Wut-Anzeige | 3,2 m/s | 12, Pyrotechnik 25 |
+| Udo | Phase 1: 900, Phase 2: 1.100, Phase 3: Wut-Anzeige | 3,2 m/s | 12, Pyrotechnik 25 |
 
 ### Jannik und Kai (L-DRAUSSEN-05, 08, 16)
 
@@ -1826,7 +1878,7 @@ Jederzeit verwundbar, kein Trick. 18 Gäste bilden einen Halbkreis und schauen z
 - **Shake klauen:** mit E, solange er auf dem Hocker steht, auch schon vor dem Kampf. Solange er Fistus nicht ernst nimmt, folgt darauf nur der Klaps. Der Shake bleibt trotzdem weg. Kippt der Hocker um, egal durch wen, läuft der Shake aus und ist ebenfalls weg.
 - **Phase 3:** Das Tanktop reißt, das Tattoo „Mutti" ist zu sehen. Er heult Wasserfälle.
 
-### DJ Detlef (L-BOSS-05 bis 09)
+### DJ Udo (L-BOSS-05 bis 09)
 
 **Phase 1, 900 Leben**
 
@@ -1836,36 +1888,36 @@ Jederzeit verwundbar, kein Trick. 18 Gäste bilden einen Halbkreis und schauen z
 | Pose | nach jedem dritten Schlag | 2,5 s zum Publikum gedreht, offen |
 | Schallplatte, ab 5 m Abstand | 0,5 s | alle 1,6 s eine, 9 m/s, 6 Schaden |
 
-Ein leichter Schlag, wenn die Platte näher als 1,8 m ist, haut sie zurück: 25 Schaden, Detlef taumelt 1 s. Platten bleiben am Boden liegen. Den Kampf eröffnet er immer mit einer Platte, egal wie nah Fistus steht. So liegt am Ende sicher eine da (L-ENDE-05).
+Ein leichter Schlag, wenn die Platte näher als 1,8 m ist, haut sie zurück: 25 Schaden, Udo taumelt 1 s. Platten bleiben am Boden liegen. Den Kampf eröffnet er immer mit einer Platte, egal wie nah Fistus steht. So liegt am Ende sicher eine da (L-ENDE-05).
 
 **Phase 2, 1.100 Leben.** Muster wie vorher, dazu geht er alle 15 s zum Pult und nimmt zufällig eine der übrigen 8 Portionen (1,2 s, ein Treffer unterbricht ihn auch im Taumelschutz).
 
-| Portion | Anzahl | Wirkung auf Detlef |
+| Portion | Anzahl | Wirkung auf Udo |
 |---|---|---|
 | Kokain | 3 | 15 s: Tempo ×1,6, zuckt, Pulver im Gesicht |
 | Schnaps | 3 | 20 s: torkelt, Schaden ×1,3, jeder dritte Schlag geht daneben |
 | Pilze | 2 | 20 s: jeder zweite Schlag trifft die Luft neben Fistus, er redet mit Leuten, die nicht da sind |
 
-- E am Pult nimmt die angeschaute Portion, sie wirkt sofort und mit denselben Folgen wie immer (L-BUEHNE-02), die Hand bleibt, wie sie ist. Das geht ab Phase 1. Ist das Pult in Phase 2 leer oder verbrannt, bleibt Detlef nüchtern: Schaden ×0,6, Tempo ×0,8.
+- E am Pult nimmt die angeschaute Portion, sie wirkt sofort und mit denselben Folgen wie immer (L-BUEHNE-02), die Hand bleibt, wie sie ist. Das geht ab Phase 1. Ist das Pult in Phase 2 leer oder verbrannt, bleibt Udo nüchtern: Schaden ×0,6, Tempo ×0,8.
 
 **Bühnentechnik in Phase 1 und 2 (L-BUEHNE-03, L-BUEHNE-04)**
 
 | Ding | Tritte | Wirkung |
 |---|---|---|
-| Nebelmaschine | 1 | 12 s dichter Nebel, nur Umrisse zu sehen. Detlef schlägt dorthin, wo er Fistus zuletzt sah |
+| Nebelmaschine | 1 | 12 s dichter Nebel, nur Umrisse zu sehen. Udo schlägt dorthin, wo er Fistus zuletzt sah |
 | Pyrotechnik | 1 | kippt in Trittrichtung um. 1 s Zischen, dann schießt 3 s lang eine Feuerfontäne 8 m weit und 1,5 m breit flach über die Bühne: 25 Schaden für jeden, der hineingerät. Trifft sie Vorhang oder Pult, brennen sie. Zählt immer als „Feuer legen" |
-| Lautsprecherturm | 5 | wackelt, bis Detlef näher als 4 m ist, und kippt dann auf ihn: 200 Schaden, Fistus bekommt 20, wenn er darunter steht. Einmal je Kampf, danach klingt die Musik blechern |
+| Lautsprecherturm | 5 | wackelt, bis Udo näher als 4 m ist, und kippt dann auf ihn: 200 Schaden, Fistus bekommt 20, wenn er darunter steht. Einmal je Kampf, danach klingt die Musik blechern |
 
 **Phase 3, der Trip**
 
-1. **Übergang, 6 s:** Detlef robbt zur Nebelmaschine und kippt seinen geheimen Vorrat hinein, auch wenn sie umgetreten ist. Bunter Nebel, beide atmen tief ein. Der Wahnsinn steigt auf mindestens 85. Ist die Raserei noch nicht gelernt, folgt jetzt ihr Moment.
-2. **Verwandlung:** Die Bühnenwände fliegen davon, der Boden schwebt in Farbwirbeln, am Himmel hängt Detlefs Kopf (12 m hoch), die Menge hat Fistus' Gesicht, die Musik leiert. Die Fläche bleibt gleich groß, ihr Rand schubst zurück wie die Menge.
-3. **Drei Detlefs:** Zwei machen keinen Schaden, zerplatzen beim ersten Treffer zu Konfetti und kommen nach 6 s wieder. Der dritte hält jeden Treffer aus und schlägt mit 0,7 s Ansage und 2 m Reichweite 12 Schaden. Wer genau hinsieht, merkt etwas: Er hüpft steif und dreht Fistus immer die Vorderseite zu.
+1. **Übergang, 6 s:** Udo robbt zur Nebelmaschine und kippt seinen geheimen Vorrat hinein, auch wenn sie umgetreten ist. Bunter Nebel, beide atmen tief ein. Der Wahnsinn steigt auf mindestens 85. Ist die Raserei noch nicht gelernt, folgt jetzt ihr Moment.
+2. **Verwandlung:** Die Bühnenwände fliegen davon, der Boden schwebt in Farbwirbeln, am Himmel hängt Udos Kopf (12 m hoch), die Menge hat Fistus' Gesicht, die Musik leiert. Die Fläche bleibt gleich groß, ihr Rand schubst zurück wie die Menge.
+3. **Drei Udos:** Zwei machen keinen Schaden, zerplatzen beim ersten Treffer zu Konfetti und kommen nach 6 s wieder. Der dritte hält jeden Treffer aus und schlägt mit 0,7 s Ansage und 2 m Reichweite 12 Schaden. Wer genau hinsieht, merkt etwas: Er hüpft steif und dreht Fistus immer die Vorderseite zu.
 4. **Riesenkopf:** lästert und spuckt alle 5 s eine Platte, die nicht wehtut.
 5. **Krawatte und Blondie** reden alle 6–9 s durcheinander (Kapitel 22).
 6. **Wut-Anzeige:** startet bei 0. Treffer gegen den dritten +8, gegen falsche +4, dazu 1 je Sekunde, zusammen höchstens 2 je Sekunde. Der Trip dauert so 50 bis 100 s, und die Anzeige wird immer voll. Dann blinkt groß die Raserei-Taste.
 7. **Schlussschlag:** Fistus rastet 4 s aus, das Bild flackert, der Ton schwillt an.
-8. **Harter Schnitt:** Stille, normale Bühne. Fistus kniet schnaufend auf dem zerfetzten Pappaufsteller. Detlef liegt drei Meter daneben besoffen am Boden: „Detlef ... war nie ... auf Ibiza. Detlef war ... auf Usedom." Weiter mit dem Ende (Kapitel 16).
+8. **Harter Schnitt:** Stille, normale Bühne. Fistus kniet schnaufend auf dem zerfetzten Pappaufsteller. Udo liegt drei Meter daneben besoffen am Boden: „Udo ... war nie ... auf Ibiza. Udo war ... auf Usedom." Weiter mit dem Ende (Kapitel 16).
 
 Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen Entzug. Erscheinungen aus Kapitel 13 und Hetze der Krawatte sind aus. Der Bierkasten am Aufgang bleibt sichtbar und benutzbar. Verlieren kann man noch.
 
@@ -1898,7 +1950,7 @@ Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen E
 | Zeit | Bild | Ton |
 |---|---|---|
 | 0–4 s | Aufblende auf den vollen Club, Kamera schwebt über die Menge zum Pult. Fistus hängt halb darüber | Techno, dann Fistus: „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!" |
-| 4–11 s | Detlef am Mikrofon, von unten gefilmt, dahinter „DETLEFS FEST" | Musik aus. Durchsage aus A.13 |
+| 4–11 s | Udo am Mikrofon, von unten gefilmt, dahinter „UDOPIA" | Musik aus. Durchsage aus A.13 |
 | 11–15 s | die ganze Menge lacht, Finger zeigen auf Fistus (Haltung `lachen`, Kapitel 21), sein Gesicht wird lang | Gelächter |
 | 15–20 s | Albrecht klemmt sich Fistus unter den Arm und trägt ihn durch die Menge | Musik setzt wieder ein, wird dumpfer |
 | 20–24 s | Hinterhof: Wurf in den Müllcontainer, der Deckel fällt zu | Scheppern |
@@ -1918,7 +1970,7 @@ Auf dem Vorplatz steht ein weißer kompakter Geländewagen ohne Marke und Schrif
   - Pilze: Häuser schwanken, Laternen verlaufen, Köpfe wachsen und schrumpfen, Duftbaum und Radioknopf bekommen Gesichter
   - Nichts blitzt, Hell und Dunkel wechseln weich und höchstens dreimal je Sekunde.
 - **Zustand des Wagens:** alt und schmuddelig, matter Lack mit Schmutzrand, Kratzern und Rost, innen fleckiger Himmel, rissiges Leder, Klebeband, Krümel, Kippen und Pfandflaschen. Haut und Stoff glänzen nicht (`shader/gebraucht.gdshader`), dazu warmes Licht und leichtes Filmkorn.
-- **Ton:** Vor dem Radio nur Motor und Reifen, danach „Detlef über Detlef" ohne die Höhen, wie aus Autolautsprechern.
+- **Ton:** Vor dem Radio nur Motor und Reifen, danach „Udo über Udo" ohne die Höhen, wie aus Autolautsprechern.
 - **Technik:** `skripte/ablauf/fahrtbuehne.gd` stellt jedes Bild nur aus der Zeit her, `skripte/figuren/sitzfigur.gd` führt die fein gebauten Figuren ohne Clips. Modelle aus `quellen/maria.py`: je Figur etwa 45.000 bis 55.000 Dreiecke, Innenraum mit Gegenständen 84.000. Der geparkte Wagen kostet höchstens 15 Zeichenaufrufe. Ab 12 m ersetzt ihn mitsamt Maria ein eigenes grobes Netz, ab 23 m ein noch gröberes (`maria_fern.glb`), nah bleibt er unverändert.
 
 ### Niederlagen (L-ZONE-07)
@@ -1968,7 +2020,7 @@ Auslöser siehe Kapitel 14. Zeiten ab dem fünften Griff sind fest an die Musik 
 
 ### Das Ende (L-ENDE-01 bis 05, L-STORY-03)
 
-**Schild, 9 s:** Nach Detlefs Geständnis flackert das Neonschild. „DETLEFS" fällt Buchstabe für Buchstabe herunter. Fistus steigt auf eine Monitorbox und schmiert im Zeitraffer mit der Ketchup- und der Senfflasche vom vergammelten Buffet „FISTUS" auf die leere Stelle der Platte: sechs Buchstaben, abwechselnd Ketchup und Senf, einer nach dem anderen (`schmier_1` bis `schmier_6`). Frontale Totale: „FISTUS FEST", das zweite Wort ist noch das Neon.
+**Schild, 9 s:** Nach Udos Geständnis flackert das Neonschild. Erst reißt eine Seite ab, dann kracht „UDOPIA" ganz herunter und bleibt dunkel auf der Bühne liegen. Fistus steigt auf eine Monitorbox und schmiert im Zeitraffer mit der Ketchup- und der Senfflasche vom vergammelten Buffet „Fistus  fest" an die leere Wand: bewusst klein, mit zwei Leerzeichen, krumm und verkleckert, zehn Buchstaben, acht aus Ketchup, zwei aus Senf, einer nach dem anderen, alles läuft in langen Nasen herunter (`schmierschrift.gd`). Frontale Totale. Stand 0.2.8: Schild, Schrift und Totale sind gebaut, Fistus selbst fehlt beim Schmieren noch.
 
 **Lied auflegen, 5 s:** Fistus bückt sich, hebt irgendeine der geworfenen Platten auf, zuckt mit den Schultern und legt sie auf. Nadel, Knistern, eine Sekunde Stille. Dann setzt der Can-Can ein.
 
@@ -2051,7 +2103,7 @@ Die Beispiele zeigen das Ziel, welches Wort es trifft, darf anders ausfallen. Ka
 | Blondie, blutig | frühestens nach drei Stichen, höchstens alle 120 s | 20 % |
 | Gäste | Tat an ihnen oder vor ihren Augen, nach ihrer Art | 80 % |
 | Figuren mit Namen | siehe Kapitel 12 und 15 | – |
-| Detlef im Club | alle 60–90 s eine Durchsage | – |
+| Udo im Club | alle 60–90 s eine Durchsage | – |
 
 Ein Test vergleicht jede Zeile in jeder Stufe: Ab 20 % ist mindestens ein Wort verändert und höchstens so viele wie in der Tabelle, „ich", „nich" und „sich" sind unverändert, auch angeklebt an ein anderes Wort. Zusammengeklebte Paare zählen nicht als veränderte Wörter. Eine höhere Stufe hat nie weniger Veränderungen als die davor.
 
@@ -2081,7 +2133,7 @@ Punkte und Texte stehen in A.16. Hier steht, wann eine Tat zählt und zu welchem
 | Feuer legen | Sache brennt | Brandschutzverstöße |
 | Besondere Mischung | jede Auslösung | Hobbychemie |
 | Auslacher umhauen, Blackout, Wunsch | Zuschlag, kein eigener Schwerpunkt | – |
-| Boss besiegt | je einmal: Jannik und Kai (draußen oder huckepack), Albrecht, Detlef | – |
+| Boss besiegt | je einmal: Jannik und Kai (draußen oder huckepack), Albrecht, Udo | – |
 
 - Jede Zeile in A.16 ist eine eigene Art. Keine Schandtaten im Sinn von „verschiedene Schandtaten" sind Auslacher-Zuschlag, Blackout, Wunsch, Boss, das Klo und die Extras aus Kapitel 12.
 - **Einblendung:** oben rechts unter den Punkten, Schreibmaschinenschrift, 2,5 s, höchstens vier Zeilen.
@@ -2192,7 +2244,7 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 | `voll` | Zone 2, Pegel 110, Leben 60, Harndrang 100, Stufe 3 | Schaum und Taste daneben, rote Blase, schielendes Porträt, ×5, Wunsch, vier Einblendungen |
 | `verletzt` | Zone 2, Pegel 45, Leben 15, Harndrang 60, Stufe 2 | zitternde Leber, blutendes Porträt, roter Bogen, eine Blase über dem Kopf, je eine am linken und rechten Rand |
 | `boss` | Albrecht in Phase 2, Pegel 80, Leben 50 | Boss-Leiste mit Kerben, Spitze der Krawatte mit Kampfblase, Satz von Fistus |
-| `wut` | Detlef in Phase 1, Wut 100, Stufe 4 | Dampf, Raserei-Taste, Boss-Leiste |
+| `wut` | Udo in Phase 1, Wut 100, Stufe 4 | Dampf, Raserei-Taste, Boss-Leiste |
 | `krawatte` | Zone 2, Stufe 3, kein Kampf | aufgerichtete Krawatte mit ihrem längsten Hinweis, Wunsch |
 | `tuer` | Türprüfung, Neigung 15° | Frage, drei Antworten, Zeitbalken, Wasserwaage |
 | `rauswurf` | Rauswurf im Club | Losreißen bei 50 % |
@@ -2200,7 +2252,7 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 | `titel` | Betreten von Zone 1 | Zonentitel |
 | `mischung` | Zone 3, Stammtischphilosoph | Name im Mittelfeld |
 | `idee` | Zone 4, Raserei, zum zweiten Mal gesehen | Glühbirne, Text, Name, Taste, Überspringen |
-| `trip` | Detlef in Phase 3, Wut 100 | Wut-Leiste oben, Dampf, große Raserei-Taste, Blasen von Krawatte und Blondie |
+| `trip` | Udo in Phase 3, Wut 100 | Wut-Leiste oben, Dampf, große Raserei-Taste, Blasen von Krawatte und Blondie |
 | `party` | Schlussparty | Karaoke-Zeile mit Ball, sonst nichts |
 | `test` | Zone 1, Testversion, zwei falsche Werte | Messanzeige und Fehlermeldung |
 
@@ -2286,7 +2338,7 @@ Die Punkte stehen in drei Gruppen: Ton, Steuerung, Bild. Änderungen gelten sofo
 - **Audiobusse:** Summe mit Begrenzer (−1 dB), darunter Musik, Geräusche, Stimmen und Umgebung. Der Regler „Geräusche" steuert die letzten drei. Damit nichts schrill klingt, sinken dort die Höhen ab 3,5 kHz (Stimmen ab 5,5 kHz) auf 45 %, über 9 kHz bleibt fast nichts, und reine Töne liegen unter 2,5 kHz (`werte/ton.cfg`, `[hoehen]`). Substanzen und Wahnsinn wirken als Effekte auf Musik und Umgebung (Tiefpass, Hall, Tonhöhe, Verzerrung).
 - Spricht ein Boss oder kommt eine Durchsage, wird die Musik 6 dB leiser.
 - Geräusche in der Welt sind räumlich (`AudioStreamPlayer3D`), höchstens 32 gleichzeitig. Häufige Geräusche haben mindestens drei Fassungen und ±6 % Tonhöhe.
-- **Hörweite** (`max_distance`): Stimmen und Geräusche 20 m, Zerstörung, Feuer, Pyrotechnik und Menge 40 m, Flüstern 3 m, der Kombi 5 m. Überall gleich laut sind Fistus, die Krawatte, der Riesenkopf, Detlefs Durchsagen im Club und der Ton der Szenen. Durchsagen werden je Raum wie die Musik gedämpft.
+- **Hörweite** (`max_distance`): Stimmen und Geräusche 20 m, Zerstörung, Feuer, Pyrotechnik und Menge 40 m, Flüstern 3 m, der Kombi 5 m. Überall gleich laut sind Fistus, die Krawatte, der Riesenkopf, Udos Durchsagen im Club und der Ton der Szenen. Durchsagen werden je Raum wie die Musik gedämpft.
 - **Raum:** Draußen und im Raucherhof klingt die Clubmusik nur als Bass (Tiefpass 120 und 400 Hz), auf den Klos und im Backstage gedämpft (800 Hz). Am Notausgang im Hinterhof ist der Bass bis 4 m Abstand 6 dB lauter.
 - **Kombi auf dem Parkplatz:** Seine Anlage spielt keine eigene Musik. Auf jedem Schlag des Technos scheppern nur loses Blech und Lautsprechergitter (`kombi_scheppern`), am Kofferraum laut, ab 5 m stumm. Den Takt gibt die Abspielposition der Musik vor.
 - **Format der eigenen Dateien:** 44.100 Hz, Musik Stereo als OGG, Geräusche und Stimmen Mono als WAV mit 16 Bit und Spitze −1 dB. Lautheit der Musikdateien −16 LUFS, Suchmusik −26, Refrain und Can-Can −14, gemessen mit dem Filter `ebur128` von ffmpeg.
@@ -2300,8 +2352,8 @@ Die Punkte stehen in drei Gruppen: Ton, Steuerung, Bild. Änderungen gelten sofo
 | Zappeltechno, Kampf | Kämpfe in Zone 2 | 144 | 64 Takte, 106,7 s, Schleife | dieselben Takte, schneller. Überblendung am Taktanfang in 0,5 s |
 | Zappeltechno, Schlägerei | große Prügelei, Albrecht | 150 | 64 Takte, 102,4 s, Schleife | zusätzliche Snare, verzerrter Bass |
 | Fahrstuhl-Jazz | Zone 3, dazu der Techno durch die Wand | 92 | 32 Takte, 83,5 s, Schleife | billige Orgel, Besen-Schlagzeug, Bass |
-| „Detlef über Detlef" | Zone 4, Phase 1 und 2 | 140 | 48 Takte, 82,3 s, Schleife | Trance mit Fanfaren, Chorflächen und künstlichem Applaus nach jeder Wiederholung |
-| Trip | Phase 3 | wechselt 90–150 | 32 Takte, 66,4 s, Schleife | „Detlef über Detlef" in Stücke geschnitten, rückwärts und verstimmt |
+| „Udo über Udo" | Zone 4, Phase 1 und 2 | 140 | 48 Takte, 82,3 s, Schleife | Trance mit Fanfaren, Chorflächen und künstlichem Applaus nach jeder Wiederholung |
+| Trip | Phase 3 | wechselt 90–150 | 32 Takte, 66,4 s, Schleife | „Udo über Udo" in Stücke geschnitten, rückwärts und verstimmt |
 | Suchmusik | Messer-Szene bis zum fünften Griff | 72 | 4 Takte, 13,3 s, Schleife | leise Synthesizerfläche in Es-Dur |
 | Refrain | Messer-Szene | 72 | 4 Takte, 13,3 s | siehe unten |
 | Can-Can | Schlussparty. Danach als Schleife im Schlussgag, in der Endabrechnung und im Abspann | 120 | 60 s, Schleife 48 s | siehe unten |
@@ -2363,7 +2415,7 @@ A4- r C5 D5- A4- | F#4- r A4 D5-- | Bb4- r D5 F5- D5- | E5- C5 Bb4 G4-- |
 - Akkorde kurz auf 2 und 4, zwischen F3 und D5. Bass zwischen E2 und C4. In Takt 7 und 15 wechselt der Akkord auf dem dritten Schlag.
 - **Billig klingt es so:** Orgel aus drei Sinustönen (Grundton, Oktave, Duodezime mit 1 : 0,5 : 0,3), Vibrato 6 Hz mit ±15 Cent, kein Anschlag, alles fast mono und auf 120 bis 5.000 Hz begrenzt wie aus einem Deckenlautsprecher. Bass: Dreieckwelle, klingt in 400 ms aus. Besen: Rauschen von 2 bis 8 kHz, Wischen 200 ms, Tupfer 50 ms. Becken: Rauschen über 6 kHz, 300 ms.
 
-### „Detlef über Detlef"
+### „Udo über Udo"
 
 Deutsches B-Dur, 48 Takte = sechsmal dieselben 8 Takte.
 
@@ -2393,7 +2445,7 @@ F5 r D5 F5 Bb5-- | F5 r C5 G5 A5-- | G5 r Eb5 F5 Bb5-- | F5- Bb5- A5--  |
 
 | Trip, Takte | Tempo | Woher | Verändert |
 |---|---|---|---|
-| 1–8 | 90 | „Detlef über Detlef", Takt 1–8 | rückwärts, 50 Cent tiefer |
+| 1–8 | 90 | „Udo über Udo", Takt 1–8 | rückwärts, 50 Cent tiefer |
 | 9–16 | 150 | Takt 17–24 | 16 halbe Takte in gemischter Reihenfolge, jeder vierte wiederholt den davor |
 | 17–24 | 110 | Takt 25–32 | rückwärts, 30 Cent höher, leiert um ±3 % mit 0,4 Hz |
 | 25–32 | 130 | Takt 33–40 | vorwärts, linker Kanal 40 Cent tiefer als der rechte, letzter Takt bleibt hängen (ein Achtel, achtmal) |
@@ -2437,13 +2489,13 @@ Zwischenteil: D | G D | A7 | D | D  | G D | A7 | D  | D | G D | A7 | D | D  | G 
 ### Prüfung der eigenen Melodien (L-MESSER-04, L-MUSIK-03)
 
 1. **Rechnen:** `python3 quellen/musik.py --pruefen` meldet Fehler, wenn ein Takt nicht voll ist, eine Note auf Schlag 1 oder 3 nicht zum Akkord gehört oder ein Motiv fünf aufeinanderfolgende Noten mit denselben Tonschritten wie der Can-Can hat, auch in anderer Tonart.
-2. **Suchen:** in zwei frei zugänglichen Suchen nach Tonfolgen, siehe unten. Geprüft werden Refrain, Motiv des Jazz, Motiv und Antwort von „Detlef über Detlef".
+2. **Suchen:** in zwei frei zugänglichen Suchen nach Tonfolgen, siehe unten. Geprüft werden Refrain, Motiv des Jazz, Motiv und Antwort von „Udo über Udo".
 3. **Hören:** das Lied aus dem in L-MESSER-04 verlinkten Meme und gleich danach den Refrain abspielen. In keinem Takt dürfen Tonfolge und Rhythmus zugleich übereinstimmen. Neuere Popmusik fehlt in den Suchen teilweise, dieser Schritt entfällt deshalb nie.
 
 | Suche | So geht es | Bestanden, wenn |
 |---|---|---|
 | [RISM Online](https://rism.online/search?mode=incipits), rund 2,6 Millionen Notenanfänge, vor allem ältere Musik. Findet die Tonfolge in jeder Tonart, Notenlängen zählen nicht ([Anleitung](https://rism.online/docs/api/incipit-search/)) | jede Folge von acht Noten einzeln, also Note 1–8, 2–9 und so weiter, Pausen weglassen. `https://rism.online/search?mode=incipits&n=<Folge>` mit der Kopfzeile `Accept: application/ld+json` liefert die Trefferzahl als `totalItems`. Vor jeder Note steht `'` für Oktave 4 oder `''` für Oktave 5, dann `x` für ♯, `b` für ♭ und `n` für aufgelöst. Refrain, Note 1–8: `'G'bB''bE''D''C''F''C''bE` | jede Folge 0 Treffer hat. Zur Kontrolle muss `'G'D'G'D'G'D'G'B''D` (Mozart, „Kleine Nachtmusik") Treffer bringen |
-| [Musipedia](https://www.musipedia.org) ([Beschreibung](https://en.wikipedia.org/wiki/Musipedia)), findet auch Ähnliches. Von Hand im Browser, für Skripte gesperrt | auf der Klaviatur spielen. Geht sie nicht, das Auf und Ab eingeben (U höher, D tiefer): Refrain `UUDDUDUUDDD`, Jazz `UUDDUUDUUDUDDD`, „Detlef über Detlef" Takt 1–4 `DUUDDUUDUDUDDU` | keiner der ersten zehn Treffer acht aufeinanderfolgende Noten mit denselben Tonschritten hat |
+| [Musipedia](https://www.musipedia.org) ([Beschreibung](https://en.wikipedia.org/wiki/Musipedia)), findet auch Ähnliches. Von Hand im Browser, für Skripte gesperrt | auf der Klaviatur spielen. Geht sie nicht, das Auf und Ab eingeben (U höher, D tiefer): Refrain `UUDDUDUUDDD`, Jazz `UUDDUUDUUDUDDD`, „Udo über Udo" Takt 1–4 `DUUDDUUDUDUDDU` | keiner der ersten zehn Treffer acht aufeinanderfolgende Noten mit denselben Tonschritten hat |
 
 Jede Suche bekommt eine Zeile in `quellen/melodien.txt`: Datum, Stück, Suche, Eingabe, Ergebnis. Erste Einträge: Am 22.12.2026 hatten bei RISM alle Folgen der drei Stücke 0 Treffer, die Kontrolle 95. Bei einem Treffer ändert sich eine Note der gefundenen Folge innerhalb des Akkords, danach beginnt die Prüfung von vorn. Ist eine Suche nicht mehr erreichbar, tritt eine andere Suche nach Tonfolge an ihre Stelle.
 
@@ -2466,7 +2518,7 @@ Jede Suche bekommt eine Zeile in `quellen/melodien.txt`: Datum, Stück, Suche, E
 | `albrecht` | Albrecht, tief, gutmütig | 94 Hz |
 | `security` | Security und Löscher, tief | 102 Hz |
 | `winge` | Winge | 107 Hz |
-| `detlef` | DJ Detlef | 133 Hz |
+| `udo` | DJ Udo | 133 Hz |
 | `holger` | Holger | 133 Hz |
 | `roadie` | Roadies | 97 Hz |
 | `raucher` | Harry, tief, heiser, brüchig, schleppend | 84 Hz |
@@ -2509,7 +2561,7 @@ Grundton: Mittelwert (Median) der fertigen Aufnahmen. `quellen/sprecher.py` legt
 | vivi | 245 Hz | – | 0,90 | hell und schnell |
 | malte | 135 Hz | ruhig oder schläfrig | 0,97 | weich und langsam |
 | paar | 115 Hz | schläfrig | 1,05 | mit geschlossenem Mund, Tiefpass 700 Hz, zwei Stimmen zugleich |
-| riesenkopf | 65 Hz | ruhig | 1,30 | Detlef eine Oktave tiefer, verzerrt, Hall |
+| riesenkopf | 65 Hz | ruhig | 1,30 | Udo eine Oktave tiefer, verzerrt, Hall |
 | kabine | 112 Hz | wütend oder angeekelt | 1,05 | dumpf durch eine Tür (Tiefpass 900 Hz) mit kurzem hohlem Nachklang |
 | winge | 98 Hz | betrunken oder froh | 1,12 | gemütlich, sein „Alleweil!" ist zu verstehen |
 | spitzer | 150 Hz | wütend | 1,00 | schimpft gepresst und verzerrt |
@@ -2546,7 +2598,7 @@ Grundton: Mittelwert (Median) der fertigen Aufnahmen. `quellen/sprecher.py` legt
 | schrei | fliehen, gepackt oder geworfen werden, Kais „LINKS!", Spitzer hetzt Gäste auf | 0,5–0,8 s |
 | stoehnen | am Boden nach einem K. o., Bosse bis zum Zonenende: alle 6–10 s, höchstens drei Figuren zugleich | 0,5–2 s |
 | heulen, schluchzen | Ängstliche, Beleidigte und Leopold von Schnöselburg auf der Flucht. Albrecht in Phase 3, Schluchzen in seiner Pause danach | 1,6 s, schluchzen 1,5 s |
-| lachen | Frage nach dem Lied, Albrecht vor der großen Prügelei, Detlef in der Eröffnung, der Riesenkopf nach jedem seiner Sätze | 0,8–2 s, Riesenkopf mit Hall bis 4 s |
+| lachen | Frage nach dem Lied, Albrecht vor der großen Prügelei, Udo in der Eröffnung, der Riesenkopf nach jedem seiner Sätze | 0,8–2 s, Riesenkopf mit Hall bis 4 s |
 | meckern, ekel | Meckerer, dazu Kotze, Pinkelstrahl und nasse Hose in der Nähe | 0,6–0,75 s |
 | jubeln | Kenner des Lieds, Wartende im Kampf beim Anfeuern, Schlussparty | 0,8–0,9 s |
 | schnarchen | Filmriss, der Bärtige (mann_tief), der Schläfer im Bananenkostüm (mann_hell). Nur bis 5 m zu hören | 3 s |
@@ -2560,13 +2612,13 @@ Grundton: Mittelwert (Median) der fertigen Aufnahmen. `quellen/sprecher.py` legt
 | erschrecken | Bio-Bernd nach dem dritten Lauchschlag | 0,3 s |
 | groelen, Fistus | je tief und hoch: 1, 2 „DÖÖÖ", 3, 4 „DÖ", 5, 6 „AAAH", 7, 8 „HEY" | 0,91 / 0,23 / 0,9 / 0,45 s |
 | groelen, Menge | „DÖÖÖ", „DÖ-DÖ", „AAAH", \*rülps\*, „HEY HEY", die Wiederholung in der Karaoke-Zeile | 0,5–1 s |
-| Menge: raunen, buhen, lachen, pruegelei, gemurmel | Warteschlange nach jeder Provokation eine Stufe stärker / Detlefs Ansage auf der Bühne / Eröffnung, dumpf beim Filmriss / große Prügelei / leise Grundlage draußen und im Club | 2–3 s, lachen 4 s, Schleifen 10 s |
+| Menge: raunen, buhen, lachen, pruegelei, gemurmel | Warteschlange nach jeder Provokation eine Stufe stärker / Udos Ansage auf der Bühne / Eröffnung, dumpf beim Filmriss / große Prügelei / leise Grundlage draußen und im Club | 2–3 s, lachen 4 s, Schleifen 10 s |
 | jubel_muede, zugabe | Schlussgag: Zugabe-Rufe, Lied 1 mit Jubel, 2 bis 4 mit jubel_muede, 5 mit stoehnen | zugabe 2 s, jubel_muede 3, 2 und 1,5 s |
 | schmatzen, spucken, zischen | Pärchen ohne Pause, bis 8 m zu hören / Riesenkopf vor jeder Platte / Tuscheln | 1 / 0,4 / 3 s |
 | zischeln, fauchen | jede Blase der Krawatte, fauchen bei GROSS geschriebenen Sätzen | 0,8–1,5 s |
 
 - **Wer welche Stimme benutzt:** Security, Roadies und der Trommler mann_tief, Spitzer und Winge ihre eigene. Der Gast im Hawaiihemd, Till, Leopold von Schnöselburg, der Kopfstand-Gast und die Bierpong-Spieler mann_hell. Gäste je nach Modell mann_tief, mann_hell oder frau. Besetzte Klokabine und Mann im Dixi kabine, der im Dixi 10 % tiefer. Pärchen paar.
-- **Mit Effekt beim Abspielen:** Detlef mit Mikrofonverzerrung, Greta mit Megafon, außer sie liegt am Boden. Blondie nutzt frau, leise mit Hall. Beleidigte Gegenstände nutzen mann_tief verzerrt. Spiegelbild und zweiter Fistus nutzen fistus. Im Rausch von Phase 2 spricht Detlef mit Kokain 15 % höher und schneller, mit Schnaps 10 % tiefer und langsamer.
+- **Mit Effekt beim Abspielen:** Udo mit Mikrofonverzerrung, Greta mit Megafon, außer sie liegt am Boden. Blondie nutzt frau, leise mit Hall. Beleidigte Gegenstände nutzen mann_tief verzerrt. Spiegelbild und zweiter Fistus nutzen fistus. Im Rausch von Phase 2 spricht Udo mit Kokain 15 % höher und schneller, mit Schnaps 10 % tiefer und langsamer.
 
 | Zeichen im Text | Datei |
 |---|---|
@@ -2591,10 +2643,10 @@ Dateien `ton/<name>_<nr>`. In Klammern steht die Mindestzahl der Fassungen, bei 
 | `klatschen_lappen` (3) | nasser Klatscher mit Tropfen, 0,35 s | Spitzer |
 | `klatschen_klaps` (2) | leise und flach, 0,15 s | Albrechts Klaps, Schulterklopfen nach der großen Prügelei, Umarmungen |
 | `lauch` (3), `lauch_bricht` (1) | hohles Klatschen / knackt faserig, 0,25 s | Bio-Bernd trifft / die Stange wird kürzer |
-| `schlagstock` (2) K, `staender` (2) K | kurz und hart / dünnes Metall | Security / Roadies und Detlef |
+| `schlagstock` (2) K, `staender` (2) K | kurz und hart / dünnes Metall | Security / Roadies und Udo |
 | `megafon_pfeifen` (1) | Rückkopplung, 3 s, wird leiser | Megafon getroffen |
 | `kabeltrommel_flug` (1), `kabeltrommel_aufprall` (2) K, `kabeltrommel_rollt` (1) | Kabel schlackern, 0,8 s / Metall und Holz / hohles Rollen, Schleife 2 s | Wurf der Roadies |
-| `platte_flug` (2), `platte_trifft` (3) | surrendes Flattern, 0,6 s / trockenes Knacken, dann kurzes Trudeln, 0,4 s. Die Platte bleibt ganz | Detlefs Platten, auch die des Riesenkopfs / Treffer, Zurückhauen, Landung am Boden |
+| `platte_flug` (2), `platte_trifft` (3) | surrendes Flattern, 0,6 s / trockenes Knacken, dann kurzes Trudeln, 0,4 s. Die Platte bleibt ganz | Udos Platten, auch die des Riesenkopfs / Treffer, Zurückhauen, Landung am Boden |
 | `glas_splittert` (4) K | Glasklirren | Flasche trifft |
 | `dose_zerknuellt` (1) K, `becher_klatscht` (2) | Blech knautscht / Plastik mit Spritzer, 0,3 s | Schlag oder Wurf |
 | `messer_ziehen` (3) K, `stich` (3) K | Klinge / kurzer Schnitt | Q |
@@ -2614,14 +2666,14 @@ Dateien `ton/<name>_<nr>`. In Klammern steht die Mindestzahl der Fassungen, bei 
 | `kronkorken` (1), `flasche_ploppt` (1), `dose_zischt` (1) | je 0,3 s | Bier / Schnaps und Hanfschnaps / Dose |
 | `zapfhahn` (1), `schaum_laeuft` (1) | Schleife 2 s | Zapfen / Überschäumen |
 | `feuerzeug` (1), `joint_ziehen` (1), `bong` (1) | 0,5 / 1,2 / 2 s | Rauchen, Raucherpause |
-| `schniefen` (2), `kauen` (2) | 0,6 / 1 s | Kokain, auch Detlef / Pilz, Pille, Essen |
+| `schniefen` (2), `kauen` (2) | 0,6 / 1 s | Kokain, auch Udo / Pilz, Pille, Essen |
 | `schnippen` (1) | 0,2 s | Zigarette oder Joint weg |
 
 **Körper**
 
 | Datei | Klang | Wann |
 |---|---|---|
-| `schritt_asphalt` (4) K, `schritt_beton` (4) K, `schritt_teppich` (4) K, `schritt_leuchtboden` (4) K | je Boden | jeder Schritt von Fistus, bei anderen Figuren nur beim Rennen und in Kämpfen. Vorplatz Asphalt, roter Teppich, VIP-Raum und Detlefs Garderobe Teppich, Tanzfläche und Bühne Leuchtboden, sonst Beton |
+| `schritt_asphalt` (4) K, `schritt_beton` (4) K, `schritt_teppich` (4) K, `schritt_leuchtboden` (4) K | je Boden | jeder Schritt von Fistus, bei anderen Figuren nur beim Rennen und in Kämpfen. Vorplatz Asphalt, roter Teppich, VIP-Raum und Udos Garderobe Teppich, Tanzfläche und Bühne Leuchtboden, sonst Beton |
 | `schritt_nass` (4), `schritt_quatscht` (3) | Schritt mit Wasser / Schmatzen im Schuh | Pfützen, Klos / nasse Hose |
 | `pinkeln_boden`, `pinkeln_metall`, `pinkeln_wasser`, `pinkeln_figur` (je 1) | Schleife 2 s | Strahl nach Ziel, `pinkeln_figur` leise auch für die eigene Hose |
 | `platschen` (2), `kopf_unter_wasser` (1) | nasser Aufprall, 0,5 s / Blubbern, 3 s | Kotze trifft den Boden, Buffet / Rauswurf ins Klo |
@@ -2654,7 +2706,7 @@ Dateien `ton/<name>_<nr>`. In Klammern steht die Mindestzahl der Fassungen, bei 
 |---|---|---|
 | – | Schritte aus „Körper", passend zum Boden, mit Hall | Schritte hinter ihm |
 | – | `fluestern_zischen` aus den Stimmen | Tuscheln |
-| `wand_knarzt` (2) K, `konfetti_platzt` (2) | Knarzen / Plopp mit Rascheln, 0,5 s | Wände bewegen sich / Eingebildete und falsche Detlefs |
+| `wand_knarzt` (2) K, `konfetti_platzt` (2) | Knarzen / Plopp mit Rascheln, 0,5 s | Wände bewegen sich / Eingebildete und falsche Udos |
 | `ohrensausen` (1) | hoher Ton, 4 s, klingt aus | nach dem Schallstoß des Megafons |
 
 **Szenen**
@@ -2670,7 +2722,7 @@ Dateien `ton/<name>_<nr>`. In Klammern steht die Mindestzahl der Fassungen, bei 
 | `mikro_knackt` (1) | Ploppen und kurzes Pfeifen, 0,4 s | vor jeder Durchsage |
 | `basstrommel` (1) | sehr laut und nah, 0,6 s | Aufwachen in der Basstrommel |
 | `anschwellen` (1) | alle Töne gleiten nach oben, 4 s, bricht hart ab | Schlussschlag im Trip |
-| `neonbuchstabe_faellt` (3), `quetschflasche` (2) | Glasröhre und Funken, 0,8 s / nasses Quetschen, 0,5 s | „DETLEFS" fällt / Ketchup und Senf |
+| `neonbuchstabe_faellt` (3), `quetschflasche` (2) | Glasröhre und Funken, 0,8 s / nasses Quetschen, 0,5 s | „UDOPIA" fällt / Ketchup und Senf |
 | `nadel_knistern` (1) | Aufsetzen, dann Knistern, 3 s | Lied auflegen |
 | `kamera_ausloeser` (1), `stempel` (1) | 0,2 / 0,3 s | Fotos / Urkunde |
 
@@ -2702,7 +2754,7 @@ Maßstab sind die beiden Referenzbilder. Flächen und Klarheit kommen aus Bild 2
 | Art | Höchstens |
 |---|---|
 | Fistus (Kopf 2.500, Körper 3.500) | 6.000 |
-| Jannik, Kai, Albrecht, Detlef und alle Figuren mit Namen | 5.100 |
+| Jannik, Kai, Albrecht, Udo und alle Figuren mit Namen | 5.100 |
 | Gäste, Security, Roadies | 4.500, ab mittlerer Entfernung ein vereinfachtes Netz |
 | Dichte Menge | 1.800, wirft keinen Schatten |
 | Einrichtung groß / klein | 1.500 / 300 |
@@ -2781,7 +2833,7 @@ Maße am Kopf in Anteilen der Gesichtsbreite (25 cm), gemessen an den Bildern:
 | Eröffnung ab 11 s / Messer-Szene ab 10,5 s | `lang` 1 / `verliebt` 1 |
 | Spiegelbild zwinkert | nur `auge_zu_l`, 0,3 s |
 | Hauptmenü | kein Blinzeln, Augen offen. Das zuckende Auge ist `auge_zu_r`, zweimal kurz bis 0,7 in 0,25 s |
-| Detlefs Riesenkopf im Trip | `mund_auf` je Silbe, beim Spucken einer Platte 1 |
+| Udos Riesenkopf im Trip | `mund_auf` je Silbe, beim Spucken einer Platte 1 |
 
 Übergänge dauern 0,08 s. Die dichte Menge und der Kopf ohne Gesicht haben keine Verformungen.
 
@@ -2856,7 +2908,7 @@ Zeilen 01 bis 12 sind Meckerer, 13 bis 18 Schläger, 19 bis 24 Ängstliche. Das 
 - **Auswahl:** Innerhalb einer Art werden die Modelle wie Karten gezogen. Ein Modell kommt erst doppelt vor, wenn alle der Art vergeben sind, und dann in anderer Hemdfarbe. `gast_13` und `_14` gibt es nie doppelt. Für getauschte Figuren der dichten Menge gilt das nicht.
 - **Auffällige Teile** kommen nach Kapitel 11 zufällig dazu. Nur `gast_13` trägt seine Basecap immer, sie lässt sich wie jede andere klauen. Getauschte Figuren der dichten Menge und der Kopfstand-Gast tragen keine. Unter Hut und Basecap sitzt eine flache Fassung der Haare. Ein auffälliges Teil blendet aus, was an derselben Stelle sitzt: Brille (`gast_02`, `_22`), Stirnband (`_10`), Perlenkette (`_06`), Halstuch (`_20`).
 - **Feste Plätze im Club:** Die zwei, die sich dauerhaft prügeln, sind `gast_13` und `_14`. Bierpong spielen `gast_08`, `_12`, `_15` und `_22`, kopf steht `gast_05` mit dem Hemd #5a5770.
-- **Ziele der Beleidigungen (Kapitel 11):** Bau, Glatze, große Nase und Stimme stehen je Modell in `werte/figuren.cfg`. Als Glatze zählen `gast_07`, `_11`, `_12` und `_24`, solange nichts den Kopf bedeckt. Bei den übrigen Figuren gelten Detlef, Spitzer und die Roadies als dick, Kai, Holger und Bio-Bernd als dünn, Albrecht und `roadie_3` als Glatze.
+- **Ziele der Beleidigungen (Kapitel 11):** Bau, Glatze, große Nase und Stimme stehen je Modell in `werte/figuren.cfg`. Als Glatze zählen `gast_07`, `_11`, `_12` und `_24`, solange nichts den Kopf bedeckt. Bei den übrigen Figuren gelten Udo, Spitzer und die Roadies als dick, Kai, Holger und Bio-Bernd als dünn, Albrecht und `roadie_3` als Glatze.
 
 **Unterhosen** haben alle Figuren mit Hose oder Rock zum Ausziehen, das Muster ist je Figur zufällig. Farben stehen in der Tabelle „Kleidung" unten.
 
@@ -3027,7 +3079,7 @@ Unterhosen und Fundstücke dürfen grell sein, sie sollen auffallen. Muster sind
 | Club | dunkles Lila #7a4bb0, wenig | Punktlichter lila, pink und türkis, die alle 8 Takte tauschen. Warme Inseln: Stehlampe, Schnapsregal, Lichtkegel an der Backstage-Tür, Lichterketten. Punkte der Discokugel, Laser |
 | Klos / Raucherhof | #cfe8d0, kalt | grünliche Röhren / Nachthimmel, warme Lichterkette, oranger Heizpilz |
 | Backstage | #6b7078, kühl | Leuchtstoffröhren, eine flackert. VIP-Raum rot-pink, Garderobe mit warmen Spiegelbirnen, Lager gelblich |
-| Bühne | wie Club | Gegenlicht lila von hinten, weißer Verfolger auf Detlef, Laser, Stroboskop höchstens 3 Blitze je Sekunde |
+| Bühne | wie Club | Gegenlicht lila von hinten, weißer Verfolger auf Udo, Laser, Stroboskop höchstens 3 Blitze je Sekunde |
 | Trip | wechselnd | Farbton wandert in 12 s einmal rundherum |
 
 - Höchstens 6 Lichter mit Schatten im Bild, übrige ohne. Laser und Lichtkegel sind Geometrie. Bewegte Lichter bekommen `light_volumetric_fog_energy = 0`, sonst ziehen sie Schlieren.
@@ -3068,7 +3120,7 @@ Unterhosen und Fundstücke dürfen grell sein, sie sollen auffallen. Muster sind
 
 - **Logo:** Buchstaben als eigene Vielecke in einem Python-Skript: eckig, leicht unterschiedlich groß, abgeschrägte Ecken, zwei bis vier kurze Risse je Buchstabe. Fläche #fadeb8, unten ein schmaler Schatten #b98f6b, dahinter ein dicker Rand #24082e, der alle Buchstaben verbindet. Die Zeilen sind um 5° gegen den Uhrzeigersinn gedreht. Buchstabenhöhen in Bild 1, bezogen auf den letzten der Zeile: FISTUS 1,33 · 1,08 · 1,12 · 1,05 · 0,97 · 1, FEST 1,27 · 1,13 · 1,11 · 1. Gebraucht werden A B D E F H I N O R S T U, damit gehen auch die Zonentitel.
 - **Ausgabe:** transparente PNG: `bilder/logo.png` in 2.048 Pixel Breite für Menü und Steam, `titel_draussen`, `titel_drinnen`, `titel_hinten` und `titel_oben` in 1.024 Pixel Breite, `heulen` und `lachen` in 256 × 256. Alle liegen schon in `bilder/`, ebenso `titelbild.png`.
-- **Schrift in der Welt:** Neon, Schilder und Aufdrucke auf Kleidung sind `TextMesh` in Bungee mit Tiefe 0, das kostet 25 bis 35 Dreiecke je Buchstabe. Bei „DETLEFS FEST" ist jeder Buchstabe ein eigenes Netz, weil sie am Ende einzeln fallen, bei „Spitzer's Schuppen" ein P in „Schuppen" und das herunterhängende „'s". Aufdrucke hängen am Brustknochen. Lange Texte auf Papier, Tafeln und Kartons sind `Label3D` in Courier Prime mit `shaded = true`, Kritzeleien in Lilita One.
+- **Schrift in der Welt:** Neon, Schilder und Aufdrucke auf Kleidung sind `TextMesh` in Bungee mit Tiefe 0, das kostet 25 bis 35 Dreiecke je Buchstabe. „UDOPIA" fällt am Ende am Stück. Ein eigenes Netz haben bei „Spitzer's Schuppen" ein P in „Schuppen" und das herunterhängende „'s". Aufdrucke hängen am Brustknochen. Lange Texte auf Papier, Tafeln und Kartons sind `Label3D` in Courier Prime mit `shaded = true`, Kritzeleien in Lilita One.
 
 | Schrift | Wofür |
 |---|---|
@@ -3132,7 +3184,7 @@ Dazu kommt die Sichtprüfung: Figur, Licht, Menge und Tiefe wirken wie aus derse
 
 | Liste | Einträge | Regeln in Kapitel |
 |---|---|---|
-| Gegner | Jannik, Kai, beide huckepack, Bio-Bernd, Greta, Spitzer, Security mit und ohne Schlagstock, Albrecht, Roadies, Holger, Detlef, dazu Gäste nach ihrer Art und eingebildete Gegner | 12, 13, 15 |
+| Gegner | Jannik, Kai, beide huckepack, Bio-Bernd, Greta, Spitzer, Security mit und ohne Schlagstock, Albrecht, Roadies, Holger, Udo, dazu Gäste nach ihrer Art und eingebildete Gegner | 12, 13, 15 |
 | Weitere Figuren | Gast im Hawaiihemd, Mann im Dixi, Schläfer im Bananenkostüm, schlafender Bärtiger, Kopfstand-Gast, vier Bierpong-Spieler, Leopold von Schnöselburg, Vivi Vibes, Pärchen, Till, Trommler | 12 |
 | Substanzen | Bier, Schnaps, Cannabis, Kokain, Pilze, bunte Pillen, dazu Gin, Bio-Hanfschnaps und Reste | 9 |
 | Waffen | Fäuste, Tritt, Flasche, zersplitterte Flasche, Dose, Becher, Geworfenes, Kopfnuss, Messer, gepackter Gegner, Raserei | 10 |
@@ -3179,7 +3231,7 @@ Jeder kommt höchstens einmal im Spiel. Wer die Aktion schon von selbst gemacht 
 | Erster Roadie fragt nach dem Bändchen | „Ein Bändchen? Gibt's hier nur mit Prügel. Fang an." |
 | Packen gelernt | „Pack ihn, {taste:packen}. Wirf ihn, {taste:werfen}. Oder benutz ihn. Er hat ja sonst nichts vor." |
 | Erste Raucherpause eines Roadies | „Er macht Pause. Du nicht." |
-| Detlefs Pult unter 4 m | „Seine ganze Apotheke. Nimm sie ihm weg, bevor er sie nimmt. {taste:benutzen}." |
+| Udos Pult unter 4 m | „Seine ganze Apotheke. Nimm sie ihm weg, bevor er sie nimmt. {taste:benutzen}." |
 | Lautsprecherturm unter 3 m | „Der Turm wackelt schon beim Hinsehen. Tritt ihn. Mehrmals. {taste:treten}." |
 | Wut zum ersten Mal voll | „Es ist so weit. {taste:raserei}. Lass alles raus. ALLES." |
 | Umschalt fünfmal in 4 s | „Fünfmal Umschalt? Jetzt will Windows was von dir. Stell das Rennen in den Einstellungen um." |
@@ -3217,7 +3269,7 @@ Feste Reihenfolge, alle 6–9 s ein Paar, danach schweigen beide. Blondie klein 
 5. Blondie: „Du könntest auch nach Hause gehen. Ausschlafen. Jemanden anrufen." Krawatte: „HÖR NICHT HIN! SIE WILL DICH GESUND MACHEN!"
 6. Blondie: „Und leg mich bitte weg, bevor sich jemand wehtut." Krawatte: „JA! LEG SIE WEG! ... MOMENT. WIR SIND UNS EINIG?!"
 
-**Riesenkopf, zusätzlich zu A.13:** „DETLEF HAT DICH NICHT AUF DER LISTE. DETLEF IST DIE LISTE." / „DEIN LIED HAT DREI TÖNE. DETLEF BRAUCHT NUR EINEN." / „DETLEF RIECHT DICH BIS HIER OBEN." / „TANZ, DU MÜLLTONNE! TANZ FÜR DETLEF!"
+**Riesenkopf, zusätzlich zu A.13:** „UDO HAT DICH NICHT AUF DER LISTE. UDO IST DIE LISTE." / „DEIN LIED HAT DREI TÖNE. UDO BRAUCHT NUR EINEN." / „UDO RIECHT DICH BIS HIER OBEN." / „TANZ, DU MÜLLTONNE! TANZ FÜR UDO!"
 
 ### Türsteher
 
@@ -3278,16 +3330,16 @@ Feste Reihenfolge, alle 6–9 s ein Paar, danach schweigen beide. Blondie klein 
 | Roadies, zusätzlich | „Kein Bändchen? Dann gibt's Kabel." / „Ey, Fünf-Minuten-Pause, hab ich gesagt!" |
 | Holger | auf der Flucht: „DAS KLÄRT MEIN PERSONAL!" / „WO STEHST DU AUF MEINER LISTE?!" / „Nicht ins Klemmbrett! Da ist der Schichtplan drin!" / am Boden: „Ohne ... Bändchen ... ist das ... illegal ..." |
 
-### Detlef
+### Udo
 
-- **Durchsagen, zusätzlich:** „Detlef spielt jetzt denselben Ton. Aber anders." / „Wer jetzt aufs Klo geht, hasst Kunst." / „Detlef hört kein Klatschen. Detlef hört nur Neid." / „Detlef grüßt Detlef."
-- **Ansage auf der Bühne:** „Da ist der mit dem Lied. BUHT, LEUTE! DETLEF SAGT, IHR SOLLT BUHEN!"
-- **Pose:** „Detlef posiert. Bitte warten." / „Nicht ins Gesicht! Das Gesicht ist das LOGO!"
-- **Platte zurückbekommen:** „Detlef wurde von sich selbst getroffen!"
-- **Kokain, Schnaps, Pilze:** „Detlef ist jetzt SCHNELLER als sein eigener Beat!" / „Detlef schwankt nicht. Das ist der Rhythmus." / „Mama? Was machst du denn im Lautsprecher?"
-- **Pult leer:** „Wo ist Detlefs Frühstück?!"
+- **Durchsagen, zusätzlich:** „Udo spielt jetzt denselben Ton. Aber anders." / „Wer jetzt aufs Klo geht, hasst Kunst." / „Udo hört kein Klatschen. Udo hört nur Neid." / „Udo grüßt Udo."
+- **Ansage auf der Bühne:** „Da ist der mit dem Lied. BUHT, LEUTE! UDO SAGT, IHR SOLLT BUHEN!"
+- **Pose:** „Udo posiert. Bitte warten." / „Nicht ins Gesicht! Das Gesicht ist das LOGO!"
+- **Platte zurückbekommen:** „Udo wurde von sich selbst getroffen!"
+- **Kokain, Schnaps, Pilze:** „Udo ist jetzt SCHNELLER als sein eigener Beat!" / „Udo schwankt nicht. Das ist der Rhythmus." / „Mama? Was machst du denn im Lautsprecher?"
+- **Pult leer:** „Wo ist Udos Frühstück?!"
 - **Turm fällt:** „DIE WAREN GEMIETET!"
-- **Übergang in den Trip:** „Dann eben ALLES. Detlef teilt nicht. Detlef VERNEBELT."
+- **Übergang in den Trip:** „Dann eben ALLES. Udo teilt nicht. Udo VERNEBELT."
 
 ### Fistus, zusätzlich
 
@@ -3348,12 +3400,12 @@ Erfundene Marken: Bier „Hopfenunglück" und „Alte Plörre", Dose „Blechbü
 | Warteschlange | „AB HIER NOCH 2 STUNDEN", am Band: „BITTE DRÄNGELN" | leere Dosen, ein einzelner Stöckelschuh |
 | Parkplatz | Aufkleber am Kombi: „MEIN ANDERES AUTO IST AUCH SCHROTT". Schild: „PARKEN NUR FÜR GÄSTE. KOTZEN NUR FÜR MITGLIEDER." | Campingstühle, Grill ohne Kohle, Anlage im Kofferraum |
 | Dixi-Klos | „KLO-MOBIL. WIR MACHEN IHR GESCHÄFT." | Papierrolle, die weit über den Platz läuft |
-| Bushaltestelle | Fahrplan: „Mo". Plakat: „DJ DETLEF. EINE NACHT. SEIN LEBEN. EUER GELD." Kritzelei: „Hier wartete Ronny." | zerbrochene Scheibe, Taubenschwarm auf dem Dach |
+| Bushaltestelle | Fahrplan: „Mo". Plakat: „DJ UDO. EINE NACHT. SEIN LEBEN. EUER GELD." Kritzelei: „Hier wartete Ronny." | zerbrochene Scheibe, Taubenschwarm auf dem Dach |
 | Lastenrad | „DEIN BECHER HASST DICH". Unterschriftenliste mit drei Namen: Bio-Bernd, noch mal Bio-Bernd, Gudrun | Kiste Lauch, Wimpelkette |
 | Imbisswagen | „Winge's Würstchen" auf einem schäbigen Schild, der Wagen ist ein alter, verrosteter Kastenwagen. Karte: „Currywurst 4,50. Currywurst vom Boden 2,00. Pommes 3,00. Pommes, kalt 3,50. Gabel 1,00 Pfand." | Plastikwurst auf dem Dach, zuckende Röhre |
 | Garderobe | „Bin gleich wieder da (seit Donnerstag)". „FÜR GARDEROBE KEINE HAFTUNG. FÜR ALLES ANDERE AUCH NICHT." | eine Jacke mit Bierflasche in jeder Tasche |
 | Tanzfläche | – | Konfettikanone, Empore mit Umrissen, ein verlorenes Gebiss |
-| Bühne | „DETLEFS FEST". Klebeband an den Boxen: „DETLEF LINKS", „DETLEF RECHTS" | goldener Vorhang, Ventilator für Detlefs Haare |
+| Bühne | „UDOPIA". Klebeband an den Boxen: „UDO LINKS", „UDO RECHTS" | goldener Vorhang, Ventilator für Udos Haare |
 | Backstage-Tür | „NUR MIT BÄNDCHEN" | Hocker, Shake |
 | Bar | Kreidetafel: „Bier 4,–. Gutes Bier: aus. Gin 12,–. Gin mit Haltung 16,–. Wasser nur unter Protest." | Trinkgeldglas mit einem Knopf darin |
 | Bierpong, Buffet | „HEUTE TURNIER. GESTERN AUCH." / „NICHT ANFASSEN. ES FASST ZURÜCK." | Fliegen über dem Buffet, ein Schinken mit Sonnenbrille |
@@ -3361,11 +3413,11 @@ Erfundene Marken: Bier „Hopfenunglück" und „Alte Plörre", Dose „Blechbü
 | Klos | „HÄNDE WASCHEN WÄRE MAL WAS NEUES". Kritzeleien: „Wer das liest, pinkelt daneben.", „Ronny schuldet mir auch was." | nasser Boden, ein Turnschuh im Becken |
 | Raucherhof | „RAUCHEN ERLAUBT. ATMEN AUF EIGENE GEFAHR." | Heizpilz, Bierbänke, Gartenzwerg mit Joint |
 | Podest | „CONTENT" in Kreide auf dem Boden | Ringlicht, Kabelsalat |
-| Flur | Kisten: „DETLEF. NICHT STAPELN.", gestapelt. „EGAL (KABEL)". Pfeile: „BÜHNE", in beide Richtungen | Gaffa-Rollen, Feuerlöscher |
+| Flur | Kisten: „UDO. NICHT STAPELN.", gestapelt. „EGAL (KABEL)". Pfeile: „BÜHNE", in beide Richtungen | Gaffa-Rollen, Feuerlöscher |
 | VIP-Raum | „WER FRAGT, IST KEINER". Flipchart: „SOCKEN × APP = MILLIARDEN" | weißes Sofa mit Flecken, Schale mit einzelnen Socken |
-| Detlefs Garderobe | Tür: „DETLEF (EINZELKABINE)". Kartons: „DETLEF-SHIRTS, 2.000 STÜCK, UNVERKAUFT". Zettel am Spiegel: „Du bist Detlef." | Porträt 2 × 3 m, Haarspray, Selbstbräuner |
+| Udos Garderobe | Tür: „UDO (EINZELKABINE)". Kartons: „UDO-SHIRTS, 2.000 STÜCK, UNVERKAUFT". Zettel am Spiegel: „Du bist Udo." | Porträt 2 × 3 m, Haarspray, Selbstbräuner |
 | Lager | „SCHICHTPLAN: ALLE. IMMER." | Kistenreihen, Sackkarren, kaputte Discokugel |
-| Bühne in Zone 4 | Setliste am Boden: „1. Detlef 2. Detlef (Remix) 3. Detlef (lang)". Nebelmaschine: „NUR WASSER EINFÜLLEN!!!" Pyrotechnik: „NICHT TRETEN" | Schlagzeug, Monitorboxen, Handtuch mit Detlefs Gesicht |
+| Bühne in Zone 4 | Setliste am Boden: „1. Udo 2. Udo (Remix) 3. Udo (lang)". Nebelmaschine: „NUR WASSER EINFÜLLEN!!!" Pyrotechnik: „NICHT TRETEN" | Schlagzeug, Monitorboxen, Handtuch mit Udos Gesicht |
 
 ### Shopseite
 
@@ -3373,7 +3425,7 @@ Fertiger Vorschlag für die Felder auf der Steamworks-Seite. Vor dem Einreichen 
 
 **Kurzbeschreibung**, reiner Text ohne Umbrüche, 260 Zeichen:
 
-> Fistus hat Durst, Hausverbot und einen Musikwunsch. Klau Bier, sauf dich stark und prügel dich vom Müllcontainer bis auf die Bühne zu DJ Detlef. Deine Krawatte gibt dabei Befehle. Eine derbe Prügelkomödie in der Ich-Sicht, 30 bis 60 Minuten Vollgas, ab 18.
+> Fistus hat Durst, Hausverbot und einen Musikwunsch. Klau Bier, sauf dich stark und prügel dich vom Müllcontainer bis auf die Bühne zu DJ Udo. Deine Krawatte gibt dabei Befehle. Eine derbe Prügelkomödie in der Ich-Sicht, 30 bis 60 Minuten Vollgas, ab 18.
 
 Als Höchstlänge nennt die englische Seite einige hundert Zeichen, die deutsche nur 100 ([Quelle](https://partner.steamgames.com/doc/store/page/description)). Es gilt der Zähler im Eingabefeld. Nimmt er die lange Fassung nicht an, gilt diese mit 95 Zeichen:
 
@@ -3384,7 +3436,7 @@ Als Höchstlänge nennt die englische Seite einige hundert Zeichen, die deutsche
 ```
 Du bist Fistus. Du hast Durst, Hausverbot und einen Musikwunsch.
 
-DJ Detlef hat dich vor dem ganzen Club ausgelacht, sein Security-Chef hat dich in den Müllcontainer geworfen. Jetzt willst du zurück: an den Türstehern vorbei, quer durch Spitzer's Schuppen, durch den Backstage und hoch auf die Bühne. Dein Lied soll laufen. Koste es, was es wolle, und zwar die anderen.
+DJ Udo hat dich vor dem ganzen Club ausgelacht, sein Security-Chef hat dich in den Müllcontainer geworfen. Jetzt willst du zurück: an den Türstehern vorbei, quer durch Spitzer's Schuppen, durch den Backstage und hoch auf die Bühne. Dein Lied soll laufen. Koste es, was es wolle, und zwar die anderen.
 
 [h2]Klauen und saufen[/h2]
 [list]
@@ -3396,7 +3448,7 @@ DJ Detlef hat dich vor dem ganzen Club ausgelacht, sein Security-Chef hat dich i
 [h2]Prügeln[/h2]
 [list]
 [*]Fäuste, Tritte, Kopfnüsse, Flaschen und zur Not der Gast, der gerade neben dir steht.
-[*]Jannik und Kai, zwei Türsteher mit einem gemeinsamen Problem: dir. Albrecht, ein Berg von Mann mit Shake. Und Detlef, der von sich selbst nur als Detlef spricht.
+[*]Jannik und Kai, zwei Türsteher mit einem gemeinsamen Problem: dir. Albrecht, ein Berg von Mann mit Shake. Und Udo, der von sich selbst nur als Udo spricht.
 [*]Blut spritzt eckig und comichaft, Körperteile bleiben dran.
 [/list]
 
@@ -3520,14 +3572,14 @@ Die drei Dateien liegen schon in `modelle/`. Neu übertragen wird nur, wenn sich
 | Liegende durchsuchen und ausziehen, Fistus nach dem Trip | `knien`, passender Ausschnitt |
 | Gepackten halten, Rauswurf durch zwei Security-Leute | `tragen` |
 | Wegschubsen (Türsteher, Menge an der Bühnenkante, Streit), Schlichten in der Schlange | `schieben`, 0,4 s |
-| Wehrlos nach der Raserei, betäubt, Bier im Gesicht, Huckepack-Duo nach dem Aufprall (nur Jannik) / Schwanken nach dem K. o., Davonhumpeln, Detlef auf Schnaps | `benommen` / `torkeln` |
+| Wehrlos nach der Raserei, betäubt, Bier im Gesicht, Huckepack-Duo nach dem Aufprall (nur Jannik) / Schwanken nach dem K. o., Davonhumpeln, Udo auf Schnaps | `benommen` / `torkeln` |
 | Taumeln | nach Ort und Richtung: `treffer_kopf`, `_links`, `_rechts`, `_brust`, `_bauch`, von hinten `_ruecken`. Schwere Treffer nehmen `_schwer`: weiter gebogen, Arme fliegen, Knie geben 13 cm nach |
 | K. o. und Tod | von vorn `umfallen_1` oder `_2`, von hinten `umfallen_3`, `_1` und `_3` im doppelten Tempo. Ab 1,5 m Flug auch `purzeln_ruecken` und `purzeln_seite`, von vorn in 45 % der Fälle |
 | Ausrutschen, umgerannt oder geworfen werden, Rülpsbombe | `rueckstoss`, danach `aufstehen_1` |
 | Gegner ohne freien Platz feuern an, Gäste jubeln | `jubeln` |
 | Gäste mit Handy | `handy`, `telefon` |
 | Absage beim Schnorren | `kopfschuetteln` |
-| Leopold von Schnöselburg und Detlef gehen | `stolzieren` |
+| Leopold von Schnöselburg und Udo gehen | `stolzieren` |
 | An der Theke stehen / von dort rufen, auch Spitzer | `anlehnen` / `rufen` |
 | Faustschläge von Gästen, Security und Albrecht / Janniks Schwinger / Kais Tritt | `schlag_links`, `schlag_rechts` / `haken` / `tritt` |
 | Spitzers Lappen / Bio-Bernds Lauch | `hieb` / `staender` |
@@ -3535,10 +3587,10 @@ Die drei Dateien liegen schon in `modelle/`. Neu übertragen wird nur, wenn sich
 | Bierpong-Spieler am Zug | `werfen`, nur Arme |
 | Fistus steigt aus dem Container oder auf die Monitorbox | `klettern` |
 | Holger hinter dem Klemmbrett / unter Fistus' Armen durch | `ducken`, Arme aus `klemmbrett` / `rennen`, zur Hälfte mit `ducken` überblendet |
-| Umfallen durch Feuer / Detlef am Ende besoffen am Boden | `hinlegen` in 1,2 s / `liegen` |
+| Umfallen durch Feuer / Udo am Ende besoffen am Boden | `hinlegen` in 1,2 s / `liegen` |
 | Albrecht schlägt blind um sich / trinkt den Shake / lacht | `rundumschlag` / `trinken` / `auslachen` |
-| Detlef auf Kokain / auf Pilzen, wenn er nicht kämpft | `zittern` / `plaudern` |
-| Der dritte Detlef im Trip | stehendes Bild aus `pose`, das Hüpfen macht der Code. Er schlägt mit `staender` |
+| Udo auf Kokain / auf Pilzen, wenn er nicht kämpft | `zittern` / `plaudern` |
+| Der dritte Udo im Trip | stehendes Bild aus `pose`, das Hüpfen macht der Code. Er schlägt mit `staender` |
 | Dauerhaft Prügelnde, Prügelnde der Titelszene | abwechselnd `schlag_links`, `schlag_rechts`, `treffer_kopf` |
 | Schläge des Huckepack-Duos, Kai wirft Becher | `schlag_rechts`, `schlag_links`, `werfen`, nur Arme |
 
@@ -3587,11 +3639,11 @@ Die drei Dateien liegen schon in `modelle/`. Neu übertragen wird nur, wenn sich
 | `am_bein_gezogen` | 1,3 ↻ | ganz | 6 | humpelt und zieht das linke Bein nach, daran hängt Kai |
 | **Szenen mit Fistus** | | | | |
 | `titelpose` | eine Pose | ganz | 2 | Kapitel 21 |
-| `ueber_pult_haengen` | 3,0 ↻ | ganz | 7 | Eröffnung: Bauch auf der Pultkante, Oberkörper hängt über den Plattenspielern, Beine baumeln, rechter Arm rudert zu Detlef |
+| `ueber_pult_haengen` | 3,0 ↻ | ganz | 7 | Eröffnung: Bauch auf der Pultkante, Oberkörper hängt über den Plattenspielern, Beine baumeln, rechter Arm rudert zu Udo |
 | `abtasten` | 2,0 | ganz | 8 | schaut an sich hinunter, beide Hände klopfen die Hosentaschen ab |
 | `taschengriff_1` bis `_5` | 1,2, der fünfte 2,0 | ganz | 8 | rechte Hand in die Tasche, Fundstück hochhalten, enttäuscht ansehen, über die Schulter werfen. Beim fünften stockt die Hand und zieht das Messer. Wird später gedrückt, hält das letzte Bild |
 | `messer_halten` | 3,0 ↻ | ganz | 8 | hält das Messer mit beiden Händen vor das Gesicht, Kopf schief |
-| `einatmen` | 1,5 | oben | 10 | Übergang in den Trip, auch Detlef: Schultern hoch, Kopf in den Nacken |
+| `einatmen` | 1,5 | oben | 10 | Übergang in den Trip, auch Udo: Schultern hoch, Kopf in den Nacken |
 | `schmieren` | 2,0 ↻ | ganz | 11 | steht auf der Monitorbox, Ketchup rechts, Senf links, spritzt große Bögen auf die Platte hinter dem Neonschild |
 | `cancan` | 2,0 ↻ | ganz | 11 | vier Schläge: Knie hoch, Tritt, Knie hoch, Tritt, die Beine wechseln. Läuft im Takt der Musik |
 | `umarmen` | 1,5 | ganz | 11 | beide Figuren spielen denselben Clip, 0,45 m voneinander entfernt |
@@ -3662,11 +3714,11 @@ Die drei Dateien liegen schon in `modelle/`. Neu übertragen wird nur, wenn sich
 | `shirt_reissen` | 1,0 | ganz | 8 | greift mit beiden Händen ans Tanktop und reißt es auf |
 | `schluchzen` | 1,5 ↻ | ganz | 8 | Hände vor dem Gesicht, Schultern zucken |
 | `auflegen` | 2,0 ↻ | oben | 2 | linke Hand hinter dem Ohr, rechte dreht die Platte, wippt. Am Ende auch Fistus |
-| `durchsage` | 2,0 ↻ | oben | 7 | Detlef: Mikrofon rechts am Mund, linker Arm weit zum Publikum |
-| `pose` | 2,5 | ganz | 10 | Detlef dreht sich zum Publikum, Hand an der Sonnenbrille, Hüfte raus |
+| `durchsage` | 2,0 ↻ | oben | 7 | Udo: Mikrofon rechts am Mund, linker Arm weit zum Publikum |
+| `pose` | 2,5 | ganz | 10 | Udo dreht sich zum Publikum, Hand an der Sonnenbrille, Hüfte raus |
 | `pult_nehmen` | 1,2 | oben | 10 | greift eine Portion und wirft sie ein |
-| `robben` | 1,2 ↻ | ganz | 10 | Detlef zieht sich auf den Unterarmen zur Nebelmaschine, 3 s lang |
-| `vorrat_kippen` | 1,5 | ganz | 10 | Detlef kniet und leert einen Beutel in die Nebelmaschine |
+| `robben` | 1,2 ↻ | ganz | 10 | Udo zieht sich auf den Unterarmen zur Nebelmaschine, 3 s lang |
+| `vorrat_kippen` | 1,5 | ganz | 10 | Udo kniet und leert einen Beutel in die Nebelmaschine |
 
 ### Modelle
 
@@ -3675,7 +3727,7 @@ Alle aus Blender-Skripten, Vorgaben in Kapitel 21.
 | Datei in `modelle/` | Inhalt | Skript |
 |---|---|---|
 | `fistus` | alle Teile aus Kapitel 21, dazu das Hawaiihemd zum Überziehen und `kopf_glatt`: Kopf mit Ohren und kurzen Haaren #2d2018, vorn nur eine glatte Fläche in #d99a78, für den Gast ohne Gesicht (Kapitel 13). Er wird Gästen mit diesem Hautton aufgesetzt | `figuren.py` |
-| `kante`, `strich`, `broesel`, `ingo`, `hawaii`, `malte`, `runa`, `konstantin`, `vivi`, `ralle`, `holger`, `bjoern`, `paar_1`, `paar_2`, `security`, `roadie_1` bis `roadie_3`, `baertiger`, `banane` | je eine Figur mit allem, was nur sie trägt. Eigene Netze zum Ausblenden sind Vivis Handy mit Ringlicht am Stab, Gretas Megafon, Holgers Klemmbrett, Bio-Bernds Jutebeutel, Detlefs Sonnenbrille und das Pulver in seinem Gesicht (Kapitel 15). Bei `broesel` gibt es das Tanktop heil und zerrissen, darunter das Tattoo, dazu zwei Tränenbäche #84defd für Phase 3 | `figuren.py` |
+| `kante`, `strich`, `broesel`, `ingo`, `hawaii`, `malte`, `runa`, `konstantin`, `vivi`, `ralle`, `holger`, `bjoern`, `paar_1`, `paar_2`, `security`, `roadie_1` bis `roadie_3`, `baertiger`, `banane` | je eine Figur mit allem, was nur sie trägt. Eigene Netze zum Ausblenden sind Vivis Handy mit Ringlicht am Stab, Gretas Megafon, Holgers Klemmbrett, Bio-Bernds Jutebeutel, Udos Sonnenbrille und das Pulver in seinem Gesicht (Kapitel 15). Bei `broesel` gibt es das Tanktop heil und zerrissen, darunter das Tattoo, dazu zwei Tränenbäche #84defd für Phase 3 | `figuren.py` |
 | `gast_01` bis `gast_24` | Gäste aus dem Baukasten nach der Tabelle „Gäste" in Kapitel 21 | `figuren.py` |
 | `menge_1` bis `menge_6` | Figuren ohne Skelett für die dichte Menge, je vier Netze: `grund`, `fistus`, `lachen`, `muede` | `figuren.py` |
 | `menge_pruegel_1` bis `_3` | Paare ohne Skelett für die große Prügelei, je vier Netze `haltung_1` bis `_4` | `figuren.py` |
@@ -3687,7 +3739,7 @@ Alle aus Blender-Skripten, Vorgaben in Kapitel 21.
 | `aussen` | alles Bewegliche und Freistehende auf dem Vorplatz, Liste unten | `requisiten.py` |
 | `buehne` | Bühnentechnik, Liste unten | `requisiten.py` |
 | `zone1` bis `zone3` | Wände, Boden, Türen und feste Einbauten je Zone, Liste unten. Kollision über Godots Namensendung `-col`. Die Bühne gehört zu `zone2` | `zonen.py` |
-| `zone4` | Kulisse des Trips: schwebender Bühnenboden, wegfliegende Bühnenwände, Farbwirbel, Detlefs 12 m hoher Kopf mit der Verformung `mund_auf` | `zonen.py` |
+| `zone4` | Kulisse des Trips: schwebender Bühnenboden, wegfliegende Bühnenwände, Farbwirbel, Udos 12 m hoher Kopf mit der Verformung `mund_auf` | `zonen.py` |
 
 **Netze je Datei.** Ein Name ist ein Netz. Maße sind Breite × Tiefe × Höhe in Metern. Wo keins steht, gelten die Kapitel 10 bis 15, das vorhandene Netz aus `requisiten.py` oder bei Kleinem die übliche Größe.
 
@@ -3697,9 +3749,9 @@ Alle aus Blender-Skripten, Vorgaben in Kapitel 21.
 | | Drogen, Rauch | `joint`, `zigarette`, `kippe` (auch im Rest), `aschenbecher`, `bong`, `gras`, `tuetchen`, `pulver`, `pille` (Farbe im Spiel), `pillen`, `pilz`, `pilze` |
 | | Essen | `pizza` (angebissen), `doener`, `pommes`, `bratwurst` (mit Schuhabdruck), `schinken` (mit Sonnenbrille), `lauch` (neun Glieder: Griff 30 cm, eines mit 5 cm, sieben mit 15 cm, ausgeblendet wird von der Spitze her) |
 | | Waffen, Werkzeug | `messer`, `schlagstock`, `lappen`, `mikrofonstaender`, `mikrofon`, `kabeltrommel` (0,36 Durchmesser), `schallplatte`, `feuerloescher` (mit Schlauch, 0,50 hoch), `handy` |
-| | Szenen | `gluehbirne` (0,12 hoch, mit Fassung und Kabel), `pfandbon`, `taschentuch`, `kondom` (verpackt), `frikadelle` (halb), `ketchup`, `senf`, `beutel` (Detlefs Vorrat), `pingpongball` |
+| | Szenen | `gluehbirne` (0,12 hoch, mit Fassung und Kabel), `pfandbon`, `taschentuch`, `kondom` (verpackt), `frikadelle` (halb), `ketchup`, `senf`, `beutel` (Udos Vorrat), `pingpongball` |
 | | Teilchen | `zahn`, `scherbe`, `konfetti`, `augenpaar` (leuchtend, für dunkle Ecken), `fliege` (1,2 cm, zwei Flügelnetze, die im Wechsel zu sehen sind) |
-| | Deko | `gaffa`, `haarspray`, `selbstbraeuner`, `handtuch` (Detlefs Gesicht aus Flächen), `gebiss`, `stoeckelschuh`, `turnschuh`, `socke`, `schale`, `kissen`, `pfeifenschlauch`, `papierrolle` (mit 12 m Bahn als eigenes Netz), `gartenzwerg` (0,40 hoch, mit Joint), `zettel`, `pappschild`, `unterschriftenliste` (brennbar), `decke` (liegt auf Fistus im Lastenrad), `kabelsalat` |
+| | Deko | `gaffa`, `haarspray`, `selbstbraeuner`, `handtuch` (Udos Gesicht aus Flächen), `gebiss`, `stoeckelschuh`, `turnschuh`, `socke`, `schale`, `kissen`, `pfeifenschlauch`, `papierrolle` (mit 12 m Bahn als eigenes Netz), `gartenzwerg` (0,40 hoch, mit Joint), `zettel`, `pappschild`, `unterschriftenliste` (brennbar), `decke` (liegt auf Fistus im Lastenrad), `kabelsalat` |
 | `moebel` | Tische, Sitze | `tisch`, `tisch_niedrig` (1,2 × 0,6 × 0,45), `stehtisch` (0,7 Durchmesser), `bierpong_tisch` (2,4 × 0,75, 20 Becher als eigenes Netz), `buffet` (3,0 × 0,9, mit Platten), `hocker` (0,40 Durchmesser, 0,45 hoch), `sofa`, `sofa_weiss`, `bierbank` (2,2 × 0,25 × 0,45), `biertisch` (2,2 × 0,5 × 0,77) |
 | | Bar, Garderobe | `theke` (Stücke von 2 m, 0,7 tief), `zapfhahn`, `schnapsregal` (2,0 × 0,35 × 2,0, mit Flaschen), `fass`, `kreidetafel` (0,8 × 1,1), `jackenstaender` (1,8 × 0,5 × 1,7), `jacke` (mit Bierflasche in jeder Tasche), `pappaufsteller` (1,78 hoch) |
 | | Licht, Technik | `lampe` (Stehlampe, 1,5 hoch), `lichterkette` (Stücke von 3 m), `discokugel`, `djpult` (3,0 × 0,9 × 1,1, mit zwei Plattenspielern), `box_kurz` (Ecken der Tanzfläche), `konfettikanone` (Rohr auf Dreibein, 0,5 × 0,5 × 0,8), `heizpilz` (0,8 Durchmesser, 2,2 hoch) |
@@ -3718,7 +3770,7 @@ Alle aus Blender-Skripten, Vorgaben in Kapitel 21.
 - **Tiere** haben kein Skelett. Sie bewegen sich auf Bahnen aus dem Code: Die Ratte huscht beim Hinsehen hinter den Container, die Fliege kreist über dem Buffet und krabbelt im Hauptmenü über Fistus' Gesicht, die Tauben ruckeln nur mit dem Kopf (eigenes Netz).
 - **Hände:** Alle Figuren mit Skelett haben dieselben vier Handformen wie Fistus, nur in normaler Größe, Albrecht nach Kapitel 21.
 - **Umgekipptes** wird nur gedreht, **Verbranntes** bekommt das Material Ruß. Ein zweites Netz `<name>_kaputt` haben `holztor` (Bretter gebrochen), `buffet` (Platten und Matsch am Boden), `box_kurz` und `turm` (Membranen eingetreten), `portraet` (Loch in der Leinwand), `pappaufsteller` (zerfetzt, Ende des Trips) und `discokugel` (Lager).
-- Der Pappaufsteller ist eine flache Platte mit Detlefs Umriss aus denselben Farben, hinten braune Pappe.
+- Der Pappaufsteller ist eine flache Platte mit Udos Umriss aus denselben Farben, hinten braune Pappe.
 - **Platzhalter bis zur endgültigen Grafik:** Es gibt schon `fistus`, `gast`, `chef`, `kante`, `security`, `security_2`, `roadie_1` bis `roadie_3`, `menge1` bis `menge6` und `requisiten`. Fehlende Figuren sind `gast` oder `chef`, umgefärbt, skaliert und mit einem Namensschild über dem Kopf. Fehlende Dinge sind einfache Körper in der richtigen Größe. Ein Bild nach Kapitel 24 darf Platzhalter zeigen, solange das Kriterium sie nicht nennt. Zonen bestehen aus einfachen Kästen in den Maßen aus Kapitel 14. Die Positionen der Dinge stehen in den Zonenskripten und gelten weiter, wenn später die Modelle kommen.
 
 ### Bilder, Musik und Ton
@@ -3800,7 +3852,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-ALLG-05 | Nichts aus Kapitel 11 des Lastenhefts ist im Spiel erreichbar | S | 13 |
 | L-STORY-01 | Nach der Eröffnung ist ohne Erklärung klar, dass Fistus sein Lied hören will | S | 7 |
 | L-STORY-02 | Noten und Akkorde des Can-Can in `quellen/musik.py` stimmen mit Kapitel 20 überein, 120 Schläge pro Minute, 60 s lang, keine fremde Datei in `musik/`. Es klingt nach albernem Party-Pop | T, S | 5 |
-| L-STORY-03 | Der Selbstlauf kommt nach dem Sieg über Detlef ohne Eingriff über Schild, Lied und Schlussparty bis zum Hauptmenü | T | 11 |
+| L-STORY-03 | Der Selbstlauf kommt nach dem Sieg über Udo ohne Eingriff über Schild, Lied und Schlussparty bis zum Hauptmenü | T | 11 |
 | L-STORY-04 | Von 1.000 Gefragten lachen 95 % (±2), im Test ohne die Grenze je Zone, und tragen das Zeichen. Wer es trägt, bringt beim Umhauen 200 Punkte extra. Höchstens ein Kenner je Zone. Ein Bild zeigt das Zeichen aus Kapitel 21 | T, B | 3 |
 | L-STORY-05 | Kein Text nennt „Can-Can", „Galop" oder „Offenbach", außer der Zeile zum Lied im Abspann. „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!" dauert 2,5 s. Alles Vorgrölen benutzt nur zwei Töne, 213 und 240 Hz (±5 %) | T | 5 |
 | L-START-01 | Die Eröffnung läuft in 26 s (±2) nach Kapitel 16 ab. Bilder bei 2, 8, 13, 18 und 22 s zeigen die beschriebenen Einstellungen | T, B | 7 |
@@ -3818,8 +3870,8 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-ZONE-01 | Drei Selbstläufe (Verkleidung, Aufhetzen, Kampf) kommen alle in den Club | T | 1 |
 | L-ZONE-02 | Die Backstage-Tür ist zu, bis Albrecht K. o. ist | T | 1 |
 | L-ZONE-03 | In Zone 3 greifen Gegner an, es erscheint nie eine Boss-Leiste | T | 1 |
-| L-ZONE-04 | Ist Detlef besiegt, folgt das Ende | T | 1 |
-| L-ZONE-05 | Kampfdauer = Leben ÷ Schaden je Sekunde bei leichten Schlägen, ohne Trick, Turm und Detlefs dritte Phase. Bei 0 % und Wahnsinn Stufe 1, also im Entzug, dauert jeder Boss mindestens viermal so lang wie bei 80 % in Stufe 2 (draußen) oder 3. Nirgends eine Sperre nach Pegel | T | 1 |
+| L-ZONE-04 | Ist Udo besiegt, folgt das Ende | T | 1 |
+| L-ZONE-05 | Kampfdauer = Leben ÷ Schaden je Sekunde bei leichten Schlägen, ohne Trick, Turm und Udos dritte Phase. Bei 0 % und Wahnsinn Stufe 1, also im Entzug, dauert jeder Boss mindestens viermal so lang wie bei 80 % in Stufe 2 (draußen) oder 3. Nirgends eine Sperre nach Pegel | T | 1 |
 | L-ZONE-06 | Nach einer Niederlage: letzter Zwischenspeicher, sonst Zonenanfang, Leben 100, Pegel 25, Punkte wie gespeichert, der Abschnitt „dauerhaft" (Kapitel 19) wie zuletzt. Nach einer Niederlage gegen Albrecht ist die große Prügelei weiter gewonnen. „Zone neu starten" wirkt gleich, ohne Szene | T | 1 |
 | L-ZONE-07 | Jede der vier Szenen dauert 5 s (±0,5), zeigt den richtigen Ort und eine Ausrede aus A.5 | T, B | 10 |
 | L-ZONE-08 | Vor der gewonnenen Prügelei endet jedes Ansprechen und jeder Angriff bis 2,5 m mit Klaps und Wurf ohne Schaden, danach hetzt die Krawatte. Nach dem Sieg beginnt der Kampf. In Meilenstein 1 zählen nur die Tasten, die es schon gibt | T | 1 |
@@ -3853,7 +3905,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | ID | Abgenommen, wenn | Weg | M |
 |---|---|---|---|
 | L-CLUB-01 | Greta trägt blonde Zöpfe, Latzhose und Megafon, ihre linke Hand klebt an der Bar, sie verlässt ihren Platz nie | T, B | 7 |
-| L-CLUB-02 | In Zone 3 und im Kampf gegen Detlef gibt es keine Ökos. Auf dem Bogen aller Schilder und Aufdrucke ist nichts Echtes | T, B | 10 |
+| L-CLUB-02 | In Zone 3 und im Kampf gegen Udo gibt es keine Ökos. Auf dem Bogen aller Schilder und Aufdrucke ist nichts Echtes | T, B | 10 |
 | L-CLUB-03 | Ohne Anlass greift keiner der beiden in 3 min an. Der Sieg bringt drei Pilze oder ein Einmachglas, das wie Schnaps und Cannabis wirkt | T | 7 |
 | L-CLUB-04 | Übersichtsbild und Rundgang zeigen alle zehn Bereiche mit allem aus der Tabelle. Die Bühne ist von der Tanzfläche aus zu sehen und nicht erreichbar | T, B, S | 7 |
 | L-CLUB-05 | Alle zehn Wünsche sind erfüllbar, schon Erledigtes zählt, auch vom Vorplatz und nach dem Laden, Unmögliches wird übersprungen, nach 120 s kommt der nächste | T | 7 |
@@ -3866,13 +3918,13 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-CLUB-12 | Gewonnen ist erst, wenn alle Gegner liegen, dann wird gespeichert. Nach einer Niederlage startet sie beim Betreten der Tanzfläche neu, die Messer-Szene kommt nur einmal. Das Duo bringt einmal Boss-Punkte | T | 8 |
 | L-CLUB-13 | Das Megafon wirft Fistus 4 m zurück, ein Treffer beim Luftholen betäubt sie 3 s. Auch K. o. hängt sie an der Bar | T, B | 7 |
 | L-CLUB-14 | Drei Wellen mit 3, 3 und 4 Leuten, nur die letzte mit Schlagstöcken, davor die Messer-Szene | T | 8 |
-| L-CLUB-15 | Der Kopfstand-Gast fällt beim Rempeln um und steht nach 20 s wieder kopf. Ein Wurf auf die Bühne löst Detlefs Durchsage aus | T, B | 7 |
+| L-CLUB-15 | Der Kopfstand-Gast fällt beim Rempeln um und steht nach 20 s wieder kopf. Ein Wurf auf die Bühne löst Udos Durchsage aus | T, B | 7 |
 | L-BACK-01 | Bilder von Flur, VIP-Raum, Garderobe und Lager zeigen alles aus Kapitel 14. Der Schminkspiegel antwortet wie der Klospiegel | T, B | 9 |
 | L-BACK-02 | In Zone 3 gibt es keine normalen Gäste. Roadies in der Pause lassen sich anschnorren und nach dem Lied fragen | T | 9 |
 | L-BUEHNE-01 | Nach 100 Versuchen an jeder Kante steht Fistus noch auf der Bühne. Nach einer Niederlage beginnt er am Treppenaufgang. Die Menge füllt den Raum davor | T, B | 10 |
-| L-BUEHNE-02 | Nimmt Fistus eine Portion, wirkt sie bei ihm und fehlt Detlef, und umgekehrt | T | 10 |
-| L-BUEHNE-03 | Nebel hält 12 s, die Feuerfontäne macht 25 Schaden bei Fistus wie bei Detlef und setzt Pult und Vorhang in Brand | T, B | 10 |
-| L-BUEHNE-04 | Nach fünf Tritten kippt der Turm auf Detlef, 200 Schaden, nur einmal je Kampf. Danach klingt die Musik blechern | T, S | 10 |
+| L-BUEHNE-02 | Nimmt Fistus eine Portion, wirkt sie bei ihm und fehlt Udo, und umgekehrt | T | 10 |
+| L-BUEHNE-03 | Nebel hält 12 s, die Feuerfontäne macht 25 Schaden bei Fistus wie bei Udo und setzt Pult und Vorhang in Brand | T, B | 10 |
+| L-BUEHNE-04 | Nach fünf Tritten kippt der Turm auf Udo, 200 Schaden, nur einmal je Kampf. Danach klingt die Musik blechern | T, S | 10 |
 
 ### Gäste, Gegner, Bosse, Ende
 
@@ -3892,20 +3944,20 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-GEGN-03 | Holger schlägt nie, entkommt aus Flur und Garderobe, flieht im Lager unter 5 m, ruft dort alle 12 s zwei Roadies, höchstens dreimal. Steht Fistus auf dem Laufsteg, wartet er damit, bis die letzten Roadies oben sind. Danach ist er außer Puste und langsamer. Er geht auch durchs Messer nur K. o. Danach ist die Treppe frei. Das gelingt auch, wenn Fistus vor der ersten Flucht einen Filmriss hat. Würfe, Tritte und Packen in Flur und Garderobe bringen Holger nie K. o. | T | 9 |
 | L-GEGN-04 | Bei zehn Gegnern greifen nie mehr als fünf an, nie mehr als zwei sind zugleich zwischen Beginn der Ansage und Treffer, und zwischen zwei Ansagen liegen mindestens 1,2 s | T | 1 |
 | L-GEGN-05 | Der Rauswurf endet kopfüber im Klo: Leben −10, nie unter 5, Pegel −10, Sache weg. Losreißen gelingt mit 5 Tastendrücken je Sekunde in etwa 4 s. Kein Neustart der Zone | T, S | 3 |
-| L-BOSS-01 | Ein letzter Treffer mit dem Messer schickt Jannik und Kai, das Huckepack-Duo und Albrecht nur K. o., Detlef beendet die Raserei. Alle liegen bis zum Zonenende und stöhnen | T | 10 |
+| L-BOSS-01 | Ein letzter Treffer mit dem Messer schickt Jannik und Kai, das Huckepack-Duo und Albrecht nur K. o., Udo beendet die Raserei. Alle liegen bis zum Zonenende und stöhnen | T | 10 |
 | L-BOSS-02 | Griff und Wurf befördern Fistus 8 m weit, das Schulterrammen in Phase 2 wirft ihn um. Die Glatze blendet nur, wenn er hinsieht | T, S | 8 |
 | L-BOSS-03 | Mit Shake ist Albrecht 1,5-mal so schnell. Er bleibt langsam, wenn der Shake geklaut oder der Hocker umgekippt ist oder er beim Trinken auf 400 Leben fällt. Fistus heilt der Shake um 20 | T | 8 |
 | L-BOSS-04 | In Phase 3 ist das Tanktop zerrissen, das Tattoo „Mutti" lesbar, er heult und schlägt blind um sich | T, B | 8 |
-| L-BOSS-05 | Detlef sieht aus wie in L-GRAFIK-10. Kein Satz von ihm enthält „ich", „mich", „mir" oder „mein" | T, B | 10 |
+| L-BOSS-05 | Udo sieht aus wie in L-GRAFIK-10. Kein Satz von ihm enthält „ich", „mich", „mir" oder „mein" | T, B | 10 |
 | L-BOSS-06 | Nach jedem dritten Schlag posiert er 2,5 s offen. Eine zurückgehauene Platte macht 25 Schaden | T, S | 10 |
 | L-BOSS-07 | Jede der drei Drogen ändert Tempo, Treffer oder Blick sichtbar. Ist das Pult leer oder verbrannt, macht er nur noch ×0,6 Schaden | T, B | 10 |
-| L-BOSS-08 | Der Trip kommt auch bei leerem Pult. Bilder zeigen Riesenkopf, Menge mit Fistus' Gesicht und drei Detlefs. Zwei zerplatzen und kommen wieder, der dritte hält stand | T, B | 10 |
-| L-BOSS-09 | Die Wut ist ohne Treffer nach 100 s voll, mit Dauertreffern frühestens nach 50 s. Bis dahin laufen mindestens fünf Wortwechsel zwischen Krawatte und Blondie. Nach der Raserei folgt der harte Schnitt mit Pappaufsteller und liegendem Detlef. Im Trip kein Blackout, Kotzen oder Entzug | T, B | 10 |
+| L-BOSS-08 | Der Trip kommt auch bei leerem Pult. Bilder zeigen Riesenkopf, Menge mit Fistus' Gesicht und drei Udos. Zwei zerplatzen und kommen wieder, der dritte hält stand | T, B | 10 |
+| L-BOSS-09 | Die Wut ist ohne Treffer nach 100 s voll, mit Dauertreffern frühestens nach 50 s. Bis dahin laufen mindestens fünf Wortwechsel zwischen Krawatte und Blondie. Nach der Raserei folgt der harte Schnitt mit Pappaufsteller und liegendem Udo. Im Trip kein Blackout, Kotzen oder Entzug | T, B | 10 |
 | L-BOSS-10 | Albrecht ist jederzeit verwundbar, außer 1 s beim Phasenwechsel, und hält doppelt so viel aus wie das Huckepack-Duo. Es braucht keinen Trick, nur Ausdauer | T, S | 8 |
 | L-ENDE-01 | 60 s Schlussparty von außen: Tanzen, Umarmungen, Karaoke, Greta klebt an der Bar, Besiegte mit Verband, Tote mit Hütchen in der Polonaise, alle Schäden sichtbar, keine Punkte, kein Entzug. Bilder mit `--szene=party --spielstand=tests/stand_ende.json` (Kapitel 2) | T, B, S | 11 |
 | L-ENDE-02 | Fünf immer kürzere Wiederholungen, beim fünften Mal Stöhnen, dann Wurf in den Container | T, B | 11 |
 | L-ENDE-03 | Fotos, Titel, Statistik und Abspann laufen in dieser Reihenfolge. Danach zeigt das Menü nur „Neu anfangen" | T, S | 11 |
-| L-ENDE-04 | „DETLEFS FEST" hängt in Zone 2 und 4. Das Schlussbild der Szene zeigt „FISTUS" in Ketchup und Senf neben dem leuchtenden „FEST" | B | 11 |
+| L-ENDE-04 | „UDOPIA" hängt in Zone 2 und 4. Das Schlussbild der Szene zeigt „Fistus  fest" in Ketchup und Senf an der Wand, das Schild liegt unten | B | 11 |
 | L-ENDE-05 | Fistus hebt eine der geworfenen Platten auf, und genau die spielt sein Lied: Sie stammt aus dem Kampf, danach startet der Can-Can | T, B | 11 |
 
 ### Klauen, Schandtaten, Punkte
@@ -4020,7 +4072,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-MENU-07 | Zu jeder Zeile der Tabelle „Risiko" in Kapitel 19 besteht ein Test | T | 1 |
 | L-MENU-08 | Das Glas füllt sich mit dem Ladefortschritt, dazu ein Spruch aus Kapitel 22 | T, B | 12 |
 | L-MUSIK-01 | Je 10 s der Summe, aufgenommen mit `AudioEffectRecord`, zu hören sind nur Musik und Kombi: Vor dem Eingang bei (6, −10), 17 m vom Kombi, liegt über 400 Hz mindestens 20 dB weniger als mitten auf der Tanzfläche, beide Male ab Takt 49. Das Scheppern des Kombis ist ab 5 m nicht mehr zu hören. Der Techno läuft mit 132, im Kampf mit 144, in der großen Prügelei und gegen Albrecht mit 150. In Takt 17, 33 und 49 kommt je genau ein Geräusch dazu. Durchsagen alle 60–90 s | T, S | 5 |
-| L-MUSIK-02 | In Zone 3 laufen Jazz und gedämpfter Techno, in Zone 4 „Detlef über Detlef" mit Applaus nach jeder Wiederholung. Längen, Noten und Akkorde aller Stücke stimmen mit Kapitel 20 überein, `quellen/musik.py --pruefen` meldet keinen Fehler | T, S | 5 |
+| L-MUSIK-02 | In Zone 3 laufen Jazz und gedämpfter Techno, in Zone 4 „Udo über Udo" mit Applaus nach jeder Wiederholung. Längen, Noten und Akkorde aller Stücke stimmen mit Kapitel 20 überein, `quellen/musik.py --pruefen` meldet keinen Fehler | T, S | 5 |
 | L-MUSIK-03 | Nur Schlussparty, Schlussgag, Endabrechnung und Abspann spielen den Can-Can. Kein anderes Stück hat in seinem Motiv fünf aufeinanderfolgende Noten mit denselben Tonschritten wie er. Er wirkt wie eine Erlösung | T, S | 11 |
 
 ### Grafik, Technik, Humor
@@ -4097,13 +4149,13 @@ Vom Müllcontainer bis zur Statistik spielbar, zusammen 20–40 Minuten. Es zäh
 | Zone 1 | alle drei Wege durch die Tür, Prüfung mit Wasserwaage und Fragen (Antworten unverlallt), Kampf gegen Jannik und Kai mit dem Trick |
 | Zone 2 | zwei Security-Leute stehen da. Wer einen schlägt, hat beide und zwei weitere aus dem Eingang gegen sich, sonst kein Ärger-System. Spitzer verhält sich vollständig nach Kapitel 12. Große Prügelei in beiden Varianten, mit den 20 prügelnden Gästen aus Kapitel 14 als `gast`, die Ränder der dichten Menge prügeln noch nicht. Vorher wirft Albrecht Fistus nur ohne Schaden zurück, danach Kampf mit drei Phasen und Shake, ohne Blenden |
 | Zone 3 | Roadies, Holger mit beiden Fluchten, Tills Tisch |
-| Zone 4 | Detlef mit drei Phasen, Pult und Lautsprecherturm. Trip nur mit Farbwechsel und drei Detlefs |
-| Szenen | Eröffnung kurz, seit 0.2.0 mit zwei Bildern auf der Bühne (`Filmbild`): „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!", Detlefs Durchsage aus A.13, dann Scheppern im Dunkeln. Niederlagen als Bild mit Ausrede: Container, Klo oder Kiste. Erstes Erwischtwerden: Bild vom Container mit „Recycling." und „Restmüll, du Idiot!", danach steht Fistus am Container. Beginn der großen Prügelei: 1 s Stille, dann der Satz des Einmarschs als Sprechblase, ohne Kamerafahrt. Messer-Szene einfach: Gesicht, vier Fehlgriffe per Taste, Messer, Texte. Ende: Fistus legt auf, 30 s Tanzfläche mit der Außenkamera und den Abschaltungen der Schlussparty, nur gehen und tanzen, dann Rang, Punkte und Statistik als Kassenbon mit Stempel |
+| Zone 4 | Udo mit drei Phasen, Pult und Lautsprecherturm. Trip nur mit Farbwechsel und drei Udos |
+| Szenen | Eröffnung kurz, seit 0.2.0 mit zwei Bildern auf der Bühne (`Filmbild`): „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!", Udos Durchsage aus A.13, dann Scheppern im Dunkeln. Niederlagen als Bild mit Ausrede: Container, Klo oder Kiste. Erstes Erwischtwerden: Bild vom Container mit „Recycling." und „Restmüll, du Idiot!", danach steht Fistus am Container. Beginn der großen Prügelei: 1 s Stille, dann der Satz des Einmarschs als Sprechblase, ohne Kamerafahrt. Messer-Szene einfach: Gesicht, vier Fehlgriffe per Taste, Messer, Texte. Ende: Fistus legt auf, 30 s Tanzfläche mit der Außenkamera und den Abschaltungen der Schlussparty, nur gehen und tanzen, dann Rang, Punkte und Statistik als Kassenbon mit Stempel |
 | Krawatte | rote Textblasen, Sätze aus A.6 und Hinweise zu allem, was es schon gibt |
 | Ton | Kenney-Geräusche und alle Musikstücke. Sie liegen schon in `musik/`, hier werden sie nur an ihren Stellen abgespielt, noch ohne Dämpfung je Raum |
 | Menü | Liste mit allen Punkten, Pausenmenü. Seit 0.2.0 sitzt Fistus dahinter auf dem Sofa vor dem tanzenden Club (`Titelraum`), der Ladebildschirm füllt ein Bierglas, die Anzeigen sind Porträt, Leber und Bierglas |
 
-Aus späteren Meilensteinen vorgezogen: 24 verschiedene Gäste, die Modelle von Spitzer, Greta, Kai, Detlef, Holger, Winge und Maurice, Imbisswagen, Clubhaus und Leuchtschild. Mit 0.2.0 kamen dazu: eigene Modelle für Jannik, Security und Roadies, Albrecht und Fistus neu, sechs Leute in der dichten Menge (`menge1` bis `menge6`), alle Räume voll eingerichtet. Bio-Bernd, Vivi und Leopold tragen noch Gastmodelle. Mit Version 0.1.3 kamen die Meilensteine 3, 4 und 5 dazu, die Tabelle oben beschreibt den Stand davor.
+Aus späteren Meilensteinen vorgezogen: 24 verschiedene Gäste, die Modelle von Spitzer, Greta, Kai, Udo, Holger, Winge und Maurice, Imbisswagen, Clubhaus und Leuchtschild. Mit 0.2.0 kamen dazu: eigene Modelle für Jannik, Security und Roadies, Albrecht und Fistus neu, sechs Leute in der dichten Menge (`menge1` bis `menge6`), alle Räume voll eingerichtet. Bio-Bernd, Vivi und Leopold tragen noch Gastmodelle. Mit Version 0.1.3 kamen die Meilensteine 3, 4 und 5 dazu, die Tabelle oben beschreibt den Stand davor.
 
 Nicht dabei: Fotos und Titel, bis 0.1.2 auch Schnorren, Lied, Ausziehen, Feuer, Erscheinungen und Lallen.
 
@@ -4156,11 +4208,11 @@ Große Prügelei mit Huckepack-Duo und Security-Wellen, Messer-Szene, Albrecht m
 
 ### 10: Zone 4 fertig
 
-`zone4`, `turm_kaputt`, `basstrommel_offen`, `vorhang_rolle`, `pappaufsteller_kaputt`, `schallplatte`, `beutel` und `handtuch` aus `requisiten`, Detlef mit allen Angriffen, Bühnentechnik mit ihren Wirkungen, Trip mit Riesenkopf, Krawatte und Blondie, harter Schnitt, Niederlagen-Szene, zwei Aufwach-Orte, Kasten „Aus Mitleid", Kontaktbogen aller Figuren. `gast` und `chef` braucht danach nichts mehr, die Dateien werden gelöscht.
+`zone4`, `turm_kaputt`, `basstrommel_offen`, `vorhang_rolle`, `pappaufsteller_kaputt`, `schallplatte`, `beutel` und `handtuch` aus `requisiten`, Udo mit allen Angriffen, Bühnentechnik mit ihren Wirkungen, Trip mit Riesenkopf, Krawatte und Blondie, harter Schnitt, Niederlagen-Szene, zwei Aufwach-Orte, Kasten „Aus Mitleid", Kontaktbogen aller Figuren. Die Platzhalter `gast` und `chef` gibt es danach nicht mehr: Albrecht heißt `albrecht`, der Mann im Hawaiihemd `hawaiigast`.
 
 ### 11: Das Ende
 
-Schild, Lied, Schlussparty mit Polonaise und Karaoke, Schlussgag, Fotos, Titel, Statistik, Abspann, Überspringen aller Szenen. **Modelle:** `ketchup`, `senf`, `schmier_1` bis `schmier_6`, aus `kleidung` Partyhütchen und Verband.
+Schild, Lied, Schlussparty mit Polonaise und Karaoke, Schlussgag, Fotos, Titel, Statistik, Abspann, Überspringen aller Szenen. **Modelle:** `ketchup`, `senf`, aus `kleidung` Partyhütchen und Verband.
 
 ### 12: Menüs, Anzeigen, Logo
 

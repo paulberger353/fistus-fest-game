@@ -10,7 +10,7 @@ const GAST := ["gast.anmachen", "gast.schnorren_nein", "gast.schnorren_ja", "gas
 	"gast.paar", "gast.prost", "gast.kotzt_danach", "gast.kotzt_nachbar"]
 ## Stimme der Figur (Eigenschaft „stimme") -> Sprecherstimme
 const FUER := {"fistus": "fistus", "spitzer": "spitzer", "kante": "jannik", "strich": "kai", "broesel": "albrecht", "winge": "winge",
-	"ingo": "detlef", "runa": "greta", "malte": "bernd", "vivi": "vivi", "holger": "holger", "raucher": "raucher", "kabine": "mann_3",
+	"ingo": "udo", "riesenkopf": "udo", "runa": "greta", "malte": "bernd", "vivi": "vivi", "holger": "holger", "raucher": "raucher", "kabine": "mann_3",
 	"mann_tief": "mann_1", "mann_hell": "mann_4", "frau": "frau_1"}
 ## Figuren, die sich ihre Stimme sonst mit anderen teilen: Kennung -> Sprecherstimme
 const KENNUNG := {"konstantin": "leopold", "bjoern": "till", "hawaii": "mann_1", "maurice": "mann_4", "kopfstand": "mann_4", "garderobier": "mann_3"}
@@ -23,7 +23,7 @@ const SAETZE := {
 		"fistus.unschuldig", "fistus.unschuldig_messer", "fistus.unschuldig_feuer", "fistus.unschuldig_pinkeln", "fistus.bier", "fistus.kippe",
 		"fistus.entzug", "automat.zahn", "spiegel.1", "spiegel.2", "spiegel.3", "spiegel.4", "fistus.pinkeln", "fistus.kotzen", "fistus.philosoph", "fistus.container", "fistus.klauen", "fistus.nichts",
 		"fistus.ausziehen", "fistus.essen", "fistus.shake", "fistus.bierpong", "fistus.filmriss", "fistus.anstellen", "fistus.bestanden",
-		"fistus.alkoholfrei", "fistus.zwei_euro", "fistus.gully", "fistus.blondie", "fistus.blondie_getroffen", "fistus.blondie_blutig",
+		"fistus.alkoholfrei", "fistus.zwei_euro", "fistus.gully", "fistus.peruecken", "fistus.stulle", "fistus.blondie", "fistus.blondie_getroffen", "fistus.blondie_blutig",
 		"tuer.antwort_1", "tuer.antwort_2", "tuer.antwort_3", "tuer.antwort_4", "tuer.antwort_5",
 		"niederlage"],
 	"spitzer": ["ralle.meckert", "ralle.grantelt", "ralle.erwischt", "ralle.lappen", "ralle.boden"] + ANGEQUATSCHT,
@@ -31,8 +31,10 @@ const SAETZE := {
 	"kai": ["tuer.frage_1", "tuer.frage_2", "tuer.frage_3", "tuer.frage_4", "tuer.frage_5", "tuersteher.schandtat", "tuersteher.petzen", "tuersteher.laestern", "huckepack.links", "tuersteher.pulli_raus"],
 	"albrecht": ["broesel.brav", "broesel.phase_1", "broesel.phase_2", "broesel.shake_weg", "broesel.phase_3", "broesel.boden", "broesel.shake_vorher"],
 	"winge": ["winge", "winge.beleidigt"],
-	"detlef": ["ingo.eroeffnung", "ingo.durchsage", "ingo.beworfen", "ingo.platte", "ingo.phase_2", "ingo.boden", "ingo.ansage", "ingo.pose", "ingo.selbst_getroffen",
-		"ingo.lichtpult", "ingo.merch_weg", "ingo.merch_nass", "ingo.merch_platt", "ingo.kokain", "ingo.schnaps", "ingo.pilze", "ingo.pult_leer", "ingo.turm", "ingo.trip", "fernglas.detlef"],
+	"udo": ["ingo.eroeffnung", "ingo.durchsage", "ingo.beworfen", "ingo.platte", "ingo.phase_2", "ingo.boden", "ingo.ansage", "ingo.pose", "ingo.selbst_getroffen",
+		"ingo.lichtpult", "ingo.merch_weg", "ingo.merch_nass", "ingo.merch_platt", "ingo.kokain", "ingo.schnaps", "ingo.pilze", "ingo.pult_leer", "ingo.turm", "ingo.trip", "ingo.nebel", "ingo.pyro", "ingo.pult_brennt", "ingo.vorhang_brennt", "ingo.pilze_redet", "ingo.riesenkopf",
+		"ingo.jubelband", "ingo.konfetti", "fernglas.udo"],
+	"blondie": [],
 	"greta": ["runa.parole", "runa.boden", "runa.kampf", "runa.megafon"] + ANGEQUATSCHT,
 	"bernd": ["malte.vortrag", "malte.lastenrad", "malte.kampf", "malte.schlag", "malte.gewalt", "malte.boden"] + ANGEQUATSCHT,
 	"till": ["bjoern.redet", "bjoern.getroffen", "bjoern.boden"] + ANGEQUATSCHT,
@@ -54,8 +56,9 @@ const SAETZE := {
 }
 ## Gespräche: Jeder Teil gehört der Stimme seines Sprechers
 const GESPRAECHE := ["tuersteher.streit", "tuersteher.ups", "tuersteher.container", "tuersteher.weg", "tuersteher.schandtat", "tuersteher.anstellen",
-	"tuersteher.beleidigt", "tuersteher.warnung", "tuersteher.bestanden", "huckepack.einmarsch"]
-const IM_GESPRAECH := {"Jannik": "jannik", "Kai": "kai"}
+	"tuersteher.beleidigt", "tuersteher.warnung", "tuersteher.bestanden", "huckepack.einmarsch",
+	"trip.1", "trip.2", "trip.3", "trip.4", "trip.5", "trip.6"]
+const IM_GESPRAECH := {"Jannik": "jannik", "Kai": "kai", "Blondie": "blondie"}
 
 
 ## Sprecherstimme einer Figur, leer heißt: Sie hat keine und brabbelt

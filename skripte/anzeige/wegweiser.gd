@@ -9,6 +9,8 @@ const TAKT := 0.12
 
 ## Schon gezeichnete Pfeile, damit keine zwei aufeinander liegen
 var _pfeile: Array[Rect2] = []
+## Schon gezeichnete Marken: art und feld
+var _marken: Array[Dictionary] = []
 
 ## Texte, Blasen und Porträt, dort liegt nie eine Marke
 var sperren: Array[Rect2] = []
@@ -39,7 +41,7 @@ func _suche(f: Fistus) -> Array[Dictionary]:
 	if ziel.is_finite() and Vector2(ziel.x - ich.x, ziel.z - ich.z).length() > 2.2:
 		liste.append({"art": "aufgabe", "ort": ziel})
 	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
-		if k is Gegner and k.wuetend and not k.liegt and k.global_position.distance_to(ich) < Werte.zahl("welt", "hervorheben.gegner"):
+		if k is Gegner and k.wuetend and not k.liegt and k.is_visible_in_tree() and k.global_position.distance_to(ich) < Werte.zahl("welt", "hervorheben.gegner"):
 			liste.append({"art": "gegner", "wer": k, "ort": k.kopf() + Vector3.UP * 0.35})
 	var weite := Werte.zahl("welt", "hervorheben.zeichen")
 	var hungrig := Spiel.koerper.leben < 70.0
@@ -74,10 +76,13 @@ func _frei(f: Fistus, ort: Vector3) -> bool:
 
 func _draw() -> void:
 	_pfeile.clear()
+	_marken.clear()
 	var k := get_viewport().get_camera_3d()
 	if k == null:
 		return
-	for z in _zeichen:
+	var namen := schilder(k)
+	# Die Aufgabe kommt zuletzt, ihre Raute steht über dem roten Zeichen
+	for z: Dictionary in _zeichen.filter(func(e: Dictionary) -> bool: return e.art != "aufgabe") + _zeichen.filter(func(e: Dictionary) -> bool: return e.art == "aufgabe"):
 		if z.has("wer") and not is_instance_valid(z.wer):
 			continue
 		var ort: Vector3 = z.wer.kopf() + Vector3.UP * 0.35 if z.has("wer") else z.ort
@@ -88,7 +93,7 @@ func _draw() -> void:
 		var rand := 90.0
 		if hinten or p.x < rand or p.x > size.x - rand or p.y < 0.0 or p.y > size.y - 160.0:
 			if z.art == "aufgabe" or (z.art == "gegner" and weit < 7.0):
-				_pfeil(k, ort, ton, 1.0 if z.art == "aufgabe" else 0.8)
+				_pfeil(k, ort, ton, 1.0 if z.art == "aufgabe" else 0.8, namen)
 			continue
 		# Nah wird es durchsichtig, dort sieht man das Ding selbst
 		ton.a = clampf((weit - 1.0) / 1.5, 0.25, 0.95)
@@ -97,7 +102,13 @@ func _draw() -> void:
 		var platz := Vector2(20, 22) * g
 		var text := "%d m" % roundi(weit)
 		var lang := Vector2(_breite(text) + 10.0, 0) if z.art == "aufgabe" else Vector2.ZERO
-		p = Flaechen.weiche_aus(Rect2(p - platz, platz * 2.0 + lang), sperren, Rect2(Vector2.ZERO, size), 6.0).position + platz
+		var feld := Rect2(p - platz, platz * 2.0 + lang)
+		var im_weg := namen.duplicate()
+		for m in _marken:
+			im_weg.append(m.feld)
+		feld = Flaechen.weiche_aus(ueber(feld, im_weg if z.art == "aufgabe" else namen), sperren + (im_weg if z.art == "aufgabe" else namen), Rect2(Vector2.ZERO, size), 6.0)
+		_marken.append({"art": z.art, "feld": feld})
+		p = feld.position + platz
 		match z.art:
 			"aufgabe":
 				_raute(p, 13.0 * g, ton)
@@ -108,6 +119,32 @@ func _draw() -> void:
 			"zu": _schloss(p, 9.0 * g, ton)
 			"heilt": _kreuz(p, 11.0 * g, ton)
 			"waffe": _winkel(p, 10.0 * g, ton)
+
+
+## Rückt eine Marke nach oben, bis unter ihr kein Name und kein anderes Zeichen mehr liegt
+static func ueber(feld: Rect2, im_weg: Array[Rect2]) -> Rect2:
+	for i in 12:
+		var hoch := feld.position.y
+		for r in im_weg:
+			if r.intersects(feld):
+				hoch = minf(hoch, r.position.y - feld.size.y - 4.0)
+		if hoch == feld.position.y:
+			break
+		feld.position.y = hoch
+	return feld
+
+
+## Wo gerade Namen über Köpfen stehen
+func schilder(k: Camera3D) -> Array[Rect2]:
+	var liste: Array[Rect2] = []
+	for n: Label3D in get_tree().get_nodes_in_group("namen"):
+		if not n.is_visible_in_tree() or k.is_position_behind(n.global_position):
+			continue
+		var p := k.unproject_position(n.global_position)
+		var je_meter := p.distance_to(k.unproject_position(n.global_position + k.global_basis.y))
+		var g := (n.font.get_string_size(n.text, HORIZONTAL_ALIGNMENT_LEFT, -1, n.font_size) + Vector2.ONE * n.outline_size) * n.pixel_size * n.global_basis.get_scale().y * je_meter
+		liste.append(Rect2(p - g / 2.0, g))
+	return liste
 
 
 func _form(punkte: PackedVector2Array, ton: Color) -> void:
@@ -149,7 +186,7 @@ func _breite(text: String) -> float:
 
 
 ## Am Rand einer Ellipse um die Bildmitte. Ist die Stelle belegt, rutscht er auf der Ellipse zur nächsten freien.
-func _pfeil(k: Camera3D, ort: Vector3, ton: Color, g: float) -> void:
+func _pfeil(k: Camera3D, ort: Vector3, ton: Color, g: float, namen: Array[Rect2]) -> void:
 	var r := k.global_basis.inverse() * (ort - k.global_position)
 	var w := Vector2(r.x, r.z).normalized() if Vector2(r.x, r.z).length() > 0.01 else Vector2.RIGHT
 	var p := Vector2.ZERO
@@ -157,7 +194,7 @@ func _pfeil(k: Camera3D, ort: Vector3, ton: Color, g: float) -> void:
 	for i in 37:
 		p = size / 2.0 + w.rotated(deg_to_rad(5.0 * ceilf(i / 2.0) * (1.0 if i % 2 else -1.0))) * Vector2(size.x * 0.40, size.y * 0.30)
 		var r2 := Rect2(p - halb, halb * 2.0)
-		if not (sperren + _pfeile).any(func(s: Rect2) -> bool: return s.intersects(r2)):
+		if not (sperren + namen + _pfeile).any(func(s: Rect2) -> bool: return s.intersects(r2)):
 			break
 	_pfeile.append(Rect2(p - halb, halb * 2.0))
 	var q := w.orthogonal()

@@ -389,7 +389,8 @@ func schliesse_ein(an: bool) -> void:
 ## Was auf die Übersichtskarte kommt
 func zeichne_ein(alles: bool) -> void:
 	bau.raum("raum.halle", Vector2(-15, -12), Vector2(15, 12), 0.0, 7.0, "tanz")
-	bau.raum("raum.buehne", Vector2(-8, -20), Vector2(8, -12), 1.0, 7.0, "platte")
+	if alles:
+		bau.raum("raum.buehne", Vector2(-8, -20), Vector2(8, -12), 1.0, 7.0, "platte")
 	bau.raum("raum.empore", WEST.position, WEST.end, OBEN, 3.2, "auge")
 	bau.raum("raum.empore", SUED.position, SUED.end, OBEN, 3.2)
 	if not alles:
