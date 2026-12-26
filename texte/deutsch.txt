@@ -309,6 +309,11 @@ Nimm alles! Auch die Jacke! Die ist geliehen!
 Ist das ... warm?
 Das war weiß! DAS WAR WEISS!
 
+[gast.zugesteckt]
+Äh. Danke? Das ist angesabbert.
+Ich hab nichts bestellt.
+Halt mal? HALT MAL?!
+
 [gast.schnorren_nein]
 Kauf dir selber was.
 Seh ich aus wie 'n Kiosk?
@@ -323,6 +328,11 @@ Da. Aber dann bist du ruhig.
 Hinten drängelt einer!
 Wer war das?!
 Hat der grad ...?
+
+[schlange.meins]
+Das ist MEINS! Der hat MEINS!
+Moment. Warum trinkt DER mein Bier?!
+DU warst das also!
 
 [schlange.schlaegerei]
 DU WARST DAS! / NEIN, DU!
@@ -390,6 +400,11 @@ Ich lehne Gewalt ab! *schlägt mit Lauch zu*
 Oh Gott. Ich hab zugeschlagen. Mit einem LEBENSMITTEL.
 Gewalt ist auch nur ein Plastikbecher der Seele!
 Wir atmen jetzt beide. Ein. Und ... hörst du mir überhaupt zu?
+
+[banane.schlaeft]
+Zzz ... nicht schälen ...
+Zzz ... Mama sagt, ich bin reif ...
+Zzz ... Obstsalat ... nein ... NEIN ...
 
 [malte.boden]
 Der Lauch ... war ... bio ...
@@ -856,6 +871,9 @@ Diskrete Eigentumsumverteilung
 
 [schandtat.reissen]
 Fahrlässige Getränkeübernahme
+
+[schandtat.zustecken]
+Falsche Zustellung
 
 [schandtat.reste]
 Resteverwertung
@@ -1755,6 +1773,27 @@ NUR RESTMÜLL
 UND FISTUS
 NUR RAUS. NIE REIN.
 
+[schild.aussentreppe]
+Fluchtweg. Bitte nur fliehen, wenn nötig
+
+[schild.penthouse]
+Penthouse. Bitte klingeln
+
+[schild.pfandgarage]
+Pfandgarage. Kein Pfand
+
+[schild.laderampe]
+Annahme nur gegen Unterschrift
+
+[schild.baugrube]
+Feierabend seit 2019
+
+[schild.beet]
+Tomaten (Bio-Bernd)
+
+[schild.muellinsel]
+Hier entsteht ein Brunnen. Baubeginn 1998
+
 [schild.eingang]
 Spitzer's Schuppen
 HAUSREGELN: 1. Keine Flaschen. 2. Keine Waffen. 3. Kein Fistus.
@@ -2256,6 +2295,189 @@ Hand ist leer
 [gesperrt.leer]
 Ausgetrunken
 
+; Räume und Entdeckungen auf der Karte
+[raum.hinterhof]
+Hinterhof
+
+[raum.eingang]
+Eingang
+
+[raum.schlange]
+Schlange
+
+[raum.platzmitte]
+Platz
+
+[raum.imbiss]
+Imbiss
+
+[raum.parkplatz]
+Parkplatz
+
+[raum.haltestelle]
+Haltestelle
+
+[raum.dixis]
+Dixi-Ecke
+
+[raum.aussentreppe]
+Außentreppe
+
+[raum.dach]
+Dach der Pfandgarage
+
+[raum.laderampe]
+Laderampe
+
+[raum.lieferhof]
+Lieferhof
+
+[raum.park]
+Park
+
+[raum.pavillon]
+Pavillon
+
+[raum.strasse]
+Straße
+
+[entdeckung.penthouse]
+Penthouse
+
+[entdeckung.falschlieferung]
+Falschlieferung
+
+[entdeckung.akkord]
+Der eine Akkord
+
+[entdeckung.tomaten]
+Tomaten
+
+[entdeckung.baugrube]
+Baugrube
+
+[entdeckung.fahrplan]
+Fahrplan Mo
+
+[entdeckung.leergut]
+Leergutautomat
+
+[wort.klingeln]
+Klingeln
+
+[uwe.schlaeft]
+Fünf Minuten noch, Schatz.
+Der Pool ist nur für Hausgäste.
+Zimmerservice. Zweimal Pommes.
+Nicht schubsen. Ich schwimme.
+
+[uwe.klingel]
+Ist offen! Hier ist alles offen!
+Stell es vor die Tür. Welche Tür?
+Ich kaufe nichts. Ich wohne hier.
+Miete ist erst am Ersten.
+
+[fistus.alkoholfrei]
+Alkoholfrei. Wer macht denn sowas?
+Vierzig Kisten Leid. Zurück damit.
+Das trinkt ja nicht mal der Gully.
+
+[musiker]
+Und jetzt alle!
+Der Song heißt Moll. Er hat nur Moll.
+Früher waren es sechs Saiten.
+Die nächste Nummer kennt ihr auch schon.
+Applaus ist auch eine Währung.
+
+[musiker.hut]
+Hey! Mein Hut! Meine Altersvorsorge!
+
+[fistus.zwei_euro]
+ZWEI EURO!
+
+[fistus.gully]
+Nein. Nein! NEIN! Gully. Immer der Gully.
+
+[radio.baugrube]
+Es ist sieben Uhr achtundfünfzig. Zeit für den Wetterbericht von 2019.
+Stau auf der Umgehungsstraße. Seit 2019.
+Und nun der beste Mix aus einem Lied.
+
+[busfahrer]
+Fahrplan? Montag. Ist heute Montag?
+Hier sitz ich. Das ist mein Beruf.
+Steig aus. Du bist gar nicht drin? Gut.
+Schlüssel weg. Bus da. Umgekehrt wär schlimmer.
+Ich hupe, wenn ich hupen will!
+
+[leergut.flucht]
+Hier ist besetzt!
+Nur Flaschen einwerfen! Keine Füße!
+Einzelstücke nehm ich nicht!
+Ich zähl gleich nochmal von vorn!
+
+[eisbeutel]
+Zu zweit sind die unfair. Einzeln auch.
+Der Große haut nicht fest. Er haut ganz.
+Kauf dir ein Hemd. Ich hatte keins.
+Lass die Schlange sich kloppen. Dann guckt keiner auf die Tür.
+
+[tuersteher.hemd_rein]
+Blumen. Schön. Rein.
+
+[tuersteher.pulli_raus]
+Pulli? Heim zu Mutti!
+
+[schild.strichliste]
+Heute geflogen: IIII IIII IIII II
+
+[schild.container]
+Fistus: Leerung Di und Fr
+
+[schild.denkmal]
+Dem unbekannten Gründer
+
+[schlange.draengeln]
+Ey! Nicht schubsen!
+Ich war zuerst da! Zuletzt!
+Noch einmal, und hier brennt die Schlange!
+
+[sitzt.tonne]
+Tonne an, Sorgen aus.
+Ich war mal drin. War auch warm.
+Setz dich. Nee, da nicht. Das ist mein Bein.
+
+[sitzt.park]
+Der im Pavillon? Der spielt da seit Dienstag.
+Ich warte auf den Refrain.
+Bernds Tomaten sind sehr beruhigend.
+
+[fahrer.spiel]
+Drei Pfandflaschen und der Müllwagen.
+Du hast den Wagen doch schon verloren!
+Ich setze den Schlüssel. Von dem da drüben.
+Hier will keiner unterschreiben. Ich auch nicht.
+
+[fahrer.schluessel]
+Der Schlüssel war eben noch da. Dienstag.
+Nicht einsteigen, ich such hier was!
+Der steckt? Nee, da hab ich zuerst geguckt.
+
+[schild.heute]
+HEUTE FRISCH
+Heute
+
+[statist.beleidigt]
+Sag das noch mal. Aber langsam, ich schreib mit.
+Das hat meine Mutter auch gesagt. Netter.
+Ich bin hier nur Deko, du Pfosten!
+Komm wieder, wenn du geradeaus gucken kannst.
+
+[winge.beleidigt]
+Das kostet extra. Mit Senf.
+Von dir hab ich noch keinen Cent gesehen!
+Beleidigen kannst du die Wurst. Die ist tot.
+
 ; Backstage: Räume, Marken und Entdeckungen auf der Karte
 ; Worte auf der Übersichtskarte
 [karte.ich]
@@ -2436,3 +2658,49 @@ SOCKEN, LINKS, 400 STÜCK
 [wand.lager]
 ZUGABE
 LAST: 500 KG ODER 1 HOLGER
+
+[schild.verschenken]
+Zu verschenken. Keine Rückgabe
+
+[schild.telefon]
+Defekt? Einfach anrufen
+
+; Zwei Gäste unterhalten sich: erst der eine, dann der andere
+[gast.paar]
+Ich trink heute nur eins. / Eins von jedem?
+Da drüben steht mein Ex. / Welcher von den vieren?
+Ich muss um sechs arbeiten. / Dann hast du ja noch Zeit für sieben Bier.
+Ich hab seit Montag nicht geschlafen. / Heute ist Montag.
+Der mit der Krawatte redet mit seiner Krawatte. / Wenigstens hört ihm eine zu.
+Ich bin heute der Fahrer. / Du hast kein Auto.
+Weißt du, was das Schlimmste ist? / Dass du jetzt weiterredest.
+Ich glaub, ich bin verliebt. / Das ist ein Mülleimer.
+Riecht das hier nach Kotze? / Das bist du.
+Ist das mein Bier oder deins? / Ja.
+
+[gast.prost]
+Prost!
+Auf die Leber!
+Auf uns! Und auf den, der zahlt.
+
+[gast.kotzt_danach]
+So. Wieder Platz.
+Das war das Mittagessen. Vom Mittwoch.
+
+[gast.kotzt_nachbar]
+Nicht auf die Schuhe!
+Lass es raus. Aber da drüben.
+
+[gast.feuert_an]
+Auf die Zwölf!
+Links! LINKS! Dein anderes Links!
+Ich setz fünf Euro auf den am Boden!
+
+[gast.filmt]
+Bleibt mal so, das wird mein Profilbild.
+Schneller, ich hab noch zwei Prozent Akku!
+Das glaubt mir sonst keiner.
+
+[gast.rueckt_ab]
+Ich steh hier nur zufällig.
+Ich hab nichts gesehen. Ich hab sogar die Augen zu.

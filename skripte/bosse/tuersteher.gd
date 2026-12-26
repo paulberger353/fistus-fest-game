@@ -9,6 +9,10 @@ var posten := Vector3.INF
 var schaut := Vector3.INF
 ## So lange sehen sie Fistus noch streng an
 var _mustert := 0.0
+var _hin_rest := 0.0
+var _hin := Vector3.ZERO
+var _weg := Vector3.ZERO
+var _weg_rest := 0.0
 
 
 func _aufbauen(modell: String, farbe: Color, groesse_: float) -> void:
@@ -50,18 +54,36 @@ func _verhalten(delta: float) -> void:
 	if streit_zeit > 0.0:
 		stehe()
 		schaue_zu(partner.global_position, delta)
-		figur.halte("schieben" if fmod(streit_zeit, 1.6) > 0.8 else "rufen")
+		figur.halte("streiten")
 		return
 	if not kampf_laeuft:
-		if posten != Vector3.INF and not laufe_zu(posten, 3.0):
+		_weg_rest -= delta
+		var ort := posten + _weg if _weg_rest > 0.0 else posten
+		if posten != Vector3.INF and not laufe_zu(ort, 3.0 if Kaempfer.weit(global_position, ort) > 1.5 else 1.4):
 			return
 		_mustert -= delta
 		if _mustert > 0.0:
 			schaue_zu(Spiel.fistus.global_position, delta)
 			return
+		_hin_rest -= delta
+		if _hin_rest > 0.0:
+			schaue_zu(_hin, delta)
+			return
 		schaue_zu(schaut if schaut != Vector3.INF else Spiel.fistus.global_position, delta * 0.4)
 		return
 	super(delta)
+
+
+## Irgendwo ist etwas los, er verrenkt sich danach
+func schau_hin(ort: Vector3, dauer: float) -> void:
+	_hin = ort
+	_hin_rest = dauer
+
+
+## Ein Schritt weg vom Posten, danach geht er von selbst zurück
+func tritt_weg(weg: Vector3, dauer: float) -> void:
+	_weg = weg
+	_weg_rest = dauer
 
 
 func mustere(dauer: float) -> void:

@@ -1,6 +1,41 @@
 extends Zone
 ## Vorplatz: Hinterhof mit Pflicht-Bier, Schlange, drei Wege durch die Tür. Pflichtenheft, Kapitel 14.
 
+## Ort und Blickpunkt der Plätze, dazu was man dort tut. Sie stehen so, dass jeder Treffpunkt drei bis vier hat.
+const PLAETZE := [
+	# Feuertonne
+	[-10.2, 0.4, -9, -0.5, "haende_waermen"], [-8.0, 0.6, -9, -0.5, "haende_waermen"], [-8.9, -2.0, -9, -0.5], [-11.0, 1.4, -9, -0.5, "zuprosten"],
+	# Auto mit den Kästen Bier
+	[8, 3.2, 9, 5], [10.4, 3.4, 9, 5, "zuprosten"], [11.8, 5.6, 9, 4], [6.0, 9.4, 9, 12],
+	# Dixis
+	[-15.2, 5.4, -17, 5, "frieren"], [-14.6, 6.8, -17, 7],
+	# Bänke und Imbiss
+	[8.4, -0.2, 9.5, -1.6, "groelen"], [13.2, -6.2, 16, -7], [13.4, -8.0, 16, -7, "telefon"],
+	# Haltestelle, Straße, Park, Lieferhof
+	[-2.6, 11.2, -4, 14], [-9, 5, -4, 2], [-2.4, 26.6, 3, 20, "zeigen"], [28.2, 8.2, 26, 4, "telefon"], [26.9, -2.8, 29.6, -5.5], [-24.2, 5.2, -28, 4], [-25.0, 8.6, -28, 4, "frieren"],
+	# Noch frei
+	[12.6, 8.0, 9, 6], [12, 12.6, 9, 8], [4.5, 7.0, 9, 5], [18.4, 26.8, 14, 22], [26.4, -8.8, 28, -5], [-10.4, 17.4, -4, 20, "frieren"], [13.2, -0.3, 12.6, -1.6], [25.6, 5.6, 26.6, 6.6, "boden_sitzen"], [26.9, 6.9, 25.6, 5.6, "boden_sitzen"], [-25.6, 5.8, -28, 3], [29.6, -8.6, 28, -5], [-12.6, 3.2, -20, 0, "zeigen"]]
+## Worauf man sitzen kann: Mitte des Möbels, Drehung, Abstand der Plätze zur Mitte, Blickwinkel im Möbel, Sitzhöhe,
+## Ausstieg vor (1) oder hinter (-1) dem Sitz und die Kennung, falls das Möbel umkippen kann
+const SITZE := [
+	# Biertische, mit dem Gesicht zum Tisch
+	[Vector3(8.75, 0, -2), 90.0, [-0.55, 0.55], 0.0, 0.48, -1.0, "bierbank_1_links"], [Vector3(10.25, 0, -2), 90.0, [-0.55, 0.55], 180.0, 0.48, -1.0, "bierbank_1_rechts"],
+	[Vector3(11.75, 0, -2), 90.0, [0.0], 0.0, 0.48, -1.0, "bierbank_2_links"], [Vector3(13.25, 0, -2), 90.0, [-0.55, 0.55], 180.0, 0.48, -1.0, "bierbank_2_rechts"],
+	# Bänke an der Schlange und vor dem Imbiss
+	[Vector3(-3.9, 0, -5.0), 12.0, [-0.55, 0.55], 0.0, 0.48, 1.0, "bierbank_schlange"], [Vector3(12.6, 0, -10.2), 78.0, [-0.55, 0.55], 0.0, 0.48, 1.0, "bierbank"],
+	# Campingstühle am Auto mit dem Bier
+	[Vector3(6.4, 0, 4.0), 0.0, [0.0], 90.0, 0.41, 1.0, "campingstuhl_1"], [Vector3(6.4, 0, 5.5), 0.0, [0.0], 90.0, 0.41, 1.0, "campingstuhl_2"], [Vector3(6.4, 0, 7.0), 0.0, [0.0], 90.0, 0.41, 1.0, "campingstuhl_3"],
+	# Kisten an der Feuertonne
+	[Vector3(-9.4, 0, 1.0), 165.0, [0.0], 0.0, 0.43, 1.0, ""], [Vector3(-7.6, 0, -1.3), -60.0, [0.0], 0.0, 0.43, 1.0, ""],
+	# Bänke an der Haltestelle, im Park und an der Häuserzeile
+	[Vector3(-10.6, 0, 13.6), 90.0, [-0.45, 0.45], 0.0, 0.44, 1.0, ""], [Vector3(21.5, 0, 7.2), 90.0, [-0.45, 0.45], 0.0, 0.44, 1.0, ""], [Vector3(24.2, 0, -3.0), 90.0, [-0.45, 0.45], 0.0, 0.44, 1.0, ""],
+	[Vector3(17.5, 0, 27.4), 180.0, [-0.45, 0.45], 0.0, 0.44, 1.0, ""]]
+## Hier bleibt frei, wer nur reden will: Clubtür, Holztor, Weg zum Anstellen, Außentreppe, Tore nach Westen und Osten, Ausgang
+const GASSEN: Array[Rect2] = [Rect2(4.2, -16, 3.6, 8.5), Rect2(-14, -6.5, 3.5, 3), Rect2(-9.6, -7.6, 2, 2), Rect2(-13.6, -4, 2.4, 2.2), Rect2(-22, 8, 4, 5), Rect2(18, -1.4, 4, 4.8), Rect2(-15, 14, 2, 2)]
+## Hinter die Müllinsel, an den Blumenkasten, ins Gebüsch, an den Container, an die Dixis, an den Bordstein
+const KOTZORTE := [[Vector3(4.9, 0, -0.9), Vector3(3, 0, -1.6)], [Vector3(16.6, 0, -0.6), Vector3(17.6, 0, -1.8)], [Vector3(22.2, 0, 11.7), Vector3(20.9, 0, 11.7)], [Vector3(-22.9, 0, 14.4), Vector3(-21.2, 0, 14.4)],
+	[Vector3(-14.4, 0, 8.6), Vector3(-17, 0, 8.6)], [Vector3(-6.4, 0, 17.0), Vector3(-6.4, 0, 19)]]
+
 enum Lage { HINTERHOF, VORPLATZ, PRUEFUNG, FREI, KAMPF, OFFEN }
 
 const TUER := Vector3(6, 0, -16)
@@ -11,10 +46,12 @@ var lage := Lage.HINTERHOF
 var kante: Kante
 var strich: Strich
 var tuer: Tuer
+var leben: PlatzLeben
 var tor: Holztor
 var schlange: Schlange
 var hawaii: Hawaiigast
-var malte: Gast
+var malte: BioBernd
+var _rad: Zerstoerbar
 var bier: Benutzbar
 var anstellen: Benutzbar
 var pruefung: Pruefung
@@ -43,16 +80,25 @@ func _baue() -> void:
 	start_blick = 215.0
 	schritt = "schritt_asphalt"
 	boden_klang(Rect2(4.5, -15, 3, 7), "schritt_teppich")
+	PlatzBoden.klaenge(self)
 	ausgang = Vector3(-14, 0, 15.0)
 	umwelt = bau.umgebung(Color("#100b26"), Color("#9a90b8"), 0.82, 0.006)
 	bau.boden(Vector2(-20, -16), Vector2(20, 16), Color("#34343e"))
 	bau.boden(Vector2(4, -19), Vector2(8, -16), Color("#281c30"))
 	var haus := Color("#5a4668")
 	bau.wand(Vector2(-20, -16), Vector2(20, -16), 8.0, haus, [[6.0, 2.2, 3.2]])
-	bau.wand(Vector2(-20, -16), Vector2(-20, 16), 5.0, Color("#6a5a50"), [[10.5, 4.6, 3.4]])
+	# Die Westmauer ist dort niedriger, wo man vom Absatz und vom Dach auf den Platz schaut
+	var west := Color("#6a5a50")
+	bau.wand(Vector2(-20, -16), Vector2(-20, -4), 5.0, west)
+	bau.wand(Vector2(-20, -4), Vector2(-20, -2.4), PlatzEbenen.DACH, west)
+	bau.wand(Vector2(-20, -2.4), Vector2(-20, -1.5), 5.0, west)
+	bau.wand(Vector2(-20, -1.5), Vector2(-20, 1.5), PlatzEbenen.DACH, west)
+	bau.wand(Vector2(-20, 1.5), Vector2(-20, 16), 5.0, west, [[10.5, 4.6, 3.4]])
 	bau.wand(Vector2(20, -16), Vector2(20, 16), 7.0, Color("#6a4238"), [[1.0, 3.8, 3.6]])
 	Viertel.new(bau).baue()
-	bau.wand(Vector2(-20, -4), Vector2(-12, -4), 3.0, Color("#6a4a40"))
+	PlatzEbenen.new(bau).baue()
+	# Höher als das Geländer der Außentreppe, sonst fällt man zurück in den Hinterhof
+	bau.wand(Vector2(-20, -4), Vector2(-12, -4), 5.0, Color("#6a4a40"))
 	bau.wand(Vector2(-12, -16), Vector2(-12, -4), 3.0, Color("#6a4a40"), [[-5.0, 1.9, 3.0]])
 	var name_ := Leuchtschild.neu(Texte.alle("schild.eingang")[0])
 	name_.position = Vector3(6, 6.85, -15.72)
@@ -85,6 +131,7 @@ func _baue_hinterhof() -> void:
 	bau.tafel(Texte.alle("schild.hinterhof")[2], Vector3(-15, 2.5, -15.8), 0, 0.14, Color("#f3efe9"), Color("#7a2a26"), "blech", 3.0)
 	_zu("notausgang", Vector3(-15, 1.1, -15.7))
 	bau.stapel("hof_kisten", Vector3(-13.2, 0, -14.6), Vector3(1.0, 1.2, 1.0))
+	bau.kasten(Vector3(-17.8, 0, -8.2), Vector3(0.8, 0.7, 0.8), Color("#26262a"))
 	bau.ding("hof_tonne", Vector3(-19.2, 0, -5.2), Vector3(0.6, 1.0, 0.6), 1, "muelleimer_kippt").mit(Strassenmoebel.tonne())
 	if Spiel.stand.dauerhaft.pflichtbier:
 		lage = Lage.VORPLATZ
@@ -110,17 +157,26 @@ func _zu(name_: String, ort: Vector3) -> void:
 func _baue_vorplatz() -> void:
 	# Dixis
 	for i in 2:
-		var d := bau.ding("dixi_%d" % (i + 1), Vector3(-17.5, 0, 3.0 + i * 2.2), Vector3(1.2, 2.3, 1.2), int(Werte.zahl("welt", "tritte.box")), "dixi_kippt", "dixi")
+		var d := bau.ding("dixi_%d" % (i + 1), Vector3(-17.5, 0, 4.8 + i * 2.2), Vector3(1.2, 2.3, 1.2), int(Werte.zahl("welt", "tritte.box")), "dixi_kippt", "dixi")
+		d.ueber_kante = true
 		d.mit(Strassenmoebel.dixi())
+		var nass := Strassenmoebel.dixi_lache()
+		nass.name = "DixiLache%d" % (i + 1)
+		nass.position = d.position
+		nass.visible = d.kaputt
+		add_child(nass)
+		d.zerstoert.connect(nass.show)
 		if i == 1:
 			_dixi = d
-	_dixi.nimm_mit(bau.tafel(Texte.alle("schild.dixi")[0], Vector3(-16.84, 1.78, 5.2), 90, 0.1, Color("#1f3f56"), Color("#e2dcc8"), "papier", 1.0))
+	_dixi.nimm_mit(bau.tafel(Texte.alle("schild.dixi")[0], Vector3(-16.84, 1.78, 7.0), 90, 0.1, Color("#1f3f56"), Color("#e2dcc8"), "papier", 1.0))
 	# Lastenrad und Klapptisch
-	var rad := bau.ding("lastenrad", Vector3(-4, 0, 0.6), Vector3(0.7, 1.1, 2.0), int(Werte.zahl("welt", "tritte.tisch")), "lastenrad_kippt")
-	rad.mit(Strassenmoebel.lastenrad())
-	rad.nimm_mit(bau.tafel(Texte.alle("schild.lastenrad")[0], Vector3(-4, 1.4, -0.1), 180, 0.14, Color("#2a211c"), Color("#b08a56"), "pappe", 1.5))
-	rad.mit(Bau.klotz(Vector3(0, 0.5, -0.66), Vector3(0.05, 1.05, 0.04), Color("#7a5a38")))
+	_rad = bau.ding("lastenrad", Vector3(-4, 0, 0.6), Vector3(0.7, 1.1, 2.0), int(Werte.zahl("welt", "tritte.tisch")), "lastenrad_kippt")
+	_rad.ueber_kante = true
+	_rad.mit(Strassenmoebel.lastenrad())
+	_rad.nimm_mit(bau.tafel(Texte.alle("schild.lastenrad")[0], Vector3(-4, 1.4, -0.1), 180, 0.14, Color("#2a211c"), Color("#b08a56"), "pappe", 1.5))
+	_rad.mit(Bau.klotz(Vector3(0, 0.5, -0.66), Vector3(0.05, 1.05, 0.04), Color("#7a5a38")))
 	bau.tisch("klapptisch", Vector3(-5.8, 0, 0.8), Vector3(1.4, 0.77, 0.7), Color("#d8d0b8")).mit(Bau.klotz(Vector3(-0.2, 0.77, 0), Vector3(0.22, 0.012, 0.3), Color("#f3efe9")))
+	_baue_mitte()
 	# Bushaltestelle
 	bau.sperre(Vector3(-4, 0, 14.6), Vector3(4.0, 2.4, 0.15))
 	bau.sperre(Vector3(-4, 0, 13.9), Vector3(2.6, 0.45, 0.5))
@@ -157,7 +213,7 @@ func _baue_vorplatz() -> void:
 	t.vorrat = Vorrat.neu("imbisstisch", Vector3(14, 1.1, -7)).platz(["rest"], Vector3(-0.2, 0, 0.1)).platz(["rest"], Vector3(0.05, 0, -0.2)).platz(["pommes"], Vector3(0.2, 0, 0.15))
 	add_child(t.vorrat)
 	# Zum Umtreten: Tisch und Bank für die Kundschaft
-	bau.bierbank("bierbank", Vector3(12.0, 0, -9.0), 78.0)
+	bau.bierbank("bierbank", Vector3(12.6, 0, -10.2), 78.0)
 	bau.fest.add_child(Muelleimer.neuer("muelleimer_imbiss", Vector3(15.4, 0, -3.4)))
 	add_child(Vorrat.neu("imbissboden", Vector3(14.6, 0.02, -3.0), false).platz(["bratwurst"], Vector3(0, 0, 0)).platz(["pizza"], Vector3(-0.5, 0, 0.35)))
 	bau.fest.add_child(Muelleimer.neuer("muelleimer_vorplatz", Vector3(1.0, 0, -5.4)))
@@ -168,8 +224,56 @@ func _baue_vorplatz() -> void:
 		var a := bau.moebel("standaschenbecher", [Vector3(9.2, 0, -14.6), Vector3(12.9, 0, -5.2)][i])
 		add_child(Vorrat.neu("standaschenbecher", a.position + Vector3.UP * 0.92, false).platz(["zigarette"], Vector3(0.03, 0, 0.03)))
 	bau.tafel(Texte.alle("schild.schlange")[0], Vector3(-7.4, 1.7, -9.3), 0, 0.16, Color("#2a211c"), Color("#d8b24a"), "blech", 1.7)
+	bau.sperre(Vector3(-7.4, 0, -9.35), Vector3(0.5, 1.95, 0.3))
 	add_child(Bau.klotz(Vector3(-7.4, 0, -9.35), Vector3(0.07, 1.95, 0.05), Color("#5a5660")))
 	add_child(Bau.klotz(Vector3(-7.4, 0, -9.35), Vector3(0.5, 0.05, 0.4), Color("#4a4650")))
+
+
+## Feuertonne, Müllinsel und Biertische füllen die Mitte
+func _baue_mitte() -> void:
+	bau.ding("feuertonne", Vector3(-9, 0, -0.5), Vector3(0.62, 0.95, 0.62), int(Werte.zahl("welt", "tritte.tisch")), "metall_kippt").mit(Platzmoebel.feuertonne())
+	var feuer := Feuer.new()
+	feuer.oben = 0.9
+	feuer.hoch = 0.6
+	feuer.halb = Vector2(0.2, 0.2)
+	feuer.position = Vector3(-9, 0, -0.5)
+	add_child(feuer)
+	# Es gehört dahin: Davor rennt niemand weg, und niemand löscht es
+	feuer.remove_from_group("feuer")
+	for i in 3:
+		var p: Array = [[-10.4, -1.2, 40.0], [-9.4, 1.0, 100.0], [-7.6, -1.3, -30.0]][i]
+		var sitz := bau.sperre(Vector3(p[0], 0, p[1]), Vector3(0.62, 0.43, 0.44))
+		sitz.rotation_degrees.y = p[2]
+		sitz.add_child(Platzmoebel.kistensitz(i))
+	bau.sperre(Vector3(3, 0, -1.6), Vector3(2.7, 0.5, 2.7))
+	bau.sperre(Vector3(3, 0, -1.6), Vector3(0.4, 2.6, 0.4))
+	_stelle(Platzmoebel.muellinsel(), Vector3(3, 0, -1.6))
+	bau.tafel(Texte.alle("schild.muellinsel")[0], Vector3(3.0, 1.0, -0.36), 0, 0.13, Color("#f3efe9"), Color("#2a5a8a"), "blech", 1.5)
+	for i in 2:
+		var x := 9.5 + i * 3.0
+		bau.ding("biertisch_%d" % (i + 1), Vector3(x, 0, -2), Vector3(0.6, 0.77, 2.2), int(Werte.zahl("welt", "tritte.tisch")), "tisch_kippt").mit(Platzmoebel.biertisch(i))
+		for s: float in [-0.75, 0.75]:
+			bau.bierbank("bierbank_%d_%s" % [i + 1, "links" if s < 0 else "rechts"], Vector3(x + s, 0, -2), 90.0)
+	bau.ding("bollerwagen", Vector3(-7.8, 0, -4.4), Vector3(0.75, 0.75, 1.2), 1, "tisch_kippt").mit(Strassenkram.bollerwagen())
+	bau.bierbank("bierbank_schlange", Vector3(-3.9, 0, -5.0), 12.0)
+	bau.ding("malerleiter", Vector3(-8.7, 0, -12.9), Vector3(0.6, 1.9, 0.9), 1, "metall_kippt").mit(Strassenkram.malerleiter())
+	bau.sperre(Vector3(11.3, 0, 2.1), Vector3(2.4, 0.77, 1.3))
+	_stelle(Strassenkram.tischtennis(), Vector3(11.3, 0, 2.1))
+	bau.sperre(Vector3(-1.9, 0, -1.9), Vector3(1.0, 2.9, 1.0))
+	_stelle(Platzmoebel.litfasssaeule(), Vector3(-1.9, 0, -1.9))
+	bau.ding("einkaufswagen", Vector3(-1.0, 0, 10.4), Vector3(0.6, 1.0, 0.9), 1, "metall_kippt").mit(Platzmoebel.einkaufswagen())
+	bau.sperre(Vector3(4.5, 0, 13.4), Vector3(2.6, 1.0, 1.5))
+	_stelle(Platzmoebel.fahrradleichen(), Vector3(4.5, 0, 13.4))
+	bau.stapel("pfandkisten", Vector3(-17.3, 0, 0.4), Vector3(1.2, 1.3, 1.0), Color("#8a5a2a"))
+	bau.sperre(Vector3(-16.4, 0, 12.6), Vector3(0.24, 0.9, 0.24))
+	_stelle(Platzmoebel.poller(6.0), Vector3(-16.4, 0, 12.6))
+	bau.moebel("blumenkasten", Vector3(17.6, 0, -1.8))
+
+
+func _stelle(n: Node3D, ort: Vector3, dreh := 0.0) -> void:
+	n.position = ort
+	n.rotation_degrees.y = dreh
+	add_child(n)
 
 
 ## Der Kasten ist flacher als das Auto, damit man Flaschen vom Dach und aus dem Kofferraum sieht
@@ -202,6 +306,10 @@ func _baue_licht() -> void:
 
 
 func _bevoelkere() -> void:
+	# Zuerst die mit festem Platz, danach verteilen sich die Gesichter der Gäste
+	leben = PlatzLeben.neu(self)
+	add_child(leben)
+	leben.baue()
 	kante = Kante.new()
 	strich = Strich.new()
 	kante.partner = strich
@@ -223,30 +331,31 @@ func _bevoelkere() -> void:
 	schlange.schlaegerei.connect(_schlaegerei)
 	schlange.vorbei.connect(_schlaegerei_vorbei)
 	for i in 11:
-		var g := Gast.neu()
+		var g := Gast.neu("", schlange.plaetze[i].ort)
 		g.gib_etwas()
 		schlange.stelle_an(g, true)
 	hawaii = Hawaiigast.neuer()
 	hawaii.set_meta("schlange", true)
-	hawaii.hemd_weg.connect(func() -> void:
-		Spiel.stand.merke(Spiel.stand.kleidung, "hawaiihemd")
-		krawatte.hinweis("anstellen", true))
+	hawaii.hemd_weg.connect(hemd_genommen)
 	schlange.hawaii = hawaii
 	stelle_gast(schlange.plaetze[-1], hawaii)
-	malte = Gast.mit_namen("malte", "Bio-Bernd", Werte.zahl("figuren", "malte.leben"), Color("#7fae5a"))
-	malte.stimme = "malte"
-	malte.kaempft = false
-	malte.redet = "malte.vortrag"
-	malte.redet_von = Werte.zahl("figuren", "malte.vortrag_von")
-	malte.redet_bis = Werte.zahl("figuren", "malte.vortrag_bis")
-	malte.hoerweite = Werte.zahl("figuren", "malte.hoerweite")
+	malte = BioBernd.neuer()
 	stelle_gast(platz(-4.6, 2.6, -4, 8), malte)
-	for p: Array in [[8, 3.2, 9, 5], [10.4, 3.4, 9, 5], [6.9, 6.2, 9, 5], [11.8, 5.6, 9, 4], [12.6, 8.0, 9, 6], [6.0, 9.4, 9, 12], [12, 12.6, 9, 8], [4.5, 7.0, 9, 5],
-			[-15.2, 3.4, -17, 3], [-14.6, 4.8, -17, 5], [13.2, -6.2, 16, -7], [13.4, -8.0, 16, -7], [-1.4, 11.0, -4, 14], [-9, 5, -4, 2],
-			[-2.4, 26.6, 3, 20], [18.4, 26.8, 14, 22], [28.2, 8.2, 26, 4], [26.0, -6.6, 24, -8], [-25.0, 8.6, -28, 4], [-10.4, 17.4, -4, 20]]:
-		plaetze.append(platz(p[0], p[1], p[2], p[3]))
-	for i in [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 14, 16, 18, 19]:
-		stelle_gast(plaetze[i])
+	_rad.zerstoert.connect(func() -> void:
+		if is_instance_valid(malte) and Spiel.fistus and Spiel.fistus.kann_steuern():
+			malte.provoziert())
+	# Eine Tätigkeit gehört zum Platz, nicht zu dem, der gerade dort steht. Die ersten sind von Anfang an besetzt.
+	for p: Array in PLAETZE:
+		plaetze.append(platz(p[0], p[1], p[2], p[3], p[4] if p.size() > 4 else ""))
+	var sitze := _sitzplaetze()
+	plaetze.append_array(sitze)
+	# Jeder dritte sitzt von Anfang an
+	for i in 22:
+		stelle_gast(sitze[(i / 3) * 3 % sitze.size() + i / 15] if i % 3 == 2 else plaetze[i - i / 3])
+	var g := Gesellschaft.neu(self)
+	g.gassen = GASSEN
+	g.kotzorte = KOTZORTE
+	add_child(g)
 	sollzahl = int(Werte.zahl("zonen", "zone1.gaeste") - Werte.zahl("zonen", "zone1.schlange"))
 	anstellen = Benutzbar.neu(Texte.text("wort.anstellen"), Vector3(-8.6, 0, -6.6), _stelle_dich_an)
 	anstellen.hoehe = 1.1
@@ -263,6 +372,24 @@ func _bevoelkere() -> void:
 	get_tree().create_timer(Werte.zahl("zonen", "hinterhof.klettern"), false).timeout.connect(_ist_geklettert)
 
 
+func _sitzplaetze() -> Array[Dictionary]:
+	var alle: Array[Dictionary] = []
+	for s: Array in SITZE:
+		var lage_ := Basis(Vector3.UP, deg_to_rad(s[1]))
+		var vorn := Basis(Vector3.UP, deg_to_rad(s[1] + s[3])) * Vector3.BACK
+		var auf: Zerstoerbar
+		for z: Zerstoerbar in get_tree().get_nodes_in_group("zerstoerbar"):
+			if z.kennung == s[6] and not s[6].is_empty():
+				auf = z
+		for ab: float in s[2]:
+			var ort: Vector3 = s[0] + lage_ * Vector3(ab, 0, 0)
+			var p := {"ort": ort + vorn * s[5] * 0.72, "blick": ort + vorn * 1.4, "sitz": ort + Vector3.UP * s[4]}
+			if auf:
+				p.auf = auf
+			alle.append(p)
+	return alle
+
+
 func _ist_geklettert() -> void:
 	if Spiel.fistus and Spiel.fistus.gehalten:
 		Spiel.fistus.gehalten = false
@@ -275,6 +402,11 @@ func zaehle_gaeste() -> int:
 
 func hat_hemd() -> bool:
 	return "hawaiihemd" in Spiel.stand.kleidung
+
+
+func hemd_genommen() -> void:
+	Spiel.stand.merke(Spiel.stand.kleidung, "hawaiihemd")
+	krawatte.hinweis("anstellen", true)
 
 
 func hawaii_zurueck(h: Hawaiigast) -> void:
@@ -373,7 +505,7 @@ func _aufgabe_name() -> String:
 		return "tuersteher"
 	if lage == Lage.FREI:
 		return "lauf"
-	if tuer.offen or lage == Lage.OFFEN:
+	if _eingang_frei() or lage == Lage.OFFEN:
 		return "hinein"
 	if schlange.lage == Schlange.Lage.GLEICH:
 		return "gleich"
@@ -421,7 +553,10 @@ func _ablauf(delta: float) -> void:
 	_hinweise(f)
 	_dixi_rede(delta)
 	_hol_zurueck(f)
-	if tuer.offen and f.global_position.z < TUER.z - 0.5 and absf(f.global_position.x - TUER.x) < 2.0:
+	var weit := Kaempfer.weit(f.global_position, TUER)
+	if lage == Lage.VORPLATZ and weit < 17.0 and weit > 7.0 and not _verfolgt() and schlange.lage == Schlange.Lage.RUHIG:
+		leben.beginne_vorspiel()
+	if _eingang_frei() and f.global_position.z < TUER.z - 0.5 and absf(f.global_position.x - TUER.x) < 2.0:
 		_hinein()
 		return
 	if lage == Lage.VORPLATZ and _schubs_pause <= 0.0 and absf(f.global_position.x - TUER.x) < 3.0 and f.global_position.z < -12.4:
@@ -445,6 +580,11 @@ func _schubse(f: Fistus, texte: String) -> void:
 	kante.figur.spiele("schieben", 0.7)
 	Ton.spiele("schlag_leicht", f.global_position)
 	kante.sagt(Texte.zufall(texte))
+
+
+## Während des Vorspiels steht die Tür für einen anderen offen
+func _eingang_frei() -> bool:
+	return tuer.offen and not leben.spielt()
 
 
 func _hinein() -> void:
@@ -519,6 +659,8 @@ func _pruefung_vorbei(bestanden: bool) -> void:
 		return
 	lage = Lage.VORPLATZ
 	if not bestanden:
+		if schlange.lage == Schlange.Lage.RUHIG:
+			tuer.schliesse()
 		erwischt()
 		return
 	lage = Lage.OFFEN
@@ -553,7 +695,7 @@ func setze_an_container() -> void:
 func _ab_zwischenspeicher(_kennung: String) -> void:
 	erwischt_zahl = 1
 	Spiel.fistus.gehalten = false
-	stelle_ab(Vector3(6, 0, -6.4), Vector3(6, 0, -16), Vector3(4.0, 0, -6.6))
+	stelle_ab(Vector3(6, 0, -4.4), Vector3(6, 0, -16), Vector3(4.6, 0, -4.6))
 
 
 # --- Aufhetzen ------------------------------------------------------------
@@ -618,6 +760,9 @@ func tuersteher_beleidigt() -> void:
 
 
 func _bei_schandtat(art: String, ort: Vector3, opfer: Node) -> void:
+	# Mitten auf dem Vorplatz riecht er, wenn jemand an seine Tomaten geht
+	if art in ["pinkeln", "feuer"] and Kaempfer.weit(ort, Vector3(27, 0, -13.4)) < 3.4 and is_instance_valid(malte):
+		malte.provoziert()
 	if lage == Lage.PRUEFUNG and art == "beleidigen" and not opfer is Tuersteher:
 		pruefung.zaehle_fehler()
 	elif _kommentar <= 0.0 and lage == Lage.VORPLATZ and ort.distance_to(kante.global_position) < 12.0 and not opfer is Tuersteher:
@@ -675,7 +820,7 @@ func _dixi_rede(delta: float) -> void:
 func naechstes_ziel() -> Dictionary:
 	if lage == Lage.HINTERHOF:
 		return _ziel_hinterhof()
-	if tuer.offen:
+	if _eingang_frei():
 		return {"name": "durch die Tür", "tat": "gehen", "ort": Vector3(6, 0, -17.4)}
 	if lage == Lage.PRUEFUNG:
 		return {"name": "Prüfung Frage %d" % pruefung._nummer, "tat": "pruefung", "pruefung": pruefung}

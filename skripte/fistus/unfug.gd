@@ -152,8 +152,25 @@ func ansprechbar(weite: float) -> Kaempfer:
 	return bester
 
 
+## Feste Figuren wie Winge, der Musiker oder die Fahrer kämpfen nicht, eine Beleidigung hören sie trotzdem.
+func _feste_figur(weite: float) -> Node3D:
+	var beste: Node3D = null
+	for s: Node3D in get_tree().get_nodes_in_group("beschimpfbar"):
+		var weg := s.global_position - fistus.global_position
+		if absf(weg.y) > 2.5:
+			continue
+		weg.y = 0
+		if weg.length() < weite and rad_to_deg(fistus.vorn().angle_to(weg)) < 30.0:
+			weite = weg.length()
+			beste = s
+	return beste
+
+
 func beleidige() -> void:
-	var z := ansprechbar(Werte.zahl("welt", "beleidigen.reichweite"))
+	var z: Node3D = ansprechbar(Werte.zahl("welt", "beleidigen.reichweite"))
+	var fest := _feste_figur(z.abstand(fistus) if z else Werte.zahl("welt", "beleidigen.reichweite"))
+	if fest:
+		z = fest
 	if fistus.anquatschen.beschimpft_pappe(Werte.zahl("welt", "beleidigen.reichweite")) or z and fistus.anquatschen.versuch(z, "beleidigen") == 0:
 		z = null
 	fistus.ich.neue_beleidigung()
@@ -161,7 +178,7 @@ func beleidige() -> void:
 	fistus.figur.spiele("beleidigen", Werte.zahl("welt", "beleidigen.dauer"), "oben")
 	_beleidigen_pause = Werte.zahl("welt", "beleidigen.dauer") + Werte.zahl("welt", "beleidigen.pause")
 	fistus.beginne("beleidigen", Werte.zahl("welt", "beleidigen.dauer"), 1.0, func() -> void:
-		if z == null or not is_instance_valid(z) or z.liegt:
+		if z == null or not is_instance_valid(z) or z is Kaempfer and z.liegt:
 			return
 		Ereignisse.schandtat.emit("beleidigen", z.global_position, z)
 		z.beleidigt(), 0.8)

@@ -6,7 +6,8 @@ const ORDNER := "res://ton/sprache/"
 ## Was jede Figur hört, die man anquatscht
 const ANGEQUATSCHT := ["gast.anmachen", "gast.schnorren_nein", "gast.schnorren_ja", "gast.lied", "gast.lied_kennt", "gast.angepinkelt"]
 const GAST := ["gast.anmachen", "gast.schnorren_nein", "gast.schnorren_ja", "gast.lied", "gast.lied_kennt", "gast.angepinkelt",
-	"bierpong.einladung", "bierpong.danach", "schlange.raunen", "schlange.schlaegerei"]
+	"bierpong.einladung", "bierpong.danach", "schlange.raunen", "schlange.schlaegerei", "schlange.meins", "schlange.draengeln", "gast.zugesteckt",
+	"gast.paar", "gast.prost", "gast.kotzt_danach", "gast.kotzt_nachbar"]
 ## Stimme der Figur (Eigenschaft „stimme") -> Sprecherstimme
 const FUER := {"fistus": "fistus", "spitzer": "spitzer", "kante": "jannik", "strich": "kai", "broesel": "albrecht", "winge": "winge",
 	"ingo": "detlef", "runa": "greta", "malte": "bernd", "vivi": "vivi", "holger": "holger", "raucher": "raucher", "kabine": "mann_3",
@@ -22,32 +23,34 @@ const SAETZE := {
 		"fistus.unschuldig", "fistus.unschuldig_messer", "fistus.unschuldig_feuer", "fistus.unschuldig_pinkeln", "fistus.bier", "fistus.kippe",
 		"fistus.entzug", "fistus.pinkeln", "fistus.kotzen", "fistus.philosoph", "fistus.container", "fistus.klauen", "fistus.nichts",
 		"fistus.ausziehen", "fistus.essen", "fistus.shake", "fistus.bierpong", "fistus.filmriss", "fistus.anstellen", "fistus.bestanden",
+		"fistus.alkoholfrei", "fistus.zwei_euro", "fistus.gully",
 		"tuer.antwort_1", "tuer.antwort_2", "tuer.antwort_3", "tuer.antwort_4", "tuer.antwort_5",
 		"niederlage"],
 	"spitzer": ["ralle.meckert", "ralle.grantelt", "ralle.erwischt", "ralle.lappen", "ralle.boden"] + ANGEQUATSCHT,
-	"jannik": ["tuer.frage_1", "tuer.frage_3", "tuer.frage_5", "tuer.frage_2", "tuer.frage_4", "tuersteher.schandtat", "tuersteher.petzen", "tuersteher.kante"],
-	"kai": ["tuer.frage_1", "tuer.frage_2", "tuer.frage_3", "tuer.frage_4", "tuer.frage_5", "tuersteher.schandtat", "tuersteher.petzen", "tuersteher.laestern", "huckepack.links"],
+	"jannik": ["tuer.frage_1", "tuer.frage_3", "tuer.frage_5", "tuer.frage_2", "tuer.frage_4", "tuersteher.schandtat", "tuersteher.petzen", "tuersteher.kante", "tuersteher.hemd_rein"],
+	"kai": ["tuer.frage_1", "tuer.frage_2", "tuer.frage_3", "tuer.frage_4", "tuer.frage_5", "tuersteher.schandtat", "tuersteher.petzen", "tuersteher.laestern", "huckepack.links", "tuersteher.pulli_raus"],
 	"albrecht": ["broesel.brav", "broesel.phase_1", "broesel.phase_2", "broesel.shake_weg", "broesel.phase_3", "broesel.boden", "broesel.shake_vorher"],
-	"winge": ["winge"],
+	"winge": ["winge", "winge.beleidigt"],
 	"detlef": ["ingo.eroeffnung", "ingo.durchsage", "ingo.platte", "ingo.phase_2", "ingo.boden", "ingo.ansage", "ingo.pose", "ingo.selbst_getroffen",
-		"ingo.kokain", "ingo.schnaps", "ingo.pilze", "ingo.pult_leer", "ingo.turm", "ingo.trip"],
+		"ingo.kokain", "ingo.schnaps", "ingo.pilze", "ingo.pult_leer", "ingo.turm", "ingo.trip", "fernglas.detlef"],
 	"greta": ["runa.parole", "runa.boden"] + ANGEQUATSCHT,
-	"bernd": ["malte.vortrag", "malte.lastenrad"] + ANGEQUATSCHT,
+	"bernd": ["malte.vortrag", "malte.lastenrad", "malte.kampf", "malte.schlag", "malte.gewalt", "malte.boden"] + ANGEQUATSCHT,
+	"till": ["bjoern.redet", "bjoern.getroffen", "bjoern.boden"] + ANGEQUATSCHT,
 	"vivi": ["vivi.filmt", "vivi.boden"] + ANGEQUATSCHT,
 	"leopold": ["konstantin.prahlt", "konstantin.gin", "konstantin.anwalt"] + ANGEQUATSCHT,
 	"holger": ["holger.frage", "holger.ruft", "holger.leer", "holger.flucht", "holger.boden"],
 	"security": ["security.meckern", "security.rauswurf", "security.schlagstock", "security.loeschen", "security.abgehaengt", "security.einmarsch"],
 	"security_frau": ["security.meckern", "security.rauswurf", "security.schlagstock", "security.loeschen", "security.abgehaengt", "security.einmarsch"],
-	"roadie": ["roadie.trommel", "roadie.pause", "roadie.kampf"],
+	"roadie": ["roadie.trommel", "roadie.pause", "roadie.kampf", "roadie.piept"],
 	"raucher": ["harry", "harry.joint_weg", "harry.getroffen"] + ANGEQUATSCHT,
-	"mann_1": ["gast.meckerer"] + GAST,
-	"mann_4": ["gast.meckerer"] + GAST,
-	"frau_1": ["gast.meckerer"] + GAST,
-	"frau_4": ["gast.meckerer"] + GAST,
-	"mann_2": ["gast.schlaeger"] + GAST,
-	"frau_2": ["gast.schlaeger"] + GAST,
-	"mann_3": ["gast.aengstlich", "dixi.mann", "dixi.liegt"] + GAST,
-	"frau_3": ["gast.aengstlich"] + GAST,
+	"mann_1": ["gast.meckerer", "gast.filmt", "uwe.schlaeft", "uwe.klingel", "busfahrer", "radio.baugrube", "leergut.flucht", "eisbeutel", "sitzt.tonne", "statist.beleidigt"] + GAST,
+	"mann_4": ["gast.meckerer", "gast.filmt", "musiker", "musiker.hut", "banane.schlaeft", "statist.beleidigt"] + GAST,
+	"frau_1": ["gast.meckerer", "gast.filmt", "fahrer.spiel", "fahrer.schluessel", "sitzt.park", "statist.beleidigt"] + GAST,
+	"frau_4": ["gast.meckerer", "gast.filmt"] + GAST,
+	"mann_2": ["gast.schlaeger", "gast.feuert_an"] + GAST,
+	"frau_2": ["gast.schlaeger", "gast.feuert_an"] + GAST,
+	"mann_3": ["gast.aengstlich", "dixi.mann", "dixi.liegt", "gast.rueckt_ab"] + GAST,
+	"frau_3": ["gast.aengstlich", "gast.rueckt_ab"] + GAST,
 }
 ## Gespräche: Jeder Teil gehört der Stimme seines Sprechers
 const GESPRAECHE := ["tuersteher.streit", "tuersteher.ups", "tuersteher.container", "tuersteher.weg", "tuersteher.schandtat", "tuersteher.anstellen",
@@ -82,6 +85,8 @@ static func hoehe(wer: Node) -> float:
 	# Zwölf Roadies teilen sich eine Stimme
 	if wer is Roadie:
 		return Werte.zahl("figuren", "roadie_stimme." + wer.aussehen)
+	if wer is Statist and (wer as Statist).modell.begins_with("gast_"):
+		return 0.95 + 0.025 * (int((wer as Statist).modell.trim_prefix("gast_")) * 2 % 5)
 	return 1.0
 
 

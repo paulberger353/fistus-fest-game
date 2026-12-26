@@ -9,6 +9,9 @@ const ASPHALT := Color("#26262e")
 const GEHWEG := Color("#55555f")
 const STRICH := Color("#c8c4b8")
 
+## Häuser mit eigenen Stufen für die Ferne, je Modell nur einmal gerechnet
+static var _haeusernetze := {}
+
 var bau: Bau
 
 
@@ -93,9 +96,18 @@ func _haeuser() -> void:
 		_haus(h[0], h[1], h[2])
 
 
+## Vom Platz aus sind Fensterrahmen und Gesimse nur ein paar Bildpunkte groß. Die gröberen Netze stecken schon im Modell,
+## Godot nähme sie von selbst aber erst ab 300 m.
+static func _mit_stufen(name_: String, netz: ArrayMesh) -> ArrayMesh:
+	if not _haeusernetze.has(name_):
+		_haeusernetze[name_] = Netzstufen.kopiere(netz, Callable(), func(liste: Array, voll: int) -> Dictionary: return Netzstufen.waehle(liste, voll, [22.0, 48.0], [0.5, 0.25]))
+	return _haeusernetze[name_]
+
+
 ## ort ist die Mitte der Vorderkante am Boden
 func _haus(name_: String, ort: Vector3, dreh: float) -> void:
 	var n: MeshInstance3D = bau.netz(name_, ort, dreh)
+	n.mesh = _mit_stufen(name_, n.mesh)
 	var vorn := Basis(Vector3.UP, deg_to_rad(dreh)) * Vector3.BACK
 	n.position -= vorn * (n.mesh.get_aabb().size.z / 2.0 + 0.1)
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -107,11 +119,12 @@ func _strasse() -> void:
 	for i in 7:
 		bau.flaeche(Vector2(0.4, 18.9 + i * 0.95), Vector2(4.4, 19.4 + i * 0.95), STRICH, 0.0, 0.006)
 	bau.moebel("bus", Vector3(-12.5, 0, 20.1)).add_child(Strassenmoebel.autoteile("bus"))
-	bau.moebel("auto_taxi", Vector3(8.4, 0, 24.3), 90.0).add_child(Strassenmoebel.autoteile("auto_taxi"))
+	bau.moebel("auto_taxi", Vector3(-5.0, 0, 24.3), 90.0).add_child(Strassenmoebel.autoteile("auto_taxi"))
 	bau.moebel("auto_flach", Vector3(14.2, 0, 24.3), 90.0).add_child(Strassenmoebel.autoteile("auto_flach"))
 	bau.moebel("lieferwagen", Vector3(21.5, 0, 24.2), -90.0).add_child(Strassenmoebel.autoteile("lieferwagen"))
 	bau.moebel("auto_rot", Vector3(-19.5, 0, 24.3), 90.0).add_child(Strassenmoebel.autoteile("auto_rot"))
 	bau.moebel("auto_silber", Vector3(-26.0, 0, 19.8), -90.0).add_child(Strassenmoebel.autoteile("auto_silber"))
+	_baugrube()
 	for o: Vector3 in [Vector3(6.2, 0, 17.6), Vector3(-9.2, 0, 26.6)]:
 		bau.moebel("hydrant", o)
 	for o: Vector3 in [Vector3(6.6, 0, 26.1), Vector3(24.6, 0, 26.1), Vector3(-16.4, 0, 26.1)]:
@@ -130,6 +143,55 @@ func _strasse() -> void:
 	_tonne("tonne_strasse_1", Vector3(-1.0, 0, 27.4))
 	_tonne("tonne_strasse_2", Vector3(23.6, 0, 17.4))
 	_rad("fahrrad_strasse", Vector3(10.4, 0, 17.0), 80.0)
+	_kram()
+
+
+## Kleine Geschichten auf der Straße, damit keine Fläche über 5 × 5 m leer bleibt
+func _kram() -> void:
+	bau.sperre(Vector3(29.4, 0, 20.6), Vector3(1.1, 0.8, 2.3))
+	bau.sperre(Vector3(27.05, 0, 20.7), Vector3(0.5, 0.95, 0.7))
+	_stelle(Strassenkram.wohnzimmer(), Vector3(28.3, 0, 20.6))
+	bau.licht(Vector3(29.4, 1.6, 19.4), Color("#ffc88a"), 1.8, 5.0)
+	bau.licht(Vector3(27.5, 0.8, 20.7), Color("#8fb6d8"), 0.8, 2.6)
+	bau.ding("pizzaroller", Vector3(15.0, 0, 19.7), Vector3(1.0, 0.75, 1.8), int(Werte.zahl("welt", "tritte.tisch")), "metall_kippt").mit(Strassenkram.pizzaroller())
+	bau.sperre(Vector3(20.9, 0, 20.6), Vector3(1.3, 1.05, 1.3))
+	_stelle(Strassenkram.schacht(), Vector3(20.9, 0, 20.6))
+	bau.licht(Vector3(20.9, 0.5, 20.6), Color("#e0a040"), 0.8, 2.4)
+	bau.sperre(Vector3(-27.0, 0, 24.0), Vector3(2.7, 0.9, 1.2))
+	_stelle(Strassenkram.verschenken(), Vector3(-27.0, 0, 24.0), 180.0)
+	bau.tafel(Texte.alle("schild.verschenken")[0], Vector3(-28.0, 1.17, 23.9), 168, 0.052, Color("#2a211c"), Color("#d8c8a0"), "papier", 0.42)
+	bau.sperre(Vector3(-12.6, 0, 26.7), Vector3(0.95, 2.4, 0.95))
+	_stelle(Strassenkram.telefonzelle(), Vector3(-12.6, 0, 26.7))
+	bau.licht(Vector3(-12.6, 1.9, 26.4), Color("#d8f0c0"), 1.0, 3.2)
+	bau.tafel(Texte.alle("schild.telefon")[0], Vector3(-12.6, 2.25, 26.18), 180, 0.075, Color("#2a211c"), Color("#d8a82a"), "blech", 0.86)
+	bau.sperre(Vector3(2.4, 0, 20.95), Vector3(1.2, 1.1, 0.95))
+	bau.sperre(Vector3(2.4, 0, 23.05), Vector3(1.2, 0.8, 0.95))
+	_stelle(Strassenkram.verkehrsinsel(), Vector3(2.4, 0, 22.0))
+	bau.sperre(Vector3(-20.5, 0, 19.9), Vector3(1.6, 0.8, 1.4))
+	_stelle(Strassenkram.leihroller(), Vector3(-20.5, 0, 19.9))
+	bau.ding("einkaufswagen_strasse", Vector3(-2.9, 0, 19.6), Vector3(0.9, 0.6, 0.9), 1, "metall_kippt").mit(Platzmoebel.einkaufswagen(true))
+	# Der Poller in der Einfahrt hat Marias Wagen kennengelernt
+	bau.sperre(Vector3(2.3, 0, 16.2), Vector3(0.24, 0.9, 0.24))
+	_stelle(Platzmoebel.poller(17.0), Vector3(2.3, 0, 16.2))
+
+
+func _stelle(n: Node3D, ort: Vector3, dreh := 0.0) -> void:
+	n.position = ort
+	n.rotation_degrees.y = dreh
+	bau.zone.add_child(n)
+
+
+## Schranken an drei Seiten, von Süden kommt man ans Zelt
+func _baugrube() -> void:
+	var m := Vector3(8, 0, 22.5)
+	bau.sperre(m + Vector3(0, 0, -1.3), Vector3(4.0, 1.0, 0.2))
+	bau.sperre(m + Vector3(1.0, 0, 0.1), Vector3(2.0, 1.0, 2.6))
+	bau.sperre(m + Vector3(-1.05, 0, -0.1), Vector3(1.6, 1.4, 1.9))
+	var n := Platzmoebel.baugrube()
+	n.position = m
+	bau.zone.add_child(n)
+	bau.licht(m + Vector3(-1.0, 1.0, 0.9), Color("#ffb020"), 1.4, 4.0)
+	bau.tafel(Texte.alle("schild.baugrube")[0], m + Vector3(0.95, 1.2, 1.36), 0, 0.13, Color("#2a211c"), Color("#e8c23a"), "blech", 1.7)
 
 
 func _park() -> void:
@@ -137,7 +199,7 @@ func _park() -> void:
 	bau.flaeche(Vector2(20, -0.9), Vector2(28.6, 2.9), kies)
 	bau.flaeche(Vector2(25.0, 2.9), Vector2(28.6, 16), kies)
 	bau.flaeche(Vector2(25.0, -12), Vector2(28.6, -0.9), kies)
-	for p: Array in [["baum", 22.4, 7.0], ["baum_eiche", 31.4, 12.6], ["baum", 31.6, 5.4], ["baum_eiche", 22.2, -5.2], ["baum", 31.2, -3.4], ["baum_eiche", 31.0, -11.6], ["baum", 22.6, -13.2], ["baum_eiche", 22.4, 13.4]]:
+	for p: Array in [["baum", 21.2, 4.6], ["baum_eiche", 31.4, 12.6], ["baum", 31.6, 5.4], ["baum_eiche", 22.2, -5.2], ["baum", 31.2, -3.4], ["baum_eiche", 31.0, -11.6], ["baum", 22.6, -13.2], ["baum_eiche", 22.4, 13.4]]:
 		var gross := 1.0 + 0.12 * sin(p[1] * 3.0 + p[2])
 		var b := Strassenmoebel.baum(int(p[1] + p[2]) % 3)
 		b.position = Vector3(p[1], 0, p[2])
@@ -154,39 +216,41 @@ func _park() -> void:
 		(breite if i % 2 else buesche).append([Vector3(20.9, 0, 8.4 + i * 1.1), i * 63.0])
 	bau.reihe("busch", buesche)
 	bau.reihe("busch_breit", breite)
-	for p: Array in [[24.2, 5.6, 90.0], [29.4, 9.0, -90.0], [24.2, -7.4, 90.0], [29.4, -5.8, -90.0]]:
+	for p: Array in [[21.5, 7.2, 90.0], [30.9, 9.0, -90.0], [24.2, -7.4, 90.0], [24.2, -3.0, 90.0]]:
 		bau.moebel("bank", Vector3(p[0], 0, p[1]), p[2])
 	# Rundes Beet am Ende des Wegs
-	bau.moebel("baum_eiche", Vector3(26.8, 0, -13.4), 0.0, 0.5)
-	_tonne("tonne_park", Vector3(24.3, 0, 3.9))
+	bau.sperre(Vector3(27, 0, -13.4), Vector3(3.2, 0.9, 1.8))
+	var beet := Platzmoebel.hanfbeet()
+	beet.position = Vector3(27, 0, -13.4)
+	bau.zone.add_child(beet)
+	bau.tafel(Texte.alle("schild.beet")[0], Vector3(28.2, 0.95, -12.4), 0, 0.12, Color("#2a211c"), Color("#b08a56"), "pappe", 1.4)
+	_tonne("tonne_park", Vector3(21.5, 0, 3.4))
+	bau.ding("kugelgrill", Vector3(28.9, 0, -10.2), Vector3(0.62, 0.9, 0.62), 1, "metall_kippt").mit(Strassenkram.kugelgrill())
+	bau.licht(Vector3(28.9, 1.1, -10.2), Color("#ff8a3a"), 1.0, 3.0)
 	_rad("fahrrad_park", Vector3(29.5, 0, 14.2), 20.0)
 
 
 func _lieferhof() -> void:
-	bau.moebel("muellwagen", Vector3(-31.4, 0, 1.2), 0.0).add_child(Strassenmoebel.autoteile("muellwagen"))
-	bau.moebel("container", Vector3(-26.4, 0, -2.9), 0.0, 1.1)
-	bau.moebel("container", Vector3(-23.6, 0, -2.9), 0.0, 1.1)
-	bau.moebel("lieferwagen", Vector3(-22.4, 0, 3.0), 180.0).add_child(Strassenmoebel.autoteile("lieferwagen"))
-	# Rolltore in der Halle
-	for x: float in [-31.4, -21.6]:
-		for i in 6:
-			bau.zone.add_child(Bau.klotz(Vector3(x, 0.1 + i * 0.5, -3.82), Vector3(3.0, 0.46, 0.06), Color("#6c7078").darkened(0.12 * (i % 2))))
+	bau.moebel("muellwagen", Vector3(-32.55, 0, 9.4), 0.0).add_child(Strassenmoebel.autoteile("muellwagen"))
+	bau.moebel("lieferwagen", Vector3(-29.2, 0, 1.05), 0.0).add_child(Strassenmoebel.autoteile("lieferwagen"))
+	bau.moebel("container", Vector3(-21.2, 0, 4.0), -90.0, 1.1)
+	bau.moebel("container", Vector3(-21.2, 0, 14.4), -90.0, 1.1)
 	var paletten := []
-	for p: Array in [[-32.6, 13.4, 4], [-31.0, 13.6, 2], [-22.0, 13.8, 3]]:
+	for p: Array in [[-32.8, 13.6, 4], [-31.2, 13.9, 2], [-21.0, 5.9, 3]]:
 		bau.sperre(Vector3(p[0], 0, p[1]), Vector3(1.2, 0.18 * p[2], 1.2))
 		for i in p[2]:
 			paletten.append([Vector3(p[0], 0.18 * i, p[1]), i * 7.0 + p[0]])
 	bau.reihe("palette", paletten)
 	var kartons := []
-	for p: Array in [[-32.6, 0.72, 13.4], [-32.4, 1.25, 13.5], [-22.0, 0.54, 13.7], [-29.6, 0.0, -3.1], [-29.0, 0.0, -2.8], [-29.4, 0.53, -3.0]]:
+	for p: Array in [[-32.8, 0.72, 13.6], [-32.6, 1.25, 13.7], [-21.0, 0.54, 5.8]]:
 		kartons.append([Vector3(p[0], p[1], p[2]), p[0] * 31.0])
 	bau.reihe("karton", kartons)
 	var saecke := []
-	for p: Vector2 in [Vector2(-25.0, -2.6), Vector2(-24.9, -1.9), Vector2(-27.9, -2.7), Vector2(-28.2, -2.0), Vector2(-25.4, -2.2)]:
+	for p: Vector2 in [Vector2(-25.4, 2.5), Vector2(-24.9, 2.9), Vector2(-26.4, -0.7), Vector2(-26.5, 0.1), Vector2(-20.7, 2.7)]:
 		saecke.append([Vector3(p.x, 0, p.y), p.x * 90.0, 1.2])
 	bau.reihe("muellsack", saecke)
-	bau.stapel("lieferhof_kisten", Vector3(-28.6, 0, 9.8), Vector3(1.2, 1.4, 1.2))
-	bau.stapel("lieferhof_kisten_2", Vector3(-27.1, 0, 10.4), Vector3(1.0, 1.0, 1.0), Color("#6a5236"))
+	bau.stapel("lieferhof_kisten", Vector3(-29.6, 0, 13.6), Vector3(1.2, 1.4, 1.2))
+	bau.stapel("lieferhof_kisten_2", Vector3(-26.6, 0, 3.0), Vector3(1.0, 1.0, 1.0), Color("#6a5236"))
 	_tonne("tonne_hof", Vector3(-20.9, 0, 7.4))
 
 
@@ -241,7 +305,7 @@ func _rad(kennung: String, ort: Vector3, dreh: float) -> void:
 
 
 func _licht() -> void:
-	var orte := [Vector3(-24, 0, 17.6), Vector3(-1.5, 0, 26.4), Vector3(20.6, 0, 17.6), Vector3(-29, 0, 26.4), Vector3(29.5, 0, 26.4), Vector3(24.4, 0, 0.0), Vector3(29.3, 0, 7.0), Vector3(24.4, 0, -9.6), Vector3(-26.4, 0, 14.6)]
+	var orte := [Vector3(-24, 0, 17.6), Vector3(-1.5, 0, 26.4), Vector3(20.6, 0, 17.6), Vector3(-29, 0, 26.4), Vector3(29.5, 0, 26.4), Vector3(24.4, 0, 0.0), Vector3(30.7, 0, 7.0), Vector3(23.8, 0, -9.6), Vector3(-26.4, 0, 14.6)]
 	var staender := []
 	for o: Vector3 in orte:
 		staender.append([o, 0.0])

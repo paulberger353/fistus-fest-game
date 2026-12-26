@@ -14,6 +14,8 @@ static func neu(lauf: SceneTree, nummer: int, vorher := Callable()) -> Zone:
 	if vorher.is_valid():
 		vorher.call()
 	var z: Zone = load("res://szenen/%s.tscn" % Spiel.SZENEN["zone%d" % nummer]).instantiate()
+	# Wege sofort berechnen: Im Hintergrund werden sie auf voller Maschine erst fertig, wenn der Test schon läuft
+	NavigationServer3D.map_set_use_async_iterations(lauf.root.find_world_3d().navigation_map, false)
 	lauf.root.add_child(z)
 	Spiel.koerper.steht_still = true
 	Spiel.fistus.schutz_zeit = 0.0

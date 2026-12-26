@@ -55,7 +55,7 @@ func test_figuren() -> void:
 
 ## L-GRAFIK-01: Farbe steckt in den Ecken, nie in einer Textur, und die Dreiecke bleiben unter den Grenzen aus Kapitel 21
 func test_figuren_ohne_textur() -> void:
-	var grenzen := {"fistus": 6000, "chef": 5000, "kante": 5000, "kai": 5100, "detlef": 5100, "greta": 5100, "holger": 5100, "spitzer": 5100, "winge": 5100, "maurice": 5100, "raucher": 5100,
+	var grenzen := {"fistus": 6000, "chef": 5000, "kante": 5000, "kai": 5100, "detlef": 5100, "malte": 5100, "banane": 5100, "greta": 5100, "holger": 5100, "spitzer": 5100, "winge": 5100, "maurice": 5100, "raucher": 5100,
 		"gast": 4500}
 	# Jeder sieht anders aus, das kostet etwas mehr
 	for n: String in Roadie.MODELLE:

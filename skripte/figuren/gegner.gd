@@ -75,13 +75,13 @@ func kaempfe(delta: float) -> void:
 		_feuere_an(delta, weit)
 		return
 	var name_ := waehle_angriff(weit)
-	var reichweite := Werte.zahl(angriff_datei, name_ + ".reichweite") if not name_.is_empty() else 1.6
-	if weit > reichweite * 0.85:
+	var reicht := reichweite(name_) if not name_.is_empty() else 1.6
+	if weit > reicht * 0.85:
 		laufe_zu(f.global_position, kampftempo())
 	else:
 		stehe()
 		schaue_zu(f.global_position, delta)
-	if not name_.is_empty() and pause <= 0.0 and weit <= reichweite and winkel_zu(f.global_position) < 40.0 and f.angreifbar():
+	if not name_.is_empty() and pause <= 0.0 and weit <= reicht and winkel_zu(f.global_position) < 40.0 and f.angreifbar():
 		if ist_boss or _leitung().darf_ansagen(self):
 			beginne(name_)
 
@@ -102,6 +102,11 @@ func _feuere_an(delta: float, weit: float) -> void:
 
 func kampftempo() -> float:
 	return Werte.zahl("figuren", "tempo.gegner")
+
+
+## So weit reicht dieser Angriff in Metern
+func reichweite(name_: String) -> float:
+	return Werte.zahl(angriff_datei, name_ + ".reichweite")
 
 
 ## Name des nächsten Angriffs. Standard: der erste.
@@ -150,7 +155,7 @@ func pause_nach(_name: String) -> float:
 
 ## Treffermoment: Getroffen wird, wer jetzt noch in Reichweite und Winkel steht.
 func triff(name_: String) -> void:
-	var weite := Werte.zahl(angriff_datei, name_ + ".reichweite")
+	var weite := reichweite(name_)
 	var winkel := Werte.zahl_oder(angriff_datei, name_ + ".winkel", Werte.zahl("kampf", "gegner.winkel")) / 2.0
 	var t := baue_treffer(name_)
 	var f := Spiel.fistus
@@ -177,7 +182,7 @@ func soll_ausweichen() -> bool:
 
 ## Bis zu diesem Abstand trifft der laufende Angriff
 func gefahr() -> float:
-	return Werte.zahl_oder(angriff_datei, angriff + ".reichweite", 1.6) + 0.3
+	return (reichweite(angriff) if Werte.gibt_es(angriff_datei, angriff + ".reichweite") else 1.6) + 0.3
 
 
 ## Filmriss: Die meisten lassen ab, Bosse und die Gegner der großen Prügelei erholen sich und warten.

@@ -1,7 +1,7 @@
 class_name Winge
 extends Node3D
 ## Der Wirt im Imbisswagen, nur fürs Auge: wendet Würste, trinkt Bier und schwankt dabei.
-## Er ruft von selbst, man kann ihn weder ansprechen noch treffen.
+## Er ruft von selbst und lässt sich beleidigen, treffen kann man ihn nicht.
 
 ## Sekunden am Grill und an der Klappe
 const GRILLT := 7.0
@@ -25,6 +25,7 @@ static func neu() -> Winge:
 
 
 func _ready() -> void:
+	add_to_group("beschimpfbar")
 	figur = Figur.spielfigur("winge")
 	figur.rotation.y = _ziel()
 	add_child(figur)
@@ -40,6 +41,11 @@ func _ready() -> void:
 
 func kopf() -> Vector3:
 	return global_position + Vector3.UP * 1.75
+
+
+func beleidigt() -> void:
+	_ruft = Werte.spanne("figuren", "winge.ruft")
+	Ereignisse.sprechblase.emit(self, Texte.zufall("winge.beleidigt"), 0.0)
 
 
 func _rufe(delta: float) -> void:

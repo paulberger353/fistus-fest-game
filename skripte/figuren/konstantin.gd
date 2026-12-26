@@ -16,6 +16,7 @@ static func neuer() -> Konstantin:
 	k.stimme = "mann_hell"
 	k.ton_farbe = Color("#e89ab0")
 	k.nimm_platzhalter()
+	k.trage_eigenes()
 	k.sache = Sache.neu("gin")
 	k.steht_fest = true
 	k.kaempft = false

@@ -811,6 +811,7 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 | Aus der Hand reißen | Fahrlässige Getränkeübernahme | 100 |
 | Reste trinken | Resteverwertung | 75 |
 | Schnorren | Bettelei ohne Gewerbeschein | 50 |
+| Jemandem in der Schlange ein Getränk zustecken | Falsche Zustellung | 75 |
 | Lied vorgrölen | Ruhestörung | 50 |
 | Beleidigen | Unsachliche Kritik | 50 |
 | Anmachen | Erfolgloser Annäherungsversuch | 75 |
@@ -840,6 +841,9 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 | Maurice getroffen, zum ersten Mal | Maurice erwischt | 250 |
 | Maurice K. o. oder tot | Maurice liegt | 750 |
 | Loses „'s" vom Clubschild geworfen | Sachbeschädigung mit Apostroph | 500 |
+| Die Torte in der Catering-Küche ruinieren | Mord an einem Kuchen | 150 |
+| Auf den Thron im Backstage setzen | Thronbesteigung ohne Genehmigung | 100 |
+| In Tills Karton mit linken Socken pinkeln | Kundenpflege | 60 |
 | Reglos auf der Tanzfläche | Stilles Nichtstun | 300 |
 | Pegel genau auf 100 % | Punktlandung | 500 |
 

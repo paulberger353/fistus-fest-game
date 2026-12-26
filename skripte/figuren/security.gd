@@ -99,6 +99,9 @@ func _ready() -> void:
 	figur.scale = Vector3.ONE * Werte.zahl("figuren", "security_groesse." + aussehen)
 	figur.grundhaltung = "arme_verschraenkt"
 	add_child(figur)
+	if Spiel.zufall.randf() < Werte.zahl("figuren", "security.armbinde"):
+		kleider = ["armbinde"]
+		ziehe_kleidung_an()
 	_eigener_stock = mit_stock
 	if mit_stock:
 		figur.in_hand(Sache.hole_netz("schlagstock"), "Right")

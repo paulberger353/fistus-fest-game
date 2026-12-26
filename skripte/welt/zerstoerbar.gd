@@ -33,6 +33,8 @@ var _nass := 0.0
 var _modell: Node3D
 ## Schon beim Betreten der Zone kaputt, so steht es im Spielstand
 var _lag_schon := false
+## Kippt über die Kante, statt mit der Mitte der Unterseite im Boden zu versinken
+var ueber_kante := false
 
 
 static func neu(kennung_: String, groesse_: Vector3, tritte_ := 1, klang_ := "tisch_kippt") -> Zerstoerbar:
@@ -143,10 +145,19 @@ func _kippe() -> void:
 	if achse.length() < 0.5:
 		achse = Vector3.RIGHT
 	var ziel := Quaternion(achse, deg_to_rad(kippt))
-	create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT).tween_property(_modell, "quaternion", ziel, 0.5)
+	var fall := create_tween().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT).set_parallel()
+	fall.tween_property(_modell, "quaternion", ziel, 0.5)
+	if ueber_kante:
+		fall.tween_property(_modell, "position:y", _liegt_hoch(weg), 0.5)
 
 
-## Ohne Bewegung in die Endlage
-func _lege_um() -> void:
+## So hoch kommt die Mitte der Unterseite, wenn das Ding in diese Richtung gefallen ist
+func _liegt_hoch(weg: Vector3) -> float:
+	return (absf(weg.x) * groesse.x + absf(weg.z) * groesse.z) / 2.0 * sin(deg_to_rad(kippt))
+
+
+## Ohne Bewegung in die Endlage. weg: wohin es gefallen ist
+func _lege_um(weg := Vector3.BACK) -> void:
 	if _modell:
-		_modell.quaternion = Quaternion(Vector3.RIGHT, deg_to_rad(kippt))
+		_modell.quaternion = Quaternion(Vector3.UP.cross(weg).normalized(), deg_to_rad(kippt))
+		_modell.position.y = _liegt_hoch(weg) if ueber_kante else 0.0

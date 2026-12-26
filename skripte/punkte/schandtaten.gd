@@ -31,6 +31,7 @@ const LISTE := {
 	"kunde_vier": "wildpinkeln",
 	"handy": "randale",
 	"schlange": "randale",
+	"zustecken": "randale",
 	"feuer": "brandschutz",
 	"bierpong": "fremdtrinken",
 	"mischung": "hobbychemie",

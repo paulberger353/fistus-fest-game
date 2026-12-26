@@ -1,6 +1,6 @@
 class_name Hawaiigast
 extends Gast
-## Der letzte in der Schlange. Er geht erst nach Hause, wenn sein Hemd weg ist.
+## Der letzte in der Schlange, ohne Kennung der andere, der im Vorspiel an die Tür darf. Er geht erst nach Hause, wenn sein Hemd weg ist.
 ## Wacht er vorher auf, bleibt es am Boden liegen, und er steht im Unterhemd wieder hinten an.
 
 signal hemd_weg
@@ -106,6 +106,8 @@ func _aufgestanden() -> void:
 	liegendes.position = Vector3(global_position.x, maxf(global_position.y, 0.0), global_position.z)
 	liegendes.rotation.y = rotation.y + 0.6
 	Spiel.zone.add_child(liegendes)
+	if kennung.is_empty():
+		return  # Der andere Hemdträger war nicht in der Schlange, er hat genug
 	tut = Tut.ALLTAG
 	leben = leben_max
 	durchsucht = false

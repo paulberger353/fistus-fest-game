@@ -41,7 +41,7 @@ func _ready() -> void:
 	super()
 	sache = Sache.neu("joint")
 	_bis_zum_einnicken = Werte.spanne("figuren", "raucher.einnicken")
-	_qualm = _baue_qualm()
+	_qualm = baue_qualm()
 	add_child(_qualm)
 
 
@@ -133,7 +133,8 @@ func raucht() -> bool:
 	return sache != null and sache.art == "joint"
 
 
-func _baue_qualm() -> CPUParticles3D:
+## Rauchwolke aus dem Mund, auch für die rauchenden Gäste
+static func baue_qualm() -> CPUParticles3D:
 	var q := CPUParticles3D.new()
 	q.emitting = false
 	q.one_shot = true

@@ -37,19 +37,21 @@ func _physics_process(delta: float) -> void:
 		get_child(0).rotate_object_local(Vector3.RIGHT, delta * 11.0)
 	var raum := get_world_3d().direct_space_state
 	var ende := global_position + schritt
+	# Erst die Wand: Wer dahinter steht, bekommt nichts ab
+	var wand := raum.intersect_ray(PhysicsRayQueryParameters3D.create(global_position, ende, Kaempfer.EBENE_WELT))
+	if not wand.is_empty() and not rollt:
+		ende = wand.position
 	for k: Node3D in _moegliche():
 		if k in _getroffen or k == treffer.taeter:
 			continue
 		var mitte: Vector3 = k.mitte()
 		var nah := Geometry3D.get_closest_point_to_segment(mitte, global_position, ende)
-		if Vector2(nah.x - mitte.x, nah.z - mitte.z).length() < 0.4 + radius and absf(nah.y - mitte.y) < 1.0 + radius:
+		if Vector2(nah.x - mitte.x, nah.z - mitte.z).length() < 0.4 + radius and absf(nah.y - mitte.y) < 1.0 + radius and _frei(raum, nah, mitte):
 			_getroffen.append(k)
 			treffer.richtung = Vector3(tempo.x, 0, tempo.z).normalized()
 			if _triff(k) and not rollt:
 				_lande(nah)
 				return
-	var frage := PhysicsRayQueryParameters3D.create(global_position, ende, Kaempfer.EBENE_WELT)
-	var wand := raum.intersect_ray(frage)
 	if not wand.is_empty():
 		if rollt and wand.normal.y > 0.7:
 			tempo.y = 0.0
@@ -67,6 +69,11 @@ func _physics_process(delta: float) -> void:
 	_weg += schritt.length()
 	if _weg > weite * 1.6 or (rollt and _weg > weite):
 		_lande(global_position)
+
+
+## Steht zwischen dem Geworfenen und ihm eine Wand? Von ihm aus geschaut, denn das Geworfene klebt vielleicht schon daran.
+func _frei(raum: PhysicsDirectSpaceState3D, von: Vector3, bis: Vector3) -> bool:
+	return raum.intersect_ray(PhysicsRayQueryParameters3D.create(bis, von, Kaempfer.EBENE_WELT)).is_empty()
 
 
 func _triff(k: Node3D) -> bool:

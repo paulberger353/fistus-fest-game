@@ -107,7 +107,7 @@ func _baue(kleidung: Array) -> void:
 		arme[seite] = a
 	arme.Right.hand.add_child(griff)
 	for t: String in kleidung:
-		if t in Aussehen.FUNDSTUECKE:
+		if Aussehen.STELLEN.has(t):
 			_ziehe_an(t)
 	arm("Left", Vector3(0.25, 0.93, 0.05), Vector3(0.6, 1.1, -0.4), Vector3.DOWN, Vector3(1, 0, 0.2))
 	arm("Right", Vector3(-0.25, 0.93, 0.05), Vector3(-0.6, 1.1, -0.4), Vector3.DOWN, Vector3(-1, 0, 0.2))

@@ -28,6 +28,7 @@ var _antworten: Array[Label] = []
 var _uhr: ColorRect
 var _blase: ColorRect
 var _hilfe: Waagenhilfe
+var _welle := 0.0
 
 
 func _init() -> void:
@@ -92,6 +93,7 @@ func _physics_process(delta: float) -> void:
 	Spiel.fistus.kippen_extra = waage.neigung
 	_blase.position.x = 182.0 - waage.neigung / Werte.zahl("zonen", "pruefung.kippt") * 180.0
 	_hilfe.zeige(waage.neigung)
+	_lasse_schwimmen(delta)
 	if _vorbei:
 		return
 	_zeit += delta
@@ -117,6 +119,21 @@ func _physics_process(delta: float) -> void:
 			_beende(true)
 
 
+## Ab 80 % schwimmen die Antworten und stehen doppelt da
+func _lasse_schwimmen(delta: float) -> void:
+	_welle += delta
+	var stark := 1.0 if Lallen.stufe(Spiel.koerper.pegel) >= 4 else 0.0
+	for i in _antworten.size():
+		var l := _antworten[i]
+		if not l.has_meta("ort"):
+			l.set_meta("ort", l.position)
+		l.position = l.get_meta("ort") + Vector2(sin(_welle * 1.7 + i * 2.1) * 26.0, sin(_welle * 2.6 + i * 1.3) * 7.0) * stark
+		l.modulate.a = 1.0 - 0.25 * stark
+		l.add_theme_color_override("font_shadow_color", Color(Flaechen.HELL, 0.45 * stark))
+		l.add_theme_constant_override("shadow_offset_x", roundi(9.0 + 5.0 * sin(_welle * 1.1)))
+		l.add_theme_constant_override("shadow_offset_y", 5)
+
+
 func _stelle(nummer: int) -> void:
 	_nummer = nummer
 	_zeit = 0.0
@@ -136,7 +153,7 @@ func _stelle(nummer: int) -> void:
 		reihe[j] = k
 	richtig = reihe.find(0)
 	for i in 3:
-		_antworten[i].text = "%s  %s" % [Texte.tastenname_fuer(ANTWORTEN[i]), texte[reihe[i]]]
+		_antworten[i].text = "%s  %s" % [Texte.tastenname_fuer(ANTWORTEN[i]), Lallen.antwort(texte[reihe[i]], Spiel.koerper.pegel)]
 		_antworten[i].set_meta("satz", texte[reihe[i]])
 
 

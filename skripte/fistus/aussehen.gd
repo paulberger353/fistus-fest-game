@@ -16,6 +16,8 @@ const STELLEN := {"pylon": "kopf", "brautschleier": "kopf", "hut": "kopf", "base
 	"sonnenbrille": "augen", "taucherbrille": "augen", "blumenkette": "hals", "pulli": "hals", "klobrille": "hals",
 	"armbinde": "arme", "baendchen": "arme", "schwimmfluegel": "arme"}
 const KNOCHEN := {"kopf": "Head", "augen": "Head", "hals": "UpperChest"}
+## Höhe des Kopfgelenks an der Figur, für die alles gebaut ist
+const KOPFGELENK := 1.57
 const FUNDSTUECKE := ["pylon", "brautschleier", "taucherbrille", "klobrille", "schwimmfluegel"]
 
 const HEMD := ["#ddd6cb", "#a8845d", "#b6956f", "#cec7ba"]
@@ -66,11 +68,38 @@ static func wende_an(figur: Figur, stufe := -1, kleidung: Array = Spiel.stand.kl
 	Flecken.bereite(figur, true)
 	_haenge_an(figur, "kopf_stufe_%d" % s, "Head", 1)
 	for teil: String in kleidung:
-		if teil == "schwimmfluegel":
-			for seite: float in [-1.0, 1.0]:
-				_haenge_an(figur, teil, "RightUpperArm" if seite < 0.0 else "LeftUpperArm", 1).position += Vector3.UP * 0.12
-		elif teil in FUNDSTUECKE:
-			_haenge_an(figur, teil, KNOCHEN[stelle(teil)], aussen if teil == "klobrille" else 1)
+		trage(figur, teil, aussen if stelle(teil) == "hals" else 1)
+
+
+## Hängt ein Kleidungsstück an die Figur, egal an welche. Der Arm läuft bei allem Runden entlang x.
+static func trage(figur: Figur, teil: String, ebene := 1) -> void:
+	if not STELLEN.has(teil):
+		return
+	if stelle(teil) != "arme":
+		_haenge_an(figur, teil, KNOCHEN[stelle(teil)], ebene).get_parent().set_meta("teil", teil)
+		return
+	for seite: String in (["Left"] if teil == "armbinde" else ["Left", "Right"]):
+		var m := _haenge_an(figur, teil, seite + ("LowerArm" if teil == "baendchen" else "UpperArm"), ebene)
+		m.position += Vector3.UP * (0.17 if teil == "baendchen" else 0.12)
+		m.get_parent().set_meta("teil", teil)
+
+
+## Nimmt einer Figur ein Teil wieder ab
+static func nimm_ab(figur: Figur, teil: String) -> void:
+	for k: Node in figur.skelett.get_children():
+		if k.get_meta("teil", "") == teil:
+			k.free()
+
+
+## Zieht Fistus ein Teil an. Was an dieser Stelle saß, wird zurückgegeben, leer heißt: da war nichts.
+static func ziehe_an(teil: String) -> String:
+	var alt := ""
+	for k: String in Spiel.stand.kleidung.duplicate():
+		if stelle(k) == stelle(teil):
+			alt = k
+			Spiel.stand.kleidung.erase(k)
+	Spiel.stand.kleidung.append(teil)
+	return alt
 
 
 ## Der Joint im Mundwinkel, in Szenen immer
@@ -98,7 +127,9 @@ static func _haenge_an(figur: Figur, teil: String, knochen: String, ebene: int) 
 	m.layers = ebene
 	b.add_child(m)
 	var ruhe := figur.skelett.get_bone_global_rest(figur.skelett.find_bone(knochen))
-	m.transform = Transform3D(ruhe.basis.inverse()) if teil == "schwimmfluegel" else ruhe.affine_inverse()
+	# Andere Figuren sind etwas größer oder kleiner gebaut als Fistus
+	var mass := figur.skelett.get_bone_global_rest(figur.skelett.find_bone("Head")).origin.y / KOPFGELENK
+	m.transform = Transform3D(ruhe.basis.inverse()) if stelle(teil) == "arme" else ruhe.affine_inverse() * Transform3D(Basis.from_scale(Vector3.ONE * mass))
 	return m
 
 

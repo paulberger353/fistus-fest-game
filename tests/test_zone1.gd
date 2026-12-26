@@ -171,7 +171,7 @@ func test_aufhetzen() -> void:
 	await Arena.warte(lauf, 1.2)
 	var s: Schlange = z.schlange
 	lauf.pruefe(s.gaeste().size() == 12, "Zwölf in der Schlange: %d" % s.gaeste().size())
-	lauf.pruefe(z.zaehle_gaeste() == 14 and z.sollzahl == int(Werte.zahl("zonen", "zone1.gaeste")) - 12, "Dazu die anderen: %d von %d" % [z.zaehle_gaeste(), z.sollzahl])
+	lauf.pruefe(z.zaehle_gaeste() == 22 and z.sollzahl == int(Werte.zahl("zonen", "zone1.gaeste")) - 12, "Dazu die anderen: %d von %d" % [z.zaehle_gaeste(), z.sollzahl])
 	s.provoziere(s.gaeste()[0])
 	s.provoziere(s.gaeste()[1])
 	lauf.pruefe(s.provokationen == 1, "Zu schnell hintereinander zählt nur einmal")

@@ -984,7 +984,7 @@ Ziel ist die nächste Figur in Blickrichtung, beim Beleidigen bis 6 m, sonst bis
 | Schnorren T | 1,5 s | 20 % Erfolg, davon 50 % Zigarette, 30 % Schluck, 20 % Zug am Joint (nur bei Gästen mit Joint, sonst Schluck). Sonst Absage und Fistus' Spruch dazu. Wer nach zwei Euro fragt, bekommt immer eine Absage. Mit nasser Hose klappt es nie. Sätze für Absage und Zusage stehen in Kapitel 22 |
 | Anmache | statt Schnorren | bei jedem vierten Schnorren, klappt nie. Die Antwort kommt aus A.2 |
 | Nach dem Lied fragen Z | 2,5 s | 95 % lachen und tragen danach dauerhaft ein kleines Lach-Zeichen über dem Kopf (Kapitel 21). 5 % kennen das Lied und hüpfen 6 s mit ihm, höchstens einmal je Zone |
-| Beleidigen C | 1,2 s, Pause 2 s | Gäste reagieren nach ihrer Art, Türsteher schimpfen zurück, bei der Türprüfung ist es ein Fehler, Bio-Bernd und Greta beginnen zu kämpfen |
+| Beleidigen C | 1,2 s, Pause 2 s | Gäste reagieren nach ihrer Art, Türsteher schimpfen zurück, bei der Türprüfung ist es ein Fehler, Bio-Bernd und Greta beginnen zu kämpfen. Feste Figuren wie Winge, der Musiker, die Fahrer und die Schläfer antworten nur |
 
 - Lehnt ein Schläger das Schnorren ab, greift er mit 25 % Chance an.
 - **Passende Beleidigung:** Die Gruppe richtet sich nach dem, was man sieht. Tanzstil nur bei Tanzenden, Bierwahl nur bei Radler, alkoholfreiem Bier, Strohhalm oder Hugo in der Hand, Mundgeruch nur unter 1,5 m, „Fettsack" nur bei Dicken, „Lauch" und „Spargel" nur bei Dünnen, Glatze und Nase nur, wo sie nach Kapitel 21 auffallen, Musikgeschmack nur im Club und gegen Detlef. Outfit und „Für jeden" passen immer.
@@ -1046,6 +1046,8 @@ Umgekipptes ist kein Hindernis mehr: Fistus und alle Figuren laufen darüber, da
 - Die Arten werden wie Karten gemischt, damit die Anteile immer stimmen.
 - **Petzen:** Der Ängstliche rennt mit 4,5 m/s zur nächsten Security, draußen zu den Türstehern. Ein Treffer hält ihn auf. Kommt er im Club an, steigt der Ärger um 30, draußen gibt es die Zusatzfrage (Kapitel 14).
 - **Alltag:** plaudern, trinken, tanzen, rauchen, aufs Handy schauen, anstehen, alle 20–40 s den Platz wechseln. 70 % halten ein Getränk, draußen meist Dose oder Flasche, im Club Becher. 10 % der Getränke sind Radler, alkoholfreies Bier, Hugo oder Bier mit Strohhalm. 8 % der Gäste rauchen einen Joint.
+- **Treiben am Platz** (`skripte/figuren/gastleben.gd`, Werte `[treiben]`): Alle 4 bis 11 s nippt, zieht oder telefoniert er, wer die Hände frei hat, wippt oder fröstelt auch. Getrunken und geraucht wird mit links, das Telefon liegt rechts. Wer seinen Platz durch Flucht oder Wut verloren hat und sich beruhigt, nimmt den nächsten freien, sonst geht er heim. An Plätzen mit Sitz setzt er sich hin und steht zum Platzwechsel wieder auf. Im Sitzen dreht sich der Körper höchstens 35°, der Rest ist der Kopf. Kippt das Möbel um oder trifft ihn etwas, steht er sofort.
+- **Gesellschaft** (`skripte/zonen/gesellschaft.gd`): Zwei Nachbarn bis 2,7 m reden 9 bis 20 s, abwechselnd und mit Blick zueinander. Einer kommt dafür bis auf 1,05 m heran, wenn dort Platz ist und keine Gasse liegt. Haben beide ein Getränk, stoßen sie an und trinken. Ein Joint geht an den weiter, der nichts hat. In Hörweite (7 m) fällt höchstens alle 14 bis 26 s ein Wortwechsel aus `gast.paar`. Alle 40 bis 80 s torkelt einer an eine der Kotzstellen, die Nächsten schauen angewidert hin. Danach geht jeder an seinen Platz zurück. Höchstens sieben Gespräche zugleich, Störungen beenden sie sofort.
 - **Tempo:** gehen 1,4 m/s, fliehen 4,5 m/s, Gegner 4,2 m/s. Rennend hängt Fistus sie ab.
 - **Nachschub (L-GAST-07):** Fehlen Gäste zur Sollzahl der Zone (Kapitel 14), kommt alle 10 s einer durch den Eingang, draußen durch das Törchen im Bauzaun. Liegende zählen nicht zur Sollzahl, die Neuen steigen über sie. Sie nehmen die freien Plätze ein, draußen zuerst in der Schlange. Wer nach einem K. o. geht oder vor Angst wegrennt, verschwindet auf demselben Weg. Figuren mit Namen kommen nicht wieder.
 - **Dichte Menge:** Der größte Teil der Tanzfläche besteht aus MultiMesh-Figuren, die im Shader wippen. Kommt Fistus einer näher als 3 m, wird sie gegen den passenden Gast mit Skelett in derselben Hemdfarbe getauscht (Kapitel 21), ab 5 m Abstand zurück. Höchstens acht sind gleichzeitig getauscht, die nächsten zuerst. Zurück geht nur, wer unberührt ist. Wer liegt, beklaut, ausgezogen, getroffen oder ausgelacht hat, bleibt ein normaler Gast mit eigenem Platz, die Lücke in der Menge füllt sich außerhalb des Bilds. In der Menge läuft Fistus ×0,7, sie weicht ihm 0,6 m aus.
@@ -1304,7 +1306,7 @@ Der Kern bleibt 40 × 32 m, Clubfassade, Neonschild und Imbisswagen bleiben, wie
 | A | weitere Autos, Marias Wagen | 15, 5 / 15,6, 10 / 9,4, 12,2 und 1, 5,8 |
 | 14, t, b | Imbisswagen, Stehtisch mit Resten, Bierbank | 17,6, −7 / 14, −7 / 12, −9 |
 | F | Feuertonne mit Paletten und Kisten zum Sitzen, drei Leute | −9, −0,5 |
-| I | Müllinsel: Rondell mit Bordstein, toter Baum, Säcke, Einkaufswagen, umgekippte Roller, Durchmesser 3 m | 3, −1,6 |
+| I | Müllinsel: Rondell mit Bordstein, toter Baum, Säcke, umgekippte Roller, Durchmesser 3 m. Nahebei Einkaufswagen und Litfaßsäule | 3, −1,6 / −1,1, 0,4 / −1,9, −1,9 |
 | bb | zwei Biertischgarnituren unter der Lichterkette | 9,5, −2 und 12,5, −2 |
 | V, G | Fahrradständer voller Leichen, Altglascontainer | 4,5, 13,4 und −14,5, 14 |
 | S | Außentreppe: Fuß −12,6, Absatz −18,2 bis −20, dahinter Mauerlücke zum Dach | −12,6 bis −20, −3,2 |
@@ -1313,9 +1315,17 @@ Der Kern bleibt 40 × 32 m, Clubfassade, Neonschild und Imbisswagen bleiben, wie
 | / | Auffahrt auf die Laderampe, 1,8 m breit | −33,1, −1,2 bis 5 |
 | W | Lieferwagen, rückwärts an der Rampe, Türen offen | −29,2, 1,4 |
 | M | Müllwagen | −32,7, 11 |
-| 12 | Musiker auf dem Pavillon | 28, −5 |
+| 12 | Musiker auf dem Pavillon, neben dem Durchgang | 29,6, −5,5 |
 | 13 | Gemeinschaftsbeet hinter der Hecke | 27, −13,4 |
 | 17 | Baugrube mit Zelt und Absperrung | 8, 22,5 |
+| – | Kiste mit dem Mann, der den Eisbeutel hält | 13,3, −13,2 |
+| – | zwei Fahrer beim Spiel um Pfandflaschen, Fahrer auf Schlüsselsuche | −28,2, 3,1 / 7,4, 8,3 |
+| – | Tischtennisplatte aus Beton, das Netz ist ein Brett, darauf Becher | 11,3, 2,1 |
+| – | an der Schlange: Bollerwagen mit leerem Fass, Klappleiter mit umgefallenem Farbeimer, Bierbank | −7,8, −4,4 / −8,7, −12,9 / −3,9, −5 |
+| – | Straße: Verkehrsinsel mit gefälltem Poller, Einkaufswagen, Poller in der Einfahrt | 2,4, 22 / −2,9, 19,6 / 2,3, 16,2 |
+| – | Straße Ost: Wohnzimmer mit Sofa und rauschendem Fernseher, liegender Pizzaroller, offener Schacht | 28,3, 20,6 / 15, 19,7 / 20,9, 20,6 |
+| – | Straße West: „Zu verschenken" mit Matratzen und Kühlschrank, Leihroller auf einem Haufen, Telefonzelle voller Pfand | −27, 24 / −20,5, 19,9 / −12,6, 26,7 |
+| – | Kugelgrill mit Decke | 28,9, −10,2 |
 
 **Wege**
 
@@ -1335,15 +1345,17 @@ Der Kern bleibt 40 × 32 m, Clubfassade, Neonschild und Imbisswagen bleiben, wie
 | K3 Westplatz (Bio-Bernd) | 8 × 8 m, x −13 bis −5, z 3 bis 11 | Platzmitte, Straße, Lieferhof | Lastenrad, Klapptisch, Dixis, Feuertonne setzt in Brand |
 | K4 Parkwiese | 8 × 8 m, x 22 bis 30, z 3 bis 11, der Weg führt hindurch | Durchgang, Tor, Pavillon | Bänke, Tonne, Fahrrad |
 
-Sonst ist keine Fläche über 5 × 5 m leer. Ein Test legt ein Raster über den Platz und meldet jedes leere Quadrat außerhalb der Kampfplätze und Fahrbahnen.
+Die Kampfplätze stehen als `kampfplaetze` im Grundriss. Damit auch sie nicht kahl wirken, liegt dort Flaches ohne Kollision: auf K3 Hüpfkästchen bis zur Bierflasche und ein Kreideumriss, auf K2 Ladezone, Reifenkreise und gelbe Fußspuren.
+
+Sonst ist keine Fläche über 5 × 5 m leer, auch nicht auf Straße, Dach und Parkwiese. Ein Test legt ein Raster von 0,25 m über alle Räume. Belegt ist, wo etwas Festes 0,3 bis 1,8 m über dem Boden steht. Jedes leere Quadrat über 5 m außerhalb der Kampfplätze ist ein Fehler.
 
 **Die drei Wege erkennt man ohne Erklärtext**
 
 | Weg | Was man sieht |
 |---|---|
-| Verkleidung | Sobald Fistus durch das Tor ist, gehen zwei zur Tür: Einer im Hawaiihemd darf hinein, einer im Pulli wird weggeschickt. Daneben hängt ein Schild mit durchgestrichenem Müllsack und einem Hawaiihemd mit Haken. Am Ende der Schlange leuchtet genau so ein Hemd unter der Laterne |
-| Aufhetzen | Zwei in der Schlange schubsen sich ab und zu, Jannik und Kai recken dann die Hälse und Kai macht einen Schritt von der Tür weg. Je Provokation wird das Gedränge sichtbarer: Köpfe drehen sich, Fäuste gehen hoch |
-| Kampf | Auf der Bank neben der Tür sitzt einer mit Verband und Eisbeutel: „Zu zweit sind die unfair. Einzeln auch." Jannik lässt die Knöchel knacken und winkt Fistus mit dem Finger heran, wenn er näher als 6 m kommt |
+| Verkleidung | Sobald Fistus durch das Tor ist, gehen zwei zur Tür: Einer im Hawaiihemd darf hinein, einer im Pulli wird weggeschickt. Auch dem im Hemd kann man es abnehmen, wenn er umfällt. Stellt Fistus sich währenddessen an, geht die Tür sofort zu. Daneben hängt ein Schild mit durchgestrichenem Müllsack und einem Hawaiihemd mit Haken. Am Ende der Schlange leuchtet genau so ein Hemd unter der Laterne |
+| Aufhetzen | Zwei in der Schlange schubsen sich ab und zu, Jannik und Kai recken dann die Hälse und Kai macht für 3,5 s einen Schritt von der Tür weg, ohne den Weg zu verstellen. Je Provokation wird das Gedränge sichtbarer: Köpfe drehen sich, Fäuste gehen hoch, beide Türsteher drehen sich zur Mitte der Schlange |
+| Kampf | Auf einer Kiste rechts neben der Tür sitzt einer mit Verband und Eisbeutel: „Zu zweit sind die unfair. Einzeln auch." Jannik lässt die Knöchel knacken und winkt Fistus heran, wenn er näher als 6 m kommt, höchstens alle 14 s |
 
 **Entdeckungen** (abseits des Hauptwegs, jede mit Eintrag auf der Karte)
 
@@ -1351,7 +1363,7 @@ Sonst ist keine Fläche über 5 × 5 m leer. Ein Test legt ein Raster über den 
 |---|---|---|---|
 | Penthouse | Dach, −23, −1 | Uwe schläft im Planschbecken. Zelt, Grill, Klingel, eine Topfpflanze, die keine Tomate ist | zwei Joints, Schnaps, Uwes Sonnenbrille. Vom Absatz der Außentreppe reicht ein Wurf bis zum Ende der Schlange (12 m), und niemand schaut nach oben: beste Stelle zum Aufhetzen |
 | Falschlieferung | Lieferwagen, −29,2, 0 | 40 Kisten alkoholfreies Bier, dahinter eine echte. Greift Fistus zum alkoholfreien, stellt er es angewidert zurück | sechs Bier, ein Kistenstapel, der von der Rampe in den Kampfplatz stürzt |
-| Der eine Akkord | Pavillon, 28, −5 | Straßenmusiker mit einer Saite, vor ihm der Hut mit genau zwei Euro | Klauen: „ZWEI EURO!" Fistus hat endlich zwei Euro und verliert sie sofort im Gully. Der Hut zählt als Kleidung |
+| Der eine Akkord | Pavillon, 29,6, −5,5 | Straßenmusiker mit einer Saite, vor ihm der Hut mit genau zwei Euro | Klauen: „ZWEI EURO!" Fistus hat endlich zwei Euro und verliert sie sofort im Gully. Der Hut zählt als Kleidung |
 | Tomaten | Beet, 27, −13,4 | Gemeinschaftsbeet hinter der Hecke mit Schild „Tomaten (Bio-Bernd)". Es sind keine Tomaten | drei Joints. Anpinkeln oder Anzünden macht Bio-Bernd zum Gegner, wo immer er steht |
 | Baugrube | Straße, 8, 22,5 | Absperrung, Zelt, Schild „Feierabend seit 2019". Im Zelt läuft ein Radio | Pylon zum Aufsetzen, Bier vom letzten Arbeitstag |
 | Fahrplan Mo | Bus, −11, 22 | Der Fahrer wartet mit laufendem Motor auf Montag. E an der Tür nennt den Grund | Anhauen, Beleidigen, Hupen lockt Zuschauer von der Schlange weg |
@@ -1372,7 +1384,7 @@ Sonst ist keine Fläche über 5 × 5 m leer. Ein Test legt ein Raster über den 
 - Vom Parkplatz: über die Autos die Müllinsel, dahinter Teppich und Tür.
 - Nirgends Weltende: im Norden Club, Halle und Brandwand, im Süden die Häuserzeile, an beiden Straßenenden Sperre, Blaulicht und Dunst, hinter dem Parkzaun Hecke und Hausgiebel.
 
-**Figuren:** 38 statt 30. 12 in der Schlange, 5 am Parkplatz, 2 vor den Dixis, 2 am Imbiss, 3 auf den Bierbänken, 3 an der Feuertonne, 2 Fahrer und 1 Raucher im Lieferhof, 3 im Park, 1 an der Straße, dazu Jannik, Kai, Bio-Bernd und der Mann mit dem Eisbeutel. Uwe, Musiker, Busfahrer und Schläfer sind unverwundbare Kulisse mit Sätzen und zählen nicht mit. Keine zwei gleichen Gesichter näher als 12 m. Neue Gäste kommen durch das Törchen im Südwesten, das nur für Gäste aufgeht.
+**Figuren:** 34 Gäste, 12 in der Schlange und 22 an den Treffpunkten. Dort gibt es mehr Plätze als Leute, damit sie wechseln können. Neue Gäste kommen durch das Törchen im Südwesten, das nur für Gäste aufgeht. Jeder Platz hat drei bis vier Leute, und jeder zweite tut etwas: Hände wärmen, zuprosten, telefonieren, frieren, grölen, auf Uwe zeigen. Dazu neun mit festem Ort, die niemand angreifen kann: Schläfer im Bananenkostüm, Uwe, Musiker, der Mann mit dem Eisbeutel, zwei Sitzende (Feuertonne, Park), zwei Fahrer im Lieferhof, einer am Kombi. Keine zwei gleichen Gesichter stehen am Anfang näher als 12 m.
 
 **Meilenstein 6 im Grundriss**
 
@@ -1383,11 +1395,11 @@ Sonst ist keine Fläche über 5 × 5 m leer. Ein Test legt ein Raster über den 
 - **Prüfung:** Fistus steht bei (6, −10,6). Hinter ihm sind 4 m frei, damit das Umkippen nichts trifft. Die Antworten sind nach Kapitel 17 verlallt.
 - **Gästearten:** Jeder Treffpunkt hat alle drei Arten: Meckerer mit verschränkten Armen, Schläger breitbeinig, Ängstliche mit hochgezogenen Schultern und am Rand.
 - **Lebendige Gäste:** Sie wechseln zwischen Schlange, Feuertonne, Bänken, Imbiss, Dixis und Park, wärmen sich die Hände, stoßen an, rauchen, frieren, zeigen einander das Handy. Ein Platz gehört zu einer Tätigkeit, nicht zu einer Figur.
-- **Aufwach-Orte:** im umgekippten Dixi 1 bei (−17,5, 4,8), es fällt nach Osten auf freie 2,5 m. Zugedeckt im Lastenrad bei (−4, 0,6), Blick auf Bio-Bernd bei (−4,6, 2,6). Beide liegen im Umkreis von 3 m frei.
+- **Aufwach-Orte:** im umgekippten Dixi 1 bei (−17,5, 4,8), es liegt nach Norden, die Tür ist nach Osten aufgeklappt, davor sind 2,5 m frei. Zugedeckt im Lastenrad bei (−4, 0,6), Blick auf Bio-Bernd bei (−4,6, 2,6). Beide liegen im Umkreis von 3 m frei.
 
 **Bau und Leistung**
 
-- Kern, Lieferhof und Dach, Park, Straße sind vier Knoten. Kleinteile verschwinden ab 45 m, Figuren und Autos haben drei gröbere Netze für die Ferne. Höchstens 700.000 Primitive und 900 Zeichenaufrufe je Bild, gemessen an Dach, Holztor, Straße Süd, Park und Schlange.
+- Kern, Lieferhof und Dach, Park, Straße sind vier Knoten. Kleinteile verschwinden ab 45 m, Figuren und Autos haben drei gröbere Netze für die Ferne, Häuser zwei. Höchstens 640.000 Primitive und 900 Zeichenaufrufe je Bild, gemessen an Dach, Holztor, Straße Süd, Park und Schlange. Stand 0.2.5 in Primitiven und Zeichenaufrufen: Dach 563.729 und 562, Holztor 565.133 und 552, Straße Süd 441.765 und 407, Park 599.183 und 693, Schlange 457.568 und 425. Der teuerste von 15 Blicken ist die Südwestecke mit 630.384 und 691.
 - Das Dach ist erst über Rampe oder Außentreppe zu erreichen, beide sind von Anfang an offen. Der Hinterhof bleibt bis zum Pflicht-Bier zu, die Treppe liegt außerhalb.
 - **Abgenommen,** wenn ein Lauf beide Rundwege in beide Richtungen geht, jeder Verfolger Treppe und Rampe schafft, Fistus an keiner Stelle vom Geländer fällt, alle Räume und Entdeckungen auf der Karte stehen, das Raster keine leere Fläche meldet und Zone 1 in jeder Reihenfolge schaffbar bleibt.
 
@@ -1905,7 +1917,7 @@ Auf dem Vorplatz steht ein weißer kompakter Geländewagen ohne Marke und Schrif
   - Nichts blitzt, Hell und Dunkel wechseln weich und höchstens dreimal je Sekunde.
 - **Zustand des Wagens:** alt und schmuddelig, matter Lack mit Schmutzrand, Kratzern und Rost, innen fleckiger Himmel, rissiges Leder, Klebeband, Krümel, Kippen und Pfandflaschen. Haut und Stoff glänzen nicht (`shader/gebraucht.gdshader`), dazu warmes Licht und leichtes Filmkorn.
 - **Ton:** Vor dem Radio nur Motor und Reifen, danach „Detlef über Detlef" ohne die Höhen, wie aus Autolautsprechern.
-- **Technik:** `skripte/ablauf/fahrtbuehne.gd` stellt jedes Bild nur aus der Zeit her, `skripte/figuren/sitzfigur.gd` führt die fein gebauten Figuren ohne Clips. Modelle aus `quellen/maria.py`: je Figur etwa 45.000 bis 55.000 Dreiecke, Innenraum mit Gegenständen 84.000. Der geparkte Wagen kostet höchstens 15 Zeichenaufrufe.
+- **Technik:** `skripte/ablauf/fahrtbuehne.gd` stellt jedes Bild nur aus der Zeit her, `skripte/figuren/sitzfigur.gd` führt die fein gebauten Figuren ohne Clips. Modelle aus `quellen/maria.py`: je Figur etwa 45.000 bis 55.000 Dreiecke, Innenraum mit Gegenständen 84.000. Der geparkte Wagen kostet höchstens 15 Zeichenaufrufe. Ab 12 m ersetzt ihn mitsamt Maria ein eigenes grobes Netz, ab 23 m ein noch gröberes (`maria_fern.glb`), nah bleibt er unverändert.
 
 ### Niederlagen (L-ZONE-07)
 
@@ -2019,7 +2031,7 @@ Die Beispiele zeigen das Ziel, welches Wort es trifft, darf anders ausfallen. Ka
 | Pegel | Regel | „Nur Wasser." | „Was haste denn da?" |
 |---|---|---|---|
 | 0–19 % | klar | Nur Wasser. | Was haste denn da? |
-| 20–39 % | wie Lallen bei 50 % | Nuur Wasser. | Was haschte denn da? |
+| 20–39 % | wie Lallen bei 50 %, ohne *hicks* und *rülps* | Nuur Wasser. | Waas haste denn da? |
 | 40–59 % | je Wort zwei benachbarte Buchstaben in der Mitte vertauscht | Nur Wasesr. | Was hatse dnen da? |
 | 60–79 % | Mitte jedes Worts ganz durcheinander, danach jeder vierte Buchstabe der Antwort doppelt | Nur WWasessr. | Was hhtasee dnenn da? |
 | 80–100 % | wie davor, dazu wird jeder dritte Buchstabe zu „~", die Zeilen schwimmen und sind unscharf | Nu~ WW~se~sr. | Wa~ hh~as~e d~en~ da? |
@@ -3580,7 +3592,7 @@ Die drei Dateien liegen schon in `modelle/`. Neu übertragen wird nur, wenn sich
 | `umarmen` | 1,5 | ganz | 11 | beide Figuren spielen denselben Clip, 0,45 m voneinander entfernt |
 | `liegen_sofa` | eine Pose | ganz | 12 | Hauptmenü: völlig still auf dem Rücken, ein Arm hängt herunter |
 | `sofa_ruelpser` | 0,6 | ganz | 12 | Brust und Kopf rucken einmal hoch, danach wieder `liegen_sofa` |
-| `wach_dixi`, `wach_lastenrad` | 3,0 ↻ | ganz | 6 | kopfüber eingeklemmt / zugedeckt auf der Seite, Beine angezogen |
+| `wach_dixi`, `wach_lastenrad` | 3,0 ↻ | ganz | 6 | hängt rücklings aus der aufgeklappten Tür, die Beine klemmen drinnen / zugedeckt auf der Seite, Beine angezogen |
 | `wach_discokugel`, `wach_sofa` | 3,0 ↻ | ganz | 7 | umklammert die Kugel mit Armen und Beinen / Kopf an der Schulter des Bärtigen, der spielt dazu `schlafen_arm` |
 | `wach_plattenkoffer`, `wach_portraet` | 3,0 ↻ | ganz | 9 | Knie neben den Ohren / steht dahinter, Kopf durch die Leinwand |
 | `wach_basstrommel`, `wach_vorhang` | 3,0 ↻ | ganz | 10 | zusammengerollt, zuckt bei jedem Schlag / eingewickelt, nur der Kopf schaut heraus, pendelt |
@@ -3593,6 +3605,7 @@ Die drei Dateien liegen schon in `modelle/`. Neu übertragen wird nur, wenn sich
 | `stehen_aengstlich` | 2,5 ↻ | ganz | 6 | Grundhaltung der Ängstlichen: Schultern hochgezogen, Hände vor der Brust, Knie eng, Blick wandert |
 | `halten` | eine Pose | nur linker Arm | 3 | Unterarm waagerecht, das Getränk steht senkrecht. Liegt über jeder Haltung, solange eine Figur etwas in der Hand hat |
 | `handy` | 3,0 ↻ | oben | 6 | rechte Hand mit Handy vor der Brust, Kopf gesenkt |
+| `knoechel`, `heranwinken` | 1,9 und 1,6 | oben | 6 | Jannik: Faust in der anderen Hand, zweimal drücken, Nacken nach beiden Seiten / die Hand klappt dreimal zu ihm hin |
 | `winken` | 1,2 ↻ | oben | 4 | rechter Arm hoch. Zweiter Fistus, Einladung zum Bierpong, Holger ruft Roadies |
 | `klaps` | 0,6 | oben | 7 | flache rechte Hand. Albrecht auf Fistus' Wange, Gäste nach der großen Prügelei auf seine Schulter |
 | `panik` | 0,7 ↻ | oben | 3 | Arme über dem Kopf, dazu `rennen` |

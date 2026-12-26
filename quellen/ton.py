@@ -285,6 +285,9 @@ LISTE = {
     'kauen': (2, lambda i: mische(1, *[(.05 + k * .24 + zufall(0, .03), rund(knistern(.13, 130, 600, 5000) + ab(rauschen(.13, 200, 1200), 25) * .5), zufall(.6, 1)) for k in range(4)])),
     'schnippen': (1, lambda i: mische(.2, (0, ab(rauschen(.03, 1500, 7000), 200), 1), (0, klang(.05, [1300, 2100], 90), .6), (.03, fahrt(.17, 1500, 800, .8) * huelle(int(.17 * SR), .02, .12), .2))),
     # Körper
+    'schritt_kies': (4, lambda i: rund(knistern(.24, 420, 1400 + 150 * i, 7500) * huelle(int(round(.24 * SR)), .012, .12) + mische(.24, (0, ab(rauschen(.12, 200, 1100), 42), .7)))),
+    'schritt_blech': (4, lambda i: rund(mische(.4, (0, klang(.38, [305 + 21 * i, 512, 841, 1390], 15, .02), .8), (0, ab(rauschen(.05, 500, 3200), 85), .6), (0, rumms(.14, 88), .6)))),
+    'schritt_wiese': (4, lambda i: rund(ab(rauschen(.22, 250, 2100 + 200 * i), 24) * .8 + knistern(.22, 90, 900, 4200) * .5)),
     'schritt_nass': (4, lambda i: rund(mische(.3, (0, ab(rauschen(.15, 150, 1500), 38), 1), (.01, ab(rauschen(.25, 1200, 7000), 22), .5), (.03, gluck(.25, 40, 600, 1600), .5)))),
     'schritt_quatscht': (3, lambda i: rund(mische(.3, (0, ab(rauschen(.12, 100, 700), 40), .8), (.05, ab(gleiten(.14, 260 + 30 * i, 900), 14) * welle(.14, 60, 1), .5), (.05, ab(rauschen(.2, 500, 2500), 20), .5)))),
     'schritt_fliesen': (4, lambda i: mische(.22, (0, ab(rauschen(.03, 1400, 7000), 150), .8), (0, klang(.09, [980 + 70 * i, 2150, 3300], 75), .35), (.006, rumms(.07, 120), .5), (.055 + .008 * i, ab(rauschen(.05, 900, 4200), 90), .35))),
@@ -305,6 +308,8 @@ LISTE = {
     'holztor_wackelt': (1, lambda i: mische(.5, *[(t, klang(.2, [150, 263, 420, 700], 24, .05), g) for t, g in ((0, 1), (.14, .7), (.27, .8), (.38, .4))])),
     'lastenrad_kippt': (1, lambda i: mische(1, (0, klang(.5, [420, 660, 1130, 1750], 9), .5), (.18, klang(.3, [130, 220, 370], 18), 1), (.2, ab(rauschen(.3, 100, 2500), 16), .7), *[(.35 + k * .055, klang(.06, [1650, 2500], 55), .3 * .9 ** k) for k in range(11)])),
     'buffet_kippt': (1, lambda i: buffet_kippt()),
+    'akkord': (1, lambda i: mische(3.2, *[(k * .035, klang(3.0, [f, f * 2.003, f * 3.01, f * 4.03], 2.1), g) for k, (f, g) in enumerate(((147, 1), (220, .8), (294, .7), (349, .75), (443, .5)))], (0, ab(rauschen(.05, 600, 4000), 90), .35)) * huelle(int(3.2 * SR), .001, .3)),
+    'bus_hupt': (1, lambda i: saettigen(sum(schwingung(f, int(1.1 * SR), 'saege') for f in (233, 294)) * huelle(int(1.1 * SR), .03, .08), 1.4)),
     'dixi_kippt': (1, lambda i: dixi_kippt()),
     'box_knistert': (1, lambda i: knistern(2, 45, 700, 5000, True) + (schwingung(50, 2 * SR, 'saege') * (np.abs(kreis(2, None, 6)) > .02) * .15)),
     'turm_kracht': (1, lambda i: turm_kracht()),

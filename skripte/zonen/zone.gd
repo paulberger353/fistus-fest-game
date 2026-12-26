@@ -132,7 +132,7 @@ func neuer_gast() -> Gast:
 	var p := freier_platz()
 	if p.is_empty():
 		return null
-	var g := Gast.neu()
+	var g := Gast.neu("", p.ort)
 	g.position = ausgang
 	g.gib_etwas()
 	add_child(g)
@@ -145,7 +145,7 @@ func neuer_gast() -> Gast:
 ## Gast gleich an seinem Platz, für den Anfang
 func stelle_gast(p: Dictionary, g: Gast = null) -> Gast:
 	if g == null:
-		g = Gast.neu()
+		g = Gast.neu("", p.ort)
 		g.gib_etwas()
 	g.position = p.ort
 	g.platz = p

@@ -15,6 +15,8 @@ var treppen: Array[Dictionary] = []
 var marken: Array[Dictionary] = []
 ## Entdeckungen abseits des Hauptwegs: name, ort, umkreis
 var entdeckungen: Array[Dictionary] = []
+## Kampfplätze, die mit Absicht frei bleiben (Rect2 in x und z). Alles andere darf nicht leer sein.
+var kampfplaetze: Array[Rect2] = []
 
 
 func raum(name_: String, flaeche: Rect2, hoehe := 0.0, decke := 3.5, zeichen := "") -> void:

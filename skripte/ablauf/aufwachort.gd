@@ -44,7 +44,7 @@ static func brennt(z: Zone, ort_: String) -> bool:
 
 
 static func lage(ort_: String) -> Vector3:
-	return {"dixi": Vector3(-17.5, 0, 5.2), "lastenrad": Vector3(-4, 0, 0.6), "discokugel": Vector3(0, 5.4, -3), "sofa": Vector3(13.6, 0, 8.4),
+	return {"dixi": Vector3(-17.5, 0, 4.8), "lastenrad": Vector3(-4, 0, 0.6), "discokugel": Vector3(0, 5.4, -3), "sofa": Vector3(13.6, 0, 8.4),
 		"plattenkoffer": Vector3(12.0, 0, 14.4), "portraet": Vector3(16, 1.7, 14.8), "basstrommel": Vector3(-5, 1, -18), "vorhang": Vector3(2.2, 4.6, -18.6),
 		"muelleimer_vorplatz": Vector3(1.0, 0, -5.4), "muelleimer_imbiss": Vector3(15.4, 0, -3.4)}[ort_]
 
@@ -88,28 +88,32 @@ func stelle_auf() -> void:
 		_nach = Transform3D(Basis(Vector3.UP, blick), boden + Vector3.UP * 1.66)
 
 
+## Das Klo liegt auf der Seite, die Tür ist nach unten aufgeklappt, er hängt rücklings heraus.
 func _dixi(m: Vector3) -> void:
-	_kippe_um("dixi_2")
-	# Das Klo liegt auf der Tür zugewandten Seite, er schaut oben heraus
-	_figur("liegen")
-	_halter.position = m + Vector3(1.7, 0.35, 0)
-	_halter.rotation = Vector3(0, deg_to_rad(-90), 0)
+	_kippe_um("dixi_1", Vector3.FORWARD)
+	add_child(_kiste(m + Vector3(0.655, 0.62, -1.11), Vector3(0.04, 0.92, 1.86), Color("#0d141c")))
+	add_child(_kiste(m + Vector3(1.08, 0.03, -1.11), Vector3(0.92, 0.05, 1.86), Color("#d8e4ea")))
+	_figur("wach_dixi")
+	_halter.position = m + Vector3(-0.56, 0.08, -1.1)
+	_halter.rotation = Vector3(0, deg_to_rad(90), 0)
 	boden = m + Vector3(3.4, 0.02, -3.0)
 	blick = deg_to_rad(-90)
-	_auge(m + Vector3(3.6, 1.9, -2.2), m + Vector3(0.8, 0.35, 0))
-	_innen = Transform3D(Basis(Vector3.UP, deg_to_rad(-90)) * Basis(Vector3.BACK, deg_to_rad(65)), m + Vector3(1.9, 0.5, 0))
+	_auge(m + Vector3(3.7, 1.5, -2.9), m + Vector3(1.0, 0.42, -1.0))
+	# Kopfüber über die Schwelle
+	_innen = Transform3D(Basis(Vector3.UP, deg_to_rad(-90)) * Basis(Vector3.BACK, deg_to_rad(155)), m + Vector3(1.35, 0.42, -1.1))
 
 
 func _lastenrad(m: Vector3) -> void:
 	_stelle_hin("lastenrad")
-	_figur("boden_sitzen")
-	_halter.position = m + Vector3(0, 0.62, -0.62)
+	_figur("wach_lastenrad")
+	_halter.position = m + Vector3(-0.155, 0.62, 0.06)
+	_halter.rotation = Vector3(0, PI, 0)
 	_halter.scale = Vector3.ONE * 0.86
-	add_child(_kiste(m + Vector3(0, 0.88, -0.72), Vector3(0.78, 0.34, 1.0), Color("#7a4a68")))
+	add_child(_decke(m + Vector3(0, 0.80, -0.30)))
 	boden = m + Vector3(1.4, 0.02, -0.6)
 	blick = deg_to_rad(20)
-	_auge(m + Vector3(2.1, 1.9, -2.3), m + Vector3(-0.2, 1.0, -0.3))
-	_innen = Transform3D(Basis(Vector3.UP, deg_to_rad(35)), m + Vector3(0, 1.55, -0.75))
+	_auge(m + Vector3(1.5, 2.0, -2.5), m + Vector3(0.0, 0.9, -0.5))
+	_innen = Transform3D(Basis(Vector3.UP, deg_to_rad(-20)) * Basis(Vector3.BACK, deg_to_rad(-62)), m + Vector3(0.12, 1.02, -0.98))
 	# Bio-Bernd redet weiter. Ist er weg, schwebt die Blase trotzdem über dem Rad.
 	var malte: Variant = zone.get("malte")
 	var wer: Node3D
@@ -281,14 +285,29 @@ func _ding(kennung: String) -> Zerstoerbar:
 
 
 ## Das Dixi liegt schon oder fällt jetzt, mit der Öffnung zu ihm
-func _kippe_um(kennung: String) -> void:
+## Eine Decke, die sich über den Schläfer wölbt und über den Rand der Kiste hängt
+func _decke(ort_: Vector3) -> Node3D:
+	var n := Einrichtung.hole("aufwach_decke", 7, func(k: Kulisse) -> void:
+		var stoff := Color("#7a4a68")
+		var oval := Basis.from_scale(Vector3(0.88, 1.0, 1.12))
+		k.drehteil(Vector3.ZERO, [[-0.20, 0.455], [0.02, 0.45], [0.17, 0.42], [0.30, 0.31], [0.36, 0.14], [0.37, 0.0]], stoff, 9, oval)
+		# Zwei Flicken und eine umgeschlagene Kante
+		k.drehteil(Vector3(0.10, 0.30, -0.10), [[0.0, 0.10], [0.03, 0.085], [0.032, 0.0]], Color("#d6a552"), 4, Basis(Vector3.RIGHT, -0.35))
+		k.drehteil(Vector3(-0.15, 0.24, 0.16), [[0.0, 0.08], [0.03, 0.07], [0.032, 0.0]], Color("#4f8a7a"), 4, Basis(Vector3.BACK, 0.6))
+		k.drehteil(Vector3(0, -0.21, 0), [[0.0, 0.47], [0.05, 0.47]], stoff.lightened(0.2), 9, oval))
+	n.position = ort_
+	return n
+
+
+func _kippe_um(kennung: String, weg := Vector3.RIGHT) -> void:
 	var z := _ding(kennung)
 	if z == null:
 		return
 	if not z.kaputt:
+		z.fallrichtung = weg
 		z.zerstoere(false)
 	if z._modell:
-		z._modell.quaternion = Quaternion(Vector3.FORWARD, deg_to_rad(90.0))
+		z._lege_um(weg)
 
 
 func _stelle_hin(kennung: String) -> void:

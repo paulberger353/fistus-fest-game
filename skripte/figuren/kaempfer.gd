@@ -44,6 +44,8 @@ var bleibt_liegen := false
 var liegt := false
 var tot := false
 var durchsucht := false
+## Auffällige Teile aus Aussehen.STELLEN, die ihm Fistus abnehmen kann
+var kleider: Array[String] = []
 var gepackt := false
 ## In der Luft nach einem K. o. oder Wurf
 var fliegt := false
@@ -647,11 +649,31 @@ func zieh_aus() -> void:
 	var farbe: Color = Entkleidung.zieh_aus(figur, get("modell") if get("modell") else "", unterhose)
 	Ton.spiele("ausziehen", global_position, "koerper")
 	Ereignisse.schandtat.emit("ausziehen", global_position, self)
+	_gib_kleidung_her()
 	if Spiel.zone and Spiel.zone.krawatte:
 		Spiel.zone.krawatte.erledigt("liegt")
 	if Spiel.fistus:
 		Spiel.fistus.sagt(Texte.zufall("fistus.ausziehen"))
 		Spiel.zone.add_child(Hosenflug.neu(global_position, Spiel.fistus, farbe))
+
+
+## Hängt ihm an, was er trägt
+func ziehe_kleidung_an() -> void:
+	for teil in kleider:
+		Aussehen.trage(figur, teil)
+
+
+## Auffälliges zieht Fistus gleich selbst an, sein altes Teil fällt herunter.
+func _gib_kleidung_her() -> void:
+	if kleider.is_empty() or Spiel.fistus == null:
+		return
+	for teil in kleider:
+		Aussehen.nimm_ab(figur, teil)
+		var alt := Aussehen.ziehe_an(teil)
+		if not alt.is_empty() and alt != teil:
+			Spiel.zone.add_child(Hosenflug.teil(alt, Spiel.fistus))
+	kleider.clear()
+	Aussehen.wende_an(Spiel.fistus.figur, -1, Spiel.stand.kleidung, true)
 
 
 func _durchsuche(f: Node3D) -> void:

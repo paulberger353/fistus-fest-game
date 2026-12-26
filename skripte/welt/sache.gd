@@ -112,7 +112,7 @@ func netz() -> Node3D:
 ## Kopie eines Netzes aus requisiten.glb, strasse.glb, imbiss.glb oder unfug.glb in modelle/
 static func hole_netz(name_: String) -> Node3D:
 	if _netze.is_empty():
-		for datei: String in ["requisiten", "strasse", "imbiss", "unfug", "rausch"]:
+		for datei: String in ["requisiten", "strasse", "imbiss", "unfug", "rausch", "kleidung"]:
 			var szene: Node = load("res://modelle/%s.glb" % datei).instantiate()
 			for k: Node in szene.get_children():
 				if k is MeshInstance3D:

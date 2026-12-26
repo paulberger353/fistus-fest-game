@@ -73,7 +73,7 @@ func _ready() -> void:
 	add_child(maria)
 	for m: GeometryInstance3D in maria.find_children("*", "GeometryInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		m.visibility_range_end = Werte.zahl("szenen", "maria.sichtweite")
+		m.visibility_range_end = Werte.zahl("szenen", "maria.fein_bis")
 	var schild := Label3D.new()
 	schild.name = "Schild"
 	schild.text = Texte.text("maria.name")
@@ -111,20 +111,27 @@ func _ready() -> void:
 
 
 ## Alles Starre wird zwei Netze mit je drei Materialien. Hier zählt alles Stumpfe als Lack, das spart Zeichenaufrufe.
-## Außen bleibt es lange fein, sonst fehlen auf zehn Meter die Räder. Innen sieht von Weitem keiner mehr die Haufen auf dem Armaturenbrett.
+## Weiter weg ersetzen ihn, den Innenraum und Maria zwei eigene grobe Netze. Von selbst vereinfacht fehlen auf zehn Meter die Räder.
 func _baue_wagen() -> void:
 	if _netze.is_empty():
 		var aussen: Array = [[teil("wagen", "wagen"), Transform3D.IDENTITY]]
 		for r: Vector3 in RAEDER:
 			aussen.append([teil("wagen", "rad"), Transform3D(Basis(Vector3.UP, 0.0 if r.x > 0.0 else PI), r)])
-		_netze["Wagen"] = Netzstufen.rechne(_verschmelze(aussen), [24.0], [0.5])
+		_netze["Wagen"] = _verschmelze(aussen)
 		_netze["Innen"] = Netzstufen.rechne(_verschmelze([[teil("innen", "innen"), Transform3D.IDENTITY], [teil("innen", "kram"), Transform3D.IDENTITY], [teil("innen", "lenkrad"), lenkrad_lage()],
-			[teil("innen", "knopf"), Transform3D(Basis.IDENTITY, Fahrtbuehne.KNOPF)], [teil("innen", "duftbaum"), Transform3D(Basis.IDENTITY, Fahrtbuehne.SPIEGEL)]]), [7.0, 14.0, 26.0], [0.45, 0.18, 0.08])
+			[teil("innen", "knopf"), Transform3D(Basis.IDENTITY, Fahrtbuehne.KNOPF)], [teil("innen", "duftbaum"), Transform3D(Basis.IDENTITY, Fahrtbuehne.SPIEGEL)]]), [7.0], [0.45])
+		for fern: String in ["fern", "weit"]:
+			_netze[fern.capitalize()] = _verschmelze([[teil("fern", fern), Transform3D.IDENTITY]])
+	var fein_bis := Werte.zahl("szenen", "maria.fein_bis")
+	var fern_bis := Werte.zahl("szenen", "maria.fern_bis")
+	var weiten := {"Wagen": [0.0, fein_bis], "Innen": [0.0, fein_bis], "Fern": [fein_bis, fern_bis], "Weit": [fern_bis, 0.0]}
 	for name_: String in _netze:
 		var m := MeshInstance3D.new()
 		m.name = name_
 		m.mesh = _netze[name_]
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.visibility_range_begin = weiten[name_][0]
+		m.visibility_range_end = weiten[name_][1]
 		add_child(m)
 	var schatten := MeshInstance3D.new()
 	var klotz := BoxMesh.new()

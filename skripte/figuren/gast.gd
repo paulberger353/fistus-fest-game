@@ -16,14 +16,26 @@ const MODELLE := {
 	"gast_21": [1.69, "frau"], "gast_22": [1.75, "mann_hell"], "gast_23": [1.88, "mann_tief"], "gast_24": [1.72, "mann_hell"],
 }
 const ARTEN := {"meckerer": [1, 12], "schlaeger": [13, 18], "aengstlich": [19, 24]}
+## So weit weg steht der Nächste mit demselben Gesicht, wenn es geht, in Metern
+const ABSTAND_EBENBILD := 12.0
 ## Tragen immer dasselbe Hemd, darum gibt es sie nur einmal zugleich
 const EINMALIG := ["gast_13", "gast_14"]
 ## Figuren mit Namen, bis sie eigene Modelle haben: Modell und Größe
-const PLATZHALTER := {"malte": ["gast_23", 1.84], "vivi": ["gast_09", 1.70], "konstantin": ["gast_05", 1.82]}
+const PLATZHALTER := {"vivi": ["gast_09", 1.70], "konstantin": ["gast_05", 1.82]}
 ## Diese Figuren haben schon ein eigenes Modell: Modell und Größe
-const EIGENE := {"runa": ["greta", 1.68], "ralle": ["spitzer", 1.76], "maurice": ["maurice", 1.80], "raucher": ["raucher", 1.82], "bjoern": ["till", 1.83]}
-const ALLTAG := ["stehen", "plaudern", "zuprosten", "telefon", "arme_verschraenkt", "tanzen_1", "anlehnen"]
+const EIGENE := {"malte": ["malte", 1.84], "runa": ["greta", 1.68], "ralle": ["spitzer", 1.76], "maurice": ["maurice", 1.80], "raucher": ["raucher", 1.82], "bjoern": ["till", 1.83]}
+## Woran man die Art erkennt, solange er nichts Besonderes tut
+const HALTUNGEN := {"meckerer": "arme_verschraenkt", "schlaeger": "breitbeinig", "aengstlich": "aengstlich"}
+## Mit diesen Frisuren und Brillen passt ein Teil nicht, der eigene Kram schaut sonst durch
+const PASST_NICHT := {
+	"hut": ["gast_01", "gast_04", "gast_05", "gast_06", "gast_09", "gast_10", "gast_13", "gast_15", "gast_18", "gast_19", "gast_20", "gast_22"],
+	"basecap": ["gast_01", "gast_02", "gast_04", "gast_05", "gast_06", "gast_08", "gast_09", "gast_10", "gast_13", "gast_14", "gast_15", "gast_18", "gast_19", "gast_20", "gast_22"],
+	"sonnenbrille": ["gast_02", "gast_22"], "blumenkette": ["gast_06", "gast_20"]}
+## Gehört immer zu ihm
+const IMMER := {"gast_13": "basecap", "malte": "fahrradhelm", "konstantin": "pulli"}
 
+## Eigener Zufall, damit Kleidung die Reihenfolge der übrigen Züge nicht verschiebt
+static var _kleiderzufall := RandomNumberGenerator.new()
 static var _karten: Array[String] = []
 ## Alle Gäste mit einem der 24 Modelle, die es gerade gibt: Nummer des Objekts und schwacher Verweis
 static var _da := {}
@@ -55,6 +67,12 @@ var starrt := 0.0
 var huepft := 0.0
 ## Bis er beim Schimpfen wieder mit dem Finger sticht
 var _schimpft := 0.0
+## Was er tut, wenn ihn niemand stört. Figuren mit Namen und Tänzer haben ihr eigenes Leben.
+var treiben: Gastleben
+## Er musste seinen Platz aufgeben und braucht einen neuen
+var _platzlos := false
+## Er redet gerade mit einem anderen Gast, dann geht der Mund
+var plaudert := false
 
 var _rest := 0.0
 var _umsehen := 0.0
@@ -67,14 +85,31 @@ var _brandnah := 0.0
 var _petzt_bei: Kaempfer
 
 
-static func neu(art_ := "") -> Gast:
+## ort: wohin er gehört, damit dort in der Nähe niemand dasselbe Gesicht hat
+static func neu(art_ := "", ort := Vector3.INF) -> Gast:
 	var g := Gast.new()
-	g.art = art_ if not art_.is_empty() else naechste_art()
+	g.art = art_ if not art_.is_empty() else naechste_art(ort)
+	g.sache_seite = "Left"
 	g.leben = Werte.zahl("figuren", g.art + ".leben")
 	g.leben_max = g.leben
-	g.nimm_modell(_ziehe_modell(g.art))
+	g.nimm_modell(_ziehe_modell(g.art, ort))
 	g.ton_farbe = _ziehe_farbe(g.modell)
+	g.kleider = _ziehe_kleidung(g.modell)
 	return g
+
+
+## Auffällige Teile nach ihren Anteilen. Wem etwas nicht passt, dessen Anteil tragen die anderen mit.
+static func _ziehe_kleidung(name_: String) -> Array[String]:
+	var teile: Array[String] = []
+	for teil: String in PASST_NICHT:
+		var passt: float = MODELLE.size() - PASST_NICHT[teil].size()
+		if name_ in PASST_NICHT[teil] or teil == "basecap" and "hut" in teile:
+			continue
+		if _kleiderzufall.randf() < Werte.zahl("figuren", "gast." + teil) * MODELLE.size() / passt:
+			teile.append(teil)
+	if IMMER.has(name_):
+		teile.append(IMMER[name_])
+	return teile
 
 
 ## Aussehen, Größe und Stimme festlegen, bevor der Gast in die Szene kommt
@@ -92,23 +127,51 @@ static func _mit_modell(name_: String) -> Array:
 
 
 ## Wie Karten: Ein Modell kommt erst doppelt vor, wenn alle der Art da sind. Eine unbekannte Art nimmt irgendeins.
-static func _ziehe_modell(art_: String) -> String:
+static func _ziehe_modell(art_: String, ort := Vector3.INF) -> String:
 	for id: int in _da.keys():
 		if _da[id].get_ref() == null:
 			_da.erase(id)
+	var alle := _gesichter(art_)
+	if ort != Vector3.INF:
+		# Doppelt darf er sein, aber nicht im selben Bild. Wer nirgends weit genug weg ist, bekommt das fernste Ebenbild.
+		var weg := alle.filter(func(n: String) -> bool: return _naechstes_ebenbild(n, ort) >= ABSTAND_EBENBILD)
+		if weg.is_empty():
+			var weit := alle.map(func(n: String) -> float: return _naechstes_ebenbild(n, ort))
+			return alle[weit.find(weit.max())]
+		alle.assign(weg)
+	var zahl := alle.map(_wie_viele)
+	var wahl := range(alle.size()).filter(func(i: int) -> bool: return zahl[i] == zahl.min())
+	return alle[wahl[Spiel.zufall.randi() % wahl.size()]]
+
+
+## Gesichter dieser Art, die gerade erlaubt sind
+static func _gesichter(art_: String) -> Array[String]:
 	var grenzen: Array = ARTEN.get(art_, [1, MODELLE.size()])
-	var wahl: Array[String] = []
-	var wenigste := 1000
+	var alle: Array[String] = []
 	for nr in range(grenzen[0], grenzen[1] + 1):
 		var name_ := "gast_%02d" % nr
-		var zahl := _mit_modell(name_).size()
-		if name_ in EINMALIG and zahl > 0 or zahl > wenigste:
-			continue
-		if zahl < wenigste:
-			wenigste = zahl
-			wahl.clear()
-		wahl.append(name_)
-	return wahl[Spiel.zufall.randi() % wahl.size()]
+		if not name_ in EINMALIG or _wie_viele(name_) == 0:
+			alle.append(name_)
+	return alle
+
+
+static func _wie_viele(name_: String) -> int:
+	return _mit_modell(name_).size() + _statisten(name_)
+
+
+static func _naechstes_ebenbild(name_: String, ort: Vector3) -> float:
+	var weit := INF
+	for g: Gast in _mit_modell(name_):
+		weit = minf(weit, Kaempfer.weit(g.platz.ort if g.platz.has("ort") else g.position, ort))
+	for s: Statist in Engine.get_main_loop().get_nodes_in_group("statisten"):
+		if s.modell == name_:
+			weit = minf(weit, Kaempfer.weit(s.position, ort))
+	return weit
+
+
+## Wer nur zum Bild gehört, zählt beim Verteilen der Gesichter mit
+static func _statisten(name_: String) -> int:
+	return Engine.get_main_loop().get_nodes_in_group("statisten").filter(func(s: Statist) -> bool: return s.modell == name_ and not s.is_queued_for_deletion()).size()
 
 
 ## Doppelgänger tragen andere Hemden, solange die Farben reichen.
@@ -154,7 +217,15 @@ static func mit_namen(kennung_: String, name_: String, leben_: float, farbe: Col
 	g.ton_farbe = farbe
 	g.steht_fest = true
 	g.nimm_platzhalter()
+	g.trage_eigenes()
 	return g
+
+
+## Figuren mit Namen tragen nur, was zu ihnen gehört.
+func trage_eigenes() -> void:
+	kleider.clear()
+	if IMMER.has(kennung):
+		kleider.append(IMMER[kennung])
 
 
 ## Figuren mit Namen leihen sich ein Gastmodell in ihrer Hemdfarbe.
@@ -169,7 +240,8 @@ func nimm_platzhalter() -> void:
 
 
 ## Wie gemischte Karten, damit die Anteile stimmen
-static func naechste_art() -> String:
+## An einem festen Ort kommt die oberste Karte dran, zu der dort noch ein eigenes Gesicht passt.
+static func naechste_art(ort := Vector3.INF) -> String:
 	if _karten.is_empty():
 		for a: String in ["meckerer", "schlaeger", "aengstlich"]:
 			for i in roundi(Werte.zahl("figuren", "gast." + a) / 5.0):
@@ -179,6 +251,10 @@ static func naechste_art() -> String:
 			var k := _karten[i]
 			_karten[i] = _karten[j]
 			_karten[j] = k
+	if ort != Vector3.INF:
+		for i in range(_karten.size() - 1, -1, -1):
+			if _gesichter(_karten[i]).any(func(n: String) -> bool: return _naechstes_ebenbild(n, ort) >= ABSTAND_EBENBILD):
+				return _karten.pop_at(i)
 	return _karten.pop_back()
 
 
@@ -203,8 +279,13 @@ func _ready() -> void:
 	ruf = "gast." + art
 	figur = Figur.spielfigur(modell, ton_farbe, name_text)
 	figur.scale = Vector3.ONE * groesse
-	figur.grundhaltung = haltung if haltung != "stehen" or not platz.is_empty() else ALLTAG[Spiel.zufall.randi() % ALLTAG.size()]
+	figur.grundhaltung = haltung if haltung != "stehen" or not platz.is_empty() and not kennung.is_empty() else HALTUNGEN[art]
 	add_child(figur)
+	ziehe_kleidung_an()
+	if kennung.is_empty() and not has_meta("tanzt"):
+		treiben = Gastleben.new(self)
+		if Gastleben.kann_sitzen(platz):
+			treiben.setz_dich(true)
 	_platzwechsel = Werte.spanne("figuren", "gast.platz")
 	_umsehen = Spiel.zufall.randf_range(1.0, 6.0)
 	_redepause = Spiel.zufall.randf_range(1.0, redet_bis)
@@ -225,6 +306,8 @@ func _zeige_sache() -> void:
 
 func _verhalten(delta: float) -> void:
 	_rede(delta)
+	if treiben and not treiben.ungestoert():
+		treiben.brich_ab()
 	if huepft > 0.0:
 		_huepfe(delta)
 		return
@@ -271,7 +354,7 @@ func _verhalten(delta: float) -> void:
 
 ## Wer seinen festen Platz hat, bleibt dort. Die anderen gehen um ihn herum.
 func bleibt_stehen() -> bool:
-	return steht_fest and not gesteuert and not wuetend and tut == Tut.ALLTAG and _lauftempo <= 0.0
+	return treiben != null and treiben.sitzt or steht_fest and not gesteuert and not wuetend and tut == Tut.ALLTAG and _lauftempo <= 0.0
 
 
 func abstand_zu(ort: Vector3) -> float:
@@ -280,6 +363,10 @@ func abstand_zu(ort: Vector3) -> float:
 
 func _alltag(delta: float) -> void:
 	if Spiel.koerper.nass > 0.0 and Spiel.fistus and (kennung.is_empty() or not steht_fest) and _weiche(Spiel.fistus.global_position, Werte.zahl("fistus", "drang.nass_abstand"), delta):
+		return
+	# Mittendrin hält ihn nichts auf
+	if treiben and treiben.tut == "kotzen":
+		treiben.schritt(delta)
 		return
 	if abgelenkt > 0.0:
 		if kennung.is_empty() or not _weiche(abgelenkt_ort, _brandnah, delta):
@@ -292,8 +379,16 @@ func _alltag(delta: float) -> void:
 		stehe()
 		schaue_zu(Spiel.fistus.global_position, delta)
 		return
-	if not platz.is_empty() and abstand_zu(platz.ort) > 0.5:
+	if _platzlos and kennung.is_empty() and not steht_fest:
+		var frei: Dictionary = Spiel.zone.freier_platz()
+		if frei.is_empty():
+			tut = Tut.GEHT
+			return
+		nimm_platz(frei)
+	if not platz.is_empty() and abstand_zu(platz.ort) > 0.5 and not (treiben and treiben.unterwegs()):
 		laufe_zu(platz.ort, Werte.zahl("figuren", "tempo.gehen"))
+		return
+	if treiben and treiben.schritt(delta):
 		return
 	stehe()
 	_umsehen -= delta
@@ -309,11 +404,17 @@ func _alltag(delta: float) -> void:
 			global_position = global_position.move_toward(Vector3(platz.ort.x, global_position.y, platz.ort.z), delta * 0.5)
 		return
 	_platzwechsel -= delta
-	if _platzwechsel <= 0.0:
+	if _platzwechsel <= 0.0 and not (treiben and treiben.gebunden()):
+		# Wer sitzt, steht erst einmal auf
+		if treiben and treiben.sitzt:
+			treiben.erhebe_dich()
+			return
 		_platzwechsel = Werte.spanne("figuren", "gast.platz")
 		var neuer: Dictionary = Spiel.zone.freier_platz()
 		if not neuer.is_empty():
 			nimm_platz(neuer)
+		elif treiben:
+			treiben.genug = false
 
 
 ## Hält Abstand von etwas Ekligem oder Heißem, behält es aber im Auge. false, wenn er weit genug weg ist.
@@ -361,15 +462,27 @@ func erschrickt_vor_feuer(ort: Vector3) -> void:
 func nimm_platz(p: Dictionary) -> void:
 	verlasse_platz()
 	platz = p
+	_platzlos = false
 	if not p.is_empty():
 		p["wer"] = self
-		if p.has("haltung") and figur:
+		if figur and kennung.is_empty():
+			figur.grundhaltung = haltung_am(p)
+		elif figur and p.has("haltung"):
 			figur.grundhaltung = p.haltung
 
 
+## Eine Tätigkeit gehört zum Platz. Wo es nichts zu tun gibt, steht jeder da, wie er ist.
+func haltung_am(p: Dictionary) -> String:
+	return p.haltung if p.get("haltung", "stehen") != "stehen" else HALTUNGEN[art]
+
+
 func verlasse_platz() -> void:
+	if treiben:
+		treiben.brich_ab()
+		treiben.genug = false
 	if platz.get("wer") == self:
 		platz.erase("wer")
+	_platzlos = _platzlos or not platz.is_empty()
 	platz = {}
 
 
@@ -385,6 +498,60 @@ func _rede(delta: float) -> void:
 func _verschwinde() -> void:
 	verlasse_platz()
 	queue_free()
+
+
+## Im Sitzen bewegt ihn nichts, der Sitz trägt ihn
+func _bewege(delta: float) -> void:
+	if treiben == null or not (treiben.sitzt or treiben.gleitet()):
+		super(delta)
+	elif figur and kann_handeln():
+		figur.laufe(0.0)
+
+
+func schaue_zu(ziel: Vector3, delta := 1.0) -> void:
+	super(ziel, delta)
+	if treiben and treiben.sitzt:
+		treiben.begrenze_drehung()
+
+
+func laufe_zu(ziel: Vector3, tempo_: float) -> bool:
+	_steh_auf()
+	return super(ziel, tempo_)
+
+
+## Was ihn umwirft oder wegschiebt, trifft ihn im Stehen: Aus dem Sitz heraus hinge er in der Bank fest
+func _steh_auf() -> void:
+	if treiben and (treiben.sitzt or treiben.gleitet()):
+		treiben.brich_ab()
+
+
+func nimm_treffer(t: Treffer) -> bool:
+	if treiben and not (liegt or unverwundbar or fliegt):
+		treiben.brich_ab()
+	return super(t)
+
+
+func werde_gepackt() -> void:
+	if treiben:
+		treiben.brich_ab()
+	super()
+
+
+func schleudere(richtung: Vector3, weite: float) -> void:
+	if treiben:
+		treiben.brich_ab()
+	super(richtung, weite)
+
+
+func kippe_um(dauer: float) -> void:
+	if treiben:
+		treiben.brich_ab()
+	super(dauer)
+
+
+func weiche(richtung: Vector3, tempo_: float) -> void:
+	_steh_auf()
+	super(richtung, tempo_)
 
 
 func flieh() -> void:
@@ -467,6 +634,14 @@ func _satz() -> String:
 
 func beklaut(_was: String) -> void:
 	_reagiere()
+
+
+## Fistus drückt ihm ein Getränk in die Hand
+func bekommt(s: Sache) -> void:
+	sache = s
+	sagt(Texte.zufall("gast.zugesteckt"))
+	if tut == Tut.ALLTAG:
+		starrt = maxf(starrt, 2.0)
 
 
 func beleidigt() -> void:
@@ -568,12 +743,29 @@ func _aufgestanden() -> void:
 func hinweis(_f: Node3D) -> String:
 	if liegt:
 		return super(_f)
-	return Texte.text("wort.reissen") if sache and not (fliegt or gepackt) else ""
+	if sache and not (fliegt or gepackt):
+		return Texte.text("wort.reissen")
+	return Texte.text("wort.zustecken") if kann_nehmen() else ""
+
+
+## Wer in der Schlange steht und nichts in der Hand hat, dem lässt sich ein Getränk zustecken. Anderswo stünde das Angebot nur im Weg.
+func kann_nehmen() -> bool:
+	var s: Sache = Spiel.hand
+	return s != null and not s.pflicht and s.klasse() in ["flasche", "dose", "becher"] and sache == null and kennung.is_empty() and has_meta("schlange") and not (liegt or fliegt or gepackt or wuetend) and tut in [Tut.ALLTAG, Tut.MECKERT, Tut.FOLGT]
 
 
 func benutze(f: Node3D) -> void:
 	if liegt:
 		super(f)
+	elif sache == null and kann_nehmen():
+		f.haende.greife(Werte.zahl("welt", "klauen.reissen"), func() -> void:
+			if not kann_nehmen():
+				return
+			var s: Sache = Spiel.hand
+			f.haende.leere()
+			bekommt(s)
+			Ton.spiele("nehmen", global_position, "trinken")
+			Ereignisse.schandtat.emit("zustecken", global_position, self), "zuprosten")
 	elif sache:
 		f.haende.greife(Werte.zahl("welt", "klauen.reissen"), func() -> void:
 			if sache == null or liegt:

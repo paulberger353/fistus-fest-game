@@ -283,7 +283,7 @@ class Leinwand extends Zerstoerbar:
 			_kippe()
 			Ereignisse.zerstoert.emit(kennung, global_position)
 
-	func _lege_um() -> void:
+	func _lege_um(_weg := Vector3.BACK) -> void:
 		pass
 
 

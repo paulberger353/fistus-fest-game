@@ -17,6 +17,8 @@ var gesperrt := false
 var _seit := 999.0
 var _auffuellen := 0.0
 var _raunen := 0.0
+## Wem Fistus zuletzt etwas aus der Hand gerissen hat
+var _beklaut: Gast
 
 
 func _ready() -> void:
@@ -57,8 +59,16 @@ func _nimm_auf(g: Gast, p: Dictionary, sofort: bool) -> void:
 
 
 func _bei_schandtat(art: String, _ort: Vector3, opfer: Node) -> void:
-	if gehoert_dazu(opfer) and art in ["anpinkeln", "beleidigen", "reissen"]:
-		provoziere(opfer)
+	if not gehoert_dazu(opfer) or not art in ["anpinkeln", "beleidigen", "reissen", "zustecken"]:
+		return
+	if art == "reissen":
+		_beklaut = opfer
+	elif art == "zustecken" and is_instance_valid(_beklaut) and _beklaut != opfer and not _beklaut.liegt:
+		# Der Bestohlene sieht sein Getränk in der falschen Hand
+		_beklaut.sagt(Texte.zufall("schlange.meins"))
+		_beklaut.lenke_ab(opfer.global_position, INF, 4.0)
+		_beklaut = null
+	provoziere(opfer)
 
 
 ## Zu wenige prügeln sich nicht
@@ -163,7 +173,7 @@ func _fuelle_auf(delta: float) -> void:
 	if gesperrt or gaeste().size() >= plaetze.size():
 		return
 	# Einer, der noch auf dem Weg nach Hause ist, zählt nicht mit
-	var g := Gast.neu()
+	var g := Gast.neu("", global_position)
 	g.gib_etwas()
 	if not stelle_an(g, false):
 		g.free()

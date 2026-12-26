@@ -21,7 +21,7 @@ func test_alle_haben_gesicht() -> void:
 	var ohne := []
 	for datei in DirAccess.get_files_at("res://modelle"):
 		var name_ := datei.trim_suffix(".import").trim_suffix(".glb")
-		if not datei.ends_with(".glb.import") or not (name_.begins_with("gast") or name_.begins_with("security") or name_.begins_with("roadie") or name_ in ["chef", "detlef", "greta", "holger", "kai", "kante", "maurice", "raucher", "spitzer", "winge"]):
+		if not datei.ends_with(".glb.import") or not (name_.begins_with("gast") or name_.begins_with("security") or name_.begins_with("roadie") or name_ in ["chef", "detlef", "greta", "holger", "malte", "banane", "kai", "kante", "maurice", "raucher", "spitzer", "winge"]):
 			continue
 		var f := _figur(name_)
 		for form in Mimik.FORMEN:

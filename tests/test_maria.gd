@@ -165,16 +165,29 @@ func test_brand() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
-## Von Weitem darf innen alles gröber werden, außen bleiben die Räder auf Sichtweite des Parkplatzes dran
+## Nah bleibt der Wagen, wie er gebaut ist. Weiter weg stehen eigene grobe Netze da, ohne Lücke und ohne Überlappung.
 func test_wagen_in_der_ferne() -> void:
 	var auto := MariaAuto.new()
 	auto._baue_wagen()
-	var ab := {}
-	for name_: String in ["Wagen", "Innen"]:
-		var netz: Mesh = auto.get_node(name_).mesh
-		ab[name_] = INF
-		for i in netz.get_surface_count():
-			for s: Dictionary in RenderingServer.mesh_get_surface(netz.get_rid(), i).get("lods", []):
-				ab[name_] = minf(ab[name_], s.edge_length * Netzstufen.JE_KANTE)
-	lauf.pruefe(ab["Wagen"] > 20.0 and ab["Wagen"] < 40.0 and ab["Innen"] < 10.0, "Gröber ab: %s" % ab)
+	var ecken := {}
+	var von := {}
+	var bis := {}
+	for name_: String in ["Wagen", "Innen", "Fern", "Weit"]:
+		var m: MeshInstance3D = auto.get_node(name_)
+		von[name_] = m.visibility_range_begin
+		bis[name_] = m.visibility_range_end
+		ecken[name_] = 0
+		for i in m.mesh.get_surface_count():
+			ecken[name_] += m.mesh.surface_get_array_index_len(i) / 3
+	var wagen: Mesh = auto.get_node("Wagen").mesh
+	var stufen := 0
+	for i in wagen.get_surface_count():
+		stufen += RenderingServer.mesh_get_surface(wagen.get_rid(), i).get("lods", []).size()
+	lauf.pruefe(stufen == 0, "Nah vereinfacht sich außen nichts, sonst fehlen Räder")
+	lauf.pruefe(bis["Wagen"] >= 10.0 and bis["Wagen"] == bis["Innen"] and bis["Wagen"] == von["Fern"] and bis["Fern"] == von["Weit"] and bis["Weit"] == 0.0, "Es ist immer genau einer zu sehen: ab %s bis %s" % [von, bis])
+	lauf.pruefe(ecken["Fern"] < ecken["Wagen"] * 0.35 and ecken["Weit"] < ecken["Fern"] * 0.4, "Jede Stufe spart: %s" % ecken)
+	var nah: AABB = wagen.get_aabb()
+	for name_: String in ["Fern", "Weit"]:
+		var k: AABB = auto.get_node(name_).mesh.get_aabb()
+		lauf.pruefe((k.position - nah.position).length() < 0.15 and (k.end - nah.end).length() < 0.15, "%s ist so groß wie der Wagen: %s statt %s" % [name_, k, nah])
 	auto.free()

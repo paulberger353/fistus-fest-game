@@ -1,8 +1,19 @@
 class_name Entkleidung
-## Nimmt einer Figur Hose oder Rock ab. Darunter kommen eine einfarbige Unterhose und nackte Beine zum Vorschein.
+## Nimmt einer Figur Hose oder Rock ab. Darunter kommen eine gemusterte Unterhose und nackte Beine zum Vorschein.
 ## Das Netz der Figur wird dafür umgemalt und am Beinansatz geschnitten, Schuhe und Oberteil bleiben.
 
 const FARBEN := [Color("#f2c4d0"), Color("#8fc4d8"), Color("#78b088"), Color("#d6a552")]
+## Muster je Grundfarbe: Vielecke in der Ebene (x nach links, y nach oben), 1 ist ein halbes Muster hoch
+const MUSTER := [
+	[["#c4283a", [Vector2(0, -1), Vector2(0.95, 0.15), Vector2(0.85, 0.75), Vector2(0.4, 0.95), Vector2(0, 0.55), Vector2(-0.4, 0.95), Vector2(-0.85, 0.75), Vector2(-0.95, 0.15)]]],
+	[["#f2c83a", [Vector2(-0.9, 0.1), Vector2(-0.6, -0.55), Vector2(0.4, -0.6), Vector2(0.75, -0.1), Vector2(0.2, 0.15)]],
+		["#f2c83a", [Vector2(0.15, 0.1), Vector2(0.65, 0.05), Vector2(0.8, 0.55), Vector2(0.45, 0.85), Vector2(0.1, 0.55)]], ["#e87a28", [Vector2(0.72, 0.3), Vector2(1.15, 0.36), Vector2(0.75, 0.55)]]],
+	[["#f2cf3a", [Vector2(-0.95, 0.45), Vector2(-0.55, -0.35), Vector2(0.1, -0.65), Vector2(0.9, -0.4), Vector2(0.2, -0.15), Vector2(-0.35, 0.2)]], ["#5a3a1c", [Vector2(-1.05, 0.75), Vector2(-0.95, 0.4), Vector2(-0.75, 0.5)]]],
+	[["#4a2c18", [Vector2(-0.8, 0.1), Vector2(-0.5, -0.7), Vector2(0.1, -0.5), Vector2(-0.1, 0.0), Vector2(-0.4, 0.5)]], ["#4a2c18", [Vector2(0.1, 0.75), Vector2(0.3, 0.2), Vector2(0.8, 0.0), Vector2(0.7, 0.7)]]]]
+## Halbe Größe eines Musters in Metern, Abstand untereinander und wie weit es über dem Stoff liegt
+const MUSTER_GROSS := 0.033
+const MUSTER_ABSTAND := 0.082
+const MUSTER_HOCH := 0.007
 const ROCK := ["gast_06", "gast_10", "gast_18", "gast_19"]
 ## Unterkante der Unterhose am stehenden Modell, in Metern
 const SAUM := 0.70
@@ -110,6 +121,7 @@ class Arbeit:
 
 	func male(rock: bool) -> Array:
 		var hautwort := _wort(_haut)
+		var ansatz := _beinansatz() if rock else 0.0
 		for i in range(0, _reihen.size(), 3):
 			var e := [_reihen[i], _reihen[i + 1], _reihen[i + 2]]
 			var teile := e.map(_teil)
@@ -117,6 +129,8 @@ class Arbeit:
 			var huefte: bool = teile.all(func(t: String) -> bool: return t == "Hips")
 			var w := _wort(_farben[e[0]])
 			var hoch: float = maxf(_ecken[e[0]].y, maxf(_ecken[e[1]].y, _ecken[e[2]].y))
+			if rock and bein and w == hautwort and hoch > ansatz + 0.02:
+				continue  # Reste unter dem Rock, das ganze Bein fängt erst darunter an
 			if not bein or w == hautwort or huefte and (_torso.has(w) or rock and w != _wort(hosenfarbe.srgb_to_linear())) or hoch < 0.30 and _farben[e[0]].a > 0.5 and w != _wort(hosenfarbe.srgb_to_linear()) and _strumpf(e):
 				_dreieck(e.map(_punkt), Color.TRANSPARENT)
 			elif rock:
@@ -127,6 +141,7 @@ class Arbeit:
 		if rock:
 			for s: String in ["Left", "Right"]:
 				_hosenbein(s)
+		_bemustere()
 		var teile_neu := []
 		teile_neu.resize(Mesh.ARRAY_MAX)
 		teile_neu[Mesh.ARRAY_VERTEX] = _neu.v
@@ -136,6 +151,42 @@ class Arbeit:
 		teile_neu[Mesh.ARRAY_WEIGHTS] = _neu.w
 		teile_neu[Mesh.ARRAY_TEX_UV] = _neu.uv
 		return teile_neu
+
+	## Setzt acht bis zwölf Muster vorn, hinten und außen auf den Stoff
+	func _bemustere() -> void:
+		var nr := -1
+		for i in FARBEN.size():
+			if (FARBEN[i] as Color).srgb_to_linear().is_equal_approx(_unterhose):
+				nr = i
+		if nr < 0:
+			return
+		var stoff := []
+		for i in range(0, _neu.v.size(), 3):
+			if _neu.c[i].is_equal_approx(_unterhose):
+				var m: Vector3 = (_neu.v[i] + _neu.v[i + 1] + _neu.v[i + 2]) / 3.0
+				var n: Vector3 = _neu.n[i]
+				# Innen an den Beinen, oben und unten sieht man nichts
+				if absf(n.y) < 0.6 and (absf(m.x) > 0.045 or m.y > 0.84) and n.x * m.x > -0.02:
+					stoff.append([m, n, i, sin(i * 12.9898) * 43758.5453 - floorf(sin(i * 12.9898) * 43758.5453)])
+		stoff.sort_custom(func(a: Array, b: Array) -> bool: return a[3] < b[3])
+		var orte: Array[Vector3] = []
+		for s: Array in stoff:
+			var m: Vector3 = s[0]
+			if orte.size() >= 12:
+				break
+			if orte.any(func(o: Vector3) -> bool: return o.distance_to(m) < MUSTER_ABSTAND):
+				continue
+			orte.append(m)
+			var n: Vector3 = s[1]
+			var quer := Vector3.UP.cross(n).normalized().rotated(n, (s[3] * 40.0 - floorf(s[3] * 40.0) - 0.5) * 0.9)
+			var hoch := n.cross(quer)
+			for form: Array in MUSTER[nr]:
+				var ecken := (form[1] as Array).map(func(p: Vector2) -> Dictionary:
+					return {"v": m + n * MUSTER_HOCH + (quer * p.x + hoch * p.y) * MUSTER_GROSS, "c": _unterhose, "b": _neu.b.slice(s[2] * _je, (s[2] + 1) * _je), "w": _neu.w.slice(s[2] * _je, (s[2] + 1) * _je)})
+				for k in range(1, ecken.size() - 1):
+					var ton := Color(form[0]).srgb_to_linear()
+					var d: Vector3 = (ecken[k + 1].v - ecken[0].v).cross(ecken[k].v - ecken[0].v)
+					_dreieck([ecken[0], ecken[k], ecken[k + 1]] if d.dot(n) > 0.0 else [ecken[0], ecken[k + 1], ecken[k]], ton)
 
 	## Strümpfe liegen am Bein an und sind keine Hose, erkennbar an einer anderen Farbe
 	func _strumpf(e: Array) -> bool:
@@ -237,10 +288,13 @@ class Arbeit:
 				return i
 		return 0
 
-	## Höhe, in der die sichtbaren Beine unter dem Rock anfangen
+	## Höhe, in der die Beine unter dem Rock ganz herum gehen. Weiter oben fehlen Flächen, die der Rock immer verdeckt.
 	func _beinansatz() -> float:
-		var hoch := 0.0
-		for i in _ecken.size():
-			if _teil(i) in ["LowerLeg", "UpperLeg"] and _wort(_farben[i]) == _wort(_haut):
-				hoch = maxf(hoch, _ecken[i].y)
-		return hoch
+		var ringe := {}
+		for i in range(0, _reihen.size(), 3):
+			var e := [_reihen[i], _reihen[i + 1], _reihen[i + 2]]
+			if e.all(func(n: int) -> bool: return _teil(n) in ["LowerLeg", "UpperLeg"]) and _wort(_farben[e[0]]) == _wort(_haut):
+				var hoch := snappedf(maxf(_ecken[e[0]].y, maxf(_ecken[e[1]].y, _ecken[e[2]].y)), 0.005)
+				ringe[hoch] = ringe.get(hoch, 0) + 1
+		var ganz := ringe.keys().filter(func(h: float) -> bool: return ringe[h] >= 24)
+		return ganz.max() if not ganz.is_empty() else 0.0

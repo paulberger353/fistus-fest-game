@@ -339,8 +339,9 @@ def menge(was, nr):
 # Gebrabbel und die übrigen Ausrufe kommen aus sprache.py
 DATEIEN = {
     'fistus': 'grunzen 4 ruelpsen 5 ruelpsbombe 1 hicksen 3 wuergen 3 kotzen 3 husten 3 kichern 3 groelen 8 schnaufen 2 luftholen 1 schnarchen 1',
-    'mann_tief': 'schnarchen 1',
-    'mann_hell': 'schnarchen 1',
+    'mann_tief': 'schnarchen 1 kotzen 2',
+    'mann_hell': 'schnarchen 1 kotzen 2',
+    'frau': 'kotzen 2',
     'kante': 'ausholen 2',
     'broesel': 'schluchzen 1',
     'ingo': 'luftholen 1',

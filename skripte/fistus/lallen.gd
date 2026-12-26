@@ -17,6 +17,71 @@ static func lalle(text: String, pegel: float) -> String:
 	return zerlege(text, pegel).text
 
 
+## Antworten bei der Türprüfung, Tabelle in Kapitel 17: klar, gelallt, vertauscht, durcheinander, dazu Wellen
+static func antwort(text: String, pegel: float) -> String:
+	match stufe(pegel):
+		0:
+			return text
+		1:
+			# Ohne Schluckauf, auf dem Zettel mit den Antworten hickst niemand
+			return lalle(text, 50.0).replace(" *hicks*", "").replace(" *rülps*", "")
+		2:
+			return " ".join(Array(text.split(" ")).map(_vertausche))
+	var zufall := RandomNumberGenerator.new()
+	zufall.seed = text.hash()
+	var aus := ""
+	var zahl := 0
+	for z in " ".join(Array(text.split(" ")).map(_wirble.bind(zufall))):
+		aus += z
+		if _ist_buchstabe(z):
+			zahl += 1
+			if zahl % 4 == 0:
+				aus += z
+	if stufe(pegel) < 4:
+		return aus
+	var wellig := ""
+	zahl = 0
+	for z in aus:
+		if _ist_buchstabe(z):
+			zahl += 1
+			if zahl % 3 == 0:
+				z = "~"
+		wellig += z
+	return wellig
+
+
+## Orte der Buchstaben eines Worts ohne den ersten und den letzten
+static func _innen(wort: String) -> Array:
+	var orte := range(wort.length()).filter(func(i: int) -> bool: return _ist_buchstabe(wort[i]))
+	return orte.slice(1, -1)
+
+
+## Zwei Nachbarn in der Mitte tauschen, und zwar zwei verschiedene
+static func _vertausche(wort: String) -> String:
+	var orte := _innen(wort)
+	var m := (orte.size() - 1) / 2
+	for k: int in [m, m + 1, m - 1]:
+		if k >= 0 and k + 1 < orte.size() and orte[k + 1] == orte[k] + 1 and wort[orte[k]] != wort[orte[k + 1]]:
+			var i: int = orte[k]
+			return wort.substr(0, i) + wort[i + 1] + wort[i] + wort.substr(i + 2)
+	return wort
+
+
+## Die ganze Mitte durcheinander. Kommt zufällig das Wort selbst heraus, werden Nachbarn getauscht.
+static func _wirble(wort: String, zufall: RandomNumberGenerator) -> String:
+	var orte := _innen(wort)
+	var zeichen := orte.map(func(i: int) -> String: return wort[i])
+	for i in range(zeichen.size() - 1, 0, -1):
+		var j := zufall.randi_range(0, i)
+		var z: String = zeichen[i]
+		zeichen[i] = zeichen[j]
+		zeichen[j] = z
+	var neu := wort
+	for i in orte.size():
+		neu[orte[i]] = zeichen[i]
+	return neu if neu != wort else _vertausche(wort)
+
+
 ## Fertiger Text und dazu, was mit jedem Wort geschah: vor, wort, nach, neu, geaendert, gedehnt, klebt
 static func zerlege(text: String, pegel: float) -> Dictionary:
 	var ziel := stufe(pegel)

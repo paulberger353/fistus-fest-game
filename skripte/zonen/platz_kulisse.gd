@@ -13,12 +13,22 @@ const PFUETZEN := [[Vector2(2.6, -10.4), Vector2(2.3, 1.2), 12.0], [Vector2(8.9,
 	[Vector2(-13.8, 9.6), Vector2(1.7, 1.1), 40.0], [Vector2(4.4, 10.4), Vector2(1.9, 1.0), 5.0], [Vector2(-9.2, -5.4), Vector2(1.6, 1.0), 60.0], [Vector2(-16.4, -13.2), Vector2(1.5, 0.8), 0.0], [Vector2(-14.2, -9.9), Vector2(1.2, 0.8), 70.0]]
 
 
+## Was sich in den Pfützen als Streifen spiegelt: Ort, halbe Breite, Farbe, Helligkeit
+const SPIEGELT := [
+	[Vector3(-7, 4.6, 12), 0.16, Color("#ffc27a"), 1.3], [Vector3(8, 4.6, 1.5), 0.16, Color("#ffc27a"), 1.3], [Vector3(-12, 4.6, 2), 0.16, Color("#ffc27a"), 1.3],
+	[Vector3(-9, 1.3, -0.5), 0.3, Color("#ff7a24"), 1.2], [Vector3(-17.5, 3.0, 5.9), 0.3, Color("#c8ffd8"), 0.5],
+	[Vector3(6, 6.8, -15.6), 1.7, Color("#ff3aa0"), 0.75], [Vector3(6, 2.0, -15.6), 0.9, Color("#ff2a5a"), 0.7],
+	[Vector3(-8.0, 5.4, -15.6), 0.6, Color("#ff4fc0"), 0.5], [Vector3(-1.4, 9.4, -15.6), 0.7, Color("#a06aff"), 0.3], [Vector3(16.4, 2.2, -7), 0.9, Color("#ffb050"), 0.9],
+	[Vector3(-14.6, 3.6, -9), 0.2, Color("#ffb060"), 0.9], [Vector3(-1.5, 4.3, 26.4), 0.2, Color("#ffd9a0"), 1.0], [Vector3(20.6, 4.3, 17.6), 0.2, Color("#ffd9a0"), 1.0], [Vector3(-18.3, 3.6, -3), 0.14, Color("#ff2a20"), 0.9]]
+
+
 static func stelle_auf(wurzel: Node3D) -> void:
 	for t: Array in [["boden", _boden], ["draussen", _draussen], ["osten", _osten], ["westen", _westen], ["hof", _hof], ["sueden", _sueden], ["ketten", _ketten]]:
 		var k := Node3D.new()
 		k.name = "Kulisse_" + t[0]
 		wurzel.add_child(k)
 		Kulisse.haenge_an(k, Kulisse.hole("platz_" + t[0], hash(t[0]) % 1000, t[1]))
+	PlatzBoden.stelle_auf(wurzel)
 	wurzel.add_child(_himmel())
 	_pfuetzen(wurzel)
 
@@ -104,9 +114,9 @@ static func _platten(k: Kulisse, f: Rect2, grund: Color) -> void:
 			var b: Vector3 = netz[i + 1][j]
 			var c: Vector3 = netz[i + 1][j + 1]
 			var d: Vector3 = netz[i][j + 1]
-			var ton := k.schwanke(grund, 0.13)
+			var ton := k.schwanke(grund, 0.1)
 			if k.zufall.randf() < 0.09:
-				ton = ton.darkened(0.28)
+				ton = ton.darkened(0.15)
 			k.dreieck(a, b, c, ton)
 			k.dreieck(a, c, d, k.schwanke(ton, 0.05))
 
@@ -138,7 +148,7 @@ static func _draussen(k: Kulisse) -> void:
 	for i in 90:
 		var p := Vector2(k.zufall.randf_range(20.6, 33.4), k.zufall.randf_range(-15.2, 15.4))
 		if frei.call(p):
-			k.lache(Vector3(p.x, 0.0022 + i * 0.00001, p.y), minf(k.zufall.randf_range(0.5, 1.3), 1.2), k.schwanke(Color("#34543a"), 0.3), 8)
+			PlatzBoden.fleck(k, Vector3(p.x, 0.0022 + i * 0.00002, p.y), k.zufall.randf_range(0.6, 1.5), k.schwanke(Color("#3a5a3e"), 0.22), Color("#28402e"))
 	for r: Rect2 in weg_:
 		k.matte(Vector3(r.get_center().x, 0.0075, r.get_center().y), r.size - Vector2.ONE * 0.2, Color("#94845f"))
 		for i in 70:
@@ -165,7 +175,7 @@ static func _draussen(k: Kulisse) -> void:
 	k.muell(Rect2(21, -14, 12, 28), 34, 0.01)
 
 
-## Glatte dunkle Flächen, in denen sich Neon und Laternen spiegeln
+## Glatte dunkle Flächen, in denen sich Neon und Laternen spiegeln. Nach außen werden sie flacher, dann nur noch feucht.
 static func _pfuetzen(wurzel: Node3D) -> void:
 	var z := RandomNumberGenerator.new()
 	z.seed = 9
@@ -173,19 +183,29 @@ static func _pfuetzen(wurzel: Node3D) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
 	for p: Array in PFUETZEN:
-		var rand := []
+		var form := []
 		for i in 14:
 			var w := TAU * i / 14.0
-			var q := (Vector2(cos(w), sin(w)) * (p[1] as Vector2) * z.randf_range(0.68, 1.1)).rotated(deg_to_rad(p[2]))
-			rand.append(Vector3(p[0].x + q.x, 0.0095, p[0].y + q.y))
+			form.append((Vector2(cos(w), sin(w)) * (p[1] as Vector2) * z.randf_range(0.72, 1.06)).rotated(deg_to_rad(p[2])))
+		# Anteil am Umriss und Tiefe: Mitte, Wasser, Ufer, feuchter Asphalt, trocken
+		var ringe := [[0.0, 1.0], [0.55, 0.95], [0.95, 0.5], [1.12, 0.34], [1.6, 0.0]]
 		for i in 14:
-			for v: Vector3 in [Vector3(p[0].x, 0.0095, p[0].y), rand[i], rand[(i + 1) % 14]]:
-				st.add_vertex(v)
+			for r in ringe.size() - 1:
+				var ecken := []
+				for e: Array in [[r, i], [r, i + 1], [r + 1, i + 1], [r + 1, i]]:
+					var o: Vector2 = p[0] + form[e[1] % 14] * ringe[e[0]][0]
+					ecken.append([Vector3(o.x, 0.0095, o.y), ringe[e[0]][1]])
+				for e: int in ([0, 2, 3] if r == 0 else [0, 1, 2, 0, 2, 3]):
+					st.set_color(Color(ecken[e][1], 0, 0))
+					st.add_vertex(ecken[e][0])
 	var m := MeshInstance3D.new()
 	m.name = "Pfuetzen"
 	m.mesh = st.commit()
 	var s := ShaderMaterial.new()
 	s.shader = load("res://shader/pfuetze.gdshader")
+	s.set_shader_parameter("grundhell", 0.55)
+	s.set_shader_parameter("lampe", SPIEGELT.map(func(l: Array) -> Vector4: return Vector4(l[0].x, l[0].y, l[0].z, l[1])))
+	s.set_shader_parameter("lampenfarbe", PackedVector3Array(SPIEGELT.map(func(l: Array) -> Vector3: return Vector3(l[2].r, l[2].g, l[2].b) * l[3])))
 	m.material_override = s
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wurzel.add_child(m)
@@ -315,7 +335,9 @@ static func _osten(k: Kulisse) -> void:
 static func _westen(k: Kulisse) -> void:
 	# Zum Vorplatz: lokal x = -z
 	k.stelle(Vector3(-19.85, 0, 0), 90)
-	_mauer(k, -15.8, 3.9, 5.0, Color("#6e5248"), Color("#8c8070"), [[-10.5, 4.6, 3.4]])
+	# Niedrig ist sie vor dem Dach der Pfandgarage und am Absatz der Außentreppe
+	for s: Array in [[-15.8, -1.5, 5.0, [[-10.5, 4.6, 3.4]]], [-1.5, 1.5, PlatzEbenen.DACH, []], [1.5, 2.4, 5.0, []], [2.4, 3.9, PlatzEbenen.DACH, []]]:
+		_mauer(k, s[0], s[1], s[2], Color("#6e5248"), Color("#8c8070"), s[3])
 	k.lage = k.lage.translated_local(Vector3(0, 0, 0.05))
 	# Gemaltes: Auge mit Tränen und Pfeil
 	var o := Vector2(-0.4, 2.7)
@@ -338,9 +360,10 @@ static func _westen(k: Kulisse) -> void:
 	_klima(k, Vector2(-3.3, 3.7))
 	# Laderampe hinter der Mauer: die Außenseite
 	k.stelle(Vector3(-20.15, 0, 0), -90)
-	_mauer(k, -3.8, 15.8, 5.0, Color("#6e5248"), Color("#7c766e"), [[10.5, 4.6, 3.4]])
+	_mauer(k, 1.5, 15.8, 5.0, Color("#6e5248"), Color("#7c766e"), [[10.5, 4.6, 3.4]])
+	_mauer(k, -2.4, -1.5, 5.0, Color("#6e5248"), Color("#7c766e"))
 	k.stelle(Vector3(-32, 0, -3.85))
-	_mauer(k, -2.0, 11.9, 6.0, Color("#6a5450"), Color("#7c7670"), [[0.6, 3.1, 3.15], [10.4, 2.9, 3.15]])
+	_mauer(k, -2.0, 11.9, 6.0, Color("#6a5450"), Color("#7c7670"), [[-0.3, 2.7, 4.0]])
 	for x: float in [1.0, 4.5]:
 		_fenster(k, Vector2(x, 4.2), Vector2(1.3, 1.0), x > 0.0, Color("#a8d8ff"))
 	_fallrohr(k, 8.0, 5.9)
@@ -361,13 +384,12 @@ static func _hof(k: Kulisse) -> void:
 	_mauer(k, -15.8, -4.15, 3.0, rot, Color("#93806c"), [[-5.0, 1.9, 3.0]])
 	_efeu(k, -12.6, 3.0, 2.2, 1.5)
 	k.stelle(Vector3(-16, 0, -4.15), 180)
-	_mauer(k, -3.85, 3.85, 3.0, rot, Color("#93806c"))
-	_efeu(k, 2.2, 3.0, 2.0, 1.3)
+	_mauer(k, -3.85, 3.85, 5.0, rot, Color("#93806c"))
+	_efeu(k, 2.2, 5.0, 2.0, 1.3)
 	# Vom Vorplatz aus gesehen
 	k.stelle(Vector3(-16, 0, -3.85))
-	_mauer(k, -3.85, 4.15, 3.0, rot, Color("#93806c"))
-	k.plakat(Vector2(-1.4, 1.5), Vector2(1.0, 1.3), Color("#c8a83a"), Color("#8a2a5a"), 0, -2)
-	_efeu(k, 2.6, 3.0, 2.0, 1.2)
+	_mauer(k, -3.85, 4.15, 5.0, rot, Color("#93806c"))
+	_efeu(k, 2.6, 5.0, 2.0, 1.2)
 	k.stelle(Vector3(-11.85, 0, 0), 90)
 	_mauer(k, 4.0, 15.8, 3.0, rot, Color("#93806c"), [[5.0, 1.9, 3.0]])
 	k.lage = k.lage.translated_local(Vector3(0, 0, 0.05))

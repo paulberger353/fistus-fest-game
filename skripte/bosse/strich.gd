@@ -36,6 +36,12 @@ func pause_nach(_name: String) -> float:
 	return Werte.zahl(DATEI, "strich_tritt.abstand") - Werte.zahl(DATEI, "strich_tritt.ansage")
 
 
+## Fuchtelt eine halbe Runde versetzt, sonst stoßen sich beide im selben Moment
+func streite(dauer: float) -> void:
+	super(dauer)
+	figur.spiele("streiten", 0.0, "", 0.5)
+
+
 func klammere() -> void:
 	var f := Spiel.fistus
 	if not kann_handeln() or streit_zeit > 0.0 or f == null or abstand(f) > Werte.zahl(DATEI, "tuersteher.klammern") or f.raserei_zeit > 0.0:
@@ -62,9 +68,9 @@ func _physics_process(delta: float) -> void:
 		if f == null or f.boden_zeit > 0.0:
 			lass_los()
 		else:
-			global_position = global_position.lerp(f.global_position + f.global_basis * Vector3(0.45, 0, 0.1), minf(delta * 20.0, 1.0))
+			global_position = global_position.lerp(f.global_position + f.global_basis * Vector3(0.37, 0, 0.02), minf(delta * 20.0, 1.0))
 			schaue_zu(f.global_position)
-			figur.halte("knien")
+			figur.halte("bein_klammern")
 			figur.laufe(0.0)
 			return
 	super(delta)

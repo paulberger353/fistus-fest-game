@@ -76,7 +76,7 @@ func schritt(delta: float) -> void:
 	var k := _figur.get_parent() as Kaempfer
 	_befehl_rest -= delta
 	ausdruck = _befehl if _befehl_rest > 0.0 else _nach_lage(k)
-	redet = Ton.spricht(k) if k else false
+	redet = k != null and (Ton.spricht(k) or k is Gast and (k as Gast).plaudert)
 	if not _netze.is_empty():
 		_bewege(delta, ausdruck)
 	_schaue(delta, k)

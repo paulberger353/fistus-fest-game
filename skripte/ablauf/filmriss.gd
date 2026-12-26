@@ -45,9 +45,7 @@ static func waehle_fundstueck() -> String:
 
 ## Zieht ein Fundstück an, was an dieser Stelle saß, ist weg.
 static func ziehe_an(name_: String) -> void:
-	var stelle := Aussehen.stelle(name_)
-	Spiel.stand.kleidung = Spiel.stand.kleidung.filter(func(k: String) -> bool: return Aussehen.stelle(k) != stelle)
-	Spiel.stand.kleidung.append(name_)
+	Aussehen.ziehe_an(name_)
 
 
 func _schritt(_delta: float) -> void:

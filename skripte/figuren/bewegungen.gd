@@ -2,8 +2,9 @@ class_name Bewegungen
 ## Gemeinsame Bibliothek aller Bewegungen. Jeder Clip kann in Teilen laufen: Der eine
 ## AnimationPlayer bewegt die Beine, der andere Arme oder Oberkörper, sie teilen sich nie einen Knochen.
 
-const DATEIEN := ["bewegung_1", "bewegung_2", "bewegung_3", "bewegung_4", "bewegung_unfug", "bewegung_leute", "bewegung_backstage"]
+const DATEIEN := ["bewegung_1", "bewegung_2", "bewegung_3", "bewegung_4", "bewegung_unfug", "bewegung_leute", "bewegung_platz", "bewegung_backstage"]
 const ARME := ["LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand"]
+const LINKS := ["LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand"]
 const RUMPF := ["Spine", "Chest", "UpperChest", "Neck", "Head"]
 
 ## Was ein schwerer Treffer zusätzlich verbiegt, in Grad
@@ -141,7 +142,7 @@ static func laenge(name_: String) -> float:
 	return _roh[name_].length
 
 
-## teil: „" alles, „arme", „oben", „ohne_arme", „ohne_oben". Gibt den Namen in der Bibliothek zurück.
+## teil: „" alles, „arme", „links" (nur der linke Arm), „oben", „ohne_arme", „ohne_links", „ohne_oben". Gibt den Namen in der Bibliothek zurück.
 static func clip(name_: String, teil := "") -> String:
 	var b := bibliothek()
 	var ganz := name_ if teil.is_empty() else name_ + "-" + teil
@@ -155,7 +156,8 @@ static func clip(name_: String, teil := "") -> String:
 		var knochen := String(a.track_get_path(i).get_subname(0))
 		var arm := knochen in ARME
 		var oben := arm or knochen in RUMPF
-		if (teil == "arme" and not arm) or (teil == "oben" and not oben) or (teil == "ohne_arme" and arm) or (teil == "ohne_oben" and oben):
+		var links := knochen in LINKS
+		if (teil == "links" and not links) or (teil == "ohne_links" and links) or (teil == "arme" and not arm) or (teil == "oben" and not oben) or (teil == "ohne_arme" and arm) or (teil == "ohne_oben" and oben):
 			a.remove_track(i)
 	b.add_animation(ganz, a)
 	return ganz

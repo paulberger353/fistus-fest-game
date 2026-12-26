@@ -43,7 +43,33 @@ static func dixi() -> Node3D:
 		for i in 4:
 			k.schliere(Vector2(-0.35 + i * 0.2, 0.62), 0.03, 0.4, 0.003, Color("#a8b0a8"))
 		k.stelle(Vector3.ZERO)
-		k.lache(Vector3(0.75, 0.012, 0.2), 0.32, Color("#3a5a78")))
+		k.lache(Vector3(0.75, 0.012, 0.2), 0.32, Color("#3a5a78"))
+		# Unterseite: Fistus sieht sie, sobald er es umgetreten hat
+		for x: float in [-0.42, 0.42]:
+			k.quader(Vector3(x, -0.05, 0), Vector3(0.16, 0.06, 1.2), Color("#6a5030"), 0.01)
+		k.quader(Vector3(0, -0.035, 0), Vector3(0.6, 0.04, 0.72), Color("#2a5a7a"), 0.02)
+		for s: float in [-1.0, 1.0]:
+			k.quader(Vector3(0, -0.03, s * 0.5), Vector3(1.0, 0.035, 0.07), Color("#30333c"))
+			k.quader(Vector3(s * 0.14, -0.048, 0), Vector3(0.03, 0.02, 0.6), Color("#1d425c"))
+		k.drehteil(Vector3(0.0, -0.09, 0.2), [[0.0, 0.07], [0.06, 0.09]], Color("#c8a040"), 7)
+		k.quader(Vector3(0.0, -0.043, -0.22), Vector3(0.26, 0.012, 0.16), Color("#d8d0b8")))
+
+
+## Was herausläuft, wenn es liegt, dazu die abgerollte Rolle. Mitte ist, wo es stand
+static func dixi_lache() -> Node3D:
+	return Einrichtung.hole("dixi_lache", 9, func(k: Kulisse) -> void:
+		k.lache(Vector3(0.0, 0.0125, 0.0), 0.78, Color("#2f6fa0"), 13)
+		k.lache(Vector3(0.55, 0.0135, 0.5), 0.34, Color("#3a86b8"), 10)
+		k.lache(Vector3(0.95, 0.0125, -0.15), 0.16, Color("#2f6fa0"), 7)
+		var p := Vector2(0.2, 0.3)
+		var w := 0.3
+		for i in 11:
+			var q := p + Vector2.from_angle(w) * 0.17
+			var m := (p + q) / 2.0
+			k.matte(Vector3(m.x, 0.016, m.y), Vector2(0.18, 0.1), Color("#e8e2d8").darkened(0.05 * (i % 2)), -rad_to_deg(w))
+			p = q
+			w += 0.35 * sin(i * 1.1)
+		k.rohr(Vector3(p.x, 0.06, p.y - 0.05), Vector3(p.x, 0.06, p.y + 0.05), 0.055, Color("#e8e2d8"), 8), false)
 
 
 ## Kiste vorn bei -z, Sattel bei +z. 0,7 × 1,1 × 2 m

@@ -8,7 +8,7 @@
 | 3 | Klauen, Gäste, Schandtaten und Punkte vollständig | STORY 4 · CLUB 9 · GAST 1, 7, 8 · GEGN 1, 5 · KLAU 7 · ASO 1, 2, 4, 5, 7–10, 13 · PUNKT 3 · KAMPF 10, 11 · HUMOR 2, 5, 6 | gebaut |
 | 4 | Rausch, Wahnsinn, Krawatte, Lallen | KRAW 1–4 · ASO 3 · SUBST 2–9 · WAHN 1–7 · BLACK 5, 6 · KAMPF 3 · DARST 2, 8 | gebaut |
 | 5 | Musik, Stimmen, Geräusche | STORY 2, 5 · DARST 3 · MUSIK 1, 2 | gebaut |
-| 6 | Zone 1 fertig, Gästebaukasten | DRAUSSEN 1–5, 7–18 · GAST 2 · ASO 6, 11, 12 · BLACK 1 · HUMOR 1 · DARST 7 | offen |
+| 6 | Zone 1 fertig, Gästebaukasten | DRAUSSEN 1–5, 7–18 · GAST 2 · ASO 6, 11, 12 · BLACK 1 · HUMOR 1 · DARST 7 | gebaut |
 | 7 | Zone 2: Räume, Figuren, Eröffnung | STORY 1 · START 1 · CLUB 1, 3–5, 7, 8, 10, 11, 13, 15 · GAST 3, 4, 9 · BLACK 2 · PUNKT 1 · GRAFIK 4–7 | offen |
 | 8 | Zone 2: große Prügelei, Messer-Szene, Albrecht | DRAUSSEN 6 · CLUB 6, 12, 14 · BOSS 2–4, 10 · MESSER 1–8 | offen |
 | 9 | Zone 3 fertig | BACK 1, 2 · GAST 5, 6 · GEGN 2, 3 · BLACK 3 | gebaut |
@@ -36,7 +36,7 @@ Reihe der Versionen, jede ein Commit und ein Release. Die Nummern dürfen tausch
 |---|---|---|
 | 0.2.3 | Sackgassen und Fehler aus dem Testspiel, Zwischenspeicher, verschiedene Leute, Konsum in der Ich-Sicht, Anzeige, Materialien und Mimik | veröffentlicht 25.12.2026 |
 | 0.2.4 | Backstage neu, Meilenstein 9, Übersichtskarte | veröffentlicht 26.12.2026 |
-| 0.2.5 | Vorplatz neu, Meilenstein 6 | in Arbeit |
+| 0.2.5 | Vorplatz neu, Meilenstein 6 | veröffentlicht 26.12.2026 |
 | 0.2.6 | Club neu, Meilenstein 7 | in Arbeit |
 | 0.2.7 | Große Prügelei, Messer-Szene, Albrecht, Meilenstein 8 | offen |
 | 0.2.8 | Bühne, Detlef und der Trip, Meilenstein 10 | offen |
@@ -60,6 +60,15 @@ Version 0.2.4 im Einzelnen:
 - [x] Trefferreaktionen nach Ort und Stärke, fünf Arten umzufallen, zwei aufzustehen
 - [x] Schwall mit Brocken, Pfützen mit Rand und Glanz, Hände mit Innenseite
 - [x] Kasten „Aus Mitleid" nach drei Niederlagen (Meilenstein 10)
+
+Version 0.2.5 im Einzelnen:
+
+- [x] Vorplatz neu eingerichtet: Mitte mit Feuertonne, Bierbänken und Müllinsel, Dach über der Pfandgarage, Pavillon im Park, vier Kampfplätze
+- [x] Boden mit Rissen, Flicken, Bordsteinen und Pfützen ohne harte Kante
+- [x] Meilenstein 6: Kampf mit Bio-Bernd, Schläfer im Bananenkostüm, neun Kleidungsstücke, verlallte Antworten, Drink zustecken, Gästearten an der Haltung erkennbar
+- [x] Gäste leben: Haltung wechseln, sitzen, reden, anstoßen, trinken, rauchen, kotzen
+- [x] Marias Wagen mit gröberen Netzen in der Ferne
+- [x] 400 neue Sätze aufgenommen, Till hat eine Stimme
 
 ## Offene Punkte
 

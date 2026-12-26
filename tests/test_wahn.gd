@@ -123,7 +123,7 @@ func test_gesichter() -> void:
 	var kopf := g.figur.skelett.find_bone("Head")
 	var e: Erscheinung.Gesichter = t.loese_aus("gesichter")
 	await Arena.warte(lauf, 0.5)
-	var fremd := g.figur.skelett.find_children("*", "BoneAttachment3D", false, false).filter(func(n: Node) -> bool: return n.has_meta("aussehen"))
+	var fremd := g.figur.skelett.find_children("*", "BoneAttachment3D", false, false).filter(func(n: Node) -> bool: return n.has_meta("aussehen") and not n.has_meta("teil"))
 	lauf.pruefe(g in e.opfer and fremd.size() == 1 and g.figur.skelett.get_bone_pose_scale(kopf).x < 0.01, "Er trägt Fistus' Kopf statt seinem")
 	var schwarz := 0
 	for i in 90:
@@ -131,7 +131,7 @@ func test_gesichter() -> void:
 		if float(a.anzeige.bild.get_shader_parameter("schwarz")) > 0.5:
 			schwarz += 1
 	lauf.pruefe(schwarz >= 6 and schwarz <= 9, "Ein Blinzeln von 0,12 s, waren %d Bilder" % schwarz)
-	fremd = g.figur.skelett.find_children("*", "BoneAttachment3D", false, false).filter(func(n: Node) -> bool: return n.has_meta("aussehen"))
+	fremd = g.figur.skelett.find_children("*", "BoneAttachment3D", false, false).filter(func(n: Node) -> bool: return n.has_meta("aussehen") and not n.has_meta("teil"))
 	lauf.pruefe(fremd.is_empty() and is_equal_approx(g.figur.skelett.get_bone_pose_scale(kopf).x, 1.0), "Danach hat er sein eigenes Gesicht")
 	await Arena.weg(a, lauf)
 

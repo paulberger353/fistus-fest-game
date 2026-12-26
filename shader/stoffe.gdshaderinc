@@ -67,6 +67,16 @@ float kratzer(vec2 p, float dichte) {
 	return step(abs(q.y), 0.018) * step(abs(q.x), 0.18 + 0.2 * streu(z + 5.5));
 }
 
+// Höchstens eine Lache je Zelle, sie bleibt mit Abstand darin. Sonst schnitte die Zellgrenze sie gerade ab
+float lache(vec2 p) {
+	vec2 z = floor(p);
+	if (streu(z + 5.7) > 0.17) return 0.0;
+	vec2 q = fract(p) - 0.5 - 0.08 * (vec2(streu(z + 1.3), streu(z + 9.1)) * 2.0 - 1.0);
+	float w = streu(z + 2.9) * 6.283;
+	float krumm = 1.0 + 0.16 * sin(q.x * 13.0 + w) + 0.12 * sin(q.y * 17.0 - w * 2.0);
+	return 1.0 - smoothstep(0.10, 0.29, length(q) * krumm);
+}
+
 // Schmutz, Flecken und Kratzer. ort und normale in der Welt, staerke 0 bis 1.
 // Rechnet nur in der Nähe, in der Ferne sieht man es ohnehin nicht.
 void abnutzen(inout vec3 farbe, inout float rau, inout float glanz, int klasse, vec3 ort, vec3 normale, float staerke, float fern) {
@@ -97,11 +107,11 @@ void abnutzen(inout vec3 farbe, inout float rau, inout float glanz, int klasse, 
 		farbe = mix(farbe, klasse == 6 ? farbe * 0.6 : farbe * 1.5 + 0.03, k * min(s, 1.0) * 0.7);
 		rau = mix(rau, 0.7, min(s, 1.0) * k * 0.6);
 	}
-	// Klebrige, noch nasse Stellen auf dem Boden
+	// Klebrige, noch nasse Stellen auf dem Boden: krumme Lachen, die zum Rand hin trocknen
 	if (a.y > 0.6 && klasse != 4) {
-		float nass = step(gross.x, 0.16) * step(0.03, gross.y);
-		rau = mix(rau, 0.16, k * nass);
-		glanz = mix(glanz, 0.65, k * nass);
+		float nass = lache(p * 0.95);
+		rau = mix(rau, 0.42, k * nass);
+		glanz = mix(glanz, 0.55, k * nass * nass);
 		farbe *= 1.0 - 0.14 * k * nass;
 	}
 }

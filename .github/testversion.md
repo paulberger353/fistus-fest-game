@@ -8,6 +8,15 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
 
+**Neu in 0.2.5:** Der Vorplatz ist neu eingerichtet:
+
+- **Volle Mitte, zwei Höhen:** Feuertonne, Bierbänke und Müllinsel auf dem Platz, eine Treppe aufs Dach der Pfandgarage, ein Pavillon im Park. Lieferhof und Park haben jetzt Leute und Gründe hinzugehen.
+- **Drei Wege in den Club:** Verkleiden, aufhetzen oder die Türsteher umhauen. Wohin es geht, siehst du ohne Erklärung.
+- **Bio-Bernd:** Er hält Vorträge und verteidigt sich mit dem Lauch.
+- **Die Gäste leben:** Sie sitzen, reden zu zweit, stoßen an, trinken, rauchen und kotzen. An der Haltung erkennst du, wer dir was gönnt.
+- **Klamotten und Prüfung:** Neun Kleidungsstücke zum Ausziehen und Anziehen. An der Tür antwortest du je nach Pegel verlallt, und du kannst den Türstehern einen Drink zustecken.
+- **Stimmen:** Rund 400 neue Sätze.
+
 **Neu in 0.2.4:** Der Backstage ist neu gebaut:
 
 - **Mehr Platz, zwei Ebenen:** Catering-Küche, Technikgang als Abkürzung, Flur mit Nischen und Leitlinien, Lager mit Laufsteg. Abseits des Wegs warten sieben Entdeckungen mit Beute, Gags oder Schandtaten.
@@ -49,12 +58,12 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 **Bitte testen:**
 
 1. Einmal ganz durchspielen bis zum Kassenbon, Minuten je Zone notieren. Danach Meilenstein 1 abnehmen: Ist alles spielbar?
-2. Backstage neu: Findest du dich zurecht, auch ohne Karte? Trödel ruhig, hau alle um, verlier absichtlich: Kommst du immer weiter? Wie viele der sieben Entdeckungen findest du?
-3. Roadies und Holger: Kommen sie von selbst auf dich zu, sind Trommelwürfe und Pausen zu erkennen, macht der Kampf Spaß?
-4. Till im VIP-Raum beklauen und umhauen: Redet er weiter? Das Pärchen: Taugt es als Deckung, taucht es auf, ohne dass du es merkst?
-5. Taste M: Kannst du den Bierdeckel lesen, auch im Gehen? Fehlt dir etwas darauf?
-6. Schlag ins Gesicht, in den Bauch, in den Rücken, leicht und schwer: Siehst du den Unterschied? Fallen sie glaubwürdig?
-7. Bier, Schnaps, Essen, Pille, Joint und Bong nacheinander: Sieht man, was er tut? Und das Porträt mit dem Wahnsinnsring: gut lesbar, auch im Fenster?
+2. Vorplatz: Alle drei Wege in den Club einmal gehen. Findest du sie ohne Hilfe? Ist die Türprüfung fair, erkennst du, wofür es Fehler gibt, und sind die verlallten Antworten lustig?
+3. Türsteherkampf: Jannik auf Kai schlagen lassen, indem du spät ausweichst. Kapierst du das von selbst, macht es Spaß?
+4. Vorplatz ablaufen, auch Dach, Lieferhof und Park: Lohnt sich der Umweg? Siehst du das Neonlicht in den Pfützen? Trifft Bio-Bernd deinen Humor?
+5. Gästen eine Weile zusehen: Wirken sie lebendig? Erkennst du an der Haltung, wer etwas springen lässt und wer petzt? Passen die Sprüche und Beleidigungen zu dem, den du ansprichst?
+6. Backstage: Findest du dich zurecht, auch ohne Karte (Taste M)? Kommen Roadies und Holger von selbst auf dich zu? Till beklauen und umhauen, das Pärchen als Deckung nehmen. Trödel, hau alle um, verlier absichtlich: Kommst du immer weiter?
+7. Schläge ins Gesicht, in den Bauch, in den Rücken und dazu Bier, Schnaps, Essen, Pille, Joint und Bong: Sieht man, was passiert? Porträt mit Wahnsinnsring gut lesbar?
 8. Große Prügelei: Endet sie sauber? Stehen irgendwo zwei gleiche Leute nebeneinander?
 9. Grafik im ganzen Spiel, vor allem Fistus, Albrecht, Security, Gäste, Harry in der Chill-Ecke und die Filme mit Maria und dem Messer: Gibst du sie frei? Wo ruckelt es, mit welcher Grafikkarte und Stufe?
 10. Stimmen, Geräusche und Musik: Klingt etwas falsch, schrill oder unverständlich? Erinnert der Refrain an ein bekanntes Lied?

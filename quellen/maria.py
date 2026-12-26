@@ -1,9 +1,10 @@
 """Marias Wagen, sein Innenraum und die beiden sitzenden Figuren für die nächtliche Fahrt (Pflichtenheft, Kapitel 16).
 Alles steht im selben Maß: Mitte des Wagens auf der Straße, er fährt nach −y, die Fahrerin sitzt bei +x.
-Aufruf: blender -b --python-exit-code 1 -P maria.py -- ZIELORDNER [wagen innen figuren haende]"""
+Aufruf: blender -b --python-exit-code 1 -P maria.py -- ZIELORDNER [wagen innen figuren fern]"""
 import os, sys, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bau import *
+from mathutils.bvhtree import BVHTree
 
 ZIEL = sys.argv[sys.argv.index('--') + 1]
 NUR = sys.argv[sys.argv.index('--') + 2:]
@@ -1663,7 +1664,135 @@ def sichern(datei):
     print('DATEI %s: %d Dreiecke' % (datei, summe))
 
 
-for teil, datei, bauer in (('wagen', 'maria_wagen.glb', (wagen,)), ('innen', 'maria_innen.glb', (innen,)), ('figuren', 'maria_figuren.glb', (lambda: figur('fistus'), lambda: figur('maria'), haende))):
+# ====================================================================== Von Weitem
+def grob(teile, name, budget, klein):
+    """Alle Teile zu einem Netz. budget: Dreiecke je Teil. Inseln unter klein Metern fallen weg.
+    Kanten zwischen Hell und Dunkel bleiben länger stehen als glatte Flächen. Farbe und Material holt sich jede neue Fläche
+    von den alten darunter: Es gilt, was an den meisten Stellen liegt, sonst zacken dunkle Leisten in helles Blech."""
+    namen, V, F, M, C = [], [], [], [], []
+    for teil, lage in teile:
+        ob = bpy.data.objects[teil]
+        me = ob.data
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        if ob.data.shape_keys:
+            for v, k in zip(bm.verts, ob.data.shape_keys.reference_key.data):
+                v.co = k.co
+        bmesh.ops.transform(bm, matrix=ob.matrix_basis, verts=bm.verts)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0004)
+        # Ab hier zwei Kopien: eine zum Nachschlagen, eine zum Verkleinern
+        baum = BVHTree.FromBMesh(bm)
+        bm.faces.ensure_lookup_table()
+        fl = bm.loops.layers.float_color.active
+        alt = [(tuple(f.loops[0][fl]), me.materials[f.material_index].name.split('.')[0]) for f in bm.faces]
+        proben = [(f.calc_center_median() + f.normal * .002, f.calc_area()) for f in bm.faces]
+        gesehen, weg = set(), []
+        for v in bm.verts:
+            if v in gesehen:
+                continue
+            insel, offen = [], [v]
+            gesehen.add(v)
+            while offen:
+                q = offen.pop()
+                insel.append(q)
+                for e in q.link_edges:
+                    w = e.other_vert(q)
+                    if w not in gesehen:
+                        gesehen.add(w)
+                        offen.append(w)
+            if max(max(q.co[k] for q in insel) - min(q.co[k] for q in insel) for k in range(3)) < klein:
+                weg += insel
+        bmesh.ops.delete(bm, geom=weg, context='VERTS')
+        bm.verts.index_update()
+        rand = []
+        for v in bm.verts:
+            arten = {(me.materials[f.material_index].name.split('.')[0]) for f in v.link_faces}
+            hell = [sum(tuple(f.loops[0][fl])[:3]) / 3 for f in v.link_faces]
+            if len(arten) > 1 or hell and max(hell) - min(hell) > .18:
+                rand.append(v.index)
+        neu = bpy.data.meshes.new('grob')
+        bm.to_mesh(neu)
+        bm.free()
+        o = bpy.data.objects.new('grob', neu)
+        bpy.context.scene.collection.objects.link(o)
+        d = o.modifiers.new('klein', 'DECIMATE')
+        d.ratio = min(1, budget[teil] / max(1, len(neu.polygons)))
+        d.use_collapse_triangulate = True
+        g = o.vertex_groups.new(name='flach')
+        d.vertex_group = 'flach'
+        d.vertex_group_factor = 1
+        # Wie stark Farbkanten zu schonen sind, ist je Teil anders. Es gewinnt, was dem Vorbild am nächsten kommt.
+        bestes = None
+        for schon in (.6, .3, .15, .06, .02):
+            g.add(range(len(neu.vertices)), 1, 'REPLACE')
+            if rand:
+                g.add(rand, schon, 'REPLACE')
+            o.update_tag()
+            fertig = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+            ecken = [v.co.copy() for v in fertig.vertices]
+            flaechen = [tuple(p.vertices) for p in fertig.polygons]
+            arten = []
+            for p in fertig.polygons:
+                a_, b_, c_ = [ecken[q] for q in p.vertices]
+                stimmen = {}
+                for a in range(1, 7):
+                    for b in range(1, 8 - a):
+                        w = alt[baum.find_nearest((a_ * a + b_ * b + c_ * (8 - a - b)) / 8 + p.normal * .004)[2]]
+                        # Erst Helligkeit und Material, dann das Mittel daraus: Schmutziges Weiß hat viele Töne, die Leiste nur einen
+                        stimmen.setdefault((w[1], round(sum(w[0][:3]) * 1.6)), []).append(w[0])
+                meiste = max(stimmen, key=lambda q: len(stimmen[q]))
+                toene = stimmen[meiste]
+                arten.append((tuple(sum(t[q] for t in toene) / len(toene) for q in range(len(toene[0]))), meiste[0]))
+            probe = BVHTree.FromPolygons(ecken, flaechen)
+            fehler = 0
+            for (mitte, gross), (farbe_, stoff) in zip(proben, alt):
+                da = arten[probe.find_nearest(mitte)[2]]
+                fehler += gross * (sum(abs(x - y) for x, y in zip(farbe_[:3], da[0][:3])) + (da[1] != stoff))
+            if bestes is None or fehler < bestes[0]:
+                bestes = (fehler, ecken, flaechen, arten, schon)
+        print('  %-14s %5d Dreiecke, Farbkanten %.2f, Abweichung %.3f' % (teil, len(bestes[2]), bestes[4], bestes[0]))
+        for matrix in lage:
+            n = len(V)
+            V += [matrix @ v for v in bestes[1]]
+            for ecken, (farbe_, stoff) in zip(bestes[2], bestes[3]):
+                if stoff not in namen:
+                    namen.append(stoff)
+                F.append([n + q for q in ecken])
+                M.append(namen.index(stoff))
+                C.append(farbe_)
+        bpy.data.objects.remove(o)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(V, [], F)
+    for n in namen:
+        me.materials.append(material(n))
+    ca = me.color_attributes.new('Farbe', 'FLOAT_COLOR', 'CORNER')
+    for p, m, c in zip(me.polygons, M, C):
+        p.material_index = m
+        for li in p.loop_indices:
+            ca.data[li].color = c
+    me.validate()
+    print('TEIL %-22s %6d Dreiecke, %d Flächenarten' % (name, len(F), len(namen)))
+    return me
+
+
+def fern():
+    """Der ganze Wagen mit Maria als ein Netz, für Entfernungen, in denen niemand mehr Einzelheiten sieht"""
+    wagen()
+    innen()
+    figur('maria')
+    eins = [Matrix.Identity(4)]
+    raeder = [Matrix.Translation((x, -z, .345)) @ Matrix.Rotation(0 if x > 0 else math.pi, 4, 'Z') for x in (.79, -.79) for z in (1.33, -1.34)]
+    teile = [('wagen', eins), ('rad', raeder), ('innen', eins), ('maria_kopf', eins), ('maria_koerper', eins)]
+    netze = [grob(teile, 'fern', dict(wagen=5400, rad=300, innen=700, maria_kopf=420, maria_koerper=420), .05),
+             grob(teile, 'weit', dict(wagen=1700, rad=110, innen=170, maria_kopf=130, maria_koerper=100), .14)]
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o)
+    for me in netze:
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new(me.name, me))
+
+
+for teil, datei, bauer in (('wagen', 'maria_wagen.glb', (wagen,)), ('innen', 'maria_innen.glb', (innen,)), ('figuren', 'maria_figuren.glb', (lambda: figur('fistus'), lambda: figur('maria'), haende)), ('fern', 'maria_fern.glb', (fern,))):
     if NUR and teil not in NUR:
         continue
     leeren()

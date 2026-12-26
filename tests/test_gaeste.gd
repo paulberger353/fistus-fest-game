@@ -133,3 +133,18 @@ func test_hawaiihemd() -> void:
 	h._zieh_hemd_aus()
 	lauf.pruefe(vorher > 1000 and zaehle.call() == 0, "Hemd weg: %d Ecken umgefärbt" % vorher)
 	await Arena.weg(a, lauf)
+
+
+## Eine Tönung färbt bei Figuren ohne eigene Hemdfläche auch Haut und Haare. Die bekommen im Spiel darum nie eine.
+func test_nur_hemden_sind_gefaerbt() -> void:
+	for nummer in [1, 2, 3]:
+		var z := await Zonenlauf.neu(lauf, nummer)
+		var gefaerbt := 0
+		for f: Figur in z.find_children("*", "Figur", true, false):
+			var modell := f.name.rstrip("0123456789")
+			for m: MeshInstance3D in f.skelett.find_children("*", "MeshInstance3D", true, false):
+				var ton: Variant = m.get_instance_shader_parameter("toenung")
+				lauf.pruefe(ton == null or ton == Color.WHITE, "Zone %d: %s (%s) ist nicht im Ganzen gefärbt: %s" % [nummer, f.name, modell, ton])
+				gefaerbt += int(m.get_instance_shader_parameter("hemd") != null)
+		lauf.pruefe(gefaerbt > 0, "Zone %d: Gäste haben bunte Hemden" % nummer)
+		await Zonenlauf.weg(z, lauf)

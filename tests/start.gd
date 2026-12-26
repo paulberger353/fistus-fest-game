@@ -35,6 +35,11 @@ func _lauf() -> void:
 				if geprueft == zuvor:
 					fehler += 1
 					printerr("  %s hat nichts geprüft" % m.name)
+				if paused:
+					# Sonst stehen alle folgenden Prüfungen still und scheitern ohne eigene Schuld
+					paused = false
+					fehler += 1
+					printerr("  %s lässt das Spiel angehalten zurück" % m.name)
 				print("%s  %s.%s" % ["ok    " if fehler == vorher else "FEHLER", name_, m.name])
 	await create_timer(0.3).timeout
 	print("ERGEBNIS: %d Prüfungen, %d Fehler" % [geprueft, fehler])

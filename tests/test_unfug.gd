@@ -497,6 +497,13 @@ func test_liegende() -> void:
 	await Arena.weg(a, lauf)
 
 
+## Farben an den Ecken sind auf 8 Bit gerundet, ein, zwei Stufen daneben sind dieselbe Farbe
+func _fast(k: String, soll: String) -> bool:
+	var a := Color(k)
+	var b := Color(soll)
+	return maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b))) < 0.02
+
+
 ## L-ASO-05: Bei allen 24 Gästen kommt eine einfarbige Unterhose zum Vorschein, das Oberteil bleibt, nichts ist nackt
 func test_ausziehen_modelle() -> void:
 	for name_: String in Gast.MODELLE.keys() + Security.MODELLE + Roadie.MODELLE + ["chef", "kante", "detlef", "spitzer", "greta", "maurice", "raucher"]:
@@ -511,7 +518,8 @@ func test_ausziehen_modelle() -> void:
 		lauf.pruefe(rumpf.keys() == vorher.keys() or vorher.keys().all(func(k: String) -> bool: return rumpf.has(k)), name_ + ": Das Oberteil bleibt")
 		lauf.pruefe(schritt.has(ton), name_ + ": trägt eine Unterhose")
 		# Gürtel, Tasche und was vorher schon frei war dürfen bleiben, neue Haut hat dort nichts zu suchen
-		var fremd := schritt.keys().filter(func(k: String) -> bool: return k != ton and not da.has(k))
+		var fremd := schritt.keys().filter(func(k: String) -> bool: return k != ton and not da.has(k) and not _fast(k, Entkleidung.MUSTER[0][0][0]))
+		lauf.pruefe(schritt.keys().any(_fast.bind(Entkleidung.MUSTER[0][0][0])), name_ + ": Die Unterhose hat Herzen")
 		lauf.pruefe(fremd.is_empty(), name_ + ": Im Schritt ist nichts anderes zu sehen %s" % [fremd])
 		figur.queue_free()
 		await lauf.process_frame
@@ -562,3 +570,30 @@ func test_hinweise() -> void:
 	g.zieh_aus()
 	lauf.pruefe("liegt" in Spiel.stand.dauerhaft.hinweise, "Wer schon ausgezogen hat, braucht ihn nicht")
 	await Arena.weg(a, lauf)
+
+
+## Unter dem Rock fehlen am Modell Flächen, die man nie sah. Ohne Rock gehen die Beine trotzdem ganz herum, vom Schuh bis zur Hose.
+func test_beine_ohne_luecke() -> void:
+	for name_: String in Gast.MODELLE.keys():
+		var figur := Figur.spielfigur(name_)
+		lauf.root.add_child(figur)
+		Entkleidung.zieh_aus(figur, name_, Entkleidung.FARBEN[1])
+		var offen := []
+		for hoch: float in [0.2, 0.3, 0.4, 0.46, 0.5, 0.55, 0.59, 0.65, 0.72]:
+			for seite: float in [-1.0, 1.0]:
+				var rund := {}
+				for m: MeshInstance3D in figur.skelett.find_children("*", "MeshInstance3D", true, false):
+					if m.skin == null:
+						continue
+					for s in m.mesh.get_surface_count():
+						var e: PackedVector3Array = m.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+						for i in range(0, e.size() - 2, 3):
+							if minf(e[i].y, minf(e[i + 1].y, e[i + 2].y)) <= hoch and maxf(e[i].y, maxf(e[i + 1].y, e[i + 2].y)) >= hoch:
+								var o := (e[i] + e[i + 1] + e[i + 2]) / 3.0 - Vector3(seite * 0.10, 0, 0)
+								if absf(o.x) < 0.14 and absf(o.z) < 0.2:
+									rund[int(floorf((atan2(o.z, o.x) + PI) / TAU * 5.99))] = true
+				if rund.size() < 6:
+					offen.append("%.2f m %s" % [hoch, "links" if seite > 0.0 else "rechts"])
+		lauf.pruefe(offen.is_empty(), "%s: rundum geschlossen %s" % [name_, offen])
+		figur.queue_free()
+		await lauf.process_frame

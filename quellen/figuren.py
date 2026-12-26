@@ -1179,7 +1179,7 @@ GAESTE = (
     G(10, 'f', 'dünn', '#5f3d2a', 'geflochten', '#2d2018', 'pulli', 'lang', '#2a2a33', unterteil='rock_kurz', stirnband='#73521f', aermelweite=1.12, socken='#17171d', sockenhoehe=.30, spruch=('RUHE', 180)),
     G(11, 'm', 'dick', '#e8b898', 'glatze', None, 'hemd', 'kurz', '#5a5048', bauch=1.18, kragen=True, knopfleiste=True, spannt=True, brusttasche=1, doppelkinn=True, braue='#8a6a4a'),
     G(12, 'm', 'normal', '#b87a58', 'kranz', '#4a4a55', 'pullunder', 'lang', '#4a4030', bauch=.50, muster='uni', rauten=True, unten='#b8b0a4', aermelfarbe='#b8b0a4', kragen='#c8c0b4', offen=False, nase=1.5),
-    G(13, 'm', 'normal', '#d99a78', 'flach', '#2d2018', 'shirt', 'kurz', '#a07c4e', fest='#26324f', muster='fest', bauch=.38, ausschnitt='rund', aufdruck='brust', basecap=True, locker=True, bart='haengend', spruch=('TEAM', 180)),
+    G(13, 'm', 'normal', '#d99a78', 'flach', '#2d2018', 'shirt', 'kurz', '#a07c4e', fest='#26324f', muster='fest', bauch=.38, ausschnitt='rund', aufdruck='brust', locker=True, bart='haengend', spruch=('TEAM', 180)),
     G(14, 'm', 'normal', '#e8b898', 'wellig', '#573020', 'unterhemd', 'kein', '#2f3f5a', fest='#c9c2b8', muster='fest_rippen', bart='schmal', bartfarbe='#2d2018', muskel=1.08, spruch=('AUA', 0)),
     G(15, 'm', 'normal', '#8a5a3c', 'igel', '#2d2018', 'tank', 'kein', '#3a3a44', schulterstreifen=True, schultern=1.08, muskel=1.18, nacken=1.35, bart='kinn', spruch=('HART', 0)),
     G(16, 'f', 'dick', '#d99a78', 'zurueck', '#8a5a2e', 'shirt', 'kurz', '#2f3f5a', muster='quer_dunkel', ausschnitt='rund', gerollt=True, kiefer=1.18),
@@ -1631,6 +1631,77 @@ def N(name, wer, bau, haut, frisur, haar, oberteil, aermel, hose, **k):
     return dict(dict(nr=2, art='meckerer'), name=name, wer=wer, bau=bau, haut=haut, frisur=frisur, haar=haar, oberteil=oberteil, aermel=aermel, hose=hose, **k)
 
 
+def malte_extra(b):
+    """Selbst gestrickter Pulli mit Zopfmuster, Buttons, Jutebeutel an langer Schulterschnur."""
+    wolle = b.p['fest']
+    for v in (1, -1):
+        b.zopf([b.auf(1.42 - i * .055, v * 24, .006) for i in range(8)], farbe(wolle), ton(wolle, 1.5), wolle, .9, .030)
+    # Rollkragen
+    b.loft([((0, .008, 1.480), .086, .080, 'UpperChest'), ((0, .012, 1.522), .082, .077, 'UpperChest'), ((0, .014, 1.548), .078, .074, 'UpperChest')], ton(wolle, .72))
+    # Buttons: Becher durchgestrichen, Blatt, Sonne
+    for z, w, r, grund, bild in ((1.385, 44, .025, '#f2efe8', '#c0342a'), (1.330, 52, .021, '#3f7d5a', '#f0d050'), (1.325, 34, .018, '#e0b030', '#7a3a20')):
+        m, R, g = b.auf(z, w, .012), b.lage(z, w), rumpfgewicht(z)
+        b.loft([(m, r, r, g), (m + R @ Z * .007, r * .94, r * .94, g)], farbe(grund), R @ X, R @ Y, n=9)
+        b.kasten(m + R @ Z * .009, (r * 1.3, r * .32, .004), bild, g, rot=R @ rot('z', 45))
+        if grund == '#f2efe8':
+            b.kasten(m + R @ Z * .008, (r * .55, r * .85, .003), '#8a8a94', g, rot=R, spitz=(.75, 1))
+        else:
+            b.kasten(m + R @ Z * .009, (r * 1.1, r * .30, .004), bild, g, rot=R @ rot('z', -45))
+    # Schnur von der linken Schulter zur rechten Hüfte, vorn und hinten
+    jute = '#b99a62'
+    b.band([(1.462, 52, .014), (1.40, 34, .016), (1.31, 10, .018), (1.21, -18, .018), (1.10, -46, .018), (1.00, -72, .020)], .030, .006, farbe(jute))
+    b.band([(1.470, 118, .014), (1.40, 146, .016), (1.31, 172, .016), (1.21, -160, .016), (1.10, -130, .018), (1.00, -104, .020)], .030, .006, farbe(jute))
+    # Der Beutel hängt voll und schief an der Hüfte
+    x = -(.185 * b.sx + .055)
+    b.loft([((x - .006, .005, .700), .030, .095, 'Hips', .3), ((x - .020, .005, .760), .052, .135, 'Hips', .3), ((x - .012, .005, .880), .044, .140, 'Hips', .3), ((x, .005, .985), .022, .130, 'Hips', .3)], farbe(jute))
+    b.loft([((x - .001, .005, .970), .027, .134, 'Hips', .3), ((x + .001, .005, .992), .025, .132, 'Hips', .3)], ton(jute, .7))
+    # Aufdruck: ein Blatt
+    b.kasten((x - .066, .005, .845), (.006, .075, .075), '#3f7d5a', 'Hips', rot=rot('x', 45))
+    b.kasten((x - .067, .005, .800), (.006, .010, .060), '#2a5a3c', 'Hips')
+    # Pilze gucken heraus
+    for y, z, c in ((-.055, 1.020, '#8a4a2a'), (.010, 1.036, '#a85a32'), (.062, 1.016, '#8a4a2a')):
+        b.loft([((x, y, z - .05), .009, .009, 'Hips'), ((x, y, z), .010, .010, 'Hips')], '#e8dcc0', n=6)
+        b.loft([((x, y, z - .004), .030, .030, 'Hips'), ((x, y, z + .012), .022, .022, 'Hips'), ((x, y, z + .024), .006, .006, 'Hips')], c, n=7)
+
+
+def malte_kopf(b, vorn, ar):
+    """Hinten unter dem Helm hängt der Dutt, der Helm selbst liegt in kleidung.py."""
+    g, haar = 'Head', b.p['haar']
+    b.loft([((0, .130, 1.785), .022, .022, g), ((0, .160, 1.775), .046, .044, g), ((0, .190, 1.768), .052, .050, g), ((0, .220, 1.762), .036, .034, g), ((0, .232, 1.760), .010, .010, g)], farbe(haar), X, Z)
+    b.loft([((0, .146, 1.782), .030, .030, g), ((0, .158, 1.779), .032, .032, g)], '#e0b030', X, Z)
+    for w in (20, 140, 260):
+        b.kasten((math.cos(math.radians(w)) * .036, .200, 1.767 + math.sin(math.radians(w)) * .036), (.040, .034, .010), ton(haar, 1.4), g, rot=rot('y', -w - 90))
+
+
+def banane_extra(b):
+    """Bananenkostüm: ein gebogener Schlauch bis zu den Knien, die Kapuze lässt das Gesicht frei."""
+    gelb, braun = '#f2cf3a', '#5a3a1c'
+    ecken = lambda c: [farbe(c), ton(c, .82), farbe(c), ton(c, 1.12), farbe(c), ton(c, .82)] * 2
+    bogen = lambda z: .10 * ((z - 1.25) / .75) ** 2
+    zs = ((.56, .150, .140), (.70, .205, .185), (.90, .245, .215), (1.12, .262, .225), (1.32, .255, .210), (1.46, .225, .185), (1.535, .160, .150))
+    b.loft([((0, bogen(z) - .012, z), rx, ry, 'Hips' if z < .95 else rumpfgewicht(z), .2) for z, rx, ry in zs], farbe(gelb))
+    b.loft([((0, bogen(.55) - .012, .545), .154, .144, 'Hips', .2), ((0, bogen(.57) - .012, .590), .172, .158, 'Hips', .2)], farbe(braun))
+    g = 'Head'
+    b.loft([((0, .060, 1.520), .150, .125, g, .2), ((0, .062, 1.620), .156, .128, g, .2), ((0, .062, 1.760), .152, .128, g, .2), ((0, .064, 1.870), .132, .140, g, .2), ((0, .076, 1.960), .092, .100, g, .2), ((0, .098, 2.040), .046, .050, g, .2)], farbe(gelb))
+    b.loft([((0, .096, 2.030), .050, .054, g, .2), ((0, .120, 2.090), .034, .036, g, .2), ((0, .140, 2.120), .030, .030, g, .2)], farbe(braun))
+    # Kanten der Schale und braune Druckstellen
+    for w in (-120, -60, 0, 60, 120, 180):
+        a = math.radians(w)
+        reihe = []
+        for z, rx, ry in zs[1:-1]:
+            reihe.append(((math.sin(a) * rx * 1.0, bogen(z) - .012 - math.cos(a) * ry, z), .012, .012, 'Hips' if z < .95 else rumpfgewicht(z)))
+        b.loft(reihe, ton(gelb, .70), n=4)
+    random.seed(7)
+    for i in range(9):
+        z, a = random.uniform(.72, 1.40), random.uniform(-1.9, 1.9)
+        q = (z - .56) / .9
+        rx, ry = .248, .212
+        b.kasten((math.sin(a) * rx, bogen(z) - .012 - math.cos(a) * ry, z), (random.uniform(.03, .07), .012, random.uniform(.03, .08)), farbe(braun), 'Hips' if z < .95 else rumpfgewicht(z), rot=rot('z', math.degrees(a), 'y', random.uniform(-40, 40)), spitz=(.6, .7))
+    # Aufkleber wie im Supermarkt
+    b.kasten((.085, bogen(1.24) - .012 - .216, 1.24), (.085, .012, .060), '#2f6fb0', rumpfgewicht(1.24), rot=rot('z', 22))
+    b.kasten((.086, bogen(1.24) - .012 - .223, 1.24), (.060, .010, .012), '#f2efe8', rumpfgewicht(1.24), rot=rot('z', 22))
+
+
 # Farben sind fest, nichts hat Alpha 0
 NAMEN = (
     N('raucher', 'm', 'dünn', '#cbb7a4', 'zottel', '#241a15', 'unterhemd', 'kein', '#46566a', fest='#b0a68c', muster='fest_rippen', mager=.74, muskel=.88, schultern=1.03, buckel=.052, beinweite=1.16, beinenden={-1: .20}, strumpf='#a08a72', fuesse=harry_fuesse, eingefallen=1.0, kiefer=.90, nase=1.25, adamsapfel=True, hals=.012,
@@ -1649,6 +1720,10 @@ NAMEN = (
       gesicht=dict(mund='grinsen')),
     N('holger', 'm', 'dünn', '#b87a58', 'wellig', '#4a3428', 'jacke', 'kurz', '#4a4438', fest='#6b6a45', muster='fest', unten='#8fa0a8', aermelfarbe='#8fa0a8', kragen='#8fa0a8', extra=holger_extra, kopf_extra=holger_kopf, schultern=1.04, nase=1.2,
       gesicht=dict(lid={1: .75, -1: .75}, blick={1: (0, 0), -1: (0, 0)}, braue_w={1: 14, -1: 14}, mund='offen')),
+    N('malte', 'm', 'dünn', '#e8b898', 'zurueck', '#8a5230', 'strick', 'lang', '#6a5a3a', fest='#a8552e', muster='karo_fest', karo=('#a8552e', '#8a4424', '#c4703c'), aermelstreifen=('#a8552e', '#d8a04a'), locker=True, extra=malte_extra, kopf_extra=malte_kopf, brille='rund', bart='voll', bartfarbe='#8a5230', braue='#7a4628', schuh='#6b4a2e', hals=.010,
+      gesicht=dict(auge={1: 1.08, -1: 1.08}, lid={1: .90, -1: .80}, braue_w={1: 12, -1: 12}, braue_z={1: .010, -1: .006}, mund='offen')),
+    N('banane', 'm', 'normal', '#b87a58', 'glatze', '#2a201a', 'shirt', 'lang', '#4a3a28', fest='#e0c890', muster='fest', extra=banane_extra, bart='schmal', bartfarbe='#2a201a', schuh='#5a3a1c',
+      gesicht=dict(lid={1: .02, -1: .02}, mund='offen')),
 )
 
 
