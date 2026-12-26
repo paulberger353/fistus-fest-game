@@ -243,7 +243,8 @@ func test_harry_nickt_ein() -> void:
 	var tief := 9.0
 	var wach := 0.0
 	var vorher := false
-	while zeit < 95.0 and beginn.size() < 3:
+	# Drei Pausen von höchstens 41 s
+	while zeit < 123.0 and beginn.size() < 3:
 		await Arena.warte(lauf, 0.1)
 		zeit += 0.1
 		if r.nickt() and not vorher:

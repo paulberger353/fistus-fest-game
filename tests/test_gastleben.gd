@@ -219,6 +219,41 @@ func test_sitzen() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
+## Steht jemand genau dort, wo er von der Bank aufsteht, stellt er sich daneben. Beim ruhigen Aufstehen wie beim Aufspringen.
+func test_aufstehen_neben_anderen() -> void:
+	var z := await _zone()
+	var sitze: Array = z.plaetze.filter(func(p: Dictionary) -> bool: return p.has("sitz") and Gastleben.kann_sitzen(p))
+	for g: Gast in _gaeste(z):
+		g.verlasse_platz()
+		g.queue_free()
+	await lauf.physics_frame
+	var karte := z.get_world_3d().navigation_map
+	for springt: bool in [false, true]:
+		for p: Dictionary in sitze:
+			var a := Gast.neu("schlaeger")
+			z.stelle_gast(p, a)
+			var b := _gast(z, p.ort, p.sitz)
+			b.steht_fest = true
+			_still(z, [a, b])
+			for i in 3:
+				await lauf.physics_frame
+			if springt:
+				a.treiben.brich_ab()
+			else:
+				a.treiben.erhebe_dich()
+			var frist := 120
+			while a.treiben.gleitet() and frist > 0:
+				await lauf.physics_frame
+				frist -= 1
+			var o := a.global_position
+			lauf.pruefe(Kaempfer.weit(o, b.global_position) > 0.45, "Sitz %s, springt %s: %.2f m neben dem anderen" % [p.sitz, springt, Kaempfer.weit(o, b.global_position)])
+			lauf.pruefe(Kaempfer.weit(NavigationServer3D.map_get_closest_point(karte, o), o) < 0.35, "Sitz %s: Er steht auf freiem Boden, %s" % [p.sitz, o])
+			for g: Gast in [a, b]:
+				g.verlasse_platz()
+				g.free()
+	await Zonenlauf.weg(z, lauf)
+
+
 func test_kotzen() -> void:
 	var z := await _zone()
 	var karte := z.get_world_3d().navigation_map

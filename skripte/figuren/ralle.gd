@@ -58,7 +58,7 @@ func _verhalten(delta: float) -> void:
 	var vorn: Vector3 = platz.blick - global_position
 	schaue_zu(global_position + (vorn if not umgedreht else -vorn), delta)
 	var f := Spiel.fistus
-	if f and theke.has_point(Vector2(f.global_position.x, f.global_position.z)):
+	if f and f.global_position.y < 1.6 and theke.has_point(Vector2(f.global_position.x, f.global_position.z)):
 		erwische()
 	_grantelt -= delta
 	if _grantelt <= 0.0 and Spiel.zone.fistus_nah(global_position, Werte.zahl("figuren", "ralle.grantelt_weit")):

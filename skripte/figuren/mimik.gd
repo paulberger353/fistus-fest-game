@@ -10,6 +10,7 @@ const GESICHTER := {
 	"schmerz": {"braue_hoch": 0.7, "braue_zorn": 0.3, "lid_zu": 0.85, "mund_zorn": 1.0, "mund_auf": 0.45},
 	"angst": {"braue_hoch": 1.1, "mund_auf": 0.45, "mund_laecheln": -0.9, "lid_zu": -0.2},
 	"betrunken": {"lid_zu": 0.52, "braue_hoch": 0.35, "mund_laecheln": 0.8, "mund_auf": 0.12},
+	"fassungslos": {"braue_hoch": 1.2, "lid_zu": -0.3, "mund_auf": 0.75, "mund_laecheln": -0.4},
 	"froh": {"mund_laecheln": 1.0, "braue_hoch": 0.35, "mund_auf": 0.2},
 	"kuss": {"lid_zu": 1.0, "braue_hoch": 0.3, "mund_auf": 0.22},
 	"weg": {"lid_zu": 1.0, "mund_auf": 0.35, "mund_laecheln": -0.3},

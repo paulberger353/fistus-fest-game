@@ -8,15 +8,32 @@ const HEMDEN := Gast.HEMDEN
 const VORBILDER := ["gast_01", "gast_05", "gast_09", "gast_15", "gast_19", "gast_22", "gast_03", "gast_06", "gast_08", "gast_16", "gast_17", "gast_23"]
 ## So nah stehen Nachbarn, die nicht dasselbe Modell oder dasselbe Hemd haben sollen
 const NACHBAR := 1.7
+## Ab so vielen Metern von der Kamera reicht die grobe Fassung der Modelle
+const FERN := 7.5
+## So oft sortiert sich die Menge neu nach nah und fern, in Sekunden
+const SORTIERT := 0.2
+## Dreht sich die Kamera um so viel Grad, wird sofort neu sortiert
+const DREHUNG := 5.0
+## So weit neben dem Bild wird noch jemand gezeichnet, in Metern
+const RAND := 1.4
 
 var flaechen: Array[Rect2] = []
 var hoehe := 0.0
 ## Dorthin schauen alle
 var blick := Vector3.ZERO
+## Je Modell zwei Netze: nah und fern
 var _netze: Array[MultiMesh] = []
-## Nummer in der Menge -> Netz und Platz darin
+## Anteil, der auf schwachen Rechnern noch gezeichnet wird
+var anteil := 1.0
+## Nummer in der Menge -> Modell und Lage
 var _art: Array[int] = []
-var _nummer: Array[int] = []
+var _lagen: Array[Transform3D] = []
+var _zufall: Array[float] = []
+var _sortiert := 0.0
+var _blickrichtung := Vector3.ZERO
+## Fragt mit Auge und Ort, ob eine Wand dazwischen steht. Setzt, wer den Raum kennt.
+var verdeckt := Callable()
+var _veraltet := true
 var _orte: Array[Vector3] = []
 var _ziele: Array[Vector3] = []
 var _rest := 0.0
@@ -77,7 +94,6 @@ func _verteile_leute() -> void:
 				wert = w
 				hemd_ = h
 		_art.append(beste)
-		_nummer.append(je[beste])
 		je[beste] += 1
 		_hemden.append(hemd_)
 		_groessen.append(_z.randf_range(0.95, 1.06))
@@ -142,29 +158,71 @@ func _platz(_i: int, in_: Array[Rect2]) -> Vector3:
 
 
 func _ready() -> void:
+	add_to_group("menge")
 	for art in VORBILDER.size():
-		var vorlage: Node = load("res://modelle/menge%d.glb" % (art + 1)).instantiate()
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.use_custom_data = true
-		mm.mesh = vorlage.find_children("*", "MeshInstance3D", true, false)[0].mesh
-		vorlage.free()
-		mm.instance_count = _art.count(art)
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = mm
-		var s := ShaderMaterial.new()
-		s.shader = load("res://shader/menge.gdshader")
-		mi.material_override = s
-		mi.custom_aabb = AABB(Vector3(-20, -1, -25), Vector3(40, 5, 50))
-		mi.add_to_group("menge")
-		add_child(mi)
-		_netze.append(mm)
+		for fern: String in ["", "_fern"]:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.use_custom_data = true
+			mm.mesh = _hole_netz("menge%d%s" % [art + 1, fern])
+			mm.instance_count = _art.count(art)
+			mm.visible_instance_count = 0
+			var mi := MultiMeshInstance3D.new()
+			mi.multimesh = mm
+			var s := ShaderMaterial.new()
+			s.shader = load("res://shader/menge.gdshader")
+			mi.material_override = s
+			mi.custom_aabb = _umriss()
+			add_child(mi)
+			_netze.append(mm)
 	for i in _orte.size():
-		var h := HEMDEN[_hemden[i]].srgb_to_linear()
-		_netze[_art[i]].set_instance_color(_nummer[i], Color.WHITE)
-		_netze[_art[i]].set_instance_custom_data(_nummer[i], Color(h.r, h.g, h.b, _z.randf()))
+		_lagen.append(Transform3D.IDENTITY)
+		_zufall.append(_z.randf())
 	_stelle(1.0)
+	_ordne()
+
+
+func _umriss() -> AABB:
+	var r := flaechen[0]
+	for f in flaechen:
+		r = r.merge(f)
+	r = r.grow(1.0)
+	return AABB(Vector3(r.position.x, hoehe - 1.0, r.position.y), Vector3(r.size.x, 4.5, r.size.y))
+
+
+## Verteilt alle auf die Netze: wer nah an der Kamera steht, bekommt das genaue Modell.
+func _ordne() -> void:
+	_sortiert = SORTIERT
+	_veraltet = false
+	var kamera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var auge := kamera.global_position if kamera else Vector3.INF
+	var ebenen: Array[Plane] = []
+	if kamera:
+		ebenen = kamera.get_frustum()
+		_blickrichtung = -kamera.global_basis.z
+	var zahl := PackedInt32Array()
+	zahl.resize(_netze.size())
+	for i in ceili(_orte.size() * anteil):
+		if _weg.has(i) or kamera and not _zu_sehen(_lagen[i].origin + Vector3.UP, auge, ebenen):
+			continue
+		var n := _art[i] * 2 + (1 if _lagen[i].origin.distance_to(auge) > FERN else 0)
+		var mm := _netze[n]
+		var h := HEMDEN[_hemden[i]].srgb_to_linear()
+		mm.set_instance_transform(zahl[n], _lagen[i])
+		mm.set_instance_color(zahl[n], Color.WHITE)
+		mm.set_instance_custom_data(zahl[n], Color(h.r, h.g, h.b, _zufall[i]))
+		zahl[n] += 1
+	for n in _netze.size():
+		_netze[n].visible_instance_count = zahl[n]
+
+
+## Das Netz ist ein Stück für alle und fällt deshalb nie ganz aus dem Bild. Also fehlt hier, wen man nicht sieht.
+func _zu_sehen(ort_: Vector3, auge: Vector3, ebenen: Array[Plane]) -> bool:
+	for e in ebenen:
+		if e.distance_to(ort_) > RAND:
+			return false
+	return not verdeckt.is_valid() or not verdeckt.call(auge, ort_)
 
 
 func _stelle(anteil: float) -> void:
@@ -175,7 +233,40 @@ func _stelle(anteil: float) -> void:
 
 func _setze(i: int, p: Vector3) -> void:
 	var weg := blick - p
-	_netze[_art[i]].set_instance_transform(_nummer[i], Transform3D(Basis(Vector3.UP, atan2(weg.x, weg.z) + dreh(i)).scaled(Vector3.ONE * _groessen[i]), p + Vector3.UP * hoehe))
+	_lagen[i] = Transform3D(Basis(Vector3.UP, atan2(weg.x, weg.z) + dreh(i)).scaled(Vector3.ONE * _groessen[i]), p + Vector3.UP * hoehe)
+	_veraltet = true
+
+
+# --- Haltung ---------------------------------------------------------------
+
+## Alle in „lacht" (zeigen auf den, zu dem sie schauen) oder „muede", leer jubeln sie wieder.
+## anteil: nur dieser Teil der zwölf Leute, staffel: Sekunden zwischen zwei Leuten
+func nimm_haltung(art: String, anteil_ := 1.0, staffel := 0.0) -> void:
+	for a in VORBILDER.size():
+		var neu_ := art if a < roundi(VORBILDER.size() * anteil_) else ""
+		if staffel > 0.0 and is_inside_tree():
+			get_tree().create_timer(staffel * a).timeout.connect(_tausche_netz.bind(a, neu_))
+		else:
+			_tausche_netz(a, neu_)
+
+
+func _tausche_netz(a: int, art: String) -> void:
+	for i in 2:
+		_netze[a * 2 + i].mesh = _hole_netz("menge_%s%d" % [art, a + 1] if not art.is_empty() else "menge%d%s" % [a + 1, "_fern" if i else ""])
+
+
+static func _hole_netz(datei: String) -> Mesh:
+	var vorlage: Node = load("res://modelle/%s.glb" % datei).instantiate()
+	var netz: Mesh = vorlage.find_children("*", "MeshInstance3D", true, false)[0].mesh
+	vorlage.free()
+	return netz
+
+
+## Tempo in Bogenmaß je Sekunde und Höhe in Metern
+func huepfe(tempo: float, hoch: float) -> void:
+	for mi: MultiMeshInstance3D in find_children("*", "MultiMeshInstance3D", false, false):
+		mi.material_override.set_shader_parameter("tempo", tempo)
+		mi.material_override.set_shader_parameter("hoch", hoch)
 
 
 # --- Für den Tausch gegen echte Gäste -------------------------------------
@@ -212,11 +303,12 @@ func laeuft_gerade() -> bool:
 
 func verstecke(i: int) -> void:
 	_weg[i] = true
-	_netze[_art[i]].set_instance_transform(_nummer[i], Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), _orte[i] + Vector3.DOWN * 5.0))
+	_veraltet = true
 
 
 func zeige(i: int) -> void:
 	_weg.erase(i)
+	_veraltet = true
 	if not laeuft_gerade():
 		_setze(i, _orte[i])
 
@@ -234,9 +326,26 @@ func schiebe(neu_: Dictionary) -> void:
 	_versatz = neu_
 
 
+## Wer einem dieser Orte näher ist als platz, tritt zur Seite und kommt danach zurück.
+func mach_platz(orte: Array, platz: float) -> void:
+	var neu_ := {}
+	for wo: Vector3 in orte:
+		if absf(wo.y - hoehe) > 1.6:
+			continue
+		var unten := Vector3(wo.x, 0, wo.z)
+		for i in _orte.size():
+			var weg := _orte[i] - unten
+			if weg.length_squared() < platz * platz and not neu_.has(i):
+				neu_[i] = unten + (weg.normalized() if weg.length() > 0.05 else Vector3.RIGHT) * platz
+	if not neu_.is_empty() or not _versatz.is_empty():
+		schiebe(neu_)
+
+
 ## Alle laufen in andere Flächen
 func weiche(neue: Array[Rect2], dauer := 1.5) -> void:
 	flaechen = neue
+	for mi: MultiMeshInstance3D in find_children("*", "MultiMeshInstance3D", false, false):
+		mi.custom_aabb = mi.custom_aabb.merge(_umriss())
 	var alte := _orte
 	_orte = []
 	var ziele: Array[Vector3] = []
@@ -252,12 +361,15 @@ func weiche(neue: Array[Rect2], dauer := 1.5) -> void:
 
 
 func _process(delta: float) -> void:
-	if _rest <= 0.0:
-		return
-	_rest -= delta
-	_stelle(clampf(1.0 - _rest / float(get_meta("dauer")), 0.0, 1.0))
-	if _rest <= 0.0:
-		_orte = _ziele.duplicate()
+	if _rest > 0.0:
+		_rest -= delta
+		_stelle(clampf(1.0 - _rest / float(get_meta("dauer")), 0.0, 1.0))
+		if _rest <= 0.0:
+			_orte = _ziele.duplicate()
+	_sortiert -= delta
+	var kamera := get_viewport().get_camera_3d()
+	if _veraltet or _sortiert <= 0.0 or kamera and rad_to_deg(_blickrichtung.angle_to(-kamera.global_basis.z)) > DREHUNG:
+		_ordne()
 
 
 ## Alle drehen sich zu einem Ort um und nach der Dauer wieder zurück
@@ -279,6 +391,8 @@ func _schaue(ort: Vector3) -> void:
 
 
 func enthaelt(ort: Vector3) -> bool:
+	if absf(ort.y - hoehe) > 1.6:
+		return false
 	for r in flaechen:
 		if r.has_point(Vector2(ort.x, ort.z)):
 			return true

@@ -14,7 +14,13 @@ const ZEILEN := 9
 const PUNKTTAKT := 1.0 / 24.0
 const TOENE: Array[Color] = [Color("#fff0d0"), Color("#ff9ad8"), Color("#9ae8ff"), Color("#ffd080")]
 
+## Sekunden Strobo, höchstens drei Blitze je Sekunde
+var strobo := 0.0
+## 0 bis 1: So stark schleudert die Discokugel
+var schleuder := 0.0
+
 var _uhr := 0.0
+var _dreh := 0.0
 var _rest := 0.0
 var _takt := 0.0
 var _schlag := 0.0
@@ -128,6 +134,8 @@ func _richte_kegel(m: MeshInstance3D, von: Vector3, nach: Vector3) -> void:
 
 func _process(delta: float) -> void:
 	_uhr += delta
+	_dreh += delta * (0.5 + schleuder * 9.0)
+	strobo = maxf(strobo - delta, 0.0)
 	_schlag = maxf(_schlag - delta * 3.0, 0.0)
 	_takt -= delta
 	if _takt <= 0.0:
@@ -146,11 +154,11 @@ func _process(delta: float) -> void:
 		_richte_kegel(_kegel[i], s[0], nach)
 		if i < _strahler.size() and is_instance_valid(_strahler[i]):
 			_strahler[i].look_at(nach)
-			_strahler[i].light_energy = 5.0 + _schlag * 4.0
+			_strahler[i].light_energy = 5.0 + _schlag * 4.0 if strobo <= 0.0 else (26.0 if fmod(strobo, 0.36) < 0.09 else 0.0)
 
 
 func _setze_punkte() -> void:
-	var dreh := Basis(Vector3.UP, _uhr * 0.5)
+	var dreh := Basis(Vector3.UP, _dreh)
 	for i in PUNKTE:
 		var d := dreh * _richtung[i]
 		var t := 99.0
@@ -163,10 +171,23 @@ func _setze_punkte() -> void:
 			if hier < t:
 				t = hier
 				n = w[3]
+		var oben := _bis_empore(KUGEL, d)
+		if oben < t:
+			t = oben
+			n = Vector3.UP
 		var g := 0.035 + t * 0.013
 		var o := KUGEL + d * t
 		var x := n.cross(Vector3.FORWARD if absf(n.z) < 0.5 else Vector3.UP).normalized()
 		_flecken.set_instance_transform(i, Transform3D(Basis(x * g * 1.5, n.cross(x) * g, n), o + n * 0.03))
+
+
+## Wie weit es auf diesem Weg bis zum Boden der Empore ist, INF heißt: vorbei
+static func _bis_empore(von: Vector3, d: Vector3) -> float:
+	if d.y >= -0.001 or von.y < ClubAnbauten.OBEN:
+		return INF
+	var t := (ClubAnbauten.OBEN + 0.03 - von.y) / d.y
+	var o := von + d * t
+	return t if ClubAnbauten.in_flaeche(o, ClubAnbauten.WEST) or ClubAnbauten.in_flaeche(o, ClubAnbauten.SUED) else INF
 
 
 func _setze_laser() -> void:
@@ -181,6 +202,7 @@ func _setze_laser() -> void:
 		lang = minf(lang, (11.9 - von.z) / d.z)
 		if absf(d.x) > 0.01:
 			lang = minf(lang, (14.8 - von.x * signf(d.x)) / absf(d.x))
+		lang = minf(lang, _bis_empore(von, d))
 		var x := d.cross(Vector3.UP).normalized()
 		_laser.set_instance_transform(i, Transform3D(Basis(x, x.cross(d), d * lang), von + d * lang / 2.0))
 

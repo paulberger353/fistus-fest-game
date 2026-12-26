@@ -13,7 +13,7 @@ const FUER := {"fistus": "fistus", "spitzer": "spitzer", "kante": "jannik", "str
 	"ingo": "detlef", "runa": "greta", "malte": "bernd", "vivi": "vivi", "holger": "holger", "raucher": "raucher", "kabine": "mann_3",
 	"mann_tief": "mann_1", "mann_hell": "mann_4", "frau": "frau_1"}
 ## Figuren, die sich ihre Stimme sonst mit anderen teilen: Kennung -> Sprecherstimme
-const KENNUNG := {"konstantin": "leopold", "bjoern": "till", "hawaii": "mann_1", "maurice": "mann_4"}
+const KENNUNG := {"konstantin": "leopold", "bjoern": "till", "hawaii": "mann_1", "maurice": "mann_4", "kopfstand": "mann_4", "garderobier": "mann_3"}
 ## Sprecherstimmen der Gäste je Art: Männer, Frauen
 const GAESTE := {"meckerer": [["mann_1", "mann_4"], ["frau_1", "frau_4"]], "schlaeger": [["mann_2"], ["frau_2"]], "aengstlich": [["mann_3"], ["frau_3"]]}
 ## Welche Abschnitte aus texte/deutsch.txt eine Sprecherstimme eingesprochen hat
@@ -21,7 +21,7 @@ const SAETZE := {
 	"fistus": ["beleidigung.jeder", "beleidigung.kampf", "beleidigung.outfit", "beleidigung.tanz", "beleidigung.mund", "beleidigung.bier",
 		"beleidigung.musik", "beleidigung.koerper", "fistus.schnorren", "fistus.schnorren_absage", "fistus.anmachen", "fistus.lied",
 		"fistus.unschuldig", "fistus.unschuldig_messer", "fistus.unschuldig_feuer", "fistus.unschuldig_pinkeln", "fistus.bier", "fistus.kippe",
-		"fistus.entzug", "fistus.pinkeln", "fistus.kotzen", "fistus.philosoph", "fistus.container", "fistus.klauen", "fistus.nichts",
+		"fistus.entzug", "automat.zahn", "spiegel.1", "spiegel.2", "spiegel.3", "spiegel.4", "fistus.pinkeln", "fistus.kotzen", "fistus.philosoph", "fistus.container", "fistus.klauen", "fistus.nichts",
 		"fistus.ausziehen", "fistus.essen", "fistus.shake", "fistus.bierpong", "fistus.filmriss", "fistus.anstellen", "fistus.bestanden",
 		"fistus.alkoholfrei", "fistus.zwei_euro", "fistus.gully",
 		"tuer.antwort_1", "tuer.antwort_2", "tuer.antwort_3", "tuer.antwort_4", "tuer.antwort_5",
@@ -31,12 +31,12 @@ const SAETZE := {
 	"kai": ["tuer.frage_1", "tuer.frage_2", "tuer.frage_3", "tuer.frage_4", "tuer.frage_5", "tuersteher.schandtat", "tuersteher.petzen", "tuersteher.laestern", "huckepack.links", "tuersteher.pulli_raus"],
 	"albrecht": ["broesel.brav", "broesel.phase_1", "broesel.phase_2", "broesel.shake_weg", "broesel.phase_3", "broesel.boden", "broesel.shake_vorher"],
 	"winge": ["winge", "winge.beleidigt"],
-	"detlef": ["ingo.eroeffnung", "ingo.durchsage", "ingo.platte", "ingo.phase_2", "ingo.boden", "ingo.ansage", "ingo.pose", "ingo.selbst_getroffen",
-		"ingo.kokain", "ingo.schnaps", "ingo.pilze", "ingo.pult_leer", "ingo.turm", "ingo.trip", "fernglas.detlef"],
-	"greta": ["runa.parole", "runa.boden"] + ANGEQUATSCHT,
+	"detlef": ["ingo.eroeffnung", "ingo.durchsage", "ingo.beworfen", "ingo.platte", "ingo.phase_2", "ingo.boden", "ingo.ansage", "ingo.pose", "ingo.selbst_getroffen",
+		"ingo.lichtpult", "ingo.merch_weg", "ingo.merch_nass", "ingo.merch_platt", "ingo.kokain", "ingo.schnaps", "ingo.pilze", "ingo.pult_leer", "ingo.turm", "ingo.trip", "fernglas.detlef"],
+	"greta": ["runa.parole", "runa.boden", "runa.kampf", "runa.megafon"] + ANGEQUATSCHT,
 	"bernd": ["malte.vortrag", "malte.lastenrad", "malte.kampf", "malte.schlag", "malte.gewalt", "malte.boden"] + ANGEQUATSCHT,
 	"till": ["bjoern.redet", "bjoern.getroffen", "bjoern.boden"] + ANGEQUATSCHT,
-	"vivi": ["vivi.filmt", "vivi.boden"] + ANGEQUATSCHT,
+	"vivi": ["vivi.filmt", "vivi.boden", "vivi.handy"] + ANGEQUATSCHT,
 	"leopold": ["konstantin.prahlt", "konstantin.gin", "konstantin.anwalt"] + ANGEQUATSCHT,
 	"holger": ["holger.frage", "holger.ruft", "holger.leer", "holger.flucht", "holger.boden"],
 	"security": ["security.meckern", "security.rauswurf", "security.schlagstock", "security.loeschen", "security.abgehaengt", "security.einmarsch"],
@@ -44,12 +44,12 @@ const SAETZE := {
 	"roadie": ["roadie.trommel", "roadie.pause", "roadie.kampf", "roadie.piept"],
 	"raucher": ["harry", "harry.joint_weg", "harry.getroffen"] + ANGEQUATSCHT,
 	"mann_1": ["gast.meckerer", "gast.filmt", "uwe.schlaeft", "uwe.klingel", "busfahrer", "radio.baugrube", "leergut.flucht", "eisbeutel", "sitzt.tonne", "statist.beleidigt"] + GAST,
-	"mann_4": ["gast.meckerer", "gast.filmt", "musiker", "musiker.hut", "banane.schlaeft", "statist.beleidigt"] + GAST,
+	"mann_4": ["gast.meckerer", "kopfstand.redet", "kopfstand.faellt", "gast.filmt", "musiker", "musiker.hut", "banane.schlaeft", "statist.beleidigt"] + GAST,
 	"frau_1": ["gast.meckerer", "gast.filmt", "fahrer.spiel", "fahrer.schluessel", "sitzt.park", "statist.beleidigt"] + GAST,
 	"frau_4": ["gast.meckerer", "gast.filmt"] + GAST,
 	"mann_2": ["gast.schlaeger", "gast.feuert_an"] + GAST,
 	"frau_2": ["gast.schlaeger", "gast.feuert_an"] + GAST,
-	"mann_3": ["gast.aengstlich", "dixi.mann", "dixi.liegt", "gast.rueckt_ab"] + GAST,
+	"mann_3": ["garderobier.ruft", "garderobier.dank", "garderobier.wieder", "gast.aengstlich", "dixi.mann", "dixi.liegt", "gast.rueckt_ab"] + GAST,
 	"frau_3": ["gast.aengstlich", "gast.rueckt_ab"] + GAST,
 }
 ## Gespräche: Jeder Teil gehört der Stimme seines Sprechers

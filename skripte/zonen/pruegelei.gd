@@ -15,6 +15,7 @@ var huckepack: Huckepack
 var _gegner: Array[Security] = []
 ## Wer in dieser Welle einmal lag. Er zählt auch dann noch, wenn er wieder aufsteht und geht.
 var _besiegt := {}
+var _duo_da := false
 var _gaeste: Array[Gast] = []
 var _paar := {}
 var _still := 0.0
@@ -40,7 +41,7 @@ func beginne(zone: Zone) -> void:
 		for w in 3:
 			alle += int(Werte.zahl("zonen", "pruegelei.welle_%d" % (w + 1)))
 		Security.schaffe_platz(get_tree(), alle)
-	zone.menge.weiche([Rect2(-14, -11.4, 5, 1.6), Rect2(-8.6, -11.4, 16, 1.4), Rect2(9, -5, 5, 2), Rect2(-6, 9, 14, 2.4), Rect2(8.4, 0.4, 5.6, 4.4)])
+	zone.menge.weiche([Rect2(-14, -11.4, 5, 1.6), Rect2(-8.6, -11.4, 16, 1.4), Rect2(9, -5, 5, 2), Rect2(1.6, 9.4, 8, 2.0), Rect2(-6.6, 9.2, 4.6, 0.9), Rect2(8.4, 0.4, 5.6, 4.4)])
 	var modelle := _verschiedene(int(Werte.zahl("zonen", "pruegelei.gaeste")))
 	for i in modelle.size():
 		var g := Gast.neu("meckerer")
@@ -74,6 +75,7 @@ func _physics_process(delta: float) -> void:
 		return
 	Spiel.kampf.ruhe = 0.0
 	_pruefe_welle()
+	_pruefe_duo()
 	if _still > 0.0:
 		_still -= delta
 		if _still <= 0.0:
@@ -96,6 +98,7 @@ func _marsch() -> void:
 		huckepack = Huckepack.new()
 		huckepack.position = _zone.ausgang + Vector3(0, 0, -2.0)
 		_zone.add_child(huckepack)
+		_duo_da = true
 		_zone.sprecher["Jannik"] = huckepack
 		_zone.sprecher["Kai"] = huckepack.strich
 		huckepack.haelfte.connect(_messer)
@@ -149,6 +152,22 @@ func _pruefe_welle() -> void:
 		_naechste = Werte.zahl("zonen", "pruegelei.welle_pause")
 
 
+## Dasselbe fürs Duo: Aus der Welt gefallen, kommt es zurück. Ist es ganz weg, geht es ohne die beiden weiter.
+func _pruefe_duo() -> void:
+	if not _duo_da or _wartet_auf_messer:
+		return
+	if is_instance_valid(huckepack) and not huckepack.is_queued_for_deletion():
+		if huckepack.global_position.y < -5.0:
+			huckepack.velocity = Vector3.ZERO
+			huckepack.stehe()
+			huckepack.global_position = _zone.ausgang + Vector3(0, 0.05, -2.0)
+		return
+	if Spiel.stand.dauerhaft.messer:
+		_gewinne()
+	else:
+		_messer()
+
+
 func _kaempft_noch(s: Variant) -> bool:
 	return is_instance_valid(s) and not s.is_queued_for_deletion() and not s.liegt and not _besiegt.has(s.get_instance_id()) and s.global_position.y > -5.0
 
@@ -160,7 +179,7 @@ func verbleibend() -> int:
 
 ## Der nächste Gegner, den Fistus noch umhauen muss, null in den Pausen
 func naechster_gegner() -> Kaempfer:
-	if huckepack and not huckepack.liegt:
+	if is_instance_valid(huckepack) and not huckepack.liegt:
 		return huckepack
 	var bester: Kaempfer = null
 	for s: Variant in _gegner:

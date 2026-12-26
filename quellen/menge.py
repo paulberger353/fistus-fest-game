@@ -80,6 +80,8 @@ def fan(b, p):
             else:
                 b.kasten(P(.112, y, -.012), (.046 * gr, .0265 * gr, .066 * gr), haut, h, spitz=(.8, .95))
         b.t = 1.0
+        if p.get('zeigt') == v:
+            b.kasten(P(.158, -.030, .010), (.085 * gr, .024 * gr, .026 * gr), haut, h, spitz=(.7, .8))
         b.kasten(P(.066, -.066, -.030), (.070 * gr, .026 * gr, .028 * gr), haut, h, rot=rot('z', v * 16), spitz=(.9, .8))
         if becher:
             A = lambda a, k: (P(a, -.090, -.022), k, k, h)
@@ -225,6 +227,56 @@ FANS = (('gast_01', dict(becher=-1, becherfarbe='#2f6fb0', armband='#d0509a')), 
         ('gast_16', dict(becher=0, armband='#c8402e')), ('gast_17', dict(becher=0, armband='#e8b83a')), ('gast_23', dict(becher=1, becherfarbe='#2f6fb0')))
 
 
+def _zeigt(v, kopf):
+    """Auslachen: ein Arm zeigt gestreckt nach vorn, die andere Hand hält den Bauch, Oberkörper 15 Grad vor"""
+    l = dict(Spine=rot('x', 15), Head=rot('x', -8, 'y', kopf), LeftUpperLeg=rot('y', -5), RightUpperLeg=rot('y', 5))
+    a, z = (('Left', 'Right') if v > 0 else ('Right', 'Left'))
+    l[a + 'UpperArm'] = rot('x', -10, 'z', -v * 80)
+    l[a + 'LowerArm'] = rot('z', -v * 8)
+    l[z + 'UpperArm'] = rot('y', -v * 62, 'z', v * 22)
+    l[z + 'LowerArm'] = rot('z', v * 100, 'y', -v * 12)
+    return l
+
+
+def _muede(v, kopf):
+    """Schlussgag: Schultern hängen, ein schlaffer Arm kommt noch bis zur Schulter, der andere hängt"""
+    a, z = (('Left', 'Right') if v > 0 else ('Right', 'Left'))
+    return {'Spine': rot('x', 9), 'Neck': rot('x', 8), 'Head': rot('x', 6, 'y', kopf), a + 'UpperArm': rot('y', v * 24, 'z', -v * 40), a + 'LowerArm': rot('z', -v * 62, 'y', -v * 34),
+            a + 'Hand': rot('y', v * 40), z + 'UpperArm': rot('y', v * -76), z + 'LowerArm': rot('y', -v * 6), 'LeftUpperLeg': rot('y', -3), 'RightUpperLeg': rot('y', 3)}
+
+
+def haltungen():
+    """menge_lacht1 bis 12 und menge_muede1 bis 12: dieselben Leute in anderer Haltung, nur in der groben Fassung"""
+    groessen = {'gast_01': 1.68, 'gast_05': 1.78, 'gast_09': 1.72, 'gast_15': 1.86, 'gast_19': 1.66, 'gast_22': 1.75, 'gast_03': 1.80, 'gast_06': 1.65, 'gast_08': 1.90, 'gast_16': 1.74, 'gast_17': 1.70, 'gast_23': 1.88}
+    for nr, (vorbild, mehr) in enumerate(FANS, 1):
+        v = 1 if nr % 3 else -1
+        for art, lage in (('lacht', _zeigt(v, (nr % 5 - 2) * 4)), ('muede', _muede(-v, 15 if nr % 2 else -15))):
+            leeren()
+            p = dict(next(q for q in GAESTE if 'gast_%02d' % q['nr'] == vorbild), schuhakzent=('#b8402e', '#2f6fb0', '#3f7d5a')[nr % 3], **dict(mehr, becher=0, zeigt=v if art == 'lacht' else 0))
+            name = 'menge_%s%d' % (art, nr)
+            b = Fan(p)
+            fan(b, p)
+            b.formen = {}
+            ob = fein.objekt(b, name, weite=.12, kraft=.62, streuung=.05, saat=nr, putzen=True)
+            sk = skelett(name + '_skelett', b.sx)
+            ob.parent = sk
+            ob.modifiers.new('Skelett', 'ARMATURE').object = sk
+            pose(sk, lage)
+            bpy.context.view_layer.update()
+            grob = ob.modifiers.new('grob', 'DECIMATE')
+            grob.ratio = .55
+            me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+            for e in me.vertices:
+                e.co *= groessen[vorbild] / b.scheitel
+            neu = bpy.data.objects.new(name, me)
+            bpy.context.scene.collection.objects.link(neu)
+            bpy.data.objects.remove(ob)
+            bpy.data.objects.remove(sk)
+            neu.name = name
+            exportieren(os.path.join(ZIEL, name + '.glb'))
+            print('MENGE', name, sum(len(f.vertices) - 2 for f in me.polygons))
+
+
 def baue():
     groessen = {'gast_01': 1.68, 'gast_05': 1.78, 'gast_09': 1.72, 'gast_15': 1.86, 'gast_19': 1.66, 'gast_22': 1.75, 'gast_03': 1.80, 'gast_06': 1.65, 'gast_08': 1.90, 'gast_16': 1.74, 'gast_17': 1.70, 'gast_23': 1.88}  # wie Gast.MODELLE
     for nr, (vorbild, mehr) in enumerate(FANS, 1):
@@ -250,4 +302,12 @@ def baue():
         bpy.data.objects.remove(sk)
         neu.name = name
         exportieren(os.path.join(ZIEL, name + '.glb'))
+        # Für die hinteren Reihen reicht ein Drittel der Dreiecke
+        grob = neu.modifiers.new('grob', 'DECIMATE')
+        grob.ratio = .32
+        neu.data = bpy.data.meshes.new_from_object(neu.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        neu.modifiers.clear()
+        neu.name = name + '_fern'
+        exportieren(os.path.join(ZIEL, name + '_fern.glb'))
+        print('MENGE', name + '_fern', sum(len(f.vertices) - 2 for f in neu.data.polygons))
         print('MENGE', name, vorbild, 'Dreiecke', sum(len(f) - 2 for f in b.f))

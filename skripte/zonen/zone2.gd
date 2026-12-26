@@ -3,11 +3,19 @@ extends Zone
 
 const TANZ := Rect2(-6, -8, 12, 10)
 const TANZMITTE := Vector3(0, 0, -3)
+## Bierkästen rund um Albrechts Kampfplatz: Einer ist immer weit genug weg von ihm, um in Ruhe zu trinken
+const BIERSTELLEN: Array[Vector3] = [Vector3(7.6, 0, -6.2), Vector3(14.5, 0, -4.2), Vector3(7.25, 0, 2.2), Vector3(14.5, 0, 3.4), Vector3(-7.25, 0, -8.4)]
+
+## Greta steht am Südende der Theke, ihre linke Hand klebt auf der Platte
+const GRETA := Vector3(-10.16, 0, 1.4)
+const GRETA_HAND := Vector3(-10.6, 1.13, 1.12)
 
 var raum: ClubRaum
 var ralle: Ralle
-var runa: Gast
-var vivi: Gast
+var runa: Greta
+var vivi: Vivi
+var kopfsteher: Kopfsteher
+var baertiger: Baertiger
 var konstantin: Konstantin
 var broesel: Broesel
 var ingo: Node3D
@@ -28,6 +36,8 @@ var spieler: Array[Gast] = []
 var wachen: Array[Security] = []
 var aerger := Aerger.new()
 var tausch: Mengentausch
+var funde: ClubFunde
+var gastleben: ClubLeben
 
 var _zeit := 0.0
 var _durchsage := 20.0
@@ -53,7 +63,11 @@ func _baue() -> void:
 	raum = ClubRaum.new(self)
 	raum.baue()
 	raum.moebel()
-	bau.sperre(Vector3(0, 0, -11.9), Vector3(16, 6.0, 0.25))
+	# Nur Fistus kommt nicht auf die Bühne, Würfe schon
+	var kante := Bau.koerper(Vector3(16, 6.0, 0.25))
+	kante.collision_layer = ClubAnbauten.EBENE_FISTUS_SPERRE
+	kante.position = Vector3(0, 0, -11.9)
+	add_child(kante)
 	for i in 8:
 		add_child(Bau.klotz(Vector3(-7 + i * 2.0, 0, -11.6), Vector3(1.9, 1.05, 0.06), Color(0.55, 0.55, 0.62, 0.55)))
 	backstage = Tuer.neu(Vector3(11, 0, -12), 1.6, 2.4)
@@ -87,8 +101,7 @@ func _baue() -> void:
 	bong.konsum = "bong"
 	bong.ragt = 0.45
 	add_child(bong)
-	bierpong = Benutzbar.neu(Texte.text("wort.austrinken"), Vector3(-9, 0.85, -1.4), func() -> void:
-		Spiel.fistus.haende.trinke_direkt("bierpong", _nach_bierpong))
+	bierpong = Benutzbar.neu(Texte.text("wort.austrinken"), Vector3(-9, 0.85, -1.4), _trinke_bierpong)
 	bierpong.konsum = "bierpong"
 	add_child(bierpong)
 	for i in 20:
@@ -98,7 +111,10 @@ func _baue() -> void:
 		bierpong.add_child(b)
 		pong_becher.append(b)
 	add_child(_sperrgrund(ausgang + Vector3(0, 1.2, 0.6), "gesperrt.eingang"))
+	add_child(_sperrgrund(Vector3(13, 1.2, 19.8), "gesperrt.tor"))
 	_baue_hocker()
+	for o in BIERSTELLEN:
+		bierkasten(o)
 	Ton.schleife("umgebung_club", self)
 	Ton.schleife("menge_gemurmel", self, "Umgebung", 0.0, Werte.zahl("ton", "gemurmel.club_db"))
 
@@ -134,8 +150,15 @@ func _broesel_besiegt() -> bool:
 	return "broesel" in Spiel.stand.verletzt
 
 
+func schritt_bei(ort: Vector3) -> String:
+	var oben := ClubAnbauten.klang_oben(ort)
+	return super(ort) if oben.is_empty() else oben
+
+
 func _bevoelkere() -> void:
+	Spiel.fistus.collision_mask |= ClubAnbauten.EBENE_FISTUS_SPERRE
 	menge = Menge.neu(int(Werte.zahl("zonen", "zone2.menge")), [TANZ], Vector3(0, 0, -16))
+	menge.verdeckt = ClubAnbauten.hinter_wand
 	add_child(menge)
 	tausch = Mengentausch.neu(menge)
 	add_child(tausch)
@@ -148,8 +171,12 @@ func _bevoelkere() -> void:
 	add_child(aerger)
 	ostereier = Ostereier.neu(self, TANZ)
 	add_child(ostereier)
-	Ereignisse.schandtat.connect(_bei_schandtat)
-	add_child(Hoerraum.neu(0.0).raum(Rect2(-1, 12, 10, 8), "klos").raum(Rect2(15, -5, 9, 10), "raucherhof"))
+	funde = ClubFunde.neu(self, raum)
+	add_child(funde)
+	gastleben = ClubLeben.new(self)
+	add_child(gastleben)
+	add_child(Hoerraum.neu(0.0).raum(ClubAnbauten.KLOS, "klos").raum(ClubAnbauten.HOF, "raucherhof").raum(ClubAnbauten.GASSE, "raucherhof")
+		.raum(ClubAnbauten.KUEHL, "kuehlraum").raum(ClubAnbauten.LEERGUT, "leergut").raum(ClubAnbauten.SPIEL, "spielecke"))
 	Ton.musik("techno")
 
 
@@ -157,35 +184,22 @@ func _stelle_personal() -> void:
 	ralle = Ralle.neuer()
 	ralle.theke = Rect2(-14.6, -8, 3.3, 9.9)
 	ralle = _wenn_da(platz(-12.4, -2.6, -8, -2.6), ralle)
-	runa = Gast.mit_namen("runa", "Greta Grün", Werte.zahl("figuren", "runa.leben"), Color("#6aa04a"))
-	runa.stimme = "runa"
-	runa.kaempft = false
-	runa.bleibt_liegen = true
-	runa.nicht_packbar = true
-	runa.redet = "runa.parole"
-	runa.redet_von = Werte.zahl("figuren", "runa.parole_von")
-	runa.redet_bis = Werte.zahl("figuren", "runa.parole_bis")
-	runa = _wenn_da(platz(-10.4, 3.2, -4, 3.2), runa)
-	Ereignisse.liegt.connect(func(wer: Kaempfer, _t: bool, _d: bool) -> void:
-		if wer == runa:
-			runa.sagt(Texte.text("runa.boden"))
-			LoseSache.wirf_hin(Sache.neu("einmachglas"), runa.global_position + Vector3(0.6, 0.4, 0.3))
-		elif wer == vivi:
-			Ton.spiele("handy_faellt", vivi.global_position)
-			vivi.sagt(Texte.text("vivi.boden")))
-	vivi = Gast.mit_namen("vivi", "Vivi Vibes", Werte.zahl("figuren", "vivi.leben"), Color("#ff8ad0"))
-	vivi.stimme = "vivi"
-	vivi.kaempft = false
-	vivi.nur_ko = true
-	vivi.redet = "vivi.filmt"
-	vivi.hoerweite = Werte.zahl("figuren", "vivi.filmt")
+	runa = Greta.neuer()
+	runa.klebt = GRETA_HAND
+	runa = _wenn_da(platz(GRETA.x, GRETA.z, -4, 2.6), runa)
+	vivi = Vivi.neuer()
 	var pv := platz(9.2, -2, 0, -2)
 	pv.ort.y = 0.45
 	vivi = _wenn_da(pv, vivi)
 	konstantin = Konstantin.neuer()
-	konstantin.hof = Vector3(22.4, 0, -3.6)
+	konstantin.hof = Vector3(26.6, 0, -4.6)
 	konstantin = _wenn_da(platz(9.8, 6.6, 9, 6), konstantin)
 	raucher = _wenn_da(platz(12.7, 10.3, 9, 8), Raucher.neuer())
+	kopfsteher = Kopfsteher.neuer()
+	kopfsteher.fass = Vector3(-9.92, 0.6, -10.32)
+	kopfsteher = _wenn_da(platz(-8.75, -10.4, -4, -8), kopfsteher)
+	baertiger = Baertiger.neuer_baertiger()
+	stelle_gast(platz(13.55, 8.85, 8, 8.85, "sitzen"), baertiger)
 	broesel = Broesel.new()
 	broesel.position = Vector3(11, 0, -10)
 	broesel.rotation.y = PI
@@ -208,8 +222,21 @@ func _stelle_personal() -> void:
 	ingo_figur.grundhaltung = "tanzen_1"
 	ingo.add_child(ingo_figur)
 	sprecher["Detlef"] = ingo
-	for p: Dictionary in [platz(-14, 9.8, -8, 6), platz(-8.4, 4.8, -4, 0)]:
+	for p in _posten():
 		neue_wache(p, p.ort)
+
+
+## Einer am Rand der Tanzfläche, einer an der Tür zum Hof
+func _posten() -> Array[Dictionary]:
+	return [platz(-8.4, 4.8, -4, 0), platz(13.9, 1.9, 6, 0)]
+
+
+## Platz auf der Empore
+func platz_oben(x: float, z: float, bx: float, bz: float, haltung := "") -> Dictionary:
+	var p := platz(x, z, bx, bz, haltung)
+	p.ort.y = ClubAnbauten.OBEN
+	p.blick.y = ClubAnbauten.OBEN
+	return p
 
 
 ## Wer schon zu Boden ging, kommt erst zur Schlussparty wieder
@@ -232,9 +259,12 @@ func neue_wache(p: Dictionary, ort: Vector3) -> Security:
 
 func _stelle_gaeste() -> void:
 	for p: Array in [[-5.2, 5.2, -4.5, 4.4], [-3.8, 5.3, -4.5, 4.4], [-1.9, 5.3, -1.5, 4.4], [-0.6, 4.9, -1.5, 4.4], [1.9, 5.2, 1.5, 4.4], [4.9, 5.3, 4.5, 4.4], [3.9, 5.1, 4.5, 4.4],
-			[-9.9, -4.4, -11, -4.4], [-9.9, -5.8, -11, -5.8], [-9.9, 0.8, -11, 0.8], [0.6, 14.6, -0.7, 14], [7.6, 14.4, 8.6, 14.4], [18.6, -1.2, 18, -2.2], [20.8, 1.2, 21.4, 2], [22.0, 2.6, 21.4, 2],
-			[-4, 8.4, 0, 4], [2.2, 8.6, 0, 0], [6.4, 7.6, 9, 6], [8.6, 7.4, 9, 6], [11.0, 6.6, 12, 8]]:
+			[-9.9, -4.4, -11, -4.4], [-9.9, -5.8, -11, -5.8], [-9.6, 0.4, -11, 0.4], [0.6, 14.6, -0.7, 14], [7.9, 16.7, 8.6, 16.7],
+			[17.2, -4.0, 18, -4.4], [18.9, -4.3, 18, -4.4], [26.6, 4.9, 27.4, 4.6], [27.8, 3.8, 27.4, 4.6], [20.1, 10.3, 19.2, 9.9], [26.8, -2.0, 26.2, -2.6],
+			[6.4, 7.6, 9, 6], [8.6, 7.4, 9, 6], [11.0, 6.6, 12, 8], [1.6, 10.2, 0, 0], [-2.0, 10.8, -4, 10], [-2.4, 14.4, -5, 16]]:
 		plaetze.append(platz(p[0], p[1], p[2], p[3]))
+	for p: Array in [[-12.75, -5.6, 0, -3], [-12.75, 1.4, 0, -3], [2.4, 9.35, 0, -3], [8.65, 10.95, 8, 10.4], [7.45, 11.05, 8, 10.4]]:
+		plaetze.append(platz_oben(p[0], p[1], p[2], p[3]))
 	var schlaeger: Array[Gast] = []
 	for i in 2:
 		var g := Gast.neu("schlaeger")
@@ -242,9 +272,26 @@ func _stelle_gaeste() -> void:
 		stelle_gast(platz(-5.6 + i * 1.1, 10.4, -5 - i * 1.0 + 0.5, 10.4), g)
 		schlaeger.append(g)
 	set_meta("raufbolde", schlaeger)
-	for i in 13:
-		stelle_gast(plaetze[i])
 	sollzahl = int(Werte.zahl("zonen", "zone2.gaeste"))
+	# Die letzten zwei kommen erst durch den Eingang, wenn er schon da ist
+	for i in plaetze.size() - 1:
+		if i != 17 and zaehle_gaeste() < sollzahl:
+			stelle_gast(plaetze[i])
+	for i in 4:
+		var g := Gast.neu("meckerer")
+		g.kennung = "kicker_%d" % (i + 1)
+		g.steht_fest = true
+		_wenn_da(platz(-5.45 + (i % 2) * 0.9, 15.25 + (i / 2) * 1.5, -5.45 + (i % 2) * 0.9, 16.0), g)
+	# Runde an der Feuertonne: zwei stehen, zwei sitzen, alle rauchen
+	for i in 4:
+		var g := Gast.neu("aengstlich" if i % 2 else "meckerer")
+		g.kennung = "feuer_%d" % (i + 1)
+		g.steht_fest = true
+		g.sache = Sache.neu("joint" if i == 0 else "zigarette")
+		var w: float = [1.25, 1.95, 4.2, 5.1][i]
+		var ort := ClubUmbau.FEUER + Vector3(sin(w), 0, cos(w)) * (1.5 if i % 2 else 1.35)
+		_wenn_da(platz(ort.x, ort.z, ClubUmbau.FEUER.x, ClubUmbau.FEUER.z, "sitzen" if i % 2 else ""), g)
+	_stelle_hofrunden()
 	for i in 4:
 		var g := Gast.neu("meckerer")
 		g.kennung = "bierpong_%d" % (i + 1)
@@ -253,7 +300,22 @@ func _stelle_gaeste() -> void:
 		g = _wenn_da(platz(-9.4 + (i % 2) * 0.9, -3.1 + (i / 2) * 3.5, -9, -1.4), g)
 		if g:
 			spieler.append(g)
-	# Der Bärtige auf dem Sofa schläft und kommt später, der Platz bleibt frei
+
+
+## Der Hof ist voll: zwei Tischrunden auf den Bierbänken, zwei an der Palettenbar, zwei am Grill, einer an der Mauer
+func _stelle_hofrunden() -> void:
+	var runden := [[20.65, 7.0, 21.4, 7.3, "sitzen_reden", "becher"], [20.65, 8.1, 21.4, 7.7, "sitzen", "flasche_braun"], [22.15, 7.5, 21.4, 7.5, "sitzen_reden", ""],
+		[24.25, 7.2, 25, 7.4, "sitzen_reden", ""], [25.75, 6.9, 25, 7.2, "sitzen", "becher"], [25.75, 8.0, 25, 7.6, "sitzen_reden", "zigarette"],
+		[23.9, -5.45, 24.7, -5.6, "plaudern", "flasche_gruen"], [25.1, -5.4, 24.3, -5.5, "plaudern", "becher"],
+		[22.6, 9.95, 23.2, 10.7, "plaudern", "flasche_braun"], [23.9, 9.9, 23.2, 10.6, "arme_verschraenkt", ""], [28.55, 3.1, 24, 2.4, "anlehnen", "joint"]]
+	for i in runden.size():
+		var r: Array = runden[i]
+		var g := Gast.neu(["meckerer", "meckerer", "aengstlich", "schlaeger"][i % 4])
+		g.kennung = "hof_%d" % (i + 1)
+		g.steht_fest = true
+		if not r[5].is_empty():
+			g.sache = Sache.neu(r[5])
+		_wenn_da(platz(r[0], r[1], r[2], r[3], r[4]), g)
 
 
 # --- Theke, Bong, Bierpong ------------------------------------------------
@@ -265,8 +327,21 @@ func _zapfe() -> void:
 
 
 func _an_der_theke() -> void:
+	wunschliste.merke_teil("bar")
 	if is_instance_valid(ralle):
 		ralle.erwische()
+
+
+## Solange er die Becher leert, vergessen alle vier ihr Spiel und starren ihn an.
+func _trinke_bierpong() -> void:
+	if not Spiel.fistus.ist_frei():
+		return
+	Spiel.fistus.haende.trinke_direkt("bierpong", _nach_bierpong)
+	var dauer := Werte.zahl("substanzen", "bierpong.dauer") + Werte.zahl("zonen", "zone2.bierpong_starren")
+	for g: Variant in spieler:
+		if is_instance_valid(g) and not g.liegt and not g.wuetend:
+			g.starrt = dauer
+			g.figur.mimik.zeige("fassungslos", dauer)
 
 
 func _nach_bierpong() -> void:
@@ -278,6 +353,12 @@ func _nach_bierpong() -> void:
 	var da := spieler.filter(func(g: Variant) -> bool: return is_instance_valid(g) and not g.liegt)
 	if not da.is_empty():
 		da[0].sagt(Texte.zufall("bierpong.danach"))
+
+
+## Ist am Lichtpult alles aus, sieht ihn nur, wer direkt daneben steht.
+func zeuge() -> Kaempfer:
+	var z := super()
+	return null if z and funde and funde.dunkel > 0.0 and z.abstand(Spiel.fistus) > 2.5 else z
 
 
 # --- Security -------------------------------------------------------------
@@ -328,16 +409,22 @@ func _pruefe_security(delta: float) -> void:
 	_wache_neu -= delta
 	if _wache_neu <= 0.0:
 		_wache_neu = Werte.zahl("figuren", "security.nachschub")
-		var frei := [platz(-14, 9.8, -8, 6), platz(-8.4, 4.8, -4, 0)].filter(func(p: Dictionary) -> bool:
+		var frei := _posten().filter(func(p: Dictionary) -> bool:
 			return not am_posten.any(func(s: Security) -> bool: return s.posten.ort.distance_to(p.ort) < 0.5))
 		neue_wache(frei[0], ausgang)
+
+
+## Was auf die Bühne fliegt, kommentiert Detlef über die Anlage (L-CLUB-15).
+func wurf_landet(ort: Vector3) -> void:
+	if ort.z < ClubAnbauten.BUEHNE.end.y + 0.1 and ort.x > ClubAnbauten.BUEHNE.position.x and ort.x < ClubAnbauten.BUEHNE.end.x:
+		funde.beworfen()
 
 
 # --- Große Prügelei -------------------------------------------------------
 
 func _auf_tanzflaeche() -> bool:
 	var f := Spiel.fistus
-	return TANZ.has_point(Vector2(f.global_position.x, f.global_position.z)) and f.boden_zeit <= 0.0 and not f.gehalten and Spiel.szene == null
+	return TANZ.has_point(Vector2(f.global_position.x, f.global_position.z)) and f.global_position.y < 1.6 and f.boden_zeit <= 0.0 and not f.gehalten and Spiel.szene == null
 
 
 func _pruegelei_faellig() -> bool:
@@ -370,12 +457,13 @@ func beginne_pruegelei() -> void:
 
 ## Schaulustige vor den Durchgängen
 func _verstopfe(an: bool) -> void:
+	raum.anbauten.schliesse_ein(an)
 	for n in _schaulustige:
 		n.queue_free()
 	_schaulustige.clear()
 	if not an:
 		return
-	for r: Rect2 in [Rect2(3.0, 10.2, 2.0, 1.4), Rect2(13.2, -1.0, 1.4, 2.0)]:
+	for r: Rect2 in [Rect2(3.0, 10.2, 2.0, 1.4), Rect2(13.2, -1.0, 1.4, 2.0), Rect2(0.7, 7.2, 1.2, 1.6)]:
 		var vorige := _schaulustige.filter(func(n: Node) -> bool: return n is Menge)
 		var m := Menge.neu(5, [r], TANZMITTE, vorige[-1] if not vorige.is_empty() else null)
 		add_child(m)
@@ -388,6 +476,16 @@ func _verstopfe(an: bool) -> void:
 		var g := _sperrgrund(Vector3(mitte.x, 1.2, mitte.y), "gesperrt.schaulustige")
 		add_child(g)
 		_schaulustige.append(g)
+	for o: Vector3 in [Vector3(-14.8, 1.2, -9), Vector3(-14.8, 1.2, 4.6)]:
+		var g := _sperrgrund(o, "gesperrt.eingeschlossen")
+		add_child(g)
+		_schaulustige.append(g)
+	# Oben drängen sich alle ans Geländer
+	var oben := Menge.neu(16, [Rect2(-5.4, 9.3, 17, 1.6), Rect2(-13.9, -8, 1.3, 14)], TANZMITTE, menge)
+	oben.hoehe = ClubAnbauten.OBEN
+	oben.verdeckt = ClubAnbauten.hinter_wand
+	add_child(oben)
+	_schaulustige.append(oben)
 
 
 func nach_messerszene() -> void:
@@ -407,7 +505,10 @@ func _pruegelei_gewonnen() -> void:
 ## Am Rand der Tanzfläche oder vor Albrecht. Die Prügelei beginnt erst, wenn Fistus die Fläche betritt.
 func _ab_zwischenspeicher(kennung: String) -> void:
 	if kennung == "broesel":
-		stelle_ab(Vector3(9.2, 0, -5.2), broesel.position, Vector3(7.6, 0, -5.6))
+		# Der Kasten neben ihm steht hier sowieso
+		Spiel.fistus.position = Vector3(8.8, 0.02, -5.2)
+		Spiel.fistus.rotation.y = atan2(8.8 - broesel.position.x, -5.2 - broesel.position.z)
+		mitleid(kennung, BIERSTELLEN[0] + Vector3(0, 0, 0.7), Spiel.fistus.position)
 	else:
 		stelle_ab(Vector3(-6.2, 0, 4.6), TANZMITTE, Vector3(-7.2, 0, 4.2))
 
@@ -498,6 +599,9 @@ func _ablauf(delta: float) -> void:
 		krawatte.sage(Texte.text("krawatte.zone_2"), 1)
 	_pruefe_security(delta)
 	_raufe(delta)
+	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+		ClubAnbauten.hebe_ueber(k)
+		_hole_von_der_buehne(k, delta)
 	if _bierpong_neu > 0.0:
 		_bierpong_neu -= delta
 		if _bierpong_neu <= 0.0:
@@ -528,6 +632,22 @@ func _ablauf(delta: float) -> void:
 		Spiel.betrete(3)
 
 
+## Fistus kommt nicht auf die Bühne. Damit ein Kampf dort nicht stecken bleibt, muss jeder Gegner wieder herunter.
+func _hole_von_der_buehne(k: Kaempfer, delta: float) -> void:
+	var o := k.global_position
+	if k.liegt or k.fliegt or k.gepackt or o.z > -11.6 or absf(o.x) > 8.2 or not (k is Gegner and k.wuetend or k.ist_boss):
+		k.remove_meta("oben")
+		return
+	var seit: float = k.get_meta("oben", 0.0) + delta
+	k.set_meta("oben", seit)
+	if seit > Werte.zahl("zonen", "zone2.buehne_laengstens"):
+		k.remove_meta("oben")
+		k.velocity = Vector3.ZERO
+		# Sonst liefe er seinen alten Weg oben zu Ende
+		k.stehe()
+		k.global_position = Vector3(clampf(o.x, -5.5, 5.5), 0.05, -10.0)
+
+
 ## Zwei Raufbolde an der Südwand, an die sich alle gewöhnt haben
 func _raufe(delta: float) -> void:
 	for g: Variant in get_meta("raufbolde"):
@@ -544,11 +664,6 @@ func _hinweise() -> void:
 		krawatte.hinweis("vivi")
 	if shake.visible and fistus_nah(shake.global_position, 5.0):
 		krawatte.hinweis("shake")
-
-
-func _bei_schandtat(_art: String, ort: Vector3, opfer: Node) -> void:
-	if is_instance_valid(vivi) and opfer != vivi and not vivi.liegt and vivi.global_position.distance_to(ort) < 10.0 and Spiel.zufall.randf() < 0.5:
-		vivi.sagt(Texte.zufall("vivi.filmt"))
 
 
 ## Schandtaten, die er hier noch nicht begangen hat und die gerade gehen: art, ort (INF heißt: überall)
@@ -623,8 +738,9 @@ func aufgabe() -> String:
 	var arten := int(Werte.zahl("zonen", "pruegelei.arten"))
 	if d.club_arten.size() >= arten:
 		return Texte.text("aufgabe.wahnsinn") % _irre()
-	var ideen := vorschlaege().slice(0, 2).map(func(v: Dictionary) -> String: return Texte.text("aufgabe.tat_" + v.art))
-	return Texte.text("aufgabe.krawall") % [d.club_arten.size(), arten, _irre()] + ("" if ideen.size() < 2 else " " + Texte.text("aufgabe.krawall_idee") % ideen)
+	var ideen := vorschlaege()
+	return Texte.text("aufgabe.krawall") % [d.club_arten.size(), arten, _irre()] + ("" if ideen.is_empty() else "\n" + Texte.text("aufgabe.krawall_idee") % Texte.text("aufgabe.tat_" + ideen[0].art))
+
 
 
 # --- Testspieler ----------------------------------------------------------
@@ -652,7 +768,7 @@ func naechstes_ziel() -> Dictionary:
 
 
 func _ziel_pruegelei() -> Dictionary:
-	var h := pruegelei.huckepack
+	var h: Huckepack = pruegelei.huckepack if is_instance_valid(pruegelei.huckepack) else null
 	if h and not h.liegt:
 		return {"name": "Huckepack %d" % int(h.leben / 50.0), "tat": "schlagen", "ziel": h, "boss": true}
 	var naechster := pruegelei.naechster_gegner()

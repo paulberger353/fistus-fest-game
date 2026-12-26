@@ -14,7 +14,6 @@ static func neuer() -> Konstantin:
 	k.leben = Werte.zahl("figuren", "konstantin.leben")
 	k.leben_max = k.leben
 	k.stimme = "mann_hell"
-	k.ton_farbe = Color("#e89ab0")
 	k.nimm_platzhalter()
 	k.trage_eigenes()
 	k.sache = Sache.neu("gin")

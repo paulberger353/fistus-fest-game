@@ -310,18 +310,29 @@ func _gleite(delta: float) -> void:
 		gast.figur.unten.playback_default_blend_time = Figur.UEBERGANG
 
 
-## Wo er wieder auf den Füßen steht, möglichst nicht in Fistus
+## Wo er wieder auf den Füßen steht, möglichst nicht in Fistus und nicht in jemand anderem
 func _ausstieg() -> Vector3:
 	var p := gast.platz
 	var weg: Vector3 = p.ort if p.has("ort") else gast.global_position
-	if Spiel.fistus and Kaempfer.weit(Spiel.fistus.global_position, weg) < 0.6:
-		var karte := gast.get_world_3d().navigation_map
-		for grad: float in [70.0, -70.0, 180.0]:
-			var o := gast.global_position + (weg - gast.global_position).rotated(Vector3.UP, deg_to_rad(grad)) * Vector3(1.2, 0, 1.2)
+	if _ist_frei(weg):
+		return weg
+	var karte := gast.get_world_3d().navigation_map
+	for weite: float in [1.2, 1.7]:
+		for grad: float in [70.0, -70.0, 35.0, -35.0, 180.0]:
+			var o := gast.global_position + (weg - gast.global_position).rotated(Vector3.UP, deg_to_rad(grad)) * Vector3(weite, 0, weite)
 			var frei := NavigationServer3D.map_get_closest_point(karte, o)
-			if Kaempfer.weit(frei, o) < 0.25 and Kaempfer.weit(Spiel.fistus.global_position, frei) > 0.6:
+			if Kaempfer.weit(frei, o) < 0.25 and _ist_frei(frei):
 				return Vector3(frei.x, weg.y, frei.z)
 	return weg
+
+
+func _ist_frei(ort: Vector3) -> bool:
+	if Spiel.fistus and Kaempfer.weit(Spiel.fistus.global_position, ort) < 0.6:
+		return false
+	for k: Kaempfer in gast.get_tree().get_nodes_in_group("figuren"):
+		if k != gast and k.braucht_platz() and Kaempfer.weit(k.global_position, ort) < 0.6:
+			return false
+	return true
 
 
 ## So weit dreht er sich im Sitzen mit

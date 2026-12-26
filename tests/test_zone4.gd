@@ -197,3 +197,96 @@ func test_trip_und_ende() -> void:
 	Spiel.laedt = false
 	lauf.paused = false
 	await Zonenlauf.weg(z, lauf)
+
+
+## Läuft mit 5 m/s stur geradeaus und sagt, wo er landet
+func _renne(f: Fistus, von: Vector3, hin: Vector3, bilder := 90) -> Vector3:
+	f.global_position = von + Vector3.UP * 0.05
+	for i in bilder:
+		await lauf.physics_frame
+		f.velocity = hin * 5.0 + Vector3(0, -1, 0)
+		f.move_and_slide()
+	return f.global_position
+
+
+## Auf der Bühne sind alle Türen des Clubraums zu. Zur Schlussparty gehen Klos, Raucherhof, Spielecke und Stahltür auf,
+## Kühlraum, Leergut und Eingang bleiben zu, und Fistus kommt nirgends aus der Welt.
+func test_neuer_raum() -> void:
+	var z := await Zonenlauf.neu(lauf, 4)
+	var karte := z.get_world_3d().navigation_map
+	var f := Spiel.fistus
+	f.set_physics_process(false)
+	var tueren := [Vector3(-14, 0, -9), Vector3(-14, 0, 4.6), Vector3(14, 0, 0), Vector3(3, 0, 11.2), Vector3(-3, 0, 11.2), Vector3(-12, 0, 11.2), Vector3(14, 0, 9), Vector3(0, 0, -11), Vector3(13.8, ClubAnbauten.OBEN, 10)]
+	for r: Vector3 in tueren:
+		var p := await _renne(f, r, Vector3(signf(r.x), 0, 0) if absf(r.x) > 13.0 else Vector3(0, 0, signf(r.z)))
+		lauf.pruefe(absf(p.x) < 15.1 and p.z < 12.9 and p.z > -12.6 and p.y > -0.1, "Vor der Party von %s geradeaus: Er steht bei %s" % [r, p.snappedf(0.1)])
+	f.set_physics_process(true)
+	z.beginne_party()
+	await Arena.warte(lauf, 0.3)
+	lauf.pruefe(z.party != null and f.global_position.y < 0.1, "Die Party beginnt auf der Tanzfläche")
+	# Zu Bar, Chill-Ecke, Eingang und Bierpong kommt er zu Fuß
+	for o: Vector3 in [Vector3(9.4, 0, 6), Vector3(-9, 0, 5.8), Vector3(-9, 0, -8), Vector3(0, 0, 8.6), Vector3(12, 0, -4)]:
+		var weg := NavigationServer3D.map_get_path(karte, f.global_position, o, true)
+		lauf.pruefe(not weg.is_empty() and weg[-1].distance_to(o) < 1.2, "Zu Fuß nach %s, Ende %s" % [o, weg[-1] if not weg.is_empty() else "nirgends"])
+	f.set_physics_process(false)
+	z.party.set_physics_process(false)
+	# Was offen ist: hinein, bis er im Raum steht
+	for t: Array in [["Klos", Vector3(4, 0, 11), Vector3(0, 0, 1), ClubAnbauten.KLOS], ["Spielecke", Vector3(-3, 0, 11), Vector3(0, 0, 1), ClubAnbauten.SPIEL], ["Raucherhof", Vector3(14, 0, 0), Vector3(1, 0, 0), ClubAnbauten.HOF],
+			["Gasse", Vector3(8.2, 0, 16.8), Vector3(1, 0, 0), ClubAnbauten.GASSE], ["Stahltür", Vector3(13.8, ClubAnbauten.OBEN, 10), Vector3(1, 0, 0), ClubAnbauten.PODEST]]:
+		var p := await _renne(f, t[1], t[2], 40)
+		lauf.pruefe(t[3].grow(0.2).has_point(Vector2(p.x, p.z)) and p.y > t[1].y - 0.2, "%s ist offen: Er steht bei %s" % [t[0], p.snappedf(0.1)])
+	# Und was zu ist, bleibt zu: Kühlraum, Leergut, Eingang, Bühne, Mauern von Hof und Gasse, das Tor zur Straße
+	for r: Array in [[Vector3(-14, 0, -9), Vector3(-1, 0, 0)], [Vector3(-14, 0, 4.6), Vector3(-1, 0, 0)], [Vector3(-12, 0, 11.2), Vector3(0, 0, 1)], [Vector3(0, 0, -11), Vector3(0, 0, -1)], [Vector3(27, 0, 1.0), Vector3(1, 0, 0)], [Vector3(19, 0, -4.8), Vector3(0, 0, -1)],
+			[Vector3(20, 0, 10), Vector3(0, 0, 1)], [Vector3(13, 0, 18.6), Vector3(0, 0, 1)], [Vector3(17, 0, 13.4), Vector3(1, 0, 0)], [Vector3(-8, 0, 18), Vector3(0, 0, 1)], [Vector3(2, 0, 18), Vector3(0, 0, 1)], [Vector3(16, ClubAnbauten.OBEN, 9.6), Vector3(1, 0, 0)]]:
+		var p := await _renne(f, r[0], r[1])
+		var drin := [Rect2(-15.1, -12.6, 30.2, 25.6), ClubAnbauten.KLOS, ClubAnbauten.SPIEL, ClubAnbauten.GASSE, ClubAnbauten.HOF].any(func(q: Rect2) -> bool: return q.grow(0.1).has_point(Vector2(p.x, p.z)))
+		lauf.pruefe(drin and p.y > -0.1, "Party, von %s geradeaus: Er steht bei %s" % [r[0], p.snappedf(0.1)])
+	f.set_physics_process(true)
+	await Zonenlauf.weg(z, lauf)
+
+
+## Auch neben der Tanzfläche wird gefeiert, niemand steht in Möbeln oder neben seinem Doppelgänger, und die Menge macht Platz
+func test_fest() -> void:
+	var z := await Zonenlauf.neu(lauf, 4)
+	z.beginne_party()
+	await Arena.warte(lauf, 0.3)
+	var fest: ClubFest = z.fest
+	# Er selbst tanzt mit, statt auf der Bühne stehen zu bleiben
+	var er := Spiel.fistus.figur.skelett.global_position
+	lauf.pruefe(er.distance_to(Spiel.fistus.global_position) < 0.5 and z.party._kamera.cull_mask == Aussehen.AUSSEN, "Fistus ist im Bild: %s" % er)
+	for g: String in ["bar", "bierpong", "buffet", "eingang", "tische", "chill", "ost", "empore", "spiel", "klos", "hof"]:
+		lauf.pruefe(fest.leute.get(g, []).size() >= 2, "%s: %d feiern" % [g, fest.leute.get(g, []).size()])
+	var raum_ := z.get_world_3d().direct_space_state
+	var alle: Array[Figur] = fest._alle
+	var form := SphereShape3D.new()
+	form.radius = 0.16
+	for i in alle.size():
+		var frage := PhysicsShapeQueryParameters3D.new()
+		frage.shape = form
+		frage.transform.origin = alle[i].global_position + Vector3.UP * 0.9
+		frage.collision_mask = Kaempfer.EBENE_WELT
+		var eng := raum_.intersect_shape(frage).filter(func(t: Dictionary) -> bool: return t.collider.get_parent() != fest and not "bank" in str(t.collider.get("kennung")))
+		lauf.pruefe(eng.is_empty(), "%s bei %s steckt in %s" % [alle[i].get_meta("modell"), alle[i].global_position.snappedf(0.1), eng.map(func(t: Dictionary) -> String: return "%s %s" % [t.collider.name, t.collider.global_position])])
+		for j in i:
+			lauf.pruefe(alle[i].get_meta("modell") != alle[j].get_meta("modell") or alle[i].global_position.distance_to(alle[j].global_position) > 6.0, "%s steht nicht neben sich selbst: %s, %s" % [alle[i].get_meta("modell"), alle[i].global_position, alle[j].global_position])
+	lauf.pruefe(not ClubFest.LEUTE.any(func(m: String) -> bool: return m in Menge.VORBILDER), "Und keiner kommt in der dichten Menge vor")
+	# Wer mitten in die Menge läuft, steckt in niemandem
+	for m: Menge in [z.menge, fest.rand]:
+		while m.laeuft_gerade():
+			await lauf.process_frame
+		Spiel.fistus.global_position = m.ort(3) * Vector3(1, 0, 1) + Vector3(0.2, 0.02, 0)
+		await Arena.warte(lauf, 0.1)
+		var wo: Vector3 = Spiel.fistus.global_position * Vector3(1, 0, 1)
+		var nah := INF
+		for l in m._lagen:
+			nah = minf(nah, (l.origin * Vector3(1, 0, 1)).distance_to(wo))
+		lauf.pruefe(nah > ClubFest.PLATZ - 0.15, "Die Menge tritt zur Seite: %.2f m" % nah)
+	# Auf den Klos bleibt die Kamera im Raum
+	Spiel.fistus.global_position = Vector3(6.5, 0.02, 15.2)
+	for i in 8:
+		z.party._dreh = TAU * i / 8.0
+		await lauf.physics_frame
+		await lauf.physics_frame
+		var k: Vector3 = z.party._kamera.global_position
+		lauf.pruefe(Rect2(-1, 11.8, 10, 8.3).has_point(Vector2(k.x, k.z)), "Kamera in Richtung %d: %s" % [i * 45, k.snappedf(0.1)])
+	await Zonenlauf.weg(z, lauf)

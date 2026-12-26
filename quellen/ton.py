@@ -290,6 +290,7 @@ LISTE = {
     'schritt_wiese': (4, lambda i: rund(ab(rauschen(.22, 250, 2100 + 200 * i), 24) * .8 + knistern(.22, 90, 900, 4200) * .5)),
     'schritt_nass': (4, lambda i: rund(mische(.3, (0, ab(rauschen(.15, 150, 1500), 38), 1), (.01, ab(rauschen(.25, 1200, 7000), 22), .5), (.03, gluck(.25, 40, 600, 1600), .5)))),
     'schritt_quatscht': (3, lambda i: rund(mische(.3, (0, ab(rauschen(.12, 100, 700), 40), .8), (.05, ab(gleiten(.14, 260 + 30 * i, 900), 14) * welle(.14, 60, 1), .5), (.05, ab(rauschen(.2, 500, 2500), 20), .5)))),
+    'schritt_metall': (4, lambda i: rund(mische(.32, (0, ab(rauschen(.1, 120, 1400), 45), .9), (.004, klang(.3, [205 + 14 * i, 418, 733, 1210], 17, .02), .5), (.05, klang(.16, [940 + 60 * i, 1530], 34), .12)))),
     'schritt_fliesen': (4, lambda i: mische(.22, (0, ab(rauschen(.03, 1400, 7000), 150), .8), (0, klang(.09, [980 + 70 * i, 2150, 3300], 75), .35), (.006, rumms(.07, 120), .5), (.055 + .008 * i, ab(rauschen(.05, 900, 4200), 90), .35))),
     'schritt_gitter': (4, lambda i: mische(.42, (0, ab(rauschen(.03, 700, 5200), 130), .7), (0, rumms(.09, 95), .5), (.003, klang(.38, [310 + 26 * i, 742, 1187, 1905, 2740], 15, .02), .5), (.075, klang(.25, [655 + 40 * i, 1490, 2380], 24, .02), .22))),
     'schritt_holz': (4, lambda i: mische(.3, (0, ab(rauschen(.04, 200, 2200), 95), .7), (0, klang(.24, [92 + 8 * i, 171, 262, 398], 24, .03), 1.0), (.05, ab(rauschen(.08, 120, 900), 55), .35), *(((.09, gleiten(.13, 330, 260, 'saege') * huelle(int(.13 * SR), .03, .06), .07),) if i == 2 else ()))),

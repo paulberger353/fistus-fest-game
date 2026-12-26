@@ -95,5 +95,7 @@ func _lande(ort: Vector3) -> void:
 			Ton.spiele("glas_splittert", ort)
 		else:
 			LoseSache.wirf_hin(sache, ort + Vector3.UP * 0.05, Vector3.UP, 0.05)
+	if treffer.taeter == Spiel.fistus and Spiel.zone:
+		Spiel.zone.wurf_landet(ort)
 	gelandet.emit(ort)
 	queue_free()

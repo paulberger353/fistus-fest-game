@@ -273,21 +273,26 @@ func test_pause() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
-## Eröffnung: Lied, Durchsage, Scheppern im Dunkeln in 12 s
+## L-START-01: Lied, Durchsage, Gelächter, Hinauswurf und Container in 26 s
 func test_eroeffnung() -> void:
 	var e := Eroeffnung.new()
 	e.starte(lauf.root)
 	var gesehen := []
 	var bilder := 0
 	var zeit := 0.0
-	while is_instance_valid(e) and bilder < 1200:
+	var schnitte := []
+	while is_instance_valid(e) and bilder < 2000:
 		zeit = e.zeit
+		if not e.film.einstellung in schnitte:
+			schnitte.append(e.film.einstellung)
 		if not e._text.text in gesehen:
 			gesehen.append(e._text.text)
 		await lauf.process_frame
 		bilder += 1
 	lauf.pruefe(gesehen == ["", Texte.text("szene.doedoe"), Texte.text("ingo.eroeffnung")], "Texte in dieser Reihenfolge: %s" % [gesehen])
-	lauf.pruefe(absf(zeit - 12.0) < 0.2 and not lauf.paused, "Dauert 12 s: %.1f" % zeit)
+	lauf.pruefe(absf(zeit - 26.0) < 0.2 and not lauf.paused, "Dauert 26 s: %.1f" % zeit)
+	lauf.pruefe(schnitte == [0, 1, 2, 3, 4, 5, 6], "Pult, Detlef, Gelächter, Gesicht, Hinaustragen, Container, Spalt: %s" % [schnitte])
+	lauf.pruefe(Ton.musikstueck == "", "Danach übernimmt die Zone die Musik")
 	lauf.pruefe(Spiel.gesehen("eroeffnung"), "Ab jetzt überspringbar")
 	await lauf.process_frame
 

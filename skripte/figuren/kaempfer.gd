@@ -75,6 +75,10 @@ var _betaeubungsschutz := 0.0
 var _flug := Vector3.ZERO
 ## Geschwindigkeit ohne Wegsuche für Sturmläufe, gilt nur für diesen Schritt
 var direkt := Vector3.ZERO
+var _hakt := 0.0
+var _hakt_bei := Vector3.ZERO
+var _heraus := 0.0
+var _heraus_seite := 1.0
 var _laufziel := Vector3.INF
 var _lauftempo := 0.0
 var _schub := Vector3.ZERO
@@ -301,7 +305,8 @@ func _bewege(delta: float) -> void:
 	if direkt != Vector3.ZERO:
 		v = direkt
 	else:
-		v = _halte_abstand(v, delta)
+		v = _halte_abstand(_loese_dich(v, delta), delta)
+		_merke_klemmen(v, delta)
 	velocity = Vector3(v.x + _schub.x, velocity.y - SCHWERKRAFT * delta, v.z + _schub.z)
 	_schub = _schub.move_toward(Vector3.ZERO, delta * maxf(_schub.length() * 5.0, 2.0))
 	if is_on_floor() and velocity.y < 0.0:
@@ -309,6 +314,28 @@ func _bewege(delta: float) -> void:
 	move_and_slide()
 	if figur and kann_handeln():
 		figur.laufe(Vector2(v.x, v.z).length())
+
+
+## Klemmt in einer Ecke, die der Weg zu eng nimmt: kurz schräg heraus, mal links, mal rechts herum.
+## Gedreht wird nur, wohin er will. Was ihn von anderen wegdrückt, gilt weiter, sonst liefe er durch sie durch.
+func _loese_dich(v: Vector3, delta: float) -> Vector3:
+	if _heraus <= 0.0:
+		return v
+	_heraus -= delta
+	return v.rotated(Vector3.UP, _heraus_seite * deg_to_rad(100.0))
+
+
+func _merke_klemmen(v: Vector3, delta: float) -> void:
+	var gelaufen := Vector2(global_position.x - _hakt_bei.x, global_position.z - _hakt_bei.z).length()
+	_hakt_bei = global_position
+	if v.length() < 0.5 or gelaufen > v.length() * delta * 0.2:
+		_hakt = move_toward(_hakt, 0.0, delta)
+		return
+	_hakt += delta
+	if _hakt > 0.3:
+		_hakt = 0.0
+		_heraus = 0.45
+		_heraus_seite *= -1.0
 
 
 ## Steht aufrecht im Raum, andere gehen um ihn herum

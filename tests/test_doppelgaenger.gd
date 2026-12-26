@@ -101,7 +101,10 @@ func test_pruegelgaeste() -> void:
 	lauf.pruefe(z.pruegelei._gaeste.size() == 20 and modelle.size() == 20, "%d Gäste, %d Modelle" % [z.pruegelei._gaeste.size(), modelle.size()])
 	lauf.pruefe(groessen.size() >= 15, "%d Größen" % groessen.size())
 	var mengen: Array = z._schaulustige.filter(func(n: Node) -> bool: return n is Menge)
-	lauf.pruefe(mengen.size() == 2, "Zwei Gruppen Schaulustige")
+	# Drei Gruppen versperren die Ausgänge, eine drängt sich oben am Geländer
+	lauf.pruefe(mengen.size() == 4, "Drei Gruppen Schaulustige unten, eine oben")
+	var oben: Menge = mengen.pop_back()
+	lauf.pruefe(oben.anzahl() == 16 and oben.gleiche_nachbarn().is_empty(), "Oben steht keiner neben seinem Doppelgänger")
 	var alle := []
 	for m: Menge in mengen:
 		var hier := {}

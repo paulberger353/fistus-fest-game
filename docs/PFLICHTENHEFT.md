@@ -1494,16 +1494,18 @@ z            #################
 
 | Raum | x | z | Höhe | Zweck | Licht | Schritte, Hall | Kleine Geschichte |
 |---|---|---|---|---|---|---|---|
-| Halle | −15 bis 15 | −12 bis 12 | 7, unter der Empore 3,5 | Party, alle Schandtaten | warme Inseln, Lila und Pink an der Tanzfläche | Holz, ohne Hall | Zwei Gäste prügeln sich seit Stunden, keiner sieht mehr hin |
+| Halle | −15 bis 15 | −12 bis 12 | 7, unter der Empore 3,5 | Party, alle Schandtaten | warme Inseln, Lila und Pink an der Tanzfläche | Holz, auf den Teppichen (Chill-Ecke, Eingang, vor Albrecht) Teppich, Tanzfläche Leuchtboden, ohne Hall | Zwei Gäste prügeln sich seit Stunden, keiner sieht mehr hin |
 | Bühne (nicht erreichbar) | −8 bis 8 | −20 bis −12 | 8, Boden 1 | Detlef, Durchsagen | Pink, Strahler, Laser | Leuchtboden | Auf dem Pult steht ein Schild: „Keine Wünsche. Doch: Ruhe." |
 | Empore West | −15 bis −12,2 | −10 bis 8,8 | 3,2 | Blick auf Bar, Tanzfläche und Bühne, Lichtpult | Rot, Lichterkette am Geländer | Metall | Die Beleuchterin ist weg, am Pult klebt ihre Kündigung |
 | Empore Süd | −15 bis 15 | 8,8 bis 12 | 3,2 | Lümmelecke mit Matratzen, Weg nach draußen | Bernstein, zwei Stehlampen | Metall, auf dem Teppich Teppich | Jemand hat hier eine Woche gewohnt: Zahnbürste, Topfpflanze, Mietvertrag |
-| Kühlraum | −23 bis −15 | −11 bis −3 | 3 | Nachschub der Bar | kaltes Blau, eine flackernde Röhre, Dunst am Boden | Nass, kurzer blecherner Hall | Der Garderobier („Bin gleich wieder da, seit Donnerstag") sitzt eingewickelt auf einem Fass, weil die Tür von innen klemmt |
+| Kühlraum | −23 bis −15 | −11 bis −3 | 3 | Nachschub der Bar | kaltes Blau, eine flackernde Röhre, Dunst am Boden | Fliesen, kurzer blecherner Hall | Der Garderobier („Bin gleich wieder da, seit Donnerstag") sitzt eingewickelt auf einem Fass, weil die Tür von innen klemmt |
 | Leergutgang | −19 bis −15 | −3 bis 6 | 3 | Rückweg vom Kühlraum in die Halle | eine nackte Glühbirne | Beton | Türme aus Bierkästen, Strichliste an der Wand: „Pfand: unser Rentenplan" |
 | Spielecke | −10 bis −1 | 12 bis 20 | 3,5 | Kicker, Automat, Merch | Grün über dem Kicker, Automat leuchtet blau | Teppich | Der Merch-Stand: 400 DETLEF-Shirts, verkauft: 0, eines davon an Detlef |
 | Klos | −1 bis 9 | 12 bis 20 | 3 | Spiegel, Pinkeln, Rauswurf | kaltes Weiß | Nass, langer Hall | Kabine 2 ist seit der Eröffnung besetzt |
 | Gasse | 9 bis 18 | 12 bis 20 | offen | Hinterausgang der Klos | eine Natriumlampe, Blaulicht aus der Ferne | Asphalt | Neben dem Container steht der Lüfter der Klos, davor ein Klappstuhl mit Aussicht |
-| Raucherhof | 15 bis 29 | −7 bis 12 | offen | Luft holen, Joints, Freiluftschlägerei | Feuerschein, Heizpilz, Lichterketten, Nachthimmel | Asphalt, Musik gedämpft | Eine Runde diskutiert seit Mitternacht, wer das Feuer ausmacht |
+| Raucherhof | 15 bis 29 | −7 bis 12 | offen | Luft holen, Joints, Freiluftschlägerei | Feuerschein, Heizpilz, Lichterketten, Nachthimmel | Asphalt, um die Feuertonne ein Kiesbett, Musik gedämpft | Eine Runde diskutiert seit Mitternacht, wer das Feuer ausmacht |
+
+Die Klänge stehen als Rechtecke in `ClubAnbauten.KLAENGE`, der erste Treffer zählt. Empore und Außentreppe klingen nach Metall (`klang_oben`). `test_club_pruefung` geht jeden Raum ab, in Zone 2 und in Zone 4.
 
 **Wichtige Orte**
 
@@ -1514,7 +1516,7 @@ z            #################
 | 1, h | Backstage-Tür (+) mit Albrecht, daneben der Hocker mit dem Shake | 11, −12 und 13, −10,4 |
 | 2 | Bierfass mit Kopfstand-Gast | −10, −10,4 |
 | T | Theke 10 m, dahinter Spitzer und das Schnapsregal. Offen am Nordende, von dort 2 m bis zur Kühlraumtür | −11, −8 bis 2 |
-| 4 | Greta am Südende der Theke | −11, 4 |
+| 4 | Greta am Südende der Theke, die linke Hand klebt auf der Platte | −10,2, 1,4 |
 | 5 | Bierpong mit vier Spielern | −9, −1,4 |
 | 6 | Buffet | −9, 7 |
 | 7 | Chill-Ecke unter der Empore: Sofa mit dem Bärtigen, Tisch mit Bong und Stoff, Stehlampe | 13,6, 8,4 |
@@ -1522,15 +1524,15 @@ z            #################
 | 9 | Eingang (+) mit Streifenvorhang, Pappaufsteller | −12, 12 |
 | G | Garderobe (von der Südwand hierher gezogen): Tresen, Jackenständer dahinter | −14, 7,2 bis 10,4 |
 | 10 | Klos: drei Pinkelbecken (p), drei Kabinen (k), Waschbecken mit Spiegel (w). Zweite Tür nach Osten bei z = 16,8 | 4, 16 |
-| 11 | Mitte des Raucherhofs, Kampfplatz | 23, 0 |
+| 11 | Feuertonne mitten im Raucherhof, vier Raucher auf Stammstücken darum. Der Kampfplatz liegt rundherum | 23,2, 0,6 |
 | 12 | Podest mit Vivi | 9,2, −2 |
 | 14 | Kühlraum: Tür zur Halle bei (−15, −9), zum Leergutgang bei (−17, −3) | −19, −7 |
 | 15 | Leergutgang: Tür zur Halle bei (−15, 4,6) | −17, 1,5 |
 | 16 | Kicker mit vier Spielern (KK), Automat (A) an der Westwand, Merch (M) an der Südwand. Offener Durchgang zur Halle, 6 m breit | −5, 16 |
 | 17 | Außentreppe: Fuß bei (16, 2,2), oben Absatz und Stahltür zur Empore bei (15, 10) | 16, 2,2 bis 8,4 |
-| 18 | Gasse: Container, Müllsäcke, Klappstuhl. Offen zum Hof bei z = 12, x = 15,6 bis 18 | 13, 16 |
+| 18 | Gasse: Container, Müllsäcke, Sperrmüll zum Umtreten, Pfütze, Paletten, Klappstuhl. Durch das Gittertor im Süden sieht man den Späti, das Dixi und die Schlange auf dem Vorplatz. Offen zum Hof bei z = 12, x = 15,6 bis 18 | 13, 16 |
 | s, r | Hallentreppe 1,6 m breit: Fuß bei (0,5, 8), Absatz bei (−6,8, 8). Steigung 30°, 22 Stufen | −6 bis 0,5, 8 |
-| 19 | Lichtpult | −13,6, −9 |
+| 19 | Lichtpult am Geländer, bedient wird von Westen | −12,7, −8,6 |
 | 20 | Geländerplatz mit Seilzug zur Bar | −12,6, −4 |
 | 21, 22 | Lümmelecke mit Matratzen, Stehtisch mit Paar | −4, 10,8 und 8, 10,4 |
 | m, t | Mülleimer an der Tanzfläche, vier Stehtische | −5,6, 2,9 und z = 4,4 |
@@ -1548,19 +1550,19 @@ z            #################
 | Platz | Fläche | Ausgänge | Zum Werfen, Umwerfen, Zerschlagen |
 |---|---|---|---|
 | Tanzfläche | 12 × 10 m, die Menge weicht | nach allen Seiten, in der Prügelei zu | Boxen, Mülleimer, Stehtische, Flaschen |
-| Vor der Backstage-Tür (Albrecht) | 8 × 10 m, x 7 bis 15, z −11 bis −1 | Tanzfläche, Halle Süd | Hocker, Podest, Ringlicht, Kisten |
-| Raucherhof | 8 × 8 m, x 19 bis 27, z −4 bis 4 | Halle, Gasse, Außentreppe | Feuertonne (setzt in Brand), Heizpilz, Bänke, Biertische |
+| Vor der Backstage-Tür (Albrecht) | 8 × 8 m, x 6,8 bis 14,8, z −11 bis −3. Podest, Kisten und Boxen stehen daneben | Tanzfläche, Halle Süd | Hocker, Bierkasten, Ringlicht, Boxen |
+| Raucherhof | 8 × 8 m, x 19 bis 27, z −4 bis 4, um die Feuertonne | Halle, Gasse, Außentreppe | Feuertonne (setzt in Brand), Stehtische, Heizpilz, Bänke, Biertische |
 
-Sonst ist keine Fläche über 5 × 5 m leer. Unter der Empore stehen alle 3 m Stützen, an ihnen hängen Plakate, Aschenbecher und Jacken.
+Sonst ist keine Fläche über 5 × 5 m leer. `test_club_leere` misst das im Raster von 0,25 m über alle Räume, es zählt Festes ab 0,3 m Höhe. In der Halle füllt `ClubHalle` den Boden: der kaputte mechanische Bulle auf Fallmatten (x 11,3, z 2,3), Absperrgitter vor der Bühne, eine Kabeltrommel am Bierfass, ein abgetretener roter Teppich mit Kordelständern zur Backstage-Tür. Im Klo steht der Putzwagen neben seiner Pfütze. Räume, in die man vom Standort nicht sehen kann, blendet `ClubAnbauten.blende` aus. Im Hof stehen vier Stehtische, die Feuertonne, ein liegendes Fahrrad und die Biertische. Unter der Empore stehen alle 3 m Stützen, über der Theke Konsolen, an ihnen hängen Plakate, Aschenbecher und Jacken.
 
 **Entdeckungen** (abseits des Hauptwegs, jede mit Eintrag auf der Karte)
 
 | Name | Ort | Was dort ist | Bringt |
 |---|---|---|---|
-| Lichtpult | Empore, −13,6, −9 | drei Hebel: Strobo, alles aus für 5 s, Discokugel im Schleudergang. Die Menge grölt, Detlef schimpft per Durchsage | Schandtat „Zerstören", wenn er es umtritt |
-| Bier am Seil | Empore, −12,6, −4 | Gäste ziehen Bier in einem Eimer von der Bar hoch, wenn Spitzer wegsieht | jede Minute ein Bier, Klauen |
+| Lichtpult | Empore, −12,7, −8,6 | drei Hebel: Strobo, alles aus für 5 s, Discokugel im Schleudergang. Die Menge grölt, Detlef schimpft per Durchsage | Schandtat „Zerstören", wenn er es umtritt |
+| Bier am Seil | Empore, −12,7, −4,45 | Gäste ziehen Bier in einem Eimer von der Bar hoch, wenn Spitzer wegsieht | jede Minute ein Bier, Klauen |
 | Der Garderobier | Kühlraum, −21, −9,5 | sitzt seit Donnerstag hier. Bedankt sich mit Schnaps und einem Kleidungsstück aus der Garderobe, klemmt sich danach wieder ein | Schnaps, Kleidung, Schlagzeile |
-| Automat | Spielecke, −9,3, 17 | nimmt kein Geld an. Drei Tritte: Er spuckt Chips, Bier und einen fremden Zahn aus | Essen, Bier, „Zerstören" |
+| Automat | Spielecke, −9,45, 17 | nimmt kein Geld an. Drei Tritte: Er spuckt eine Tüte Pommes, Bier und einen fremden Zahn aus | Essen, Bier, „Zerstören" |
 | Merch | Spielecke, −5, 19 | Stapel DETLEF-Shirts, Strichliste „verkauft: 0" | anziehen, anpinkeln: Detlef erfährt es und kündigt per Durchsage Preissenkung an |
 | Klappstuhl mit Aussicht | Gasse, 16,8, 18,6 | Schläfer hinter dem Container, auf seinem Bauch eine Pilzpfanne | Pilze, seltenes Essen, Hose ausziehen ohne Zeugen |
 | Wohnung auf der Empore | Empore, −4, 10,8 | Matratze, Zahnbürste, Mietvertrag „400 € kalt" | Joint unter dem Kissen, Matratze brennt |
@@ -1574,10 +1576,10 @@ Sonst ist keine Fläche über 5 × 5 m leer. Unter der Empore stehen alle 3 m St
 - Vom Kühlraum: durch den Türspalt die warme Bar.
 - Nirgends Weltende: Der Hof ist von 3,2 m hohen Mauern und Häusern umgeben, die Gasse endet an einem Tor mit Kette. E am Tor nennt den Grund.
 
-**Figuren:** 2 Security (Halle und Hoftür), Spitzer, Greta, Vivi, Leopold von Schnöselburg, Albrecht, Bärtiger, Kopfstand-Gast, 4 Bierpong-Spieler, dazu 15 Gäste an Tischen, Bar und Klos, 6 im Raucherhof, 4 auf der Empore, 4 am Kicker, der Garderobier und der Schläfer. Zwei prügeln sich dauerhaft an der Südwand (−5, 10), daran haben sich alle gewöhnt. Auf der Tanzfläche wippt die dichte Menge. Keine zwei Security sehen gleich aus, Nachbarn in der Menge auch nicht.
+**Figuren:** 2 Security (Halle und Hoftür), Spitzer, Greta, Vivi, Leopold von Schnöselburg, Albrecht, Bärtiger, Kopfstand-Gast, 4 Bierpong-Spieler, dazu 25 Gäste ohne Namen an Tischen, Bar, Klos, im Hof und auf der Empore, 15 feste im Raucherhof (4 an der Feuertonne, zwei Runden an den Biertischen, eine an der Palettenbar unter dem Zelt, zwei am Grill, einer an der Mauer), 4 am Kicker, der Garderobier und der Schläfer. Zwei prügeln sich dauerhaft an der Südwand (−5, 10), daran haben sich alle gewöhnt. Auf der Tanzfläche wippt die dichte Menge. Keine zwei Security sehen gleich aus, Nachbarn in der Menge auch nicht.
 
-- Detlef legt auf und hält alle 60–90 s eine Durchsage. Fliegt etwas auf die Bühne, auch von der Empore, prallt es vom Pult ab, und er kommentiert es, höchstens alle 20 s.
-- **Bierpong (L-CLUB-10):** Kommt Fistus unter 3 m, laden ihn die Spieler ein. E: Er trinkt in 5 s alle Becher, die vier schauen fassungslos zu.
+- Detlef legt auf und hält alle 60–90 s eine Durchsage. Fliegt etwas auf die Bühne, auch von der Empore, kommentiert er es über die Anlage, höchstens alle 20 s. Im Kampf schweigt er. Landet dort ein Gegner, holt ihn das Spiel nach 5 s herunter, denn Fistus kommt nicht hinauf.
+- **Bierpong (L-CLUB-10):** Kommt Fistus unter 3 m, laden ihn die Spieler ein. E: Er trinkt in 5 s alle Becher. Die vier drehen sich zu ihm und schauen mit offenem Mund zu, bis 2 s danach.
 - **Wunschliste:** Alle zehn Wünsche bleiben am Erdgeschoss erfüllbar: Garderobe (−14, 9), Mülleimer (−5,6, 2,9), Theke und Fass, Bierpong, Sofa, Leopold, Vivi. Keiner verlangt den Kühlraum oder die Empore.
 - **Klospiegel, Rauswurf:** Waschbecken (8,6, 14,5) und Kabinen bleiben. Der Rauswurf endet wie bisher in Kabine 2 bei (5,2, 18,3), von dort geht es durch die Halle oder über die Gasse zurück.
 - **Eröffnung:** Kamera vom Eingang in die Halle, unverändert, im Vordergrund jetzt die Kante der Empore.
@@ -1589,7 +1591,7 @@ Sonst ist keine Fläche über 5 × 5 m leer. Unter der Empore stehen alle 3 m St
 |---|---|---|
 | Ankunft | Tür | freies Spiel, nach 10 s der erste Wunsch der Krawatte |
 | Kopfnuss | Stufe 2 | DENKANSTOSS |
-| Krawall | bis Stufe 3 und fünf Arten | Aufgabe und Marke schlagen zwei Schandtaten vor, die er hier noch nicht begangen hat und die gerade gehen. Sind es fünf, sagt die Aufgabe, was den Wahnsinn treibt, die Marke steht an der Chill-Ecke |
+| Krawall | bis Stufe 3 und fünf Arten | Aufgabe und Marke schlagen immer genau eine Schandtat vor, die er hier noch nicht begangen hat und die gerade geht. Ist sie getan, kommt die nächste. Sind es fünf, sagt die Aufgabe, was den Wahnsinn treibt, die Marke steht an der Chill-Ecke |
 | Zu brav | Albrecht ansprechen oder schlagen, bevor die große Prügelei gewonnen ist | er lacht, gibt Fistus einen Klaps und wirft ihn 10 m auf die Tanzfläche. Kein Schaden, 6 s später darf er wieder. Die Krawatte hetzt. Das gilt bis 2,5 m Abstand, von weiter weg lacht er nur. Ansprechen heißt E, C, T oder Z. Klaps und Wurf laufen im Spiel, sie sind keine Szene |
 | Große Prügelei | Stufe 3, fünf verschiedene Schandtaten im Club, und Fistus steht frei auf der Tanzfläche, also nicht gehalten, am Boden, auf der Empore oder in einer Szene | siehe unten |
 | Albrecht | nach dem Sieg ansprechen, schlagen oder den Shake klauen | Kapitel 15, danach steht die Tür offen |
@@ -1613,7 +1615,7 @@ Das Ziel ist in jedem Schritt markiert, auch wenn ein Wütender danebensteht. Wa
 
 **Bau und Leistung**
 
-- `ClubRaum.baue(anbauten)`: Zone 2 baut alles. Zone 4 und die Schlussparty bauen Halle, Bühne und Empore, die Türen zu Kühlraum, Leergut, Klos, Spielecke und Hof sind dort zu, dahinter steht nichts. Auf der Empore steht dort dichte Menge, damit der Raum von der Bühne aus voll wirkt.
+- `ClubRaum.baue(anbauten)`: Zone 2 baut alles. In Zone 4 sind die Türen zu Kühlraum, Leergut, Klos, Spielecke und Hof zu, bis Detlef besiegt ist. Zur Schlussparty gehen Klos, Spielecke, Gasse, Hof und die Stahltür der Empore auf, damit hat er 60 s lang alle drei Rundwege bis auf den Hintereingang der Bar. Überall feiern Leute in Grüppchen (`ClubFest`), dazu 30 in einer zweiten dichten Menge. Sie sind Kulisse, und wer aus der Menge im Weg steht, tritt zur Seite. Von der Bühne aus wirkt der Raum voll, weil auch auf der Empore welche stehen.
 - Start (−12, 10,4), Ausgang (−12, 11), Bühne, Pult und Menge vorn (Zone 4) behalten ihre Koordinaten. Titelraum und Messer-Szene haben eigene Kulissen und ändern sich nicht.
 - Jeder Anbau ist ein eigener Knoten und nur sichtbar, wenn Fistus darin ist oder durch die offene Tür hineinsehen kann. Höchstens 350.000 Primitive je Bild, gemessen an der Hallentreppe, am Eingang, auf der Empore und im Hof.
 - **Abgenommen,** wenn ein Lauf alle drei Rundwege geht, jeder Verfolger beide Treppen schafft, Fistus an keiner Stelle vom Geländer fällt, alle Räume und Entdeckungen auf der Karte stehen und in keinem Schritt ein Raum eingesperrt bleibt.
@@ -3116,7 +3118,9 @@ Dazwischen steht die dichte Menge. Die Titelszene entsteht in Meilenstein 14 zus
 | Lila | 17 % | 20 % | 65 % | höchstens 35 % | höchstens 50 % |
 | Warm (Rot, Orange, Gelb) | 55 % | 48 % | 18 % | mindestens 38 % | mindestens 20 % |
 
-Für Vorplatz, Klos, Raucherhof, Backstage und Bühne gilt nur: mittlere Helligkeit mindestens 14, hellste 10 % mindestens 40, damit nichts absäuft.
+**Diese Bilder zählen im Club:** Tanzfläche, Theke und Chill-Ecke aus der Ich-Sicht (`zone2_tanz`, `zone2_theke`, `zone2_chill` in `tests/fotos.cfg`), mit Händen und Anzeige, ohne Blase der Krawatte. Alle drei müssen mit `ich` Code 0 ergeben. Empore und der Platz vor Albrecht liegen dunkler, dort gilt die Regel für die übrigen Orte. Die Halle hat dafür Grundlicht 1,5 und um 40 % stärkere warme Lampen, dazu eine vor der Theke.
+
+Für den übrigen Club, Vorplatz, Klos, Raucherhof, Backstage und Bühne gilt nur: mittlere Helligkeit mindestens 14, hellste 10 % mindestens 40, damit nichts absäuft.
 
 Dazu kommt die Sichtprüfung: Figur, Licht, Menge und Tiefe wirken wie aus derselben Welt wie die Vorlagen. Die Grafik selbst wird im Testspiel freigegeben (Kapitel 25).
 

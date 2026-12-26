@@ -1,12 +1,15 @@
 shader_type spatial;
 #include "res://shader/stoffe.gdshaderinc"
 // Weiße Vertexfarbe = Hemd, wird je Figur eingefärbt. Hüpfen läuft auf der Grafikkarte.
+// Wie schnell und wie hoch sie hüpfen. Beim Auslachen zittern sie nur, bei der Durchsage stehen sie still.
+uniform float tempo = 7.0;
+uniform float hoch = 0.09;
 varying vec3 hemd;
 void vertex() {
 	hemd = INSTANCE_CUSTOM.rgb;
-	float t = TIME * 7.0 + INSTANCE_CUSTOM.a * 6.28;
-	VERTEX.y += abs(sin(t)) * 0.09;
-	VERTEX.x += sin(t * 0.5) * 0.05 * VERTEX.y;
+	float t = TIME * tempo + INSTANCE_CUSTOM.a * 6.28;
+	VERTEX.y += abs(sin(t)) * hoch;
+	VERTEX.x += sin(t * 0.5) * 0.55 * hoch * VERTEX.y;
 }
 void fragment() {
 	bool weiss = min(COLOR.r, min(COLOR.g, COLOR.b)) > 0.97;

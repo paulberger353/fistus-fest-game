@@ -109,6 +109,24 @@ func test_freie_sicht_im_club() -> void:
 	var z := await Zonenlauf.neu(lauf, 2)
 	var preise: Label3D = z.find_child("Preise", true, false)
 	lauf.pruefe(preise.position.x > -11.0 + 0.32, "Die Preistafel hängt vor den Lampen")
+	# Kein anderer Schriftzug schwebt davor, egal wo er am Bierpong steht
+	var mass := Bau.textmass(preise) / 2.0
+	var davor := {}
+	for l: Label3D in z.find_children("*", "Label3D", true, false):
+		if l == preise or l.is_ancestor_of(preise) or not l.is_visible_in_tree() or l.billboard != BaseMaterial3D.BILLBOARD_DISABLED:
+			continue
+		var halb := Bau.textmass(l) / 2.0
+		for auge: Vector3 in [Vector3(-7.6, 1.7, -1.4), Vector3(-7.4, 1.7, 0.5), Vector3(-6.0, 1.7, -3.0), Vector3(-5.0, 1.7, 1.5)]:
+			for e: Vector2 in [Vector2.ZERO, Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1), Vector2(0, 1), Vector2(0, -1), Vector2(0.5, 0), Vector2(-0.5, 0)]:
+				var von := l.to_local(auge)
+				var nach := l.to_local(preise.to_global(Vector3(e.x * mass.x, e.y * mass.y, 0)))
+				if von.z * nach.z < 0.0:
+					var o := von.lerp(nach, von.z / (von.z - nach.z))
+					if absf(o.x) < halb.x and absf(o.y) < halb.y:
+						davor[l.text] = true
+	lauf.pruefe(davor.is_empty(), "Vor der Preistafel hängt kein Schriftzug: %s" % [davor.keys()])
+	var turnier: Label3D = z.find_child("Turnier", true, false)
+	lauf.pruefe(turnier.global_position.y + Bau.textmass(turnier).y / 2.0 < 0.78 and turnier.global_position.y - Bau.textmass(turnier).y / 2.0 > 0.1, "Das Turnierschild hängt an der Tischkante: %.2f m, %s" % [turnier.global_position.y, Bau.textmass(turnier)])
 	var licht: Lichtspiel = z.find_child("Lichtspiel", true, false)
 	var stoff: StandardMaterial3D = (licht.get_child(1) as MultiMeshInstance3D).material_override
 	lauf.pruefe(stoff.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA and stoff.distance_fade_min_distance >= 0.5, "Laser unter %.1f m Abstand sind unsichtbar" % stoff.distance_fade_min_distance)

@@ -109,9 +109,10 @@ func test_in_der_zone() -> void:
 	lauf.pruefe(netz.get_instance_shader_parameter("hemd") == g.ton_farbe and netz.get_instance_shader_parameter("toenung") == null, "Nur das Hemd ist gefärbt")
 	var form: CapsuleShape3D = g.get_node("Form").shape
 	lauf.pruefe(is_equal_approx(form.height, 1.8) and is_equal_approx(form.radius, 0.32), "Kollision ist für alle gleich")
-	for k: String in Gast.PLATZHALTER:
+	for k: String in ["malte", "runa", "vivi", "ralle", "konstantin"]:
 		var n := Gast.mit_namen(k, k, 30.0, Color.RED) if k in ["malte", "runa", "vivi"] else (Ralle.neuer() if k == "ralle" else Konstantin.neuer()) as Gast
-		lauf.pruefe(n.modell == Gast.PLATZHALTER[k][0], "%s nutzt %s" % [k, n.modell])
+		var soll: String = Gast.EIGENE[k][0]
+		lauf.pruefe(n.modell == soll, "%s nutzt %s" % [k, n.modell])
 		n.free()
 	await Arena.weg(a, lauf)
 

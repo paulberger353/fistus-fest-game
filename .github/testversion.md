@@ -8,6 +8,15 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
 
+**Neu in 0.2.6:** Der Club ist neu gebaut:
+
+- **Zwei Ebenen, mehr Räume:** Von der Empore siehst du auf die Tanzfläche, hinter der Bar liegt der Kühlraum, dazu eine Ecke mit Kicker, Automat und Merch und ein Raucherhof, in dem etwas los ist.
+- **Eröffnung:** Der Rauswurf ist jetzt ein richtiger Film, von Fistus' Musikwunsch bis zum Container.
+- **Greta:** Klebt an der Bar, brüllt ins Megafon und lässt sich auch umgehauen nicht ablösen.
+- **Neue Gestalten:** Leopold mit Anwalt, Vivi mit Handylicht, einer im Kopfstand, einer, den auf dem Sofa nichts weckt.
+- **Wunschliste:** Die Krawatte wünscht sich Schandtaten. Erfüllte zählen, auch die vom Vorplatz.
+- **Spiegel:** Im Klo siehst du dich wirklich, mit allem, was du trägst und was an dir klebt.
+
 **Neu in 0.2.5:** Der Vorplatz ist neu eingerichtet:
 
 - **Volle Mitte, zwei Höhen:** Feuertonne, Bierbänke und Müllinsel auf dem Platz, eine Treppe aufs Dach der Pfandgarage, ein Pavillon im Park. Lieferhof und Park haben jetzt Leute und Gründe hinzugehen.
@@ -58,12 +67,12 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 **Bitte testen:**
 
 1. Einmal ganz durchspielen bis zum Kassenbon, Minuten je Zone notieren. Danach Meilenstein 1 abnehmen: Ist alles spielbar?
-2. Vorplatz: Alle drei Wege in den Club einmal gehen. Findest du sie ohne Hilfe? Ist die Türprüfung fair, erkennst du, wofür es Fehler gibt, und sind die verlallten Antworten lustig?
-3. Türsteherkampf: Jannik auf Kai schlagen lassen, indem du spät ausweichst. Kapierst du das von selbst, macht es Spaß?
-4. Vorplatz ablaufen, auch Dach, Lieferhof und Park: Lohnt sich der Umweg? Siehst du das Neonlicht in den Pfützen? Trifft Bio-Bernd deinen Humor?
-5. Gästen eine Weile zusehen: Wirken sie lebendig? Erkennst du an der Haltung, wer etwas springen lässt und wer petzt? Passen die Sprüche und Beleidigungen zu dem, den du ansprichst?
-6. Backstage: Findest du dich zurecht, auch ohne Karte (Taste M)? Kommen Roadies und Holger von selbst auf dich zu? Till beklauen und umhauen, das Pärchen als Deckung nehmen. Trödel, hau alle um, verlier absichtlich: Kommst du immer weiter?
-7. Schläge ins Gesicht, in den Bauch, in den Rücken und dazu Bier, Schnaps, Essen, Pille, Joint und Bong: Sieht man, was passiert? Porträt mit Wahnsinnsring gut lesbar?
-8. Große Prügelei: Endet sie sauber? Stehen irgendwo zwei gleiche Leute nebeneinander?
+2. Eröffnung ansehen: Ist ohne Erklärung klar, dass Fistus sein Lied hören will? Passt das Tempo?
+3. Vorplatz: Alle drei Wege in den Club einmal gehen. Findest du sie ohne Hilfe? Ist die Türprüfung fair, sind die verlallten Antworten lustig? Macht der Türsteherkampf Spaß, wenn Jannik Kai trifft?
+4. Vorplatz ablaufen, auch Dach, Lieferhof und Park: Lohnt sich der Umweg? Trifft Bio-Bernd deinen Humor? Wirken die Gäste lebendig, erkennst du an der Haltung, wer etwas springen lässt und wer petzt?
+5. Club ablaufen, auch Empore, Kühlraum, Kickerecke und Hof: Findest du dich zurecht? Siehst du überall die Bühne, ohne hinaufzukommen? Lohnen sich die Umwege? Bei Spitzer klauen, wenn er hinsieht, wegschaut und liegt. Wünsche der Krawatte erfüllen.
+6. Greta, Spitzer, Leopold, Vivi, der im Kopfstand und der auf dem Sofa: Erkennst du sofort, was für Leute das sind, und trifft es deinen Humor?
+7. Backstage: Findest du dich zurecht, auch ohne Karte (Taste M)? Till beklauen und umhauen, das Pärchen als Deckung nehmen. Trödel, hau alle um, verlier absichtlich: Kommst du in allen Zonen immer weiter?
+8. Schläge ins Gesicht, in den Bauch, in den Rücken und dazu Bier, Schnaps, Essen, Pille, Joint und Bong: Sieht man, was passiert? Große Prügelei: Endet sie sauber, stehen irgendwo zwei gleiche Leute nebeneinander?
 9. Grafik im ganzen Spiel, vor allem Fistus, Albrecht, Security, Gäste, Harry in der Chill-Ecke und die Filme mit Maria und dem Messer: Gibst du sie frei? Wo ruckelt es, mit welcher Grafikkarte und Stufe?
 10. Stimmen, Geräusche und Musik: Klingt etwas falsch, schrill oder unverständlich? Erinnert der Refrain an ein bekanntes Lied?

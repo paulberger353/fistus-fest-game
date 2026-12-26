@@ -47,6 +47,8 @@ static func anwenden(stufe: String, szene: Node, umwelt: Environment) -> void:
 		if not l.has_meta("schatten"):
 			l.set_meta("schatten", l.shadow_enabled)
 		l.shadow_enabled = l.get_meta("schatten") and (w.schatten == "alle" or (w.schatten == "haupt" and l.is_in_group("hauptlicht")))
+	for m: Menge in szene.find_children("*", "Menge", true, false):
+		m.anteil = w.menge
 	for m: MultiMeshInstance3D in szene.find_children("*", "MultiMeshInstance3D", true, false):
 		if m.is_in_group("menge"):
 			m.multimesh.visible_instance_count = ceili(m.multimesh.instance_count * w.menge)

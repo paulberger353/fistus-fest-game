@@ -8,7 +8,11 @@ uniform vec3 blind : source_color = vec3(0.30, 0.32, 0.40);
 
 void fragment() {
 	vec2 uv = UV;
-	vec3 c = mix(blind, texture(bild, vec2(1.0 - uv.x, uv.y)).rgb, an);
+	// Vor dem ersten Bild steht Müll im Speicher, der auch mal null noch grell leuchtet. Deshalb gar nicht erst lesen.
+	vec3 c = blind;
+	if (an > 0.5) {
+		c = texture(bild, vec2(1.0 - uv.x, uv.y)).rgb;
+	}
 	vec2 r = min(uv, 1.0 - uv);
 	float rand = smoothstep(0.0, 0.05, min(r.x, r.y * 0.6));
 	float wisch = smoothstep(0.93, 1.0, sin((uv.x * 3.1 + uv.y * 1.7) * 6.0 + sin(uv.y * 9.0)));

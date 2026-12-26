@@ -20,10 +20,8 @@ const ARTEN := {"meckerer": [1, 12], "schlaeger": [13, 18], "aengstlich": [19, 2
 const ABSTAND_EBENBILD := 12.0
 ## Tragen immer dasselbe Hemd, darum gibt es sie nur einmal zugleich
 const EINMALIG := ["gast_13", "gast_14"]
-## Figuren mit Namen, bis sie eigene Modelle haben: Modell und Größe
-const PLATZHALTER := {"vivi": ["gast_09", 1.70], "konstantin": ["gast_05", 1.82]}
-## Diese Figuren haben schon ein eigenes Modell: Modell und Größe
-const EIGENE := {"malte": ["malte", 1.84], "runa": ["greta", 1.68], "ralle": ["spitzer", 1.76], "maurice": ["maurice", 1.80], "raucher": ["raucher", 1.82], "bjoern": ["till", 1.83]}
+## Figuren mit Namen: Modell und Größe
+const EIGENE := {"malte": ["malte", 1.84], "runa": ["greta", 1.68], "ralle": ["spitzer", 1.76], "maurice": ["maurice", 1.80], "raucher": ["raucher", 1.82], "bjoern": ["till", 1.83], "vivi": ["vivi", 1.70], "konstantin": ["leopold", 1.82]}
 ## Woran man die Art erkennt, solange er nichts Besonderes tut
 const HALTUNGEN := {"meckerer": "arme_verschraenkt", "schlaeger": "breitbeinig", "aengstlich": "aengstlich"}
 ## Mit diesen Frisuren und Brillen passt ein Teil nicht, der eigene Kram schaut sonst durch
@@ -235,8 +233,6 @@ func nimm_platzhalter() -> void:
 		modell = EIGENE[kennung][0]
 		groesse = EIGENE[kennung][1] / 1.8
 		ton_farbe = Color.WHITE
-	elif PLATZHALTER.has(kennung):
-		nimm_modell(PLATZHALTER[kennung][0], PLATZHALTER[kennung][1])
 
 
 ## Wie gemischte Karten, damit die Anteile stimmen

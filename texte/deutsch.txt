@@ -261,17 +261,35 @@ Oh. Blondie hat ihre Tage. Will wer 'ne Schokolade spenden?
 Alles gut, Blondie. Wir bleiben heut auf'm Sofa. Nach dem Typen da.
 Hat hier jemand 'ne Wärmflasche? Is für mein Messer.
 
-[spiegel.1]
-Na, du Hübscher? Bisschen müde?
+[ingo.lichtpult]
+Wer ist an meinem Licht?! Detlef sieht im Dunkeln fantastisch aus, aber IHR sollt es sehen!
+Finger weg vom Pult da oben! Das Licht ist Teil der KUNST!
 
-[spiegel.2]
-Du siehst fantastisch aus. Der Zahn stand dir eh nicht.
+[ingo.merch_weg]
+Achtung, historisch: Das erste DETLEF-Shirt ist weg. Geklaut zählt als verkauft!
 
-[spiegel.3]
-Diese Augen! Rot ist deine Farbe.
+[ingo.merch_nass]
+Preissenkung am Merch-Stand! Die Shirts sind jetzt halb so teuer. Und feucht. Fragt nicht.
 
-[spiegel.4]
-PERFEKT. ÄNDERE NICHTS. BLINZEL NIE WIEDER.
+[ingo.merch_platt]
+Preissenkung am Merch-Stand! Ab sofort Selbstbedienung vom Boden.
+
+[garderobier.ruft]
+Hallo? Ist schon Freitag?
+Eine Jacke wollte ich holen. EINE.
+Ich hab angefangen, mit dem Schinken zu reden. Er heißt Uwe.
+
+[garderobier.dank]
+Endlich! Seit Donnerstag klemm ich hier! Nimm den Schnaps, und das hier hat eh keiner abgeholt.
+
+[garderobier.wieder]
+Ich hol nur schnell noch meine Jacke. Oh. Klemmt.
+
+[garderobier.schlagzeile]
+GARDEROBIER BEFREIT. KURZ.
+
+[automat.zahn]
+Ein fremder Zahn. Der passt sogar. Fast.
 
 [gegenstand.becken]
 Zielen kannst du auch nicht.
@@ -506,6 +524,9 @@ Leute, der riecht auch so!
 
 [vivi.handy]
 Mein Handy! ... Oh, die Zahlen! LASS ES LIEGEN!
+
+[vivi.zuschauer]
+● %s Zuschauer
 
 [vivi.boden]
 Nicht vergessen ... Glocke ... aktivieren ...
@@ -862,6 +883,30 @@ Hau der mit der Lampe das Handy weg.
 
 [wunsch.10]
 Zünd das Sofa an. Nur ein bisschen.
+
+; Klein unter den Punkten
+[wunsch.zettel]
+Sie will: %s
+
+[wunsch.lob]
+Endlich hört mal einer auf mich.
+Siehst du? War doch gar nicht schwer.
+Brav. Ich merk mir das. Ich merk mir alles.
+
+[spiegel.1]
+Na, du Hübscher? Bisschen müde?
+
+[spiegel.2]
+Du siehst fantastisch aus. Der Zahn stand dir eh nicht.
+
+[spiegel.3]
+Diese Augen! Rot ist deine Farbe.
+
+[spiegel.4]
+PERFEKT. ÄNDERE NICHTS. BLINZEL NIE WIEDER.
+
+[wunsch.fertig]
+Alles erledigt. Ich bin fast stolz. Fast.
 
 [schandtat.klauen]
 Eigentumsumverteilung
@@ -1412,6 +1457,24 @@ Halten: Ausziehen
 [wort.hemd]
 Hemd nehmen
 
+[wort.befreien]
+Befreien
+
+[wort.anziehen]
+Anziehen
+
+[wort.kissen]
+Unters Kissen greifen
+
+[wort.strobo]
+Hebel: Strobo
+
+[wort.licht_aus]
+Hebel: Alles aus
+
+[wort.schleudergang]
+Hebel: Schleudergang
+
 [wort.losreissen]
 Losreißen!
 
@@ -1599,23 +1662,23 @@ Wozu? Die Tür ist offen
 Geh durch die Clubtür.
 
 [aufgabe.krawall]
-Mach Krawall! Schandtaten: %d von %d, Wahnsinn: %d %%. Den treiben Untaten, Drogen und K. o.
+Mach Krawall! Schandtaten %d/%d · Wahnsinn %d %%
 
-; Danach zwei Vorschläge aus aufgabe.tat_...
+; Zweite Zeile, ein Vorschlag aus aufgabe.tat_...
 [aufgabe.krawall_idee]
-Neu wäre: %s oder %s.
+Neu: %s
 
 [aufgabe.wahnsinn]
-Du bist noch zu normal. Wahnsinn: %d %%. Am schnellsten helfen die Drogen in der Chill-Ecke, sonst K. o. und neue Untaten.
+Du bist noch zu normal. Wahnsinn %d %%\nHilft: Drogen aus der Chill-Ecke, K. o.
 
 [aufgabe.tat_bierpong]
 Bierpong leer trinken ({taste:benutzen})
 
 [aufgabe.tat_reissen]
-jemandem das Getränk wegreißen ({taste:benutzen})
+Getränk wegreißen ({taste:benutzen})
 
 [aufgabe.tat_klauen]
-Schnaps von der Theke klauen ({taste:benutzen})
+Schnaps klauen ({taste:benutzen})
 
 [aufgabe.tat_beleidigen]
 jemanden beleidigen ({taste:beleidigen})
@@ -1627,7 +1690,7 @@ irgendwohin pinkeln ({taste:pinkeln} halten)
 das Buffet umtreten ({taste:treten})
 
 [aufgabe.tat_ausziehen]
-einem Liegenden die Hose ausziehen ({taste:benutzen} halten)
+Liegenden ausziehen ({taste:benutzen} halten)
 
 [aufgabe.tat_zerstoeren]
 einen Tisch umtreten ({taste:treten})
@@ -1851,6 +1914,9 @@ Ronny schuldet mir auch was.
 [schild.raucherhof]
 RAUCHEN ERLAUBT. ATMEN AUF EIGENE GEFAHR.
 
+[schild.bulle]
+BULLENREITEN 2,-. Rekord: 4 Sekunden. Oma Hilde.
+
 [schild.podest]
 CONTENT
 
@@ -2014,6 +2080,9 @@ Hoch
 
 [szene.tasche]
 {taste:benutzen} In die Tasche greifen
+
+[szene.detlefs_fest]
+DETLEFS FEST
 
 [szene.doedoe]
 DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!
@@ -2265,6 +2334,15 @@ Zu. Den Schlüssel hat Albrecht
 [gesperrt.eingang]
 Hier geht es nur für Gäste raus
 
+[gesperrt.automat]
+Nimmt kein Geld. Nimmt Tritte
+
+[gesperrt.tor]
+Die Kette ist neu. Der Schlüssel liegt im Gully
+
+[gesperrt.eingeschlossen]
+Spitzer hat sich eingeschlossen. Erst die Prügelei gewinnen
+
 [gesperrt.schaulustige]
 Alles voller Gaffer. Erst die Prügelei gewinnen
 
@@ -2478,6 +2556,93 @@ Das kostet extra. Mit Senf.
 Von dir hab ich noch keinen Cent gesehen!
 Beleidigen kannst du die Wurst. Die ist tot.
 
+[raum.halle]
+Halle
+
+[raum.buehne]
+Bühne
+
+[raum.empore]
+Empore
+
+[raum.klos]
+Klos
+
+[raum.kuehlraum]
+Kühlraum
+
+[raum.leergut]
+Leergut
+
+[raum.spielecke]
+Spielecke
+
+[raum.gasse]
+Gasse
+
+[raum.raucherhof]
+Raucherhof
+
+[marke.tanzflaeche]
+Tanzfläche
+
+[marke.discokugel]
+Discokugel
+
+[marke.theke]
+Theke
+
+[marke.backstage]
+Backstage
+
+[marke.eingang]
+Club
+
+[marke.chill]
+Chill-Ecke
+
+[marke.buffet]
+Buffet
+
+[marke.bierpong]
+Bierpong
+
+[marke.garderobe]
+Detlef
+
+[marke.club_eingang]
+Eingang
+
+[marke.club_garderobe]
+Garderobe
+
+[marke.podest]
+Vivis Podest
+
+[marke.feuertonne]
+Feuertonne
+
+[entdeckung.lichtpult]
+Das Lichtpult
+
+[entdeckung.bier_am_seil]
+Bier am Seil
+
+[entdeckung.garderobier]
+Der Garderobier
+
+[entdeckung.automat]
+Der Automat
+
+[entdeckung.merch]
+400 DETLEF-Shirts
+
+[entdeckung.klappstuhl]
+Klappstuhl mit Aussicht
+
+[entdeckung.wohnung]
+Wohnung, 400 Euro kalt
+
 ; Backstage: Räume, Marken und Entdeckungen auf der Karte
 ; Worte auf der Übersichtskarte
 [karte.ich]
@@ -2552,17 +2717,11 @@ Laufsteg
 [raum.rampe]
 Laderampe
 
-[marke.eingang]
-Club
-
 [marke.kopf]
 Detlefs Kopf
 
 [marke.essen]
 Essen
-
-[marke.garderobe]
-Detlef
 
 [marke.buehne]
 Bühne

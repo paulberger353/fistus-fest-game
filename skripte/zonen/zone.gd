@@ -31,6 +31,7 @@ var menge: Menge
 var bau: Bau
 var umwelt: Environment
 var krawatte: Krawatte
+var wunschliste: Wunschliste
 ## Freier Platz für Aufnahmen mit einem Gast davor
 var foto_platz := Vector3.INF
 var foto_blick := 0.0
@@ -56,6 +57,11 @@ func schritt_bei(ort: Vector3) -> String:
 		if b.flaeche.has_point(Vector2(ort.x, ort.z)):
 			return b.klang
 	return schritt
+
+
+## Etwas, das Fistus geworfen hat, kommt hier an
+func wurf_landet(_ort: Vector3) -> void:
+	pass
 
 
 func _exit_tree() -> void:
@@ -187,6 +193,8 @@ func _stelle_fistus_auf() -> void:
 	add_child(anzeige)
 	krawatte = Krawatte.new()
 	add_child(krawatte)
+	wunschliste = Wunschliste.neu(self)
+	add_child(wunschliste)
 	add_child(Entzugsleuchten.new())
 	add_child(Hervorhebung.new())
 	add_child(Pilzleuchten.new())

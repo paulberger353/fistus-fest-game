@@ -183,8 +183,8 @@ func test_huckepack_trick() -> void:
 	var f := Spiel.fistus
 	h._becher_in = 99.0
 	h.pause = 99.0
-	h.global_position = Vector3(8, 0, 9)
-	f.global_position = Vector3(12.0, 0.02, 9)
+	h.global_position = Vector3(8, 0, 10.6)
+	f.global_position = Vector3(12.0, 0.02, 10.6)
 	h.beginne_sturm("huckepack_sturm")
 	while h.abstand(f) > 2.3:
 		await lauf.physics_frame
@@ -225,7 +225,7 @@ func test_security() -> void:
 ## Figuren mit Namen: Beute und Leben
 func test_namen() -> void:
 	var z := await Zonenlauf.neu(lauf, 2)
-	lauf.pruefe(z.zaehle_gaeste() == z.sollzahl, "15 Gäste: %d" % z.zaehle_gaeste())
+	lauf.pruefe(z.zaehle_gaeste() == z.sollzahl and z.sollzahl == 25, "25 Gäste: %d" % z.zaehle_gaeste())
 	z.runa.nimm_treffer(_treffer(999.0))
 	z.konstantin.nimm_treffer(_treffer(5.0))
 	await Arena.warte(lauf, 0.1)
@@ -244,7 +244,11 @@ func test_aufgabe() -> void:
 	d.club_arten = ["klauen", "ko"]
 	var ideen: Array = z.vorschlaege()
 	lauf.pruefe(ideen.size() >= 4 and ideen.all(func(v: Dictionary) -> bool: return not v.art in d.club_arten and Schandtaten.ist_art(v.art)), "Vorgeschlagen wird nur, was hier noch fehlt")
-	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.krawall") % [2, 5, 50] + " " + Texte.text("aufgabe.krawall_idee") % [Texte.text("aufgabe.tat_" + ideen[0].art), Texte.text("aufgabe.tat_" + ideen[1].art)], z.aufgabe())
+	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.krawall") % [2, 5, 50] + "\n" + Texte.text("aufgabe.krawall_idee") % Texte.text("aufgabe.tat_" + ideen[0].art), z.aufgabe())
+	# Höchstens zwei kurze Zeilen unter der Überschrift, mit jedem Vorschlag
+	for v: Dictionary in ideen:
+		var zeilen := (Texte.text("aufgabe.krawall") % [2, 5, 50] + "\n" + Texte.text("aufgabe.krawall_idee") % Texte.text("aufgabe.tat_" + v.art)).get_slice("! ", 1).split("\n")
+		lauf.pruefe(zeilen.size() == 2 and Array(zeilen).all(func(s: String) -> bool: return s.length() <= 40), "Kurz genug: %s" % [zeilen])
 	d.club_arten = ["klauen", "ko", ideen[0].art, ideen[1].art]
 	lauf.pruefe(not Texte.text("aufgabe.tat_" + ideen[0].art) in z.aufgabe() and not Texte.text("aufgabe.tat_" + ideen[1].art) in z.aufgabe(), "Erledigtes verschwindet: " + z.aufgabe())
 	d.club_arten = ["klauen", "ko", "reissen", "pinkeln", "beleidigen"]
@@ -303,16 +307,23 @@ func test_marke_bleibt() -> void:
 func test_gruende() -> void:
 	var z := await Zonenlauf.neu(lauf, 2)
 	var f := Spiel.fistus
-	var faelle := [[Vector3(11, 0.02, -10.6), z.backstage.global_position + Vector3.UP * 1.4, "gesperrt.backstage"], [z.ausgang + Vector3(0, 0.02, -1.0), z.ausgang + Vector3(0, 1.2, 0.6), "gesperrt.eingang"]]
+	var faelle := [[Vector3(11, 0.02, -10.6), z.backstage.global_position + Vector3.UP * 1.4, "gesperrt.backstage"], [z.ausgang + Vector3(0, 0.02, -1.0), z.ausgang + Vector3(0, 1.2, 0.6), "gesperrt.eingang"],
+		[Vector3(13, 0.02, 18.6), Vector3(13, 1.2, 19.8), "gesperrt.tor"]]
 	for fall: Array in faelle:
 		lauf.pruefe(await _grund(z, fall[0], fall[1]) == Texte.text(fall[2]), fall[2])
 	z.beginne_pruegelei()
 	var gaffer: Array = z._schaulustige.filter(func(n: Node) -> bool: return n is Benutzbar)
-	lauf.pruefe(gaffer.size() == 2, "Zwei Durchgänge sind voll")
+	lauf.pruefe(gaffer.size() == 5, "Klos, Hof und Treppe voller Gaffer, Kühlraum und Leergut abgeschlossen: %d" % gaffer.size())
 	for g: Benutzbar in gaffer:
 		var her := (Vector3(0, 0, 0) - g.global_position)
 		her.y = 0.0
-		lauf.pruefe(await _grund(z, g.global_position * Vector3(1, 0, 1) + her.normalized() * 1.4 + Vector3.UP * 0.02, g.global_position) == Texte.text("gesperrt.schaulustige"), "Gaffer bei %s" % g.global_position)
+		var zu: bool = g.global_position.x < -14.0
+		if zu:
+			her = Vector3.RIGHT
+		lauf.pruefe(await _grund(z, g.global_position * Vector3(1, 0, 1) + her.normalized() * 1.4 + Vector3.UP * 0.02, g.global_position) == Texte.text("gesperrt.eingeschlossen" if zu else "gesperrt.schaulustige"), "Gesperrt bei %s" % g.global_position)
+	z._pruegelei_gewonnen()
+	await Arena.warte(lauf, 0.1)
+	lauf.pruefe(z.raum.anbauten.tore.is_empty() and z._schaulustige.is_empty(), "Nach dem Sieg ist alles wieder offen")
 	await Zonenlauf.weg(z, lauf)
 
 

@@ -1787,6 +1787,7 @@ if __name__ == '__main__':
     if '--menge' in sys.argv:
         import menge
         menge.baue()
+        menge.haltungen()
         sys.exit()
     kerle_ = next((a.split('=')[1:] for a in sys.argv if a.split('=')[0] == '--kerle'), None)  # --kerle oder --kerle=chef,security
     if kerle_ is not None:
@@ -1803,5 +1804,6 @@ if __name__ == '__main__':
     kerle.baue()
     import menge
     menge.baue()
+    menge.haltungen()
     for p in GAESTE + NAMEN:
         gast(p)

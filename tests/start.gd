@@ -32,6 +32,7 @@ func _lauf() -> void:
 				var vorher := fehler
 				var zuvor := geprueft
 				await fall.call(m.name)
+				_melde_ab(fall)
 				if geprueft == zuvor:
 					fehler += 1
 					printerr("  %s hat nichts geprüft" % m.name)
@@ -44,6 +45,15 @@ func _lauf() -> void:
 	await create_timer(0.3).timeout
 	print("ERGEBNIS: %d Prüfungen, %d Fehler" % [geprueft, fehler])
 	quit(1 if fehler > 0 or geprueft == 0 else 0)
+
+
+## Was eine Prüfung an den Ereignissen mithört, hört danach auf. Sonst rufen alle folgenden ins Leere.
+func _melde_ab(fall: Object) -> void:
+	var ereignisse := root.get_node("Ereignisse")
+	for s in ereignisse.get_signal_list():
+		for c in ereignisse.get_signal_connection_list(s.name):
+			if c.callable.get_object() == fall:
+				ereignisse.disconnect(s.name, c.callable)
 
 
 func pruefe(ok: bool, text: String) -> void:

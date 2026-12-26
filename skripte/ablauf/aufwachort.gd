@@ -166,11 +166,14 @@ func _discokugel(m: Vector3) -> void:
 
 
 func _sofa(m: Vector3) -> void:
-	_baeriger = Figur.spielfigur("gast_03")
+	# Beide sitzen vorn auf der Kante, sonst stecken ihre Beine im Polster
+	m += Vector3(Baertiger.VOR.z, Baertiger.VOR.y, 0)
+	_baeriger = Figur.spielfigur("baertiger")
 	add_child(_baeriger)
 	_baeriger.position = m + Vector3(-0.05, 0.0, 0.42)
 	_baeriger.rotation.y = deg_to_rad(90)
 	_baeriger.grundhaltung = "sitzen"
+	_baeriger.mimik.ruhe = "weg"
 	var arm := Umarmung.new()
 	arm.zu = m + Vector3(0.05, 1.05, -0.18)
 	_baeriger.skelett.add_child(arm)
@@ -182,7 +185,7 @@ func _sofa(m: Vector3) -> void:
 	_halter.position = m + Vector3(-0.05, 0.0, -0.18)
 	_halter.rotation = Vector3(deg_to_rad(-4), deg_to_rad(90), 0)
 	_halter.rotate_x(deg_to_rad(16))
-	boden = m + Vector3(-1.3, 0.02, -2.2)
+	boden = lage(ort) + Vector3(-1.3, 0.02, -2.2)
 	blick = deg_to_rad(90)
 	_auge(m + Vector3(-2.4, 1.7, -1.3), m + Vector3(0, 0.8, 0.1))
 	_innen = Transform3D(Basis(Vector3.UP, deg_to_rad(90)) * Basis(Vector3.BACK, deg_to_rad(-22)), m + Vector3(-0.35, 1.2, 0.0))
@@ -423,7 +426,7 @@ class Umarmung extends SkeletonModifier3D:
 
 ## Arme und Beine umklammern die Kugel vor dem Bauch. Richtungen im Raum der Figur, für links, rechts gespiegelt.
 class Klammer extends SkeletonModifier3D:
-	const GLIEDER := [["UpperArm", Vector3(0.78, 0.28, 0.56)], ["LowerArm", Vector3(-0.12, 0.05, 1.0)], ["UpperLeg", Vector3(0.66, 0.05, 0.75)], ["LowerLeg", Vector3(-0.30, -0.25, 0.92)]]
+	const GLIEDER := [["UpperArm", Vector3(0.92, 0.24, 0.34)], ["LowerArm", Vector3(0.06, 0.05, 1.0)], ["UpperLeg", Vector3(0.66, 0.05, 0.75)], ["LowerLeg", Vector3(-0.30, -0.25, 0.92)]]
 
 	func _process_modification_with_delta(_delta: float) -> void:
 		var s := get_skeleton()

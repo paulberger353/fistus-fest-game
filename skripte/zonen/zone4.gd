@@ -11,6 +11,8 @@ var pult: Pult
 var tuerme: Array[Turm] = []
 var trip: Trip
 var party: Party
+## Wer neben der Tanzfläche feiert
+var fest: ClubFest
 
 var _zeit := 0.0
 var _sperre: StaticBody3D
@@ -27,7 +29,7 @@ func _baue() -> void:
 	foto_platz = Vector3(4.4, BODEN + 0.02, -15.4)
 	foto_blick = 90.0
 	raum = ClubRaum.new(self)
-	raum.baue()
+	raum.baue(false)
 	raum.moebel()
 	_sperre = bau.sperre(Vector3(0, BODEN, -11.9), Vector3(16, 6.0, 0.25))
 	bau.sperre(Vector3(0, BODEN, -17.2), Vector3(4.4, 1.6, 1.0))
@@ -90,6 +92,7 @@ func _baue_vorhang() -> void:
 
 func _bevoelkere() -> void:
 	menge = Menge.neu(int(Werte.zahl("zonen", "zone4.menge")), [MENGE_VORN], Vector3(0, 0, -16))
+	menge.verdeckt = ClubAnbauten.hinter_wand
 	add_child(menge)
 	mitleid("ingo", Vector3(6.2, BODEN, -17.4), start)
 	ingo = Ingo.new()
@@ -105,6 +108,11 @@ func _bevoelkere() -> void:
 	Ton.blechern(false)
 	Ton.musikfilter(0.0)
 	Ton.musik("ingo")
+
+
+func schritt_bei(ort: Vector3) -> String:
+	var oben := ClubAnbauten.klang_oben(ort)
+	return super(ort) if oben.is_empty() else oben
 
 
 func gegner_name() -> String:
@@ -216,6 +224,8 @@ func beginne_party() -> void:
 	f.global_position = Vector3(0, 0.02, -3)
 	f.rotation = Vector3.ZERO
 	menge.weiche([Rect2(-7, -10, 14, 4), Rect2(-7, 0.5, 14, 2), Rect2(-7, -6, 4, 6.5), Rect2(3, -6, 4, 6.5)], 1.0)
+	fest = ClubFest.neu(self, raum)
+	add_child(fest)
 	party = Party.new()
 	party.vorbei.connect(_abrechnung)
 	add_child(party)
