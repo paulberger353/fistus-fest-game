@@ -12,6 +12,8 @@ var kennung := ""
 var zeit := 0.0
 var beendet := false
 var balken := true
+## Wer beim Beginn noch redet, wird unterbrochen. Im Film steht nur, was die Szene selbst sagen lässt.
+var unterbricht := true
 ## Hier kommen Texte und Bilder der Szene hinein
 var flaeche: Control
 
@@ -30,6 +32,10 @@ func _init() -> void:
 func starte(eltern: Node) -> void:
 	eltern.add_child(self)
 	Spiel.szene_beginnt(self)
+	if unterbricht:
+		Ton.schweigt()
+	if Spiel.zone and Spiel.zone.anzeige:
+		Spiel.zone.anzeige.mach_frei(unterbricht)
 	if Spiel.fistus and Spiel.fistus.raserei_zeit > 0.0:
 		Spiel.fistus.raserei_zeit = 0.0
 		Spiel.koerper.wut = 0.0

@@ -21,6 +21,7 @@ func test_leben() -> void:
 	g.werde_wuetend()
 	lauf.pruefe(not g in l.freie(), "Wer wütend ist, stößt nicht an")
 	z.beginne_pruegelei()
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	var vorher := l.gesehen.duplicate()
 	await Arena.warte(lauf, 5.0)
 	lauf.pruefe(l.gesehen == vorher, "In der Prügelei ist Schluss mit gemütlich")

@@ -110,7 +110,7 @@ func test_pruegelei_duo() -> void:
 	var z := await Zonenlauf.neu(lauf, 2)
 	z.beginne_pruegelei()
 	lauf.pruefe(z.gegner_name() == "pruegelei" and Spiel.stand.dauerhaft.pruegelei_ausgeloest, "Sie läuft")
-	await Arena.warte(lauf, 1.2)
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	var h: Huckepack = z.pruegelei.huckepack
 	lauf.pruefe(z.pruegelei.variante == "duo" and h != null and h.kampf_laeuft, "Das Duo kommt huckepack")
 	h.nimm_treffer(_treffer(320.0))
@@ -128,10 +128,11 @@ func test_pruegelei_duo() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
+## L-CLUB-14: 3, 3 und 4, Schlagstöcke nur in der letzten Welle, davor die Messer-Szene (L-MESSER-05)
 func test_pruegelei_security() -> void:
 	var z := await Zonenlauf.neu(lauf, 2, func() -> void: Spiel.stand.merker["tuersteher_besiegt"] = true)
 	z.beginne_pruegelei()
-	await Arena.warte(lauf, 1.2)
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	var zahl := []
 	for w in 3:
 		if w == 2:
@@ -151,7 +152,7 @@ func test_pruegelei_security() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
-## Auslöser: Stufe 3, fünf Arten, Tanzfläche. Nach einer Niederlage reicht die Tanzfläche.
+## L-CLUB-06, Auslöser: Stufe 3, fünf Arten, Tanzfläche. Nach einer Niederlage reicht die Tanzfläche.
 func test_ausloeser() -> void:
 	var z := await Zonenlauf.neu(lauf, 2)
 	Spiel.fistus.global_position = z.TANZMITTE
@@ -160,7 +161,11 @@ func test_ausloeser() -> void:
 	await Arena.warte(lauf, 0.1)
 	lauf.pruefe(not z.pruegelei.laeuft and Spiel.fistus.in_menge, "Vier Arten reichen nicht, in der Menge ist er langsamer")
 	Spiel.stand.dauerhaft.club_arten.append("pinkeln")
+	Spiel.stand.dauerhaft.wahnsinn = 54.0
+	await Arena.warte(lauf, 0.1)
+	lauf.pruefe(not z.pruegelei.laeuft, "Unter Stufe 3 auch nicht")
 	Spiel.fistus.global_position = Vector3(10, 0.02, 9)
+	Spiel.stand.dauerhaft.wahnsinn = 60.0
 	await Arena.warte(lauf, 0.1)
 	lauf.pruefe(not z.pruegelei.laeuft, "Neben der Tanzfläche passiert nichts")
 	Spiel.fistus.global_position = z.TANZMITTE
@@ -178,7 +183,7 @@ func test_ausloeser() -> void:
 func test_huckepack_trick() -> void:
 	var z := await Zonenlauf.neu(lauf, 2)
 	z.beginne_pruegelei()
-	await Arena.warte(lauf, 1.2)
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	var h: Huckepack = z.pruegelei.huckepack
 	var f := Spiel.fistus
 	h._becher_in = 99.0
@@ -287,7 +292,7 @@ func test_marke_bleibt() -> void:
 	lauf.pruefe(z.TANZMITTE.distance_to(z.wegziel()) < 2.0, "Prügelei fällig: die Tanzfläche")
 	z.beginne_pruegelei()
 	lauf.pruefe(z.wegziel().is_finite(), "In der Stille vor der Prügelei")
-	await Arena.warte(lauf, 1.2)
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	lauf.pruefe(z.wegziel().distance_to(z.pruegelei.huckepack.kopf()) < 0.6, "Prügelei: das Duo")
 	z.pruegelei._gewinne()
 	lauf.pruefe(z.wegziel().distance_to(z.broesel.kopf()) < 0.6, "Danach Albrecht")
@@ -312,6 +317,7 @@ func test_gruende() -> void:
 	for fall: Array in faelle:
 		lauf.pruefe(await _grund(z, fall[0], fall[1]) == Texte.text(fall[2]), fall[2])
 	z.beginne_pruegelei()
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	var gaffer: Array = z._schaulustige.filter(func(n: Node) -> bool: return n is Benutzbar)
 	lauf.pruefe(gaffer.size() == 5, "Klos, Hof und Treppe voller Gaffer, Kühlraum und Leergut abgeschlossen: %d" % gaffer.size())
 	for g: Benutzbar in gaffer:
@@ -348,7 +354,7 @@ func test_pruegelei_einzeln() -> void:
 		Spiel.stand.dauerhaft.messer = true)
 	var f := Spiel.fistus
 	z.beginne_pruegelei()
-	await Arena.warte(lauf, 1.2)
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	var p: Pruegelei = z.pruegelei
 	for w in 3:
 		var leute := p._gegner.duplicate()
@@ -431,7 +437,7 @@ func _ruhig(sekunden: float) -> void:
 func test_pruegelei_troedeln() -> void:
 	var z := await Zonenlauf.neu(lauf, 2, func() -> void: Spiel.stand.dauerhaft.messer = true)
 	z.beginne_pruegelei()
-	await Arena.warte(lauf, 1.2)
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	var p: Pruegelei = z.pruegelei
 	var h := p.huckepack
 	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.pruegelei_duo") and p.naechster_gegner() == h, z.aufgabe())

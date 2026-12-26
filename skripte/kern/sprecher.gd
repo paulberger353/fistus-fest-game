@@ -23,7 +23,7 @@ const SAETZE := {
 		"fistus.unschuldig", "fistus.unschuldig_messer", "fistus.unschuldig_feuer", "fistus.unschuldig_pinkeln", "fistus.bier", "fistus.kippe",
 		"fistus.entzug", "automat.zahn", "spiegel.1", "spiegel.2", "spiegel.3", "spiegel.4", "fistus.pinkeln", "fistus.kotzen", "fistus.philosoph", "fistus.container", "fistus.klauen", "fistus.nichts",
 		"fistus.ausziehen", "fistus.essen", "fistus.shake", "fistus.bierpong", "fistus.filmriss", "fistus.anstellen", "fistus.bestanden",
-		"fistus.alkoholfrei", "fistus.zwei_euro", "fistus.gully",
+		"fistus.alkoholfrei", "fistus.zwei_euro", "fistus.gully", "fistus.blondie", "fistus.blondie_getroffen", "fistus.blondie_blutig",
 		"tuer.antwort_1", "tuer.antwort_2", "tuer.antwort_3", "tuer.antwort_4", "tuer.antwort_5",
 		"niederlage"],
 	"spitzer": ["ralle.meckert", "ralle.grantelt", "ralle.erwischt", "ralle.lappen", "ralle.boden"] + ANGEQUATSCHT,

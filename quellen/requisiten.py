@@ -208,10 +208,43 @@ for i in range(20):
     dreh([(.05, .026), (.22, .026), (.27, .012), (.30, .012)], '#1f6b2c' if i % 3 else '#6b3510', 6, b=b, m=(-.145 + (i % 5) * .072, -.10 + (i // 5) * .067, 0))
 b.objekt('bierkasten')
 
-b = Bau()
-b.kasten((0, 0, .06), (.024, .030, .12), '#d9b07a')
-b.kasten((0, 0, .21), (.003, .045, .19), '#e8eef4', spitz=(1, .15), mat='Spiegel')
-b.objekt('messer')
+
+def messer():
+    """Blondie: helles Holz mit drei Nieten, blanke Klinge mit Schliff. Schneide nach -Y, 0,30 lang"""
+    b = Bau()
+    hell, dunkel, stahl, glanz = '#dcb47c', '#b98a50', '#dfe6ee', '#ffffff'
+    # Geschwungener Griff, die Maserung läuft als dunkle Streifen durch
+    lage = [(0, .0085, .0125, 0), (.006, .0115, .0165, 0), (.028, .0120, .0150, .001), (.055, .0115, .0168, -.001), (.082, .0112, .0142, .001), (.104, .0118, .0158, 0), (.110, .0112, .0152, 0)]
+    b.loft([((0, y, z), rx, ry, None, .45, hell if i % 2 else '#d4a86c') for i, (z, rx, ry, y) in enumerate(lage)], hell)
+    for v in (1, -1):
+        for y, z0, z1 in ((.0062, .010, .052), (-.0050, .030, .096), (.0040, .064, .102)):
+            b.plaettchen([(v * .0126, y, z0), (v * .0126, y + .0022, (z0 + z1) / 2), (v * .0126, y + .0006, z1), (v * .0126, y - .0016, (z0 + z1) / 2)], (v, 0, 0), dunkel)
+        for z in (.022, .055, .088):
+            b.loft([((v * .0110, 0, z), .0042, .0042, None), ((v * .0132, 0, z), .0034, .0034, None)], '#c9a04a', Y, Z, n=7, mat='Spiegel')
+    # Kropf
+    b.loft([((0, 0, .109), .0105, .0170, None, .3), ((0, -.001, .116), .0090, .0205, None, .3), ((0, -.002, .121), .0030, .0225, None, .3)], '#b8c0ca', mat='Spiegel')
+    # Klinge: gerader Rücken, bauchige Schneide, der Schliff ist heller
+    ruecken = lambda t: .0215 - .020 * max(0, (t - .55) / .45) ** 2
+    schneide = lambda t: -.0245 + .0262 * max(0, (t - .35) / .65) ** 2.2
+    n, reihen = 10, []
+    for i in range(n):
+        t = i / n
+        z, d, o, u = .119 + .186 * t, .0016 * (1 - .5 * t), ruecken(t), schneide(t)
+        mitte = u + (o - u) * .34
+        reihen.append([b._punkt(q, None) for q in ((d, o, z), (d, mitte, z), (0, u, z), (-d, mitte, z), (-d, o, z))])
+    spitze = b._punkt((0, .0016, .305), None)
+    farben = (stahl, glanz, glanz, stahl, '#aeb8c4')
+    for r, q in zip(reihen, reihen[1:]):
+        for j in range(5):
+            k = (j + 1) % 5
+            b._flaeche([r[j], q[j], q[k], r[k]], farben[j], 'Spiegel')
+    for j in range(5):
+        b._flaeche([reihen[-1][j], spitze, reihen[-1][(j + 1) % 5]], farben[j], 'Spiegel')
+    b._flaeche(reihen[0], stahl, 'Spiegel')
+    b.objekt('messer')
+
+
+messer()
 b = dreh([(0, .15), (.02, .15), (.03, .014), (1.40, .012), (1.41, .022), (1.56, .034), (1.60, .020)], '#4a4d58', 8)
 b.objekt('mikrofonstaender')
 b = dreh([(0, .15), (.004, .15)], '#1a1a20', 16)

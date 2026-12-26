@@ -17,6 +17,7 @@ func _miss() -> void:
 		await process_frame
 	if a.size() > 1 and a[1] == "kampf":
 		z.beginne_pruegelei()
+		await Zonenlauf.einmarsch_vorbei(self)
 	for i in 60:
 		await process_frame
 	var zeiten := PackedFloat32Array()

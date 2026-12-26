@@ -8,6 +8,12 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
 
+**Neu in 0.2.7:** Die großen Kämpfe im Club:
+
+- **Große Prügelei:** Die Security marschiert ein, drei Wellen, am Ende mit Schlagstöcken. Wer sich verkleidet reingeschmuggelt hat, trifft Jannik und Kai wieder, diesmal huckepack.
+- **Das Messer:** Mitten in der Prügelei wird es romantisch. Danach bleibt das Messer bei dir und redet mit.
+- **Albrecht:** Er packt, wirft und rammt, trinkt seinen Shake und heult am Ende. Die Gäste machen euch Platz.
+
 **Neu in 0.2.6:** Der Club ist neu gebaut:
 
 - **Zwei Ebenen, mehr Räume:** Von der Empore siehst du auf die Tanzfläche, hinter der Bar liegt der Kühlraum, dazu eine Ecke mit Kicker, Automat und Merch und ein Raucherhof, in dem etwas los ist.
@@ -67,12 +73,12 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 **Bitte testen:**
 
 1. Einmal ganz durchspielen bis zum Kassenbon, Minuten je Zone notieren. Danach Meilenstein 1 abnehmen: Ist alles spielbar?
-2. Eröffnung ansehen: Ist ohne Erklärung klar, dass Fistus sein Lied hören will? Passt das Tempo?
-3. Vorplatz: Alle drei Wege in den Club einmal gehen. Findest du sie ohne Hilfe? Ist die Türprüfung fair, sind die verlallten Antworten lustig? Macht der Türsteherkampf Spaß, wenn Jannik Kai trifft?
-4. Vorplatz ablaufen, auch Dach, Lieferhof und Park: Lohnt sich der Umweg? Trifft Bio-Bernd deinen Humor? Wirken die Gäste lebendig, erkennst du an der Haltung, wer etwas springen lässt und wer petzt?
-5. Club ablaufen, auch Empore, Kühlraum, Kickerecke und Hof: Findest du dich zurecht? Siehst du überall die Bühne, ohne hinaufzukommen? Lohnen sich die Umwege? Bei Spitzer klauen, wenn er hinsieht, wegschaut und liegt. Wünsche der Krawatte erfüllen.
-6. Greta, Spitzer, Leopold, Vivi, der im Kopfstand und der auf dem Sofa: Erkennst du sofort, was für Leute das sind, und trifft es deinen Humor?
+2. Vorplatz: Alle drei Wege in den Club einmal gehen. Findest du sie ohne Hilfe? Ist die Türprüfung fair, sind die verlallten Antworten lustig? Macht der Türsteherkampf Spaß, wenn Jannik Kai trifft?
+3. Vorplatz ablaufen, auch Dach, Lieferhof und Park: Lohnt sich der Umweg? Trifft Bio-Bernd deinen Humor? Wirken die Gäste lebendig, erkennst du an der Haltung, wer etwas springen lässt und wer petzt?
+4. Club ablaufen, auch Empore, Kühlraum, Kickerecke und Hof: Findest du dich zurecht? Siehst du überall die Bühne, ohne hinaufzukommen? Lohnen sich die Umwege? Bei Spitzer klauen, wenn er hinsieht, wegschaut und liegt. Wünsche der Krawatte erfüllen.
+5. Greta, Spitzer, Leopold, Vivi, der im Kopfstand und der auf dem Sofa: Erkennst du sofort, was für Leute das sind, und trifft es deinen Humor? Eröffnung ansehen: Ist ohne Erklärung klar, dass Fistus sein Lied hören will? Passt das Tempo?
+6. Große Prügelei, Duo, Messer und Albrecht: Endet die Prügelei sauber, stehen irgendwo zwei gleiche Leute? Rennt das Duo in die Einrichtung, wenn du spät ausweichst? Wirkt die Messer-Szene romantisch bis zum Witz, erkennst du das Vorbild, sind die Sätze danach zärtlich? Hat Albrecht Wucht, blendet die Glatze nur beim Hinsehen, reicht Ausdauer ohne Trick?
 7. Backstage: Findest du dich zurecht, auch ohne Karte (Taste M)? Till beklauen und umhauen, das Pärchen als Deckung nehmen. Trödel, hau alle um, verlier absichtlich: Kommst du in allen Zonen immer weiter?
-8. Schläge ins Gesicht, in den Bauch, in den Rücken und dazu Bier, Schnaps, Essen, Pille, Joint und Bong: Sieht man, was passiert? Große Prügelei: Endet sie sauber, stehen irgendwo zwei gleiche Leute nebeneinander?
+8. Schläge ins Gesicht, in den Bauch, in den Rücken und dazu Bier, Schnaps, Essen, Pille, Joint und Bong: Sieht man, was passiert?
 9. Grafik im ganzen Spiel, vor allem Fistus, Albrecht, Security, Gäste, Harry in der Chill-Ecke und die Filme mit Maria und dem Messer: Gibst du sie frei? Wo ruckelt es, mit welcher Grafikkarte und Stufe?
 10. Stimmen, Geräusche und Musik: Klingt etwas falsch, schrill oder unverständlich? Erinnert der Refrain an ein bekanntes Lied?

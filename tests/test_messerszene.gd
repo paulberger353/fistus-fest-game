@@ -1,5 +1,5 @@
 extends RefCounted
-## Messer-Szene als Film: Ablauf, feine Modelle, Augen und Mund des Messers, nur Melodie (L-MESSER-03, 06 und 08)
+## Messer-Szene als Film: Ablauf, feine Modelle, Augen und Mund des Messers, nur Melodie (L-MESSER-03, L-MESSER-06 und L-MESSER-08)
 
 var lauf: SceneTree
 
@@ -47,7 +47,12 @@ func test_film() -> void:
 	await _bis(s, 2.1)
 	var b := s._messer
 	lauf.pruefe(s.griffe == 5 and b.is_visible_in_tree() and Ton.musikstueck == "refrain", "Das Messer erscheint mit dem Refrain")
-	lauf.pruefe(_dreiecke(b) > 24 * 100, "Messer: %d Dreiecke, im Spiel 24" % _dreiecke(b))
+	var klein_ := Node3D.new()
+	klein_.add_child(Sache.hole_netz("messer"))
+	z.add_child(klein_)
+	var im_kampf := _dreiecke(klein_)
+	klein_.free()
+	lauf.pruefe(im_kampf > 150 and _dreiecke(b) > maxi(im_kampf * 5 / 2, 2400), "Messer: %d Dreiecke, im Spiel %d" % [_dreiecke(b), im_kampf])
 	var oberlid := b.augen[0].get_child(1) as Node3D
 	var zu := oberlid.rotation_degrees.x
 	await _bis(s, 3.13)
@@ -114,3 +119,99 @@ func test_rustikal() -> void:
 	lauf.pruefe(klinge != null and klinge.shader.resource_path.ends_with("film_klinge.gdshader"), "Alter Stahl")
 	lauf.pruefe((Filmfistus.film_stoff("Holz") as ShaderMaterial).shader.resource_path.ends_with("film_holz.gdshader"), "Abgegriffenes Holz")
 	f.free()
+
+
+## L-MESSER-07: Bis zum Ende seine große Liebe, mit den Chancen aus Kapitel 17 und selten etwas über Blut
+func test_grosse_liebe() -> void:
+	var z := await Zonenlauf.neu(lauf, 2, func() -> void: Spiel.stand.dauerhaft.messer = true)
+	var f := Spiel.fistus
+	f.schutz_zeit = 0.0
+	var liebe: Messerliebe = f.find_children("*", "Messerliebe", true, false)[0]
+	var saetze: Array[String] = []
+	var merke := func(wer: Node3D, text: String, _d: float) -> void:
+		if wer == f:
+			saetze.append(text)
+	Ereignisse.sprechblase.connect(merke)
+	var gast: Kaempfer = lauf.get_nodes_in_group("figuren").filter(func(k: Node) -> bool: return k is Gast)[0]
+	var stich := Treffer.neu(f, "messer", 0.0)
+	var hieb := Treffer.neu(gast, "faust", 0.0)
+	var zaehle := func(abschnitt: String) -> int:
+		return saetze.filter(func(s: String) -> bool: return s in Texte.alle(abschnitt)).size()
+	var alle := Texte.alle("fistus.blondie") + Texte.alle("fistus.blondie_getroffen") + Texte.alle("fistus.blondie_blutig")
+	lauf.pruefe(alle.size() == 5 and alle[0] == "Blondie, zeig dem Herrn mal, was du kannst.", "Fünf Sätze aus A.7")
+	Spiel.zufall.seed = 7
+	for i in 1000:
+		liebe._erster = true
+		liebe._schlag("messer")
+		liebe._schlag("messer")
+		liebe._schlag("leicht")
+	lauf.pruefe(absi(zaehle.call("fistus.blondie") - 300) < 50, "Beim ersten Stich etwa 30 %%: %d von 1000" % zaehle.call("fistus.blondie"))
+	f.angriffe.messer_zeit = 0.0
+	for i in 200:
+		liebe._treffer(hieb, f)
+	lauf.pruefe(zaehle.call("fistus.blondie_getroffen") == 0, "Steckt sie im Bund, sagt er nichts")
+	f.angriffe.messer_zeit = 3.0
+	for i in 1000:
+		liebe._treffer(hieb, f)
+	lauf.pruefe(absi(zaehle.call("fistus.blondie_getroffen") - 300) < 50, "Getroffen etwa 30 %%: %d von 1000" % zaehle.call("fistus.blondie_getroffen"))
+	# Über Blut erst ab dem dritten Stich, dann 120 s Ruhe
+	var fruehste := 99
+	var gesagt := 0
+	for i in 500:
+		liebe._stiche = 0
+		liebe._blut_pause = 0.0
+		for n in 3:
+			var vorher: int = zaehle.call("fistus.blondie_blutig")
+			liebe._treffer(stich, gast)
+			if zaehle.call("fistus.blondie_blutig") > vorher:
+				fruehste = mini(fruehste, n + 1)
+				gesagt += 1
+	lauf.pruefe(fruehste == 3 and absi(gesagt - 100) < 35, "Blutig frühestens nach %d Stichen, %d von 500" % [fruehste, gesagt])
+	saetze.clear()
+	liebe._blut_pause = 0.0
+	for s in 1200:
+		liebe._treffer(stich, gast)
+		liebe._physics_process(0.5)
+	var oft: int = zaehle.call("fistus.blondie_blutig")
+	lauf.pruefe(oft >= 4 and oft <= 6, "In zehn Minuten Dauerstechen %d-mal, höchstens alle 120 s" % oft)
+	Ereignisse.sprechblase.disconnect(merke)
+	await Zonenlauf.weg(z, lauf)
+
+
+## Im echten Kampf mit Taste: der erste Stich zählt je Kampf einmal, und kein Kampfspruch fährt ihm über den Mund
+func test_erster_stich() -> void:
+	var z := await Zonenlauf.neu(lauf, 2, func() -> void: Spiel.stand.dauerhaft.messer = true)
+	var f := Spiel.fistus
+	f.global_position = Vector3(8, 0.02, 5)
+	f.schutz_zeit = 99.0
+	var liebe: Messerliebe = f.find_children("*", "Messerliebe", true, false)[0]
+	lauf.pruefe(liebe._erster, "Noch kein Stich")
+	await Arena.tippe(lauf, "zustechen")
+	await Arena.warte(lauf, 0.3)
+	lauf.pruefe(not liebe._erster, "Der erste Stich ist getan")
+	while f.angriffe.messer_zeit > 0.0:
+		await lauf.physics_frame
+	await Arena.warte(lauf, 0.1)
+	lauf.pruefe(liebe._erster, "Kampf vorbei, Messer weg: Der nächste ist wieder der erste")
+	f._sprueche = 0.1
+	f.verschiebe_spruch(Werte.zahl("sprache", "chancen.blondie_ruhe"))
+	lauf.pruefe(f._sprueche >= 3.0, "Kein FRESSE direkt darüber")
+	await Zonenlauf.weg(z, lauf)
+
+
+## L-MESSER-04, soweit ein Programm es prüfen kann: Die geprüfte Melodie ist noch dieselbe, die Suche bei RISM ist
+## bestanden, und jede der drei Prüfungen hat ihre Zeile. Musipedia und der Hörvergleich gehen nur von Hand,
+## bis dahin steht dort „offen".
+func test_eigene_melodie() -> void:
+	var quelle := FileAccess.get_file_as_string("res://quellen/musik.py")
+	lauf.pruefe("REFRAIN = 'G4. Bb4 Eb5-- | D5. C5 F5-- | C5- Eb5- G5-- | F5. Eb5 D5-- |'" in quelle, "Der Refrain ist der geprüfte. Geändert? Dann Kapitel 20 von vorn")
+	var stand := {}
+	for z: String in FileAccess.get_file_as_string("res://quellen/melodien.txt").split("\n"):
+		var t := Array(z.split("|")).map(func(s: String) -> String: return s.strip_edges())
+		if t.size() == 5 and "Refrain" in t[1]:
+			stand[t[2]] = t
+	lauf.pruefe(stand.keys() == ["RISM Online", "Musipedia", "Hörvergleich mit dem Vorbild"], "Alle drei Prüfungen haben eine Zeile: %s" % [stand.keys()])
+	lauf.pruefe(stand["RISM Online"][4].begins_with("bestanden") and stand["RISM Online"][0].length() == 10, "RISM: %s" % [stand["RISM Online"]])
+	for s: String in stand:
+		var t: Array = stand[s]
+		lauf.pruefe(t[0] == "offen" and t[4].is_empty() or t[0].length() == 10 and t[4].begins_with("bestanden"), "%s: entweder offen oder mit Datum bestanden" % s)

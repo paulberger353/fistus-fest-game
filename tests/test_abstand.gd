@@ -46,6 +46,7 @@ func test_pruegelei_mit_abstand() -> void:
 		Spiel.stand.dauerhaft["messer"] = true)
 	Spiel.fistus.global_position = Vector3(0, 0.02, -2)
 	z.beginne_pruegelei()
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	_pruefe("Große Prügelei", await _beobachte(20.0), 8)
 	await Zonenlauf.weg(z, lauf)
 

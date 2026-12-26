@@ -2,6 +2,9 @@ class_name ClubRaum
 extends RefCounted
 ## Der Club-Raum für Zone 2, Zone 4 und die Schlussparty: Halle, Bühne, Tanzfläche, Theke, Klos. Der Rest steht in ClubAnbauten.
 
+## Netze ab so vielen Dreiecken werden in Felder von so vielen Metern zerlegt
+const ZERLEGT_AB := 3500
+const FELD := 10.0
 const LILA := Color("#33201f")
 const DUNKEL := Color("#2b1b1c")
 const PLATTEN: Array[Color] = [Color("#ff3fae"), Color("#29c8d6"), Color("#8a4bff"), Color("#ffb03a"), Color("#3f2a5a"), Color("#3f2a5a")]
@@ -54,8 +57,18 @@ func baue(alles := true) -> void:
 	ClubKulisse.stelle_auf(zone, alles)
 	if alles:
 		ClubHalle.stelle_auf(bau)
+	_zerlege()
 	lichtspiel = Lichtspiel.neu(bau)
 	zone.add_child(lichtspiel)
+
+
+## Große Netze reichen durch die ganze Halle und kosten sonst auch das, was hinter ihm liegt
+func _zerlege() -> void:
+	for m: MeshInstance3D in zone.find_children("*", "MeshInstance3D", true, false):
+		if m.skin == null and m.get_child_count() == 0 and m.mesh is ArrayMesh and m.mesh.get_surface_count() == 1 and not m.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_INDEX and m.mesh.surface_get_array_len(0) > ZERLEGT_AB * 3:
+			var g := m.get_aabb().size
+			if maxf(g.x, g.z) > FELD * 1.5:
+				Netzstufen.teile(m, FELD)
 
 
 ## Zur Schlussparty: Klos, Gasse, Raucherhof, Spielecke und die Stahltür der Empore gehen auf.
@@ -65,6 +78,7 @@ func oeffne() -> void:
 	_klos()
 	ClubKulisse.stelle_klos(zone)
 	anbauten.oeffne()
+	_zerlege()
 	_hofmoebel()
 	zone.add_child(Hoerraum.neu(0.0).raum(ClubAnbauten.KLOS, "klos").raum(ClubAnbauten.HOF, "raucherhof").raum(ClubAnbauten.GASSE, "raucherhof").raum(ClubAnbauten.SPIEL, "spielecke"))
 

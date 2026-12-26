@@ -5,6 +5,8 @@ extends Node
 signal gewonnen
 
 const FLAECHE := Rect2(-6, -8, 12, 10)
+## So viele Gäste klopfen ihm nach dem Sieg auf die Schulter
+const GRATULANTEN := 4
 
 var laeuft := false
 ## „duo" oder „security"
@@ -16,9 +18,10 @@ var _gegner: Array[Security] = []
 ## Wer in dieser Welle einmal lag. Er zählt auch dann noch, wenn er wieder aufsteht und geht.
 var _besiegt := {}
 var _duo_da := false
-var _gaeste: Array[Gast] = []
-var _paar := {}
-var _still := 0.0
+var _gaeste: Array[Pruegelgast] = []
+var bierregen: Bierregen
+## Erst nach dem Einmarsch geht es los
+var _tobt := false
 var _faellt := 5.0
 var _naechste := -1.0
 var _wartet_auf_messer := false
@@ -29,7 +32,6 @@ func beginne(zone: Zone) -> void:
 	_zone = zone
 	laeuft = true
 	variante = "duo" if not Spiel.stand.merker.tuersteher_besiegt else "security"
-	_still = Werte.zahl("zonen", "pruegelei.stille")
 	Ton.musik("")
 	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
 		if k is Gegner:
@@ -42,19 +44,27 @@ func beginne(zone: Zone) -> void:
 			alle += int(Werte.zahl("zonen", "pruegelei.welle_%d" % (w + 1)))
 		Security.schaffe_platz(get_tree(), alle)
 	zone.menge.weiche([Rect2(-14, -11.4, 5, 1.6), Rect2(-8.6, -11.4, 16, 1.4), Rect2(9, -5, 5, 2), Rect2(1.6, 9.4, 8, 2.0), Rect2(-6.6, 9.2, 4.6, 0.9), Rect2(8.4, 0.4, 5.6, 4.4)])
+	zone.menge.raufe(FLAECHE, int(Werte.zahl("zonen", "pruegelei.menge_paare")))
 	var modelle := _verschiedene(int(Werte.zahl("zonen", "pruegelei.gaeste")))
 	for i in modelle.size():
-		var g := Gast.neu("meckerer")
-		g.nimm_modell(modelle[i])
-		g.ton_farbe = Gast._ziehe_farbe(modelle[i])
-		g.groesse *= Spiel.zufall.randf_range(0.96, 1.05)
-		g.gesteuert = true
-		g.steht_fest = true
+		var g := Pruegelgast.fuer(modelle[i])
+		g.geht_heim = i % 3 > 0
 		g.position = Vector3(-5.2 + (i % 5) * 2.6 + (i % 2) * 0.4, 0, -7.4 + (i / 5) * 2.7)
 		zone.add_child(g)
 		_gaeste.append(g)
-	for i in _gaeste.size():
-		_paar[_gaeste[i]] = _gaeste[(i ^ 1) % _gaeste.size()]
+	_zeige_einmarsch.call_deferred()
+
+
+func _zeige_einmarsch() -> void:
+	while is_inside_tree() and Spiel.szene != null:
+		await get_tree().process_frame
+	if is_inside_tree() and not _zone.is_queued_for_deletion() and laeuft and Spiel.laeuft():
+		await Einmarsch.new().starte(_zone)
+
+
+## Die 20 auf der Tanzfläche
+func gaeste() -> Array[Pruegelgast]:
+	return _gaeste.filter(func(g: Variant) -> bool: return is_instance_valid(g))
 
 
 ## Lauter verschiedene Modelle, zuerst die, die im Club gerade am seltensten herumstehen
@@ -76,10 +86,7 @@ func _physics_process(delta: float) -> void:
 	Spiel.kampf.ruhe = 0.0
 	_pruefe_welle()
 	_pruefe_duo()
-	if _still > 0.0:
-		_still -= delta
-		if _still <= 0.0:
-			_marsch()
+	if not _tobt:
 		return
 	_haut_sich(delta)
 	if variante != "security" or _naechste < 0.0:
@@ -90,13 +97,13 @@ func _physics_process(delta: float) -> void:
 		_beginne_welle()
 
 
-func _marsch() -> void:
-	Ton.musik("techno_schlaegerei")
+## Duo oder erste Welle krachen durch die Tür. Sie warten noch, bis Fistus wieder selbst sieht.
+func stuerme_herein() -> Array[Kaempfer]:
+	Ton.spiele("wand_kracht", _zone.ausgang)
 	Ton.spiele("menge_pruegelei", null, "stimmen", "Stimmen")
-	_zone.krawatte.sage(Texte.text("krawatte.pruegelei"), 2)
 	if variante == "duo":
 		huckepack = Huckepack.new()
-		huckepack.position = _zone.ausgang + Vector3(0, 0, -2.0)
+		huckepack.position = _zone.ausgang + Vector3(0.5, 0, -2.0)
 		_zone.add_child(huckepack)
 		_duo_da = true
 		_zone.sprecher["Jannik"] = huckepack
@@ -104,13 +111,25 @@ func _marsch() -> void:
 		huckepack.haelfte.connect(_messer)
 		huckepack.besiegt.connect(_gewinne)
 		huckepack.sagt(Texte.text("huckepack.einmarsch"))
-		Ton.spiele("wand_kracht", huckepack.global_position)
+		return [huckepack]
+	welle = 0
+	_beginne_welle()
+	_gegner[0].sagt(Texte.text("security.einmarsch"))
+	var alle: Array[Kaempfer] = []
+	alle.assign(_gegner)
+	return alle
+
+
+## Der Einmarsch ist vorbei, ab jetzt gehen alle aufeinander los
+func los() -> void:
+	_tobt = true
+	Ton.musik("techno_schlaegerei")
+	bierregen = Bierregen.new()
+	_zone.add_child(bierregen)
+	_zone.krawatte.sage(Texte.text("krawatte.pruegelei"), 2)
+	if huckepack:
 		huckepack.beginne_kampf()
 		_zone.krawatte.hinweis("huckepack")
-	else:
-		welle = 0
-		_beginne_welle()
-		_gegner[0].sagt(Texte.text("security.einmarsch"))
 
 
 func _beginne_welle() -> void:
@@ -125,7 +144,8 @@ func _beginne_welle() -> void:
 	for i in viele:
 		var s := Security.neu(welle == 3)
 		s.welle = true
-		s.position = _zone.ausgang + Vector3((i % 2) * 1.2 - 0.6, 0, -1.6 + (i / 2) * 1.2)
+		# Neben der Säule an der Garderobe, nicht in ihr
+		s.position = _zone.ausgang + Vector3((i % 2) * 1.1 + 0.15, 0, -1.6 + (i / 2) * 1.2)
 		_zone.add_child(s)
 		s.werde_wuetend()
 		_gegner.append(s)
@@ -190,7 +210,7 @@ func naechster_gegner() -> Kaempfer:
 
 ## Ein Satz für die Anzeige: wer noch steht, oder was gleich kommt
 func aufgabe() -> String:
-	if _still > 0.0:
+	if not _tobt:
 		return Texte.text("aufgabe.pruegelei")
 	if variante == "duo":
 		return Texte.text("aufgabe.pruegelei_duo")
@@ -226,45 +246,37 @@ func _gewinne() -> void:
 		return
 	laeuft = false
 	_gegner.clear()
-	for g in _gaeste:
-		if is_instance_valid(g) and not g.liegt:
-			g.gesteuert = false
-			g.steht_fest = false
-			g.tut = Gast.Tut.GEHT if _gaeste.find(g) % 3 > 0 else Gast.Tut.ALLTAG
+	var froh := _gaeste.filter(func(g: Variant) -> bool: return is_instance_valid(g) and g.kann_einstecken())
+	froh.sort_custom(func(a: Pruegelgast, b: Pruegelgast) -> bool: return a.abstand(Spiel.fistus) < b.abstand(Spiel.fistus))
+	for g: Variant in _gaeste:
+		if not is_instance_valid(g):
+			continue
+		if froh.find(g) in range(GRATULANTEN):
+			g.gratuliere(Werte.zahl("zonen", "pruegelei.gratulieren"))
+		else:
+			g.lass_gut_sein()
+	if is_instance_valid(bierregen):
+		bierregen.an = false
+	_zone.menge.ende_raufen()
 	_zone.menge.weiche([FLAECHE])
 	Ton.musik("techno")
 	Ton.spiele("menge_jubel", null, "stimmen", "Stimmen")
 	gewonnen.emit()
 
 
-## Paare schlagen aufeinander ein, ab und zu fällt einer um. Fistus treffen sie nur aus Versehen.
+## Wer gerade keinen hat, bekommt den Nächsten, der auch allein dasteht. Ab und zu fällt einer um.
 func _haut_sich(delta: float) -> void:
 	_faellt -= delta
-	var steht := _gaeste.filter(func(g: Variant) -> bool: return is_instance_valid(g) and not g.liegt and not g.fliegt)
+	var steht := _gaeste.filter(func(g: Variant) -> bool: return is_instance_valid(g) and g.kann_einstecken())
 	if _faellt <= 0.0 and not steht.is_empty():
 		_faellt = Werte.spanne("zonen", "pruegelei.umfallen")
-		var g: Gast = steht[Spiel.zufall.randi() % steht.size()]
+		var g: Pruegelgast = steht[Spiel.zufall.randi() % steht.size()]
 		g.figur.spiele("umfallen_%d" % Spiel.zufall.randi_range(1, 3))
 		g.betaeubt_zeit = Werte.zahl("zonen", "pruegelei.liegen")
-	for g: Gast in steht:
-		if g.wuetend or not g.kann_handeln():
-			continue
-		var p: Variant = _paar.get(g)
-		if not is_instance_valid(p) or p.liegt:
-			_paar[g] = steht[Spiel.zufall.randi() % steht.size()]
-			continue
-		if p == g:
-			_paar.erase(g)
-			continue
-		if g.abstand(p) > 1.2:
-			g.laufe_zu(p.global_position, 2.5)
-			continue
-		g.stehe()
-		g.schaue_zu(p.global_position, delta)
-		if Spiel.zufall.randf() < delta * 0.6:
-			g.figur.spiele(["schlag_links", "schlag_rechts", "treffer_kopf", "schwinger"][Spiel.zufall.randi() % 4], 0.8)
-			var f := Spiel.fistus
-			if f and g.abstand(f) < 1.1 and Spiel.zufall.randf() < 0.3:
-				f.nimm_treffer(Treffer.neu(g, "versehen", Werte.zahl("zonen", "pruegelei.gast_schaden")).ziele(f))
-			elif randf() < 0.3:
-				Ton.spiele("schlag_leicht", g.global_position)
+	var allein := steht.filter(func(g: Pruegelgast) -> bool: return g.gegenueber == null)
+	while allein.size() > 1:
+		var a: Pruegelgast = allein.pop_back()
+		allein.sort_custom(func(b: Pruegelgast, c: Pruegelgast) -> bool: return a.abstand(b) > a.abstand(c))
+		var b: Pruegelgast = allein.pop_back()
+		a.gegenueber = b
+		b.gegenueber = a

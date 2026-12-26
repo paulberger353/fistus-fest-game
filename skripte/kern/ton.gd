@@ -378,6 +378,12 @@ func spricht(wer: Node) -> bool:
 	return _reden.has(wer)
 
 
+## Alle Sätze enden sofort, etwa wenn eine Szene beginnt
+func schweigt() -> void:
+	for wer: Variant in _reden.keys():
+		_schweige(wer)
+
+
 func _schweige(wer: Variant) -> void:
 	var r: Dictionary = _reden.get(wer, {})
 	if not r.is_empty() and is_instance_valid(r.spieler):

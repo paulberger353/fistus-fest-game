@@ -245,12 +245,33 @@ def _muede(v, kopf):
             a + 'Hand': rot('y', v * 40), z + 'UpperArm': rot('y', v * -76), z + 'LowerArm': rot('y', -v * 6), 'LeftUpperLeg': rot('y', -3), 'RightUpperLeg': rot('y', 3)}
 
 
-def haltungen():
-    """menge_lacht1 bis 12 und menge_muede1 bis 12: dieselben Leute in anderer Haltung, nur in der groben Fassung"""
+def _hiebe(v):
+    """Schlägerei in vier Haltungen: ausholen, zuschlagen, Deckung, getroffen. v dreht links und rechts um."""
+    a, z = (('Right', 'Left') if v > 0 else ('Left', 'Right'))
+    stand = {a + 'UpperLeg': rot('x', 20, 'y', v * 8), a + 'LowerLeg': rot('x', 16), z + 'UpperLeg': rot('x', -26, 'y', -v * 8), z + 'LowerLeg': rot('x', 26)}
+    faust = {z + 'UpperArm': rot('y', -v * 46, 'z', v * 40), z + 'LowerArm': rot('z', v * 118, 'y', -v * 22)}
+    deckung = {a + 'UpperArm': rot('y', v * 46, 'z', -v * 40), a + 'LowerArm': rot('z', -v * 118, 'y', v * 22)}
+    return {'hieb1_': dict(stand, **faust, **{'Spine': rot('z', -v * 14, 'x', 4), 'Chest': rot('z', -v * 18), 'Head': rot('z', v * 24), a + 'UpperArm': rot('y', -v * 6, 'z', v * 34), a + 'LowerArm': rot('z', -v * 112)}),
+            'hieb2_': dict(stand, **faust, **{'Spine': rot('z', v * 16, 'x', 14), 'Chest': rot('z', v * 22, 'x', 6), 'Head': rot('z', -v * 28, 'x', -8), a + 'UpperArm': rot('z', -v * 74, 'y', v * 2), a + 'LowerArm': rot('z', -v * 6)}),
+            'hieb3_': dict(stand, **faust, **deckung, Spine=rot('x', 16), Head=rot('x', 10)),
+            'hieb4_': dict(stand, **{'Spine': rot('x', -16, 'z', v * 8), 'Chest': rot('x', -14), 'Head': rot('x', -26, 'z', v * 26), a + 'UpperArm': rot('y', v * 6, 'z', -v * 26), a + 'LowerArm': rot('z', -v * 30), z + 'UpperArm': rot('y', v * 10, 'z', v * 18), z + 'LowerArm': rot('z', v * 44)})}
+
+
+# Wer in der großen Prügelei am Rand mitmischt: Nummern der Menge
+SCHLAEGER = (1, 2, 3, 4, 7, 8, 9, 10)
+
+
+def haltungen(nur=None):
+    """menge_lacht1 bis 12, menge_muede1 bis 12 und menge_hieb1_1 bis menge_hieb4_10: dieselben Leute in anderer Haltung, nur in der groben Fassung"""
     groessen = {'gast_01': 1.68, 'gast_05': 1.78, 'gast_09': 1.72, 'gast_15': 1.86, 'gast_19': 1.66, 'gast_22': 1.75, 'gast_03': 1.80, 'gast_06': 1.65, 'gast_08': 1.90, 'gast_16': 1.74, 'gast_17': 1.70, 'gast_23': 1.88}
     for nr, (vorbild, mehr) in enumerate(FANS, 1):
         v = 1 if nr % 3 else -1
-        for art, lage in (('lacht', _zeigt(v, (nr % 5 - 2) * 4)), ('muede', _muede(-v, 15 if nr % 2 else -15))):
+        lagen = {'lacht': _zeigt(v, (nr % 5 - 2) * 4), 'muede': _muede(-v, 15 if nr % 2 else -15)}
+        if nr in SCHLAEGER:
+            lagen.update(_hiebe(v))
+        for art, lage in lagen.items():
+            if nur and nur not in art:
+                continue
             leeren()
             p = dict(next(q for q in GAESTE if 'gast_%02d' % q['nr'] == vorbild), schuhakzent=('#b8402e', '#2f6fb0', '#3f7d5a')[nr % 3], **dict(mehr, becher=0, zeigt=v if art == 'lacht' else 0))
             name = 'menge_%s%d' % (art, nr)

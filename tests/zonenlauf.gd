@@ -33,6 +33,21 @@ static func weg(z: Zone, lauf: SceneTree) -> void:
 	await lauf.process_frame
 
 
+## Große Prügelei bis in den Kampf: Der Einmarsch wird übersprungen
+static func pruegelei(z: Zone, lauf: SceneTree) -> void:
+	z.beginne_pruegelei()
+	await einmarsch_vorbei(lauf)
+
+
+static func einmarsch_vorbei(lauf: SceneTree) -> void:
+	for i in 5:
+		if Spiel.szene is Einmarsch:
+			Spiel.szene.ende()
+			break
+		await lauf.process_frame
+	await Arena.warte(lauf, 0.2)
+
+
 ## Wartet, bis die laufende Zwischenszene vorbei ist
 static func szene_vorbei(lauf: SceneTree) -> void:
 	var n := 0

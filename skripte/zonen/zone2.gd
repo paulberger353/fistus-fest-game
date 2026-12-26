@@ -48,6 +48,7 @@ var _eingeladen := 0.0
 var _wache_neu := 0.0
 var _verlaesst := false
 var _schaulustige: Array[Node] = []
+var zuschauer: Zuschauer
 ## Wen die Aufgabe gerade vorschlägt, damit die Marke nicht von Gast zu Gast springt
 var _opfer: Gast
 
@@ -466,6 +467,7 @@ func _verstopfe(an: bool) -> void:
 	for r: Rect2 in [Rect2(3.0, 10.2, 2.0, 1.4), Rect2(13.2, -1.0, 1.4, 2.0), Rect2(0.7, 7.2, 1.2, 1.6)]:
 		var vorige := _schaulustige.filter(func(n: Node) -> bool: return n is Menge)
 		var m := Menge.neu(5, [r], TANZMITTE, vorige[-1] if not vorige.is_empty() else null)
+		m.verdeckt = ClubAnbauten.hinter_wand
 		add_child(m)
 		_schaulustige.append(m)
 		var mitte := r.get_center()
@@ -540,6 +542,9 @@ func _beginne_broesel() -> void:
 		if is_instance_valid(s):
 			s.beruhige_dich()
 	broesel.beginne_kampf()
+	tausch.aktiv = false
+	zuschauer = Zuschauer.neu(self, broesel)
+	add_child(zuschauer)
 	Ton.musik("techno_kampf")
 
 
@@ -561,7 +566,12 @@ func shake_getrunken() -> void:
 func _broesel_liegt() -> void:
 	backstage.verschlossen = false
 	Spiel.stand.dauerhaft.niederlagen.erase("broesel")
+	tausch.aktiv = true
+	if zuschauer:
+		zuschauer.loese_auf()
+		zuschauer = null
 	Ton.musik("techno")
+	Ton.spiele("menge_jubel", null, "stimmen", "Stimmen")
 
 
 func starte_boss(name_: String, phase: int) -> void:

@@ -7,7 +7,7 @@ signal getroffen
 
 const UEBERGANG := 0.12
 ## Lauftempo in m/s, für das der Clip gebaut ist (an den Füßen gemessen)
-const CLIPTEMPO := {"gehen": 1.0, "stolzieren": 1.0, "laufen": 5.5, "rennen": 5.8, "torkeln": 0.8, "tragen": 0.6}
+const CLIPTEMPO := {"gehen": 1.0, "stolzieren": 1.0, "laufen": 5.5, "rennen": 5.8, "torkeln": 0.8, "tragen": 0.6, "rammen": 5.0, "blind_rennen": 4.2, "blind_dreschen": 1.8}
 
 ## Haltungen der einzeln gebauten Hände von Fistus
 const HANDFORMEN := ["faust", "griff", "offen", "locker", "mittelfinger", "glas", "hals", "spitz", "teller"]

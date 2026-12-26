@@ -97,6 +97,9 @@ func _rang(wer: Node3D) -> int:
 
 
 func _bei_krawatte(text: String, dauer: float) -> void:
+	# In einer Szene schweigt sie, auch wenn jemand anderes sie reden lassen will
+	if Spiel.szene != null:
+		return
 	_krawatte_rest = dauer
 	_krawatte.visible = not text.is_empty()
 	Flaechen.fuelle(_krawatte, text, 560)
@@ -146,6 +149,9 @@ func _platziere(b: Dictionary, belegt: Array[Rect2], delta: float) -> void:
 	var kopf: Vector3 = b.wer.kopf() if b.wer.has_method("kopf") else b.wer.global_position + Vector3.UP * 2.0
 	var g: Vector2 = b.feld.size
 	var bild := Rect2(20, 20, size.x - 40.0, size.y - 60.0)
+	if Spiel.szene and Spiel.szene.balken:
+		# Nicht unter die schwarzen Balken
+		bild = Rect2(20, size.y * 0.12 + 14.0, size.x - 40.0, size.y * 0.76 - 28.0)
 	var im_raum := k.global_basis.inverse() * (kopf - k.global_position)
 	var soll := Vector2.ZERO
 	# Knapp hinter der Kamera springt nichts hin und her
@@ -157,6 +163,9 @@ func _platziere(b: Dictionary, belegt: Array[Rect2], delta: float) -> void:
 		if ort.y < 0.0:
 			ort = size / 2.0 + (ort - size / 2.0) * (size.y / 2.0) / (size.y / 2.0 - ort.y)
 		soll = Vector2(ort.x - g.x / 2.0, minf(ort.y - g.y - 22.0, size.y - 480.0))
+		if b.wer is Huckepack:
+			# Über Janniks Kopf sitzt Kai, also steht sein Satz daneben
+			soll = Vector2(k.unproject_position(kopf + k.global_basis.x * 0.6).x, ort.y - g.y / 2.0)
 	else:
 		b.seite = signf(im_raum.x) if absf(im_raum.x) > 0.4 or not b.has("seite") else b.seite
 		soll = Vector2(bild.position.x if b.seite < 0.0 else bild.end.x - g.x, 330.0)
@@ -230,8 +239,12 @@ func belegt() -> Array[Rect2]:
 
 func leere() -> void:
 	for b in _fremde:
+		b.feld.hide()
 		b.feld.queue_free()
 	_fremde.clear()
 	_spaeter.clear()
 	_eigene_rest = 0.0
 	_krawatte_rest = 0.0
+	_eigene.visible = false
+	_krawatte.visible = false
+	queue_redraw()

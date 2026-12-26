@@ -13,6 +13,7 @@ static func neu(angriff_: String) -> Idee:
 	i.angriff = angriff_
 	i.kennung = "idee_" + angriff_
 	i.balken = false
+	i.unterbricht = false
 	return i
 
 

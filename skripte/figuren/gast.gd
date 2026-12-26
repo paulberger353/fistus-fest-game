@@ -16,8 +16,8 @@ const MODELLE := {
 	"gast_21": [1.69, "frau"], "gast_22": [1.75, "mann_hell"], "gast_23": [1.88, "mann_tief"], "gast_24": [1.72, "mann_hell"],
 }
 const ARTEN := {"meckerer": [1, 12], "schlaeger": [13, 18], "aengstlich": [19, 24]}
-## So weit weg steht der Nächste mit demselben Gesicht, wenn es geht, in Metern
-const ABSTAND_EBENBILD := 12.0
+## So weit weg steht der Nächste mit demselben Gesicht, wenn es geht, in Metern. Ein Meter mehr als gewollt: Wer sich setzt, rückt noch.
+const ABSTAND_EBENBILD := 13.0
 ## Tragen immer dasselbe Hemd, darum gibt es sie nur einmal zugleich
 const EINMALIG := ["gast_13", "gast_14"]
 ## Figuren mit Namen: Modell und Größe
@@ -365,7 +365,7 @@ func _alltag(delta: float) -> void:
 		treiben.schritt(delta)
 		return
 	if abgelenkt > 0.0:
-		if kennung.is_empty() or not _weiche(abgelenkt_ort, _brandnah, delta):
+		if kennung.is_empty() and _brandnah <= 0.0 or not _weiche(abgelenkt_ort, _brandnah, delta):
 			stehe()
 			schaue_zu(abgelenkt_ort, delta)
 		return
@@ -442,6 +442,15 @@ func _weiche(ort: Vector3, weite: float, delta: float) -> bool:
 		return false
 	laufe_zu(frei, Werte.zahl("figuren", "tempo.gehen") * 1.6)
 	return true
+
+
+## Zwei prügeln sich neben ihm: Er tritt zur Seite, schaut zu und kommt erst wieder, wenn dort Ruhe ist.
+func mach_platz(ort: Vector3, weite: float) -> void:
+	if liegt or fliegt or gepackt or gesteuert or wuetend or tut != Tut.ALLTAG or huepft > 0.0:
+		return
+	_brandnah = weite
+	abgelenkt = 1.0
+	abgelenkt_ort = ort
 
 
 ## Ohne Namen rennt er schreiend weg, mit Namen geht er nur auf Abstand.

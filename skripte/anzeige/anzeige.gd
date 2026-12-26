@@ -130,6 +130,14 @@ func _baue_mitte() -> void:
 	_mitte.visible = false
 
 
+## Räumt das Bild im selben Moment frei, in dem eine Szene beginnt
+func mach_frei(auch_blasen: bool) -> void:
+	_oben.visible = false
+	get_tree().set_group("namen", "visible", false)
+	if auch_blasen:
+		blasen.leere()
+
+
 func zeige_mitte(oben: String, gross: String, unten: String, dauer: float) -> void:
 	_mitte_liste.append({"oben": oben, "gross": gross, "unten": unten, "dauer": dauer})
 

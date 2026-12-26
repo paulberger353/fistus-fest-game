@@ -1254,6 +1254,10 @@ Weich aus, wenn seine Faust leuchtet. {taste:ausweichen}. Der Kleine fängt das 
 [hinweis.huckepack]
 Lass sie rennen. Geh erst weg, wenn du ihren Atem riechst.
 
+; Albrechts Glatze hat ihn zum ersten Mal geblendet
+[hinweis.glatze]
+Der poliert die nur für dich. Wenn sie funkelt, guck auf deine Schuhe.
+
 ; Zapfhahn oder Theke unter 3 m
 [hinweis.zapfhahn]
 Der Hahn läuft auch ohne Wirt. {taste:benutzen}. Warte, bis er wegguckt. Oder nicht.
@@ -2345,6 +2349,9 @@ Spitzer hat sich eingeschlossen. Erst die Prügelei gewinnen
 
 [gesperrt.schaulustige]
 Alles voller Gaffer. Erst die Prügelei gewinnen
+
+[gesperrt.schaulustige_albrecht]
+Alles voller Gaffer. Erst Albrecht umhauen
 
 [gesperrt.lager]
 Abgeschlossen. Den Schlüssel hat Holger

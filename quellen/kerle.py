@@ -11,7 +11,7 @@ class Kerl(Gastbau):
         self.sx = p['sx']
         self.profil = p['profil']
         self.relief = p.get('relief')
-        self.boss = p['name'] in ('chef', 'kante')   # Bosse dürfen 5.000 Dreiecke haben, die übrigen 3.500
+        self.boss = p['name'] in ('chef', 'chef_riss', 'kante')   # Bosse dürfen 5.000 Dreiecke haben, die übrigen 3.500
 
     def mass(self, z):
         return weich(z, self.profil)
@@ -216,8 +216,44 @@ def muskeln(z, w):
     return h
 
 
+def zerrissen(b, haut, tank):
+    """Fetzen vor dem Bauch, darüber das Tattoo „Mutti" mit Herz und zwei Schwalben, dazu Tränenbäche."""
+    blau, rot_ = '#2f4a72', '#a8323a'
+    # Abgerissene Lappen klappen nach vorn über den Bund
+    for w, br, lang in ((-62, 13, .13), (-38, 15, .19), (-12, 12, .11), (14, 16, .21), (40, 13, .15), (64, 12, .18)):
+        oben = [b.auf(1.075, w + v * br, .020) for v in (-1, 1)]
+        mitte = [b.auf(1.075 - lang * .5, w + v * br * .8, .052) for v in (-1, 1)]
+        spitze = b.auf(1.075 - lang, w + br * .3, .040)
+        n = b.lage(1.07, w) @ Z
+        for f, t in (((oben[0], oben[1], mitte[1], mitte[0]), 1.1), ((mitte[0], mitte[1], spitze), .82)):
+            b.t = t
+            b.plaettchen(f, n, tank, rumpfgewicht(1.05))
+    # Der Träger hängt lose über die Brust
+    b.t = 1.0
+    b.band([(1.478, 148, .016), (1.500, 96, .020), (1.470, 62, .020), (1.40, 58, .024), (1.33, 62, .030)], .040, .007, ton(tank, 1.25))
+    # MUTTI quer über die Brust, darunter ein Herz
+    b.schrift('MUTTI', 1.392, 0, .078, 15.5, .0150, blau, .006, luecke=.42)
+    for col, k, ab in ((blau, 1.0, .004), (rot_, .70, .0062)):
+        herz = [(1.262 + dz * k, dw * k) for dz, dw in ((.024, 0), (.040, 7), (.036, 13), (.014, 15), (-.014, 8), (-.036, 0), (-.014, -8), (.014, -15), (.036, -13), (.040, -7))]
+        m = b.auf(1.264, 0, ab + .001)
+        q = [b.auf(z, w, ab) for z, w in herz]
+        for i in range(len(q)):
+            b.plaettchen([m, q[i], q[(i + 1) % len(q)]], (0, -1, 0), col, rumpfgewicht(1.26))
+    for v in (1, -1):
+        for zug in ([(1.300, v * 27), (1.318, v * 34), (1.300, v * 42), (1.322, v * 50)], [(1.300, v * 42), (1.284, v * 47)], [(1.300, v * 27), (1.288, v * 23)]):
+            strich(b, [b.auf(z, w, .004) for z, w in zug], .009, b.lage(1.30, v * 38) @ Z, blau, rumpfgewicht(1.30), 1.0, False)
+    # Tränen: aus den Augen über die Backen bis zum Kinn
+    wasser = '#84defd'
+    for v in (1, -1):
+        b.t = 1.25
+        strich(b, [(v * .046, -.128, 1.742), (v * .052, -.131, 1.700), (v * .055, -.124, 1.660), (v * .050, -.117, 1.615), (v * .044, -.108, 1.585)], .022, (0, -1, 0), wasser, 'Head', 1.25, False)
+        strich(b, [(v * .066, -.122, 1.738), (v * .074, -.118, 1.700), (v * .078, -.110, 1.665)], .012, (v * .3, -1, 0), wasser, 'Head', 1.1, False)
+        b.t = 1.0
+        b.kugel((v * .044, -.112, 1.574), .014, wasser, 'Head', 6, 4)
+
+
 def albrecht(b, p):
-    haut, tank, hose_ = p['haut'], p['hemd'], p['hose']
+    haut, tank, hose_, riss = p['haut'], p['hemd'], p['hose'], p.get('riss')
     bund(b, hose_, '#3a2a22', '#d0a648', .950, .004, .050, 20, 1.25)
     beine(b, hose_, 1.22, 1.0, '#4a4038', '#26222a', 'stiefel', gr=1.24, taschen=False)
     # Oberkörper: Tanktop mit weiten Armlöchern, sonst Haut
@@ -228,19 +264,26 @@ def albrecht(b, p):
         vorn = z < 1.395 - .10 * max(0, 1 - s / 34) ** .7 + .0 and s < 74 - (z - 1.24) * 190
         hinten = s > 112 + (z - 1.24) * 90 and z < 1.40
         traeger = 25 < s < 50 or 138 < s < 160
+        if riss:
+            # Vorn hängen nur noch Fetzen am Bund, hinten hält der Stoff, ein Träger baumelt noch
+            fetzen = z < 1.075 + .055 * dreieckig(w * .037 + .3) + .035 * dreieckig(w * .011)
+            return s > 78 + 14 * dreieckig(z * 9) and (hinten or z < 1.24) or s <= 100 and fetzen or z < 1.48 and 138 < s < 160
         return vorn or hinten or z < 1.48 and traeger
     zs = (.965, 1.00, 1.04, 1.085, 1.13, 1.175, 1.22, 1.265, 1.30, 1.335, 1.37, 1.405, 1.44, 1.475, 1.51)
     b.tuch(zs, lambda z, w: farbe(haut) if z > 1.22 and not (stoff_(z, w) and stoff_(z, w + 14) and stoff_(z, w - 14) and stoff_(z + .04, w)) else None, 0, 24, lambda z, w: .78 if abs(w) < 6 and z > 1.30 else .84 if 1.28 < z < 1.31 and abs(w) < 60 else 1.0)
     falten_ = lambda z, w: .011 + .007 * dreieckig(z * 11 + abs(w) * .022) * (1 if z < 1.25 else .4)
     b.tuch(zs, lambda z, w: farbe(tank) if stoff_(z, w) else None, falten_, 24, lambda z, w: (1.16 if dreieckig(z * 11 + abs(w) * .022) > 0 else .86) * (.72 if 1.24 < z < 1.30 and abs(w) < 55 else 1), unten=False)
-    # Säume an Hals und Armloch, Schweiß auf der Brust, ein Loch am Bauch
-    for v in (1, -1):
-        b.band([(1.295, v * 3, .016), (1.33, v * 14, .017), (1.38, v * 21, .017), (1.44, v * 24, .016), (1.478, v * 30, .014)], .012, .005, ton(tank, 1.7))
-        b.band([(1.250, v * 78, .016), (1.30, v * 63, .017), (1.36, v * 54, .017), (1.42, v * 51, .016), (1.478, v * 52, .014)], .012, .005, ton(tank, 1.7))
-    b.band([(1.292, w, .017) for w in (-4, 4)], .012, .005, ton(tank, 1.7))
-    for z, w, r in ((1.18, 0, .040), (1.13, -9, .026), (1.215, 9, .024)):
-        b.plaettchen([b.auf(z + r * math.sin(a) * .9, w + r * math.cos(a) * 230, .021) for a in (.2, 1.2, 2.2, 3.3, 4.2, 5.2)], (0, -1, 0), ton(tank, .62), rumpfgewicht(z))
-    b.plaettchen([b.auf(1.075 + dz, 26 + dw, .021) for dz, dw in ((-.016, -3), (-.010, 4), (.014, 5), (.020, -1), (.004, -6))], (.4, -1, 0), haut, rumpfgewicht(1.075))
+    if riss:
+        zerrissen(b, haut, tank)
+    else:
+        # Säume an Hals und Armloch, Schweiß auf der Brust, ein Loch am Bauch
+        for v in (1, -1):
+            b.band([(1.295, v * 3, .016), (1.33, v * 14, .017), (1.38, v * 21, .017), (1.44, v * 24, .016), (1.478, v * 30, .014)], .012, .005, ton(tank, 1.7))
+            b.band([(1.250, v * 78, .016), (1.30, v * 63, .017), (1.36, v * 54, .017), (1.42, v * 51, .016), (1.478, v * 52, .014)], .012, .005, ton(tank, 1.7))
+        b.band([(1.292, w, .017) for w in (-4, 4)], .012, .005, ton(tank, 1.7))
+        for z, w, r in ((1.18, 0, .040), (1.13, -9, .026), (1.215, 9, .024)):
+            b.plaettchen([b.auf(z + r * math.sin(a) * .9, w + r * math.cos(a) * 230, .021) for a in (.2, 1.2, 2.2, 3.3, 4.2, 5.2)], (0, -1, 0), ton(tank, .62), rumpfgewicht(z))
+        b.plaettchen([b.auf(1.075 + dz, 26 + dw, .021) for dz, dw in ((-.016, -3), (-.010, 4), (.014, 5), (.020, -1), (.004, -6))], (.4, -1, 0), haut, rumpfgewicht(1.075))
     # Brusthaar, Narbe
     random.seed(3)
     for i in range(12):
@@ -447,6 +490,7 @@ PROFIL_BREIT = ((.80, (.166, .124, .134)), (.93, (.176, .140, .134)), (1.05, (.1
 
 KERLE = (
     dict(name='chef', bauen=albrecht, sx=1.55, haut='#d9a07c', hemd='#4e3a52', hose='#54434e', profil=PROFIL_BERG, relief=muskeln, haar='#3a2a22'),
+    dict(name='chef_riss', bauen=albrecht, riss=True, sx=1.55, haut='#d9a07c', hemd='#4e3a52', hose='#54434e', profil=PROFIL_BERG, relief=muskeln, haar='#3a2a22'),
     dict(name='kante', bauen=jannik, sx=1.48, haut='#d99a78', hemd='#3a3c4c', hose='#4a4c5c', profil=PROFIL_BREIT, relief=hemdfalten, haar='#4a3426'),
 )
 

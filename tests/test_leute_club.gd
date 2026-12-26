@@ -66,6 +66,7 @@ func test_zeugen_bleiben() -> void:
 	for boss: String in ["huckepack", "broesel"]:
 		var z := await _club()
 		z.starte_boss(boss, 1)
+		await Zonenlauf.einmarsch_vorbei(lauf)
 		await _leere(z)
 		await Arena.warte(lauf, 0.1)
 		var ort := Spiel.fistus.global_position
@@ -418,3 +419,16 @@ func test_rauswurf_haltung() -> void:
 	await Arena.warte(lauf, 3.0)
 	lauf.pruefe(r.is_queued_for_deletion() if is_instance_valid(r) else true, "Vorbei")
 	await Zonenlauf.weg(z, lauf)
+
+
+## Von selbst würde eine Figur erst ab 60 m einfacher. In der vollen Prügelei wären das über 350.000 Dreiecke im Bild.
+func test_leute_werden_in_der_ferne_einfach() -> void:
+	var alle: Array = range(1, 15).map(func(i: int) -> String: return "security_%d" % i) + ["chef", "chef_riss"] + range(1, 25).map(func(i: int) -> String: return "gast_%02d" % i)
+	for n: String in alle:
+		var s: Node = load("res://modelle/%s.glb" % n).instantiate()
+		for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+			if m.skin == null:
+				continue
+			var stufen: Array = RenderingServer.mesh_get_surface(m.mesh.get_rid(), 0).get("lods", [])
+			lauf.pruefe(not stufen.is_empty() and stufen[0].edge_length * Netzstufen.JE_KANTE < 8.5, "%s: einfacher ab %.0f m" % [n, stufen[0].edge_length * Netzstufen.JE_KANTE if stufen else INF])
+		s.free()

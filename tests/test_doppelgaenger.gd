@@ -55,7 +55,7 @@ func test_security_nie_doppelt() -> void:
 	var stehen := _security().filter(func(s: Security) -> bool: return not s.liegt and Spiel.fistus.sieht(s)).size()
 	var moeglich := mini(10, Security.MODELLE.size() - stehen)
 	z.beginne_pruegelei()
-	await Arena.warte(lauf, 1.2)
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	var gesehen := {}
 	for w in 3:
 		var leute: Array = z.pruegelei._gegner.duplicate()
@@ -114,6 +114,7 @@ func test_pruegelgaeste() -> void:
 		lauf.pruefe(hier.size() == m.anzahl(), "In der Gruppe sind alle verschieden")
 	lauf.pruefe(alle.all(func(a: Array) -> bool: return alle.count(a) == 1), "Und nebenan stehen nicht dieselben noch einmal")
 	await Zonenlauf.weg(z, lauf)
+	lauf.pruefe(not lauf.paused and Spiel.szene == null, "Ist die Zone weg, kommt auch kein Einmarsch mehr")
 
 
 ## Dichte Menge: zwölf Modelle, Nachbarn sind verschieden, auch nachdem sie Platz gemacht hat, und beim Tausch bleibt jeder, wie er ist

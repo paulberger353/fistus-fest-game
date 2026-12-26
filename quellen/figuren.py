@@ -1786,6 +1786,9 @@ if __name__ == '__main__':
         sys.exit()
     if '--menge' in sys.argv:
         import menge
+        if '--hiebe' in sys.argv:
+            menge.haltungen('hieb')
+            sys.exit()
         menge.baue()
         menge.haltungen()
         sys.exit()

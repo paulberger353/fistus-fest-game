@@ -121,7 +121,7 @@ func _ready() -> void:
 	glut = Glut.new()
 	rausch = Rausch.new()
 	anquatschen = Anquatschen.new()
-	for k: Node in [angriffe, konsum, haende, unfug, glut, Flecken.new(), rausch, anquatschen]:
+	for k: Node in [angriffe, konsum, haende, unfug, glut, Flecken.new(), rausch, anquatschen, Messerliebe.new()]:
 		k.set("fistus", self)
 		add_child(k)
 	koerper.krampft.connect(_krampfe)
@@ -491,6 +491,10 @@ func _kampfspruch(delta: float) -> void:
 	if _sprueche <= 0.0:
 		_sprueche = Werte.spanne("kampf", "allgemein.sprueche")
 		sagt(Texte.zufall("beleidigung.kampf"))
+
+
+func verschiebe_spruch(dauer: float) -> void:
+	_sprueche = maxf(_sprueche, dauer)
 
 
 # --- Kamera ---------------------------------------------------------------

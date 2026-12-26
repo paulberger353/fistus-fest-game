@@ -142,6 +142,7 @@ func test_echte_niederlage() -> void:
 			"pruegelei":
 				_stelle(Vector3(0, 0.03, -3))
 				z.beginne_pruegelei()
+				await Zonenlauf.einmarsch_vorbei(lauf)
 				await Arena.warte(lauf, 3.0)
 			"broesel":
 				z.starte_boss("broesel", 1)
@@ -173,6 +174,7 @@ func test_echte_niederlage() -> void:
 		if fall[0] == "pruegelei":
 			_stelle(Vector3(0, 0.03, -3))
 			await Arena.warte(lauf, 0.5)
+			await Zonenlauf.einmarsch_vorbei(lauf)
 			lauf.pruefe(neu.pruegelei.laeuft, "Betritt er die Tanzfläche, geht die Prügelei von vorn los")
 		await Zonenlauf.weg(neu, lauf)
 
@@ -183,6 +185,7 @@ func test_niemand_bleibt_auf_der_buehne() -> void:
 	Spiel.fistus.schutz_zeit = 9999.0
 	_stelle(Vector3(0, 0.03, -3))
 	z.beginne_pruegelei()
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	await _bis(func() -> bool: return z.pruegelei._gegner.size() == 3, 5.0)
 	var g: Array = z.pruegelei._gegner.duplicate()
 	for i in g.size():
@@ -206,6 +209,7 @@ func test_duo_verschwindet() -> void:
 	Spiel.fistus.schutz_zeit = 9999.0
 	_stelle(Vector3(0, 0.03, -3))
 	z.beginne_pruegelei()
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	await _bis(func() -> bool: return z.pruegelei.huckepack != null, 5.0)
 	z.pruegelei.huckepack.global_position = Vector3(0, -30, 0)
 	await Arena.warte(lauf, 0.5)
@@ -221,6 +225,7 @@ func test_duo_verschwindet() -> void:
 	Spiel.fistus.schutz_zeit = 9999.0
 	_stelle(Vector3(0, 0.03, -3))
 	z.beginne_pruegelei()
+	await Zonenlauf.einmarsch_vorbei(lauf)
 	await _bis(func() -> bool: return z.pruegelei.huckepack != null, 5.0)
 	z.pruegelei.huckepack.queue_free()
 	lauf.pruefe(await _bis(func() -> bool: return Spiel.szene is Messerszene, 5.0), "Ohne Messer kommt erst die Messer-Szene")

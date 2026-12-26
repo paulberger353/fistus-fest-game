@@ -5,6 +5,13 @@ extends Boss
 ## Die Hälfte des Lebens ist weg
 signal haelfte
 
+## Kais Ursprung über Janniks: Er sitzt ihm im Nacken
+## So sitzt Kai im Nacken: Hüfte neben Janniks Halsansatz, und Hüfte neben Kais eigenem Ursprung
+const AM_NACKEN := Vector3(0, 0.05, 0.13)
+const HUEFTE := Vector3(0, 0.80, 0)
+## So weit legt er sich mit Jannik nach vorn und zur Seite, 1 wäre ganz
+const NEIGT_SICH := 0.55
+
 var strich: Node3D
 var blind_lauf := 0.0
 var _sturm_in := 0.0
@@ -13,6 +20,7 @@ var _becher_ansage := 0.0
 var _zweiter := 0.0
 var _haelfte_gemeldet := false
 var _reiter: Figur
+var _sattel: Sattel
 
 
 func _init() -> void:
@@ -32,9 +40,12 @@ func _ready() -> void:
 	add_child(figur)
 	_reiter = Figur.spielfigur("kai", Color.WHITE, Texte.text("boss.huckepack"))
 	_reiter.scale = Vector3.ONE * 0.889
-	_reiter.position = Vector3(0, 1.15, 0.1)
-	_reiter.grundhaltung = "sitzen_reden"
-	add_child(_reiter)
+	_reiter.grundhaltung = "huckepack_oben"
+	_sattel = Sattel.new()
+	_sattel.duo = self
+	add_child(_sattel)
+	_sattel.add_child(_reiter)
+	figur.halte_oben("huckepack_unten")
 	strich = Node3D.new()
 	strich.set_script(load("res://skripte/figuren/stimme.gd"))
 	strich.stimme = "strich"
@@ -43,6 +54,22 @@ func _ready() -> void:
 	_sturm_in = Werte.spanne(DATEI, "huckepack.sturm")
 	_becher_in = Werte.zahl(DATEI, "huckepack.becher_abstand")
 	Spiel.fistus.ausgewichen.connect(_bei_ausweichen)
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if not liegt:
+		_reiter.laufe(0.0)
+
+
+## Kai macht jede Bewegung von Jannik mit
+func reite() -> void:
+	var s := figur.skelett
+	var zu_mir := global_transform.affine_inverse() * s.global_transform
+	var nacken := zu_mir * s.get_bone_global_pose(s.find_bone("Neck")).origin
+	var huefte := zu_mir * s.get_bone_global_pose(s.find_bone("Hips")).origin
+	var dreh := Basis(Quaternion.IDENTITY.slerp(Quaternion(Vector3.UP, (nacken - huefte).normalized()), NEIGT_SICH))
+	_sattel.transform = Transform3D(dreh, nacken + dreh * AM_NACKEN - dreh * HUEFTE)
 
 
 func _hoehe() -> float:
@@ -118,7 +145,15 @@ func _bei_ausweichen() -> void:
 	blind_lauf = Werte.zahl(DATEI, "huckepack.blind")
 	sturm.getroffen = true
 	sturm.rest = blind_lauf * Werte.zahl(DATEI, "huckepack_sturm.tempo")
+	_blind(true)
 	_strich_ruft()
+
+
+## Kai klammert sich über Janniks Augen fest, der lässt die Beine los und tastet
+func _blind(ja: bool) -> void:
+	_reiter.grundhaltung = "augen_zuhalten" if ja else "huckepack_oben"
+	figur.halte_oben("" if ja else "huckepack_unten")
+	figur.gangart = "blind_rennen" if ja else ""
 
 
 func _sturm_vorbei(krachte: bool) -> void:
@@ -127,6 +162,7 @@ func _sturm_vorbei(krachte: bool) -> void:
 	if blind_lauf <= 0.0:
 		return
 	blind_lauf = 0.0
+	_blind(false)
 	Ton.spiele("wand_kracht" if krachte else "koerper_faellt", global_position)
 	Ereignisse.wucht.emit(0.0, 0.3)
 	var t := Treffer.neu(null, "aufprall", Werte.zahl(DATEI, "huckepack.trick_schaden"))
@@ -141,6 +177,9 @@ func _abbrechen() -> void:
 	super()
 	_zweiter = 0.0
 	_becher_ansage = 0.0
+	if blind_lauf > 0.0:
+		blind_lauf = 0.0
+		_blind(false)
 
 
 func _bei_treffer(t: Treffer) -> void:
@@ -151,8 +190,7 @@ func _bei_treffer(t: Treffer) -> void:
 
 
 func _bei_fall(t: Treffer) -> void:
-	_reiter.position.y = 0.0
-	_reiter.position.x = 0.9
+	_sattel.transform = Transform3D(Basis(), Vector3(0.9, 0, 0))
 	_reiter.falle(0.5)
 	super(t)
 

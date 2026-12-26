@@ -21,7 +21,9 @@ var _wild_treffer := 0.0
 var _schluchzt := 0.0
 var _trinkt := -1.0
 var _geht_trinken := false
-
+var _glatze_in := 0.0
+var _glanz: MeshInstance3D
+var _blendung: Blendung
 
 func _init() -> void:
 	super()
@@ -36,13 +38,27 @@ func _ready() -> void:
 	leben_max = Werte.zahl(DATEI, "broesel.leben")
 	leben = leben_max
 	kerben = [Werte.zahl(DATEI, "broesel.phase_2"), Werte.zahl(DATEI, "broesel.phase_3")]
-	figur = Figur.spielfigur("chef", Color.WHITE, name_text)
-	figur.scale = Vector3.ONE * 1.17
+	_nimm_figur("chef")
 	figur.grundhaltung = "arme_verschraenkt"
-	add_child(figur)
+	_blendung = Blendung.new()
+	add_child(_blendung)
 	_griff_in = Werte.spanne(DATEI, "broesel.griff")
 	_ramme_in = 2.0
 	_wild_in = 2.0
+	_glatze_in = Werte.zahl(DATEI, "broesel.glatze_erste")
+
+
+## Modell chef oder, mit zerrissenem Tanktop und Tränen, chef_riss
+func _nimm_figur(modell: String) -> void:
+	var neu_ := Figur.spielfigur(modell, Color.WHITE, name_text)
+	neu_.scale = Vector3.ONE * 1.17
+	if figur:
+		neu_.grundhaltung = figur.grundhaltung
+		figur.queue_free()
+	figur = neu_
+	add_child(figur)
+	_glanz = Stern.neu()
+	figur.skelett.add_child(_glanz)
 
 
 func _hoehe() -> float:
@@ -105,8 +121,9 @@ func pause_nach(name_: String) -> float:
 
 func clip_fuer(name_: String) -> String:
 	match name_:
-		"broesel_griff": return "packen" if Bewegungen.gibt_es("packen") else "schieben"
-		"broesel_ramme": return ""
+		"broesel_griff": return "griff_und_wurf"
+		"broesel_ramme": return "rammen_ansetzen"
+		"broesel_glatze": return "glatze_blenden"
 		"broesel_wild": return "rundumschlag"
 	_faust_links = not _faust_links
 	return "schlag_links" if _faust_links else "schlag_rechts"
@@ -122,11 +139,28 @@ func _bei_phase(nummer: int) -> void:
 	else:
 		if _geht_trinken:
 			verliere_shake()
+			# Er lässt ihn fallen: Auf dem Hocker steht danach nichts mehr
+			Spiel.zone.shake_getrunken()
 		_geht_trinken = false
 		_trinkt = -1.0
+		_blendung.aus()
 		sagt(Texte.text("broesel.phase_3"))
+		_zerreisse()
+
+
+## Greift sich ans Tanktop. Im Moment des Risses kommt das Modell mit Tattoo und Tränen.
+func _zerreisse() -> void:
+	const RISS := 0.55
+	figur.loese()
+	figur.spiele("shirt_reissen", Bewegungen.laenge("shirt_reissen"))
+	create_tween().tween_callback(func() -> void:
+		if liegt:
+			return
+		_nimm_figur("chef_riss")
+		figur.spiele("shirt_reissen", 0.0, "", RISS)
+		figur.mimik.ruhe = "heult"
 		Ton.spiele("stoff_reisst", global_position)
-		Ton.stimme(self, "heulen")
+		Ton.stimme(self, "heulen")).set_delay(Bewegungen.laenge("shirt_reissen") * RISS)
 
 
 ## Geklaut, umgekippt oder ausgetrunken
@@ -143,6 +177,8 @@ func _kampfverhalten(delta: float) -> void:
 	_griff_in -= delta
 	_ramme_in -= delta
 	_wild_in -= delta
+	_glatze_in -= delta
+	_funkle()
 	if _haelt > 0.0:
 		_halte_fistus(delta)
 		return
@@ -152,7 +188,7 @@ func _kampfverhalten(delta: float) -> void:
 	if _schluchzt > 0.0:
 		_schluchzt -= delta
 		stehe()
-		figur.halte("kopfschuetteln")
+		figur.halte("schluchzen")
 		return
 	if _geht_trinken:
 		_trinke(delta)
@@ -168,7 +204,27 @@ func _kampfverhalten(delta: float) -> void:
 		if phase < 3 and _griff_in <= 0.0 and weit <= Werte.zahl(DATEI, "broesel_griff.reichweite"):
 			beginne("broesel_griff")
 			return
+		if phase < 3 and _glatze_in <= 0.0 and weit <= Werte.zahl(DATEI, "broesel_glatze.reichweite") and freie_bahn(f):
+			beginne("broesel_glatze")
+			Ton.spiele("glatze_blendet", global_position)
+			return
 	super(delta)
+
+
+## Beim Ansetzen wächst auf der Glatze ein Funkeln, das ist die Warnung: Wegschauen!
+func _funkle() -> void:
+	var an := angriff == "broesel_glatze"
+	_glanz.visible = an
+	if an:
+		var sk := figur.skelett
+		_glanz.position = (sk.get_bone_global_pose(sk.find_bone("Head")) * Vector3(0, 0.26, 0.02))
+		_glanz.scale = Vector3.ONE * lerpf(1.0, 0.1, ansage_rest / Werte.zahl(DATEI, "broesel_glatze.ansage"))
+
+
+## Blendet nur, wer hinsieht
+func schaut_hin() -> bool:
+	var f := Spiel.fistus
+	return abstand(f) <= Werte.zahl(DATEI, "broesel_glatze.reichweite") and rad_to_deg(f.blick().angle_to(kopf() - f.augen())) <= Werte.zahl(DATEI, "broesel_glatze.blickwinkel") and freie_bahn(f)
 
 
 func triff(name_: String) -> void:
@@ -183,9 +239,20 @@ func triff(name_: String) -> void:
 		"broesel_ramme":
 			_ramme_in = Werte.spanne(DATEI, "broesel.ramme")
 			beginne_sturm(name_)
+			figur.gangart = "rammen"
+		"broesel_glatze":
+			_glanz.visible = false
+			_glatze_in = Werte.spanne(DATEI, "broesel.glatze")
+			if schaut_hin():
+				_blendung.blende(Werte.zahl(DATEI, "broesel_glatze.blendet"))
+				Spiel.zone.krawatte.hinweis("glatze")
+				# Solange Fistus nichts sieht, kommt der Griff
+				_griff_in = 0.0
+				pause = 0.0
 		"broesel_wild":
 			_wild = Werte.zahl(DATEI, "broesel_wild.dauer")
 			_wild_treffer = 0.0
+			figur.gangart = "blind_dreschen"
 		_: super(name_)
 
 
@@ -194,10 +261,8 @@ func _halte_fistus(delta: float) -> void:
 	_haelt -= delta
 	stehe()
 	f.global_position = f.global_position.lerp(global_position - global_basis.z * 1.0, minf(delta * 10.0, 1.0))
-	figur.halte("tragen")
 	if _haelt <= 0.0:
 		f.gehalten = false
-		figur.spiele("werfen", 0.6)
 		f.nimm_treffer(baue_treffer("broesel_griff").ziele(f))
 
 
@@ -206,7 +271,7 @@ func _schlage_um_sich(delta: float) -> void:
 	_wild -= delta
 	_wild_treffer -= delta
 	rotation.y += delta * 9.0
-	figur.halte("raserei")
+	figur.halte("blind_dreschen")
 	var weg := f.global_position - global_position
 	weg.y = 0
 	if weg.length() > 0.8:
@@ -214,6 +279,7 @@ func _schlage_um_sich(delta: float) -> void:
 	if _wild_treffer <= 0.0 and abstand(f) <= Werte.zahl(DATEI, "broesel_wild.reichweite") and f.nimm_treffer(baue_treffer("broesel_wild").ziele(f)):
 		_wild_treffer = 0.8
 	if _wild <= 0.0:
+		figur.gangart = ""
 		_wild_in = Werte.spanne(DATEI, "broesel.wild")
 		_schluchzt = Werte.zahl(DATEI, "broesel_wild.schluchzen")
 		oeffne(_schluchzt)
@@ -242,9 +308,16 @@ func abstand_zum(ort: Vector3) -> float:
 	return Kaempfer.weit(global_position, ort)
 
 
+func _sturm_vorbei(krachte: bool) -> void:
+	super(krachte)
+	figur.gangart = ""
+
+
 func _abbrechen() -> void:
 	super()
 	_wild = 0.0
+	figur.gangart = ""
+	_glanz.visible = false
 	if _haelt > 0.0:
 		_haelt = 0.0
 		Spiel.fistus.gehalten = false
@@ -267,6 +340,8 @@ func klaps(ziel: Vector3) -> void:
 
 func _bei_fall(t: Treffer) -> void:
 	super(t)
+	_glanz.visible = false
+	_blendung.aus()
 	sagt(Texte.text("broesel.boden"))
 
 
@@ -275,7 +350,7 @@ func ist_im_schweren_angriff() -> bool:
 
 
 func soll_ausweichen() -> bool:
-	return not sturm.is_empty() and not sturm.getroffen or _wild > 0.0 and Spiel.fistus.ausweich_pause <= 0.0 or super()
+	return angriff != "broesel_glatze" and (not sturm.is_empty() and not sturm.getroffen or _wild > 0.0 and Spiel.fistus.ausweich_pause <= 0.0 or super())
 
 
 func gefahr() -> float:

@@ -266,7 +266,7 @@ func _klo() -> void:
 			k.quader(Vector3(x, 0, 0.28), Vector3(0.09, 2.3, 0.09), Color("#2f545c"))
 		# Schüssel mit Spülkasten und Brille
 		var weiss := Color("#e4e4dc")
-		k.drehteil(Vector3(0, 0, -0.75), [[0.0, 0.17], [0.12, 0.13], [0.24, 0.17], [0.4, 0.27], [0.42, 0.27], [0.42, 0.19], [0.25, 0.1]], weiss, 12)
+		k.drehteil(Vector3(0, 0, -0.75), [[0.0, 0.18], [0.12, 0.15], [0.22, 0.21], [0.4, 0.31], [0.42, 0.31], [0.42, 0.25], [0.25, 0.17], [0.22, 0.05]], weiss, 12)
 		k.quader(Vector3(0, 0.42, -1.3), Vector3(0.5, 0.42, 0.2), weiss, 0.03)
 		k.quader(Vector3(0, 0.84, -1.3), Vector3(0.54, 0.05, 0.24), weiss.lightened(0.1), 0.015)
 		k.rohr(Vector3(0, 0.8, -1.42), Vector3(0, 2.4, -1.42), 0.025, Color("#a8803a"), 6)
@@ -277,12 +277,15 @@ func _klo() -> void:
 		k.muell(Rect2(-1.1, -0.5, 2.2, 2.6), 46, 0.006)
 		for f: Array in [[-0.85, -1.0, 0.33], [-0.7, -0.75, 0.3], [0.95, 0.4, 0.31]]:
 			k.flasche(Vector3(f[0], 0, f[1]), f[2], 0.042, Color("#6a4a1c"), Color("#e0d4b0"), 8)))
-	var f := _figur("fistus", Vector3(0.02, 0, 0.05), 0.0, "stehen", 3)
-	f.spiele("kotzen", Werte.zahl("szenen", "dauer.niederlage") + 1.0)
+	var taufe := Klotaufe.new()
+	taufe.fistus = _figur("fistus", Vector3.ZERO, 0.0, "kopfueber", 3)
+	for i in 2:
+		taufe.leute.append(_figur(["security_2", "security_6"][i], Vector3([-0.72, 0.72][i], 0, -0.72), [-PI / 2, PI / 2][i], "arme_verschraenkt"))
+	_welt.add_child(taufe)
 	_strahl(Vector3(0.6, 3.0, 1.0), Vector3(0, 0.4, -0.6), Color("#d8f0ff"), 5.0, 42.0, true)
 	_lampe(Vector3(-1.8, 1.8, 1.6), Color("#ffb060"), 1.6, 4.0)
 	_lampe(Vector3(1.9, 1.4, 0.6), Color("#ff4fb4"), 1.6, 3.5)
-	_blick(Vector3(1.5, 1.7, 2.7), Vector3(1.15, 1.45, 2.1), Vector3(0, 0.62, -0.45), 46.0)
+	_blick(Vector3(0.75, 1.75, 2.75), Vector3(0.4, 1.5, 2.3), Vector3(0, 0.98, -0.6), 56.0)
 
 
 func _kiste() -> void:

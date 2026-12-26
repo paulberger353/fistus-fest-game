@@ -65,6 +65,44 @@ static func kopiere(alt: ArrayMesh, aendere := Callable(), stufe := Callable()) 
 	return neu
 
 
+## Zerlegt ein Netz, das sich durch den ganzen Raum zieht, in Felder von weite Metern. Dann fällt weg, was hinter der
+## Kamera liegt. Je Netz wird einmal gerechnet. Nur für Netze ohne Ecken-Nummern, wie Kulisse sie baut.
+static func teile(m: MeshInstance3D, weite: float) -> void:
+	var netz := m.mesh as ArrayMesh
+	if not netz.has_meta("felder"):
+		var teile_ := {}
+		var felder := netz.surface_get_arrays(0)
+		var ecken: PackedVector3Array = felder[Mesh.ARRAY_VERTEX]
+		for i in range(0, ecken.size(), 3):
+			var mitte := (ecken[i] + ecken[i + 1] + ecken[i + 2]) / 3.0
+			var feld := Vector2i(floori(mitte.x / weite), floori(mitte.z / weite))
+			if not teile_.has(feld):
+				teile_[feld] = PackedInt32Array()
+			teile_[feld].append(i)
+		var netze: Array[ArrayMesh] = []
+		for feld: Vector2i in teile_:
+			var a := []
+			a.resize(Mesh.ARRAY_MAX)
+			for art: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV]:
+				var neu: Variant = felder[art].duplicate()
+				neu.resize(teile_[feld].size() * 3)
+				var n := 0
+				for i: int in teile_[feld]:
+					for e in 3:
+						neu[n] = felder[art][i + e]
+						n += 1
+				a[art] = neu
+			var teil := ArrayMesh.new()
+			teil.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+			netze.append(teil)
+		netz.set_meta("felder", netze)
+	for teil: ArrayMesh in netz.get_meta("felder"):
+		var k: MeshInstance3D = m.duplicate()
+		k.mesh = teil
+		m.add_sibling(k)
+	m.queue_free()
+
+
 static func _ecken(roh: PackedByteArray, klein: bool) -> PackedInt32Array:
 	if not klein:
 		return roh.to_int32_array()

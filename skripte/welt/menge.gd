@@ -10,12 +10,23 @@ const VORBILDER := ["gast_01", "gast_05", "gast_09", "gast_15", "gast_19", "gast
 const NACHBAR := 1.7
 ## Ab so vielen Metern von der Kamera reicht die grobe Fassung der Modelle
 const FERN := 7.5
+## Näher als FERN stehen auf der Tanzfläche schnell sechzig Leute. Nur die vordersten sind genau, sie verdecken den Rest.
+const FEIN := 30
 ## So oft sortiert sich die Menge neu nach nah und fern, in Sekunden
 const SORTIERT := 0.2
 ## Dreht sich die Kamera um so viel Grad, wird sofort neu sortiert
 const DREHUNG := 5.0
 ## So weit neben dem Bild wird noch jemand gezeichnet, in Metern
 const RAND := 1.4
+## Wer sich in der großen Prügelei mitprügelt, je zwei Leute aus VORBILDER. Für sie gibt es die Netze menge_hieb1_… bis
+## menge_hieb4_…: ausholen, zuschlagen, Deckung, getroffen. Der Zweite ist immer zwei Haltungen weiter als der Erste.
+const SCHLAEGER: Array[Vector2i] = [Vector2i(0, 1), Vector2i(2, 3), Vector2i(6, 7), Vector2i(8, 9)]
+## So weit stehen zwei auseinander, die sich prügeln, und so weit ist es zum nächsten Paar
+const ARMLAENGE := 0.95
+const PAAR_ABSTAND := 1.7
+## In Szenen steht niemand so nah vor der Kamera oder in dieser halben Breite zwischen ihr und dem, den sie zeigt
+const VOR_DER_KAMERA := 1.3
+const GASSE := 0.55
 
 var flaechen: Array[Rect2] = []
 var hoehe := 0.0
@@ -25,6 +36,8 @@ var blick := Vector3.ZERO
 var _netze: Array[MultiMesh] = []
 ## Anteil, der auf schwachen Rechnern noch gezeichnet wird
 var anteil := 1.0
+## So viele zeigt sie höchstens im genauen Modell. Schnelle Kamerafahrten brauchen weniger.
+var fein := FEIN
 ## Nummer in der Menge -> Modell und Lage
 var _art: Array[int] = []
 var _lagen: Array[Transform3D] = []
@@ -34,6 +47,11 @@ var _blickrichtung := Vector3.ZERO
 ## Fragt mit Auge und Ort, ob eine Wand dazwischen steht. Setzt, wer den Raum kennt.
 var verdeckt := Callable()
 var _veraltet := true
+## Nur in Szenen: Kamera und Ziel. Wer dazwischen steht, wird so lange nicht gezeichnet.
+var sicht := PackedVector3Array():
+	set(neu_):
+		_veraltet = _veraltet or neu_ != sicht
+		sicht = neu_
 var _orte: Array[Vector3] = []
 var _ziele: Array[Vector3] = []
 var _rest := 0.0
@@ -45,6 +63,16 @@ var _versatz := {}
 var _hemden: Array[int] = []
 var _groessen: Array[float] = []
 var _schon_da: Array[int] = []
+## Nummer -> Nummer: Diese beiden prügeln sich.
+var _gegenueber := {}
+## Modell -> Stelle in _netze, wo die Prügelnden stehen
+var _hiebnetz := {}
+## Haltung eins bis vier je Schlägerpaar und wie lange sie noch gilt
+var _hieb: Array[int] = [0, 1, 2, 3]
+var _hieb_in: Array[float] = [0.0, 0.1, 0.05, 0.15]
+## [Modell, Haltung] -> Netz, und was davon noch zu laden ist: eins je Bild, damit nichts ruckelt
+var _hiebe := {}
+var _laedt: Array[Vector2i] = []
 
 
 ## Wer in der anderen Menge schon steht, kommt hier möglichst nicht vor.
@@ -161,26 +189,34 @@ func _ready() -> void:
 	add_to_group("menge")
 	for art in VORBILDER.size():
 		for fern: String in ["", "_fern"]:
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.use_colors = true
-			mm.use_custom_data = true
-			mm.mesh = _hole_netz("menge%d%s" % [art + 1, fern])
-			mm.instance_count = _art.count(art)
-			mm.visible_instance_count = 0
-			var mi := MultiMeshInstance3D.new()
-			mi.multimesh = mm
-			var s := ShaderMaterial.new()
-			s.shader = load("res://shader/menge.gdshader")
-			mi.material_override = s
-			mi.custom_aabb = _umriss()
-			add_child(mi)
-			_netze.append(mm)
+			_neues_netz(art, _hole_netz("menge%d%s" % [art + 1, fern]))
 	for i in _orte.size():
 		_lagen.append(Transform3D.IDENTITY)
 		_zufall.append(_z.randf())
 	_stelle(1.0)
 	_ordne()
+
+
+func _neues_netz(art: int, netz: Mesh) -> ShaderMaterial:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = netz
+	mm.instance_count = _art.count(art)
+	mm.visible_instance_count = 0
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	var s := ShaderMaterial.new()
+	s.shader = load("res://shader/menge.gdshader")
+	mi.material_override = s
+	mi.custom_aabb = _umriss()
+	# Im Club wirft nur der Strahler über der Bühne Schatten. Er trifft die Menge nie, würde sie aber noch einmal zeichnen.
+	if verdeckt.is_valid():
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	_netze.append(mm)
+	return s
 
 
 func _umriss() -> AABB:
@@ -203,10 +239,23 @@ func _ordne() -> void:
 		_blickrichtung = -kamera.global_basis.z
 	var zahl := PackedInt32Array()
 	zahl.resize(_netze.size())
+	var da: Array[int] = []
+	var weit: Array[float] = []
 	for i in ceili(_orte.size() * anteil):
-		if _weg.has(i) or kamera and not _zu_sehen(_lagen[i].origin + Vector3.UP, auge, ebenen):
+		if _weg.has(i) or sicht.size() == 2 and im_weg(_lagen[i].origin, sicht[0], sicht[1]) or kamera and not _zu_sehen(_lagen[i].origin + Vector3.UP, auge, ebenen):
 			continue
-		var n := _art[i] * 2 + (1 if _lagen[i].origin.distance_to(auge) > FERN else 0)
+		da.append(i)
+		weit.append(_lagen[i].origin.distance_to(auge))
+	var bis := FERN
+	if weit.size() > fein:
+		var der_reihe_nach := weit.duplicate()
+		der_reihe_nach.sort()
+		bis = minf(FERN, der_reihe_nach[fein])
+	for j in da.size():
+		var i := da[j]
+		var n := _art[i] * 2 + (0 if weit[j] < bis else 1)
+		if _gegenueber.has(i) and _laedt.is_empty() and _rest <= 0.0:
+			n = _hiebnetz[_art[i]]
 		var mm := _netze[n]
 		var h := HEMDEN[_hemden[i]].srgb_to_linear()
 		mm.set_instance_transform(zahl[n], _lagen[i])
@@ -215,6 +264,16 @@ func _ordne() -> void:
 		zahl[n] += 1
 	for n in _netze.size():
 		_netze[n].visible_instance_count = zahl[n]
+
+
+## Steht hier jemand vor der Kamera oder zwischen ihr und dem, den sie zeigt? Gezählt wird am Boden.
+static func im_weg(wo: Vector3, auge: Vector3, ziel: Vector3) -> bool:
+	var p := Vector2(wo.x, wo.z)
+	var a := Vector2(auge.x, auge.z)
+	var z := Vector2(ziel.x, ziel.z)
+	if absf(wo.y + 1.0 - auge.y) > 2.0:
+		return false
+	return p.distance_to(a) < VOR_DER_KAMERA or p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, z)) < GASSE and p.distance_to(a) < z.distance_to(a) - 0.3
 
 
 ## Das Netz ist ein Stück für alle und fällt deshalb nie ganz aus dem Bild. Also fehlt hier, wen man nicht sieht.
@@ -233,7 +292,11 @@ func _stelle(anteil: float) -> void:
 
 func _setze(i: int, p: Vector3) -> void:
 	var weg := blick - p
-	_lagen[i] = Transform3D(Basis(Vector3.UP, atan2(weg.x, weg.z) + dreh(i)).scaled(Vector3.ONE * _groessen[i]), p + Vector3.UP * hoehe)
+	var schief := dreh(i)
+	if _gegenueber.has(i):
+		weg = _ziele[_gegenueber[i]] - p
+		schief = 0.0
+	_lagen[i] = Transform3D(Basis(Vector3.UP, atan2(weg.x, weg.z) + schief).scaled(Vector3.ONE * _groessen[i]), p + Vector3.UP * hoehe)
 	_veraltet = true
 
 
@@ -253,6 +316,93 @@ func nimm_haltung(art: String, anteil_ := 1.0, staffel := 0.0) -> void:
 func _tausche_netz(a: int, art: String) -> void:
 	for i in 2:
 		_netze[a * 2 + i].mesh = _hole_netz("menge_%s%d" % [art, a + 1] if not art.is_empty() else "menge%d%s" % [a + 1, "_fern" if i else ""])
+
+
+# --- Prügelei --------------------------------------------------------------
+
+## Vorn an der Fläche prügeln sich so viele Paare mit, der Rest jubelt weiter. Gilt für die Plätze nach weiche().
+func raufe(um: Rect2, paare: int) -> void:
+	ende_raufen()
+	var mitte := um.get_center()
+	var nah := range(_ziele.size())
+	var weit := func(i: int) -> float:
+		var p := Vector2(_ziele[i].x, _ziele[i].z)
+		return p.distance_to(p.clamp(um.position, um.end))
+	nah.sort_custom(func(a: int, b: int) -> bool: return weit.call(a) < weit.call(b))
+	var frei := {}
+	for i in _ziele.size():
+		if not frei.has(_art[i]):
+			frei[_art[i]] = []
+		frei[_art[i]].append(i)
+	var orte: Array[Vector3] = []
+	for stelle: int in nah:
+		if orte.size() >= paare:
+			break
+		var hier := _ziele[stelle]
+		if _gegenueber.has(stelle) or orte.any(func(o: Vector3) -> bool: return o.distance_to(hier) < PAAR_ABSTAND):
+			continue
+		# Reihum, damit alle vier Schlägerpaare gleich oft vorkommen
+		var wer := SCHLAEGER[orte.size() % SCHLAEGER.size()]
+		if frei.get(wer.x, []).is_empty() or frei.get(wer.y, []).is_empty():
+			break
+		var a: int = frei[wer.x].pop_back()
+		var b: int = frei[wer.y].pop_back()
+		_tausche_ziel(a, stelle)
+		var daneben := -1
+		for i in _ziele.size():
+			if i != a and not _gegenueber.has(i) and (daneben < 0 or _ziele[i].distance_to(hier) < _ziele[daneben].distance_to(hier)):
+				daneben = i
+		_tausche_ziel(b, daneben)
+		# Sie stehen quer zur Mitte, so sieht man beide von der Tanzfläche aus.
+		var raus := Vector3(hier.x - mitte.x, 0, hier.z - mitte.y).normalized()
+		var quer := raus.cross(Vector3.UP) * ARMLAENGE / 2.0
+		_ziele[a] = hier + quer
+		_ziele[b] = hier - quer
+		_gegenueber[a] = b
+		_gegenueber[b] = a
+		orte.append(hier)
+	for paar in SCHLAEGER:
+		for art: int in [paar.x, paar.y]:
+			for h in 4:
+				if not _hiebe.has(Vector2i(art, h)):
+					_laedt.append(Vector2i(art, h))
+			if not _hiebnetz.has(art):
+				_hiebnetz[art] = _netze.size()
+				_neues_netz(art, null).set_shader_parameter("hoch", 0.02)
+
+
+func ende_raufen() -> void:
+	_gegenueber.clear()
+	_laedt.clear()
+	if _rest <= 0.0:
+		_stelle(1.0)
+
+
+func rauft(i: int) -> bool:
+	return _gegenueber.has(i)
+
+
+func _tausche_ziel(a: int, b: int) -> void:
+	var o := _ziele[a]
+	_ziele[a] = _ziele[b]
+	_ziele[b] = o
+
+
+func _haut_sich(delta: float) -> void:
+	if not _laedt.is_empty():
+		var w: Vector2i = _laedt.pop_back()
+		_hiebe[w] = _hole_netz("menge_hieb%d_%d" % [w.y + 1, w.x + 1])
+		if not _laedt.is_empty():
+			return
+		_hieb_in.fill(0.0)
+	for p in SCHLAEGER.size():
+		_hieb_in[p] -= delta
+		if _hieb_in[p] > 0.0:
+			continue
+		_hieb_in[p] = randf_range(0.15, 0.25)
+		_hieb[p] = (_hieb[p] + 1) % 4
+		_netze[_hiebnetz[SCHLAEGER[p].x]].mesh = _hiebe[Vector2i(SCHLAEGER[p].x, _hieb[p])]
+		_netze[_hiebnetz[SCHLAEGER[p].y]].mesh = _hiebe[Vector2i(SCHLAEGER[p].y, (_hieb[p] + 2) % 4)]
 
 
 static func _hole_netz(datei: String) -> Mesh:
@@ -277,6 +427,15 @@ func anzahl() -> int:
 
 func ort(i: int) -> Vector3:
 	return _orte[i]
+
+
+## So viele stehen gerade im Weg, wenn die Kamera hier steht
+func zahl_im_weg(auge: Vector3, ziel: Vector3) -> int:
+	var zahl := 0
+	for i in _lagen.size():
+		if not _weg.has(i) and im_weg(_lagen[i].origin, auge, ziel):
+			zahl += 1
+	return zahl
 
 
 func dreh(i: int) -> float:
@@ -366,6 +525,9 @@ func _process(delta: float) -> void:
 		_stelle(clampf(1.0 - _rest / float(get_meta("dauer")), 0.0, 1.0))
 		if _rest <= 0.0:
 			_orte = _ziele.duplicate()
+			_veraltet = true
+	if not _gegenueber.is_empty():
+		_haut_sich(delta)
 	_sortiert -= delta
 	var kamera := get_viewport().get_camera_3d()
 	if _veraltet or _sortiert <= 0.0 or kamera and rad_to_deg(_blickrichtung.angle_to(-kamera.global_basis.z)) > DREHUNG:

@@ -874,7 +874,7 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 ### K. o. und Tod (L-KAMPF-08, L-GAST-08, L-BOSS-01)
 
 - Bei 0 Leben entscheidet der letzte Treffer: Messer oder zersplitterte Flasche heißt tot, alles andere K. o. Bosse, Holger, Vivi, Feueropfer und alle auf der Schlussparty gehen immer nur K. o.
-- **K. o.:** Die Figur fliegt 1–3 m und bleibt 30–50 s liegen. Dann steht sie in 2 s auf, torkelt zum Ausgang und verschwindet. Das gilt auch für Figuren mit Namen, sie kommen erst zur Schlussparty wieder. Gegner aus Bosskämpfen und aus der großen Prügelei bleiben bis zum Zonenende liegen und stöhnen.
+- **K. o.:** Die Figur fliegt 1–3 m und bleibt 30–50 s liegen. Dann steht sie in 2 s auf, torkelt zum Ausgang und verschwindet. Das gilt auch für Figuren mit Namen, sie kommen erst zur Schlussparty wieder. Bosse und Gegner aus Bosskämpfen bleiben bis zum Zonenende liegen und stöhnen. In der großen Prügelei darf wieder aufstehen, wer lag, er zählt aber als besiegt und geht nach Hause (Kapitel 14).
 - **Tot:** bleibt bis zum Zonenende regungslos liegen, darunter wächst ein Blutfleck auf 1 m.
 - Liegende haben keine Kollision. Sie lassen sich anpinkeln, ausziehen und einmal durchsuchen, aber nicht verletzen.
 - **Gleichzeitig:** Fallen Fistus und der letzte Gegner im selben Moment, gewinnt Fistus und behält 1 Leben. Wer K. o. ist, erholt sich durch nichts mehr.
@@ -1600,8 +1600,8 @@ Das Ziel ist in jedem Schritt markiert, auch wenn ein Wütender danebensteht. Wa
 
 **Große Prügelei (L-CLUB-06, 12, 14)**
 
-- Beginn: Alle anderen Kämpfe enden, die Musik setzt 1 s aus. Hat Fistus sich hineingeschmuggelt, kracht das Türsteher-Duo huckepack durch den Eingang. Hat er es schon besiegt, marschiert die Security ein. Die Musik läuft danach mit höherem Tempo weiter.
-- 20 Gäste, 20 verschiedene, lösen sich aus der dichten Menge und prügeln sich auf der Tanzfläche paarweise, alle 6–10 s fällt einer um und steht nach 8 s wieder auf. Der Rest der Menge weicht an die Ränder. Dort prügeln die vorderen zwei Reihen mit, die hinteren jubeln. Die Empore ist voll, von dort fliegt Bier. Schläge von Gästen treffen Fistus nur aus Versehen und machen 2 Schaden.
+- Beginn: Alle anderen Kämpfe enden, die Musik setzt aus, es folgt der Einmarsch (Kapitel 16). Hat Fistus sich hineingeschmuggelt, kracht das Türsteher-Duo huckepack durch den Eingang. Hat er es schon besiegt, marschiert die Security ein. Die Musik läuft danach mit höherem Tempo weiter.
+- 20 Gäste, 20 verschiedene, lösen sich aus der dichten Menge und prügeln sich auf der Tanzfläche paarweise, alle 6–10 s fällt einer um und steht nach 8 s wieder auf. Der Rest der Menge weicht an die Ränder. Dort prügeln vorne neun Paare mit (`pruegelei.menge_paare`), die hinteren jubeln. Die Empore ist voll, von dort fliegt Bier: Es macht nass, aber keinen Schaden. Schläge von Gästen treffen Fistus nur aus Versehen und machen 2 Schaden.
 - **Verstopft bis zum Ende:** Klos, Hoftür und Hallentreppe von Schaulustigen, Kühlraum und Leergutgang von innen abgeschlossen („Spitzer hat sich eingeschlossen"). Die Spielecke bleibt offen und gehört zum Kampf: Sie hat keinen anderen Ausgang, Kugeln und Shirts lassen sich werfen. Wer beim Auslöser auf der Empore, im Hof oder in den Klos steht, löst nichts aus, denn der Auslöser liegt auf der Tanzfläche.
 
 | Variante | Gegner | Messer-Szene |
@@ -1610,7 +1610,7 @@ Das Ziel ist in jedem Schritt markiert, auch wenn ein Wütender danebensteht. Wa
 | Security | drei Wellen: 3 Leute, 3 Leute, 4 mit Schlagstöcken, zehn verschiedene Gesichter, solange beim Beginn höchstens vier andere sichtbar herumstehen. Die nächste kommt 2 s, nachdem der Letzte der vorigen umgehauen ist | vor der dritten Welle |
 
 - **Einmal umgehauen heißt erledigt.** Wer wieder aufsteht, geht nach Hause und zählt weiter als besiegt. Die Aufgabe nennt Welle und verbleibende Gegner, die Marke den nächsten.
-- **Gewonnen,** wenn alle Gegner erledigt sind. Es wird sofort gespeichert, die Gäste klopfen Fistus auf die Schulter, die Party geht weiter.
+- **Gewonnen,** wenn alle Gegner erledigt sind. Es wird sofort gespeichert, die vier nächsten Gäste klopfen Fistus auf die Schulter, die Party geht weiter.
 - **Verloren:** Zonenanfang. Sie startet, sobald er die Tanzfläche wieder betritt, ohne neue Schandtaten. Lief die Messer-Szene schon, kommt sie nicht noch einmal, das Messer hat er dann von Anfang an.
 
 **Bau und Leistung**
@@ -1812,7 +1812,7 @@ Die Bühne aus Zone 2, jetzt begehbar: 16 × 8 m. Fistus kommt über die Treppe 
 
 ### Security-Chef Albrecht (L-BOSS-02 bis 04, L-BOSS-10)
 
-Jederzeit verwundbar, kein Trick. Gäste bilden einen Halbkreis und schauen zu. Die Kampffläche ist offen: Er folgt Fistus durch die ganze Halle, Zuschauer weichen aus, Klos und Raucherhof sind so lange von ihnen verstopft.
+Jederzeit verwundbar, kein Trick. 18 Gäste bilden einen Halbkreis und schauen zu (`zuschauer.gd`). Die Kampffläche ist offen: Er folgt Fistus durch die ganze Halle, Zuschauer weichen aus, Klos und Raucherhof sind so lange von ihnen verstopft.
 
 | Phase | Aktion | Ansage | Wirkung |
 |---|---|---|---|
@@ -1891,7 +1891,7 @@ Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen E
 | Fahrt mit Maria, nur ein Extra | `maria` | etwa 49 s | hier |
 | Endabrechnung und Abspann, von Anfang an mit Tastendruck weiter | `abrechnung` | etwa 75 s | 18 |
 
-**Beginn der großen Prügelei, 4 s:** 0–1 s Stille, Fistus steht von außen gesehen mitten auf der Tanzfläche. 1–3 s Schnitt zum Eingang: Das Duo oder die Security stürmt herein und brüllt den Satz aus Kapitel 22. Vom Duo ist hier nur Kais erster Ruf zu sehen, die zwei Antworten laufen in den ersten Sekunden des Kampfs weiter. 3–4 s Fahrt zurück in die Ich-Sicht, die Musik setzt schneller wieder ein.
+**Beginn der großen Prügelei, 4 s** (`einmarsch.gd`, in der echten Halle, das Spiel steht so lange): 0–1 s Stille, Fistus steht von außen gesehen mitten auf der Tanzfläche. 1–3 s Schnitt zum Eingang: Das Duo oder die Security stürmt herein und brüllt den Satz aus Kapitel 22. Vom Duo ist hier nur Kais erster Ruf zu sehen, die zwei Antworten laufen in den ersten Sekunden des Kampfs weiter. 3–4 s Fahrt zurück in die Ich-Sicht, die Musik setzt schneller wieder ein.
 
 ### Eröffnung (L-START-01)
 
@@ -1928,7 +1928,7 @@ Außenansicht, 5 s. Ab 2,5 s steht darüber eine Texttafel mit einer Ausrede aus
 | Zone | Was man sieht |
 |---|---|
 | Draußen | Jannik und Kai schwingen Fistus an Armen und Beinen und werfen ihn in den Müllcontainer, die Beine ragen heraus |
-| Club | zwei Security-Leute stecken ihn kopfüber in die Toilette und spülen, die Beine zappeln |
+| Club | zwei Security-Leute tunken ihn zweimal kopfüber in die Toilette, einer haut bei 2,2 s auf die Spülung, ab 3,1 s klopfen sie sich die Hände ab, und die Beine zappeln allein weiter (`klotaufe.gd`) |
 | Backstage | zwei Roadies falten ihn in eine Kontrabasskiste, klappen den Deckel zu und setzen sich darauf |
 | Bühne | die Menge reicht ihn auf Händen rückwärts bis zum Ausgang und lässt ihn einfach fallen |
 
@@ -2047,7 +2047,7 @@ Die Beispiele zeigen das Ziel, welches Wort es trifft, darf anders ausfallen. Ka
 | Pinkeln, nach dem Kotzen, Entzug | beim Strahl, nach der Szene, alle 8 s | 60 %, 100 %, 100 % |
 | Ich war das nicht | nach einer gesehenen Tat, passend zur Tat: Messer, Feuer, Pinkeln, sonst allgemein | 40 % |
 | „Warm. Kurz." | Hose nass | immer |
-| Blondie, allgemein | erster Stich in einem Kampf. „Finger weg! Die is vergeben!", wenn Fistus getroffen wird, während sie draußen ist | 30 % |
+| Blondie, allgemein | erster Stich in einem Kampf. „Finger weg! Die is vergeben!", wenn Fistus getroffen wird, während sie draußen ist (`messerliebe.gd`) | 30 % |
 | Blondie, blutig | frühestens nach drei Stichen, höchstens alle 120 s | 20 % |
 | Gäste | Tat an ihnen oder vor ihren Augen, nach ihrer Art | 80 % |
 | Figuren mit Namen | siehe Kapitel 12 und 15 | – |
@@ -2881,7 +2881,7 @@ Zeilen 01 bis 12 sind Meckerer, 13 bis 18 Schläger, 19 bis 24 Ängstliche. Das 
 
 - **Eröffnung:** Während der Durchsage (4 bis 11 s) ist die Musik aus, die Höhe des Hüpfens steht auf 0. Ab 11 s wechseln die sechs Modelle im Abstand von 0,1 s zu `lachen`. Alle Figuren sind so gedreht, dass der Arm auf Fistus am Pult zeigt. Figuren mit Skelett spielen `auslachen`. Bei 15 s geht es zurück zu `grund`.
 - **Schlussgag:** Bei jeder Wiederholung wechseln weitere Modelle zu `muede`: beim zweiten Mal `menge_5` und `_6` (25 %), beim dritten `menge_4` (50 %), beim vierten `menge_3` (66 %), beim fünften alle. Figuren mit Skelett spielen ab dem zweiten Mal `jubeln` mit halbem Tempo, beim fünften `benommen`.
-- Für die große Prügelei gibt es `menge_pruegel_1` bis `_3`: je ein kämpfendes Paar in vier Haltungen als eigene Netze, die das Spiel alle 0,15–0,25 s wechselt.
+- **Große Prügelei:** Acht der Modelle (`SCHLAEGER` in `menge.gd`) haben vier Haltungen als eigene Netze (`menge_hieb1_…` bis `menge_hieb4_…`): ausholen, zuschlagen, Deckung, getroffen. Die vorderen Reihen stehen sich damit paarweise gegenüber, das Spiel wechselt alle 0,15–0,25 s die Haltung.
 - All das tauscht nur `MultiMesh.mesh`, Tempo und Höhe sind Werte im Material. Die Hemdfarbe steckt in `INSTANCE_CUSTOM`, Hemdflächen haben Alpha 0 (Kapitel 1). Der vorhandene Shader `menge.gdshader` erkennt das Hemd noch an Weiß und wird mit den neuen Modellen umgestellt.
 
 ### Farben
@@ -3171,6 +3171,7 @@ Jeder kommt höchstens einmal im Spiel. Wer die Aktion schon von selbst gemacht 
 | Erstes Überschäumen | „Zu viel! Finger in den Hals, {taste:hals}! Oder gute Nacht." |
 | Kampf mit Jannik und Kai | „Weich aus, wenn seine Faust leuchtet. {taste:ausweichen}. Der Kleine fängt das schon auf." |
 | Kampf mit dem Huckepack-Duo | „Lass sie rennen. Geh erst weg, wenn du ihren Atem riechst." |
+| Albrechts Glatze hat ihn zum ersten Mal geblendet | „Der poliert die nur für dich. Wenn sie funkelt, guck auf deine Schuhe." |
 | Zapfhahn oder Theke unter 3 m | „Der Hahn läuft auch ohne Wirt. {taste:benutzen}. Warte, bis er wegguckt. Oder nicht." |
 | Bierpong unter 4 m | „Zwanzig volle Becher, und keiner trinkt. Eine Schande. {taste:benutzen}." |
 | Vivi unter 8 m | „Die filmt dich. Winken wäre nett. Weghauen ist netter." |
