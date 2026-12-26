@@ -454,7 +454,8 @@ KERLE = (
 def baue(namen=None):
     import security as wache
     from roadies import ROADIES
-    for p in KERLE + wache.LEUTE + ROADIES:
+    import vip
+    for p in KERLE + wache.LEUTE + ROADIES + vip.LEUTE:
         if namen and p['name'] not in namen:
             continue
         figur(p['name'], p, ('drohen',) if p['name'] == 'chef' else (), p['bauen'], klasse=Kerl, fein_=dict(weite=.12, kraft=.62, streuung=.045, putzen=True, frei=lambda m, c: .80 < m.z < .935 and abs(m.x) < .17))

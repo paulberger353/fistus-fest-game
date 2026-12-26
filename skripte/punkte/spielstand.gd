@@ -25,9 +25,10 @@ var dauerhaft := neu_dauerhaft()
 
 
 ## club_arten: verschiedene Arten von Schandtaten, die im Club passiert sind
+## karte: je Haus die Räume, in denen er schon war. entdeckt: Funde abseits des Wegs
 static func neu_dauerhaft() -> Dictionary:
 	return {"wahnsinn": 0.0, "angriffe": [], "messer": false, "pflichtbier": false, "pruegelei_ausgeloest": false,
-		"arten": [], "club_arten": [], "niederlagen": {}, "hinweise": [], "zeiten": {}}
+		"arten": [], "club_arten": [], "niederlagen": {}, "hinweise": [], "zeiten": {}, "karte": {}, "entdeckt": []}
 
 
 func zaehle(name_: String, menge := 1.0) -> void:

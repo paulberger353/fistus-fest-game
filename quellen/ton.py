@@ -134,6 +134,36 @@ def umgebung(d, *teile):
     return sum(teile)
 
 
+def schmatzen(i):
+    """Küsse: Lippen lösen sich mit einem feuchten Plopp, dazwischen Atem"""
+    teile = []
+    t = .05
+    for k in range(5):
+        l = zufall(.10, .22)
+        teile += [(t, ab(rauschen(l, 700 + 120 * i, 3600), 16) * welle(l, 34, 1), .30), (t + l * .8, ab(gleiten(.05, 380 + 60 * i, 1150), 60), 1), (t + l * .8, ab(rauschen(.03, 1800, 7000), 120), .45)]
+        t += l + zufall(.16, .42)
+    teile.append((.3, rauschen(1.5, 300, 1400) * huelle(int(1.5 * SR), .4, .7), .07))
+    return rund(mische(2.4, *teile))
+
+
+def zupfen(f):
+    """Gezupfte Basssaite: Finger, Grundton, Obertöne, etwas Holz"""
+    t = zeit(1.6)
+    x = sum(np.sin(2 * np.pi * f * n * t * (1 + .0004 * n * n)) * np.exp(-t * (1.5 + .9 * n)) / n ** .8 for n in range(1, 11))
+    return mische(1.7, (0, x * huelle(len(t), .004, .2), 1), (0, ab(rauschen(.04, 400, 3000), 110), .8), (0, klang(.3, [98, 187, 260], 16), .5))
+
+
+def fanfare():
+    """Drei blecherne Trompeten, die letzte trifft den Ton nicht ganz"""
+    def blech(f, d, schief=0.0):
+        t = zeit(d)
+        w = 2 * np.pi * np.cumsum(f * (1 + schief * np.clip(t / d, 0, 1) + .006 * np.sin(2 * np.pi * 5.5 * t))) / SR
+        return sum(np.sin(w * n) / n ** (1.1 + .5 * np.exp(-t * 9)) for n in range(1, 13)) * huelle(len(t), .03, .08)
+    x = [(k * .15, blech(f, .13), .8) for k, f in enumerate((392, 392, 392))]
+    x += [(.47, blech(f, 1.3, s), .55) for f, s in ((523, 0), (659, 0), (784, -.045))]
+    return saettigen(mische(1.95, *x), 1.3)
+
+
 # ---------------------------------------------------------------- Name -> (Fassungen, Klang)
 def klospuelung():
     t = zeit(4)
@@ -257,6 +287,9 @@ LISTE = {
     # Körper
     'schritt_nass': (4, lambda i: rund(mische(.3, (0, ab(rauschen(.15, 150, 1500), 38), 1), (.01, ab(rauschen(.25, 1200, 7000), 22), .5), (.03, gluck(.25, 40, 600, 1600), .5)))),
     'schritt_quatscht': (3, lambda i: rund(mische(.3, (0, ab(rauschen(.12, 100, 700), 40), .8), (.05, ab(gleiten(.14, 260 + 30 * i, 900), 14) * welle(.14, 60, 1), .5), (.05, ab(rauschen(.2, 500, 2500), 20), .5)))),
+    'schritt_fliesen': (4, lambda i: mische(.22, (0, ab(rauschen(.03, 1400, 7000), 150), .8), (0, klang(.09, [980 + 70 * i, 2150, 3300], 75), .35), (.006, rumms(.07, 120), .5), (.055 + .008 * i, ab(rauschen(.05, 900, 4200), 90), .35))),
+    'schritt_gitter': (4, lambda i: mische(.42, (0, ab(rauschen(.03, 700, 5200), 130), .7), (0, rumms(.09, 95), .5), (.003, klang(.38, [310 + 26 * i, 742, 1187, 1905, 2740], 15, .02), .5), (.075, klang(.25, [655 + 40 * i, 1490, 2380], 24, .02), .22))),
+    'schritt_holz': (4, lambda i: mische(.3, (0, ab(rauschen(.04, 200, 2200), 95), .7), (0, klang(.24, [92 + 8 * i, 171, 262, 398], 24, .03), 1.0), (.05, ab(rauschen(.08, 120, 900), 55), .35), *(((.09, gleiten(.13, 330, 260, 'saege') * huelle(int(.13 * SR), .03, .06), .07),) if i == 2 else ()))),
     'pinkeln_boden': (1, lambda i: strahl(1200, 6500, 22)),
     'pinkeln_metall': (1, lambda i: strahl(1500, 7000, 10, .4) + kreis(2, 780, 860) * 1.2 + kreis(2, 1720, 1840) * .8),
     'pinkeln_wasser': (1, lambda i: strahl(500, 3000, 90, .35)),
@@ -303,6 +336,14 @@ LISTE = {
     'nadel_knistern': (1, lambda i: mische(3, (0, rumms(.15, 85), .6), (.02, ab(rauschen(.08, 300, 4000), 50), .7), (.1, knistern(2.9, 32, 1000, 8000), .8), (.1, rauschen(2.9, 400, 5000) * huelle(int(2.9 * SR), .1, .05), .07))),
     'kamera_ausloeser': (1, lambda i: mische(.2, (0, ab(rauschen(.04, 1200, 8000), 110), 1), (.09, ab(rauschen(.05, 900, 6000), 90), .8), (0, klang(.06, [1900, 3100], 80), .4))),
     'stempel': (1, lambda i: mische(.3, (0, rumms(.2, 95), 1), (0, ab(rauschen(.12, 200, 2200), 40), .8), (.02, klang(.2, [230, 410], 30), .4))),
+    # Backstage
+    'paar_schmatzen': (3, lambda i: schmatzen(i)),
+    'kontrabass': (3, lambda i: zupfen((41.2, 55.0, 49.0)[i])),
+    'rauchmelder': (1, lambda i: mische(1.5, *[(k * .5, schwingung(3150, int(.25 * SR)) * huelle(int(.25 * SR), .004, .01), 1) for k in range(3)])),
+    'thron_fanfare': (1, lambda i: fanfare()),
+    'automat_rumpelt': (2, lambda i: mische(.9, (0, rumms(.25, 70), 1), (0, klang(.5, [190, 412, 655, 1020], 13, .03), .7), *[(.22 + k * .13, klang(.12, [480 + 90 * k, 1210, 2050], 34), .6 - .12 * k) for k in range(4)])),
+    'kopf_kracht': (1, lambda i: saettigen(mische(1.8, (0, knistern(.5, 60, 300, 2500), .4), (.35, rumms(.8, 48), 1.6), (.35, ab(rauschen(.7, 80, 3000), 8), 1), (.42, splitter(1.2, 22, (220, 1600), 20), .6)), 1.7)),
+    'winde_rasselt': (1, lambda i: mische(1.1, *[(k * .028, klang(.06, [1400 + 300 * (k % 3), 2600, 3900], 60), .5 + .5 * (k % 2)) for k in range(32)])),
     # Menü und Umgebung
     'probeton': (1, lambda i: klang(.5, [2150, 3480, 5400], 9) + mische(.5, (.004, klang(.49, [1870, 3020, 4900], 10), .8))),
     'bierglas_fuellt': (1, lambda i: kreis(2, 500, 3000) * .5 + gluck(2, 60, 380, 850, True) * .7 + knistern(2, 90, 4000, 11000, True) * .25),
@@ -314,7 +355,7 @@ LISTE = {
 
 
 # Reine Töne wirken lauter als Geräusche, sie bekommen weniger Pegel
-LEISE = {'ohrensausen': .35, 'gluehbirne_sirrt': .4, 'glatze_blendet': .5, 'megafon_pfeifen': .45, 'glitzern': .6}
+LEISE = {'rauchmelder': .4, 'paar_schmatzen': .7, 'ohrensausen': .35, 'gluehbirne_sirrt': .4, 'glatze_blendet': .5, 'megafon_pfeifen': .45, 'glitzern': .6}
 
 
 def schreiben(pfad, x):

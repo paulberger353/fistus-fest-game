@@ -91,6 +91,7 @@ func _baue_vorhang() -> void:
 func _bevoelkere() -> void:
 	menge = Menge.neu(int(Werte.zahl("zonen", "zone4.menge")), [MENGE_VORN], Vector3(0, 0, -16))
 	add_child(menge)
+	mitleid("ingo", Vector3(6.2, BODEN, -17.4), start)
 	ingo = Ingo.new()
 	ingo.position = Vector3(-1.5, BODEN, -15)
 	ingo.rotation.y = -PI / 2.0
@@ -176,6 +177,7 @@ func beginne_trip() -> void:
 
 ## Harter Schnitt: Fistus kniet auf dem Aufsteller, Ingo liegt daneben.
 func _sieg() -> void:
+	Spiel.stand.dauerhaft.niederlagen.erase("ingo")
 	var f := Spiel.fistus
 	f.global_position = Vector3(1.5, BODEN + 0.02, -15.0)
 	ingo.global_position = Vector3(-1.5, BODEN, -15.0)

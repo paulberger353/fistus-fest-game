@@ -70,15 +70,38 @@ func test_albrecht() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
+## Nach Holgers erster Flucht geht es vor der Garderobe weiter
+func test_garderobe() -> void:
+	var z := await Zonenlauf.neu(lauf, 3)
+	Spiel.fistus.schutz_zeit = 999.0
+	Spiel.fistus.global_position = Vector3(12, 0.02, 0)
+	z.holger.leben = 100.0
+	for i in 900:
+		if z.holger.lage == Holger.Lage.GARDEROBE:
+			break
+		await lauf.physics_frame
+	lauf.pruefe(Spiel._gespeichert.merker.speicher == "garderobe" and Spiel._gespeichert.merker.speicher_wert == 100.0, "Ist er in der Garderobe, wird gespeichert")
+	await Zonenlauf.weg(z, lauf)
+	z = await _ab(3, "garderobe", 100.0)
+	await _guter_start(z, z.holger.global_position, 12.0)
+	lauf.pruefe(z.schritt_nr == z.Schritt.TUER and z.holger.lage == Holger.Lage.GARDEROBE and z.holger.leben == 100.0, "Holger wartet in der Garderobe")
+	lauf.pruefe(z.holger.nicht_packbar and z.lager.verschlossen, "Das Lager ist noch zu, packen lässt er sich nicht")
+	lauf.pruefe(z.flur_leute.is_empty() and z.garderobe_leute.size() == 2, "Wer vor der Tür stand, ist erledigt")
+	Spiel.fistus.global_position = Vector3(16, 0.02, 6.6)
+	await Arena.warte(lauf, 0.3)
+	lauf.pruefe(z.schritt_nr == z.Schritt.GARDEROBE and z.garderobe_leute.any(func(r: Roadie) -> bool: return r.wuetend), "Drinnen geht es los")
+	await Zonenlauf.weg(z, lauf)
+
+
 func test_lager() -> void:
 	var z := await _ab(3, "lager", 60.0)
 	await _guter_start(z, z.holger.global_position, 12.0)
 	lauf.pruefe(z.schritt_nr == z.Schritt.LAGER and z.holger.lage == Holger.Lage.LAGER, "Holger ist im Lager")
 	lauf.pruefe(z.holger.leben == 60.0 and z.holger.rufe_uebrig() == 3, "So angeschlagen wie beim ersten Mal, mit drei Zetteln")
 	lauf.pruefe(z.lager.offen and not z.holger.nicht_packbar, "Die Tür steht offen")
-	var roadies := lauf.get_nodes_in_group("figuren").filter(func(k: Kaempfer) -> bool: return k is Roadie)
+	var roadies := lauf.get_nodes_in_group("figuren").filter(func(k: Kaempfer) -> bool: return k is Roadie and not k.macht_pause)
 	lauf.pruefe(roadies.size() == 3, "Nur die drei im Lager sind da: %d" % roadies.size())
-	Spiel.fistus.global_position = Vector3(26, 0.02, 0)
+	Spiel.fistus.global_position = Vector3(30.6, 0.02, 0)
 	await Arena.warte(lauf, 0.3)
 	lauf.pruefe(z.lager_leute.any(func(r: Roadie) -> bool: return r.wuetend), "Drinnen geht es los")
 	z.holger.leben = 1.0

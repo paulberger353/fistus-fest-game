@@ -27,6 +27,7 @@ var anquatschen: Anquatschen
 ## Trägt Kamera und Körper. Gleitet zwischen den Rechenschritten, damit das Bild mit jeder Bildrate flüssig läuft.
 var sicht: Node3D
 var ich: IchSicht
+var karte: Karte
 
 ## Laufende Handlung: name, dauer, zeit, moment, tat, tempo. Leer heißt keine.
 var handlung := {}
@@ -104,6 +105,9 @@ func _ready() -> void:
 	kamera.cull_mask = Aussehen.INNEN
 	kamera.make_current()
 	kamera.add_child(Krawattenkette.new())
+	karte = Karte.new()
+	karte.fistus = self
+	kamera.add_child(karte)
 	var licht := OmniLight3D.new()
 	licht.light_color = Color("#ffd9b8")
 	licht.light_energy = 0.8

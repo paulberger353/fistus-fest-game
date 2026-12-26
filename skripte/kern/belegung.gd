@@ -5,10 +5,10 @@ const STANDARD := {
 	"vor": KEY_W, "links": KEY_A, "zurueck": KEY_S, "rechts": KEY_D, "rennen": KEY_SHIFT, "ausweichen": KEY_SPACE,
 	"schlagen": -MOUSE_BUTTON_LEFT, "konsumieren": -MOUSE_BUTTON_RIGHT, "benutzen": KEY_E, "treten": KEY_F,
 	"zustechen": KEY_Q, "packen": KEY_R, "werfen": KEY_G, "raserei": KEY_V, "pinkeln": KEY_X, "beleidigen": KEY_C,
-	"schnorren": KEY_T, "lied": KEY_Y, "schnippen": KEY_H, "hals": KEY_K,
+	"schnorren": KEY_T, "lied": KEY_Y, "schnippen": KEY_H, "hals": KEY_K, "karte": KEY_M,
 	"antwort_1": KEY_1, "antwort_2": KEY_2, "antwort_3": KEY_3,
 }
-const ERSATZ := [KEY_B, KEY_N, KEY_M, KEY_J, KEY_L, KEY_U, KEY_I, KEY_O, KEY_P]
+const ERSATZ := [KEY_B, KEY_N, KEY_J, KEY_L, KEY_U, KEY_I, KEY_O, KEY_P]
 const VERBOTEN := [KEY_F1, KEY_F3, KEY_F11, KEY_META, KEY_PRINT, KEY_ESCAPE, KEY_TAB, KEY_NONE]
 ## Diese Aktionen werden gehalten, das Mausrad geht dafür nicht
 const HALTEN := ["vor", "links", "zurueck", "rechts", "rennen", "ausweichen", "schlagen", "benutzen", "pinkeln"]

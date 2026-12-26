@@ -197,6 +197,13 @@ func _ruhe(s: String) -> Array:
 		ort.z -= takt * stark
 		ort.y += absf(takt) * stark * 0.25 + maxf(takt, 0.0) * stark * 0.35
 		dreh.x += takt * stark * 150.0
+	if s == "Right" and fistus.karte.anteil > 0.0:
+		var k := fistus.karte.hand()
+		var f := smoothstep(0.0, 0.6, fistus.karte.anteil)
+		ort = ort.lerp(k[0], f)
+		dreh = dreh.lerp(k[1], f)
+		form = "griff"
+		folgt = lerpf(folgt, 1.0, f)
 	if Spiel.koerper.entzug > 0 or fistus.krampf_zeit > 0.0:
 		var zittern := 0.012 if fistus.krampf_zeit > 0.0 else 0.0035
 		ort += Vector3(sin(_uhr * 71.0), sin(_uhr * 83.0 + 1.0), sin(_uhr * 59.0)) * zittern

@@ -11,6 +11,7 @@ const GESICHTER := {
 	"angst": {"braue_hoch": 1.1, "mund_auf": 0.45, "mund_laecheln": -0.9, "lid_zu": -0.2},
 	"betrunken": {"lid_zu": 0.52, "braue_hoch": 0.35, "mund_laecheln": 0.8, "mund_auf": 0.12},
 	"froh": {"mund_laecheln": 1.0, "braue_hoch": 0.35, "mund_auf": 0.2},
+	"kuss": {"lid_zu": 1.0, "braue_hoch": 0.3, "mund_auf": 0.22},
 	"weg": {"lid_zu": 1.0, "mund_auf": 0.35, "mund_laecheln": -0.3},
 }
 ## Weiter weg sieht man kein Gesicht mehr

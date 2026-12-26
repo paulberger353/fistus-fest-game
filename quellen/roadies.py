@@ -1,4 +1,4 @@
-"""Die zwölf Roadies: alle mit Bierbauch und in Schwarz, sonst jeder anders in Gesicht, Haaren, Bart, Statur und Kleidung.
+"""Die vierzehn Roadies: alle mit Bierbauch und in Schwarz, sonst jeder anders in Gesicht, Haaren, Bart, Statur und Kleidung.
 Der Baukasten liest nur die Angaben aus ROADIES, neue Leute brauchen keine eigene Funktion."""
 from kerle import *
 
@@ -589,4 +589,8 @@ ROADIES = (
     R(11, '#8a5a3c', '#262c2a', '#5a5a4a', '#3a2820', 'dreads', 'ziege', ueber='kabel', kutte='#e07a2a', profil=fass(.96, .94), sx=1.22, arm=.90, band=None, motiv=None, druck='#c8d06a', kram=('nasenring',), gurt='band', knie=False, kopf=dict(breit=.97, kiefer=1.0, nase=1.20, rot=.15, lid=28, neigung=-12, mund='reden')),
     # 12: Muttersöhnchen mit Bürstenschnitt und Pflaster
     R(12, '#e8b898', '#28262c', '#54503e', '#8a4a26', 'buerste', 'koteletten', profil=fass(1.0, 1.08), sx=1.40, arm=1.10, band='MUTTI', motiv='herz', druck='#e8e2d2', kram=('pflaster', 'kippe'), gurt='band', kopf=dict(breit=1.06, kiefer=1.20, kinn=.010, nase=1.05, knick=-.006, lid=8, neigung=22, dick=.026, ohr=.092, mund='grimmig')),
+    # 13: Hüne mit silbernem Zopf, Vollbart und Kutte in Weinrot
+    R(13, '#b87a58', '#2a282c', '#3e4236', '#b8b4ac', 'zopf', 'voll', ueber='kutte', kutte='#6e2a34', profil=fass(1.04, 1.10), sx=1.44, arm=1.14, hals=1.12, motiv=None, druck='#d8b050', guertel='#26262f', schnalle='#e0b84a', stiefel='#3a2a22', kram=('ohrringe',), armband=('#26262f', '#8a5a34'), gurt='voll', knie=False, kopf=dict(breit=1.03, kiefer=1.12, nase=1.38, rot=.55, lid=14, mund='grimmig', neigung=12)),
+    # 14: Jungspund mit Schnauzer, Kapuzenpulli, kurzer Hose und Stirnband
+    R(14, '#8a5a3c', '#2c2a34', '#4a5a4e', '#1e1816', 'vokuhila', 'hufeisen', kleid='pulli', kurz='#d84a7a', profil=fass(.98, .92), sx=1.18, arm=.88, band='BASS', bandhoch=1.245, motiv=None, druck='#e8c040', brille='rund', kram=('kippe',), handschuh='#4a7a9a', gurt='funk', stiefel='#c8b48a', kopf=dict(breit=.96, kiefer=.98, nase=1.15, rot=.10, lid=16, neigung=-8, mund='reden')),
 )

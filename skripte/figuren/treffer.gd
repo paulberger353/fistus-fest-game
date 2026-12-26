@@ -16,6 +16,8 @@ var toetet := false
 ## Bosse taumeln nur bei schweren Treffern
 var schwer := false
 var blut := 0
+## Wo es trifft: „kopf", „links" und „rechts" am Kopf, „brust", „bauch". Leer heißt irgendwo.
+var ort := ""
 ## Fistus liegt danach am Boden
 var wirft_um := false
 

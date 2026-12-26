@@ -8,6 +8,15 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
 
+**Neu in 0.2.4:** Der Backstage ist neu gebaut:
+
+- **Mehr Platz, zwei Ebenen:** Catering-Küche, Technikgang als Abkürzung, Flur mit Nischen und Leitlinien, Lager mit Laufsteg. Abseits des Wegs warten sieben Entdeckungen mit Beute, Gags oder Schandtaten.
+- **Neue Leute:** Till hockt im VIP-Bereich, ein Pärchen knutscht und lässt Kabeltrommeln abprallen, der Schminkspiegel antwortet. Wer dort aufwacht, liegt nicht mehr einfach nur da.
+- **Karte:** Mit M zieht Fistus einen vollgekritzelten Bierdeckel hervor, mit Räumen, Standort, Ziel und allem, was du entdeckt hast. Er kann damit gehen, im Kampf steckt er ihn weg.
+- **Treffer:** Wen du triffst, der zuckt dort, wo es wehtut. Es gibt fünf Arten umzufallen und zwei aufzustehen.
+- **Kotzen und Pfützen:** Mehr davon, mit Brocken, Rand und Glanz.
+- **Aus Mitleid:** Wer dreimal am selben Gegner scheitert, findet beim nächsten Versuch einen Kasten mehr.
+
 **Neu in 0.2.3:** Aus dem letzten Testspiel:
 
 - **Keine Sackgassen mehr:** Die große Prügelei endet jetzt immer, auch wenn einer wieder aufsteht. Holger ruft höchstens dreimal Verstärkung, die Zettel an seinem Klemmbrett zeigen, wie oft noch. Danach geht ihm die Puste aus. Vor den Türstehern, der Prügelei, Albrecht und Holgers Lager wird gespeichert, ein Neustart dort beginnt mit vollem Leben und Bier in Reichweite.
@@ -39,19 +48,13 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bitte testen:**
 
-1. Backstage bis zur Bühne: Kommst du jetzt durch? Trödel ruhig, hau alle um, verlier mal absichtlich.
-2. Große Prügelei: Drei Wellen, Zähler oben links. Endet sie sauber?
-3. Bier, Dose, Becher, Schnaps, Essen, Pille, Joint und Bong nacheinander: Sieht man, was er tut? Gefallen dir die Bewegungen?
-4. Porträt mit dem Wahnsinnsring: gut lesbar und deutlich genug, wenn du irrer wirst?
-5. Bild ganz zu sehen, nichts abgeschnitten, auch im Fenster?
-6. Stehen irgendwo noch zwei gleiche Leute nebeneinander?
-7. Harry in der Chill-Ecke im Club: Wirkt er kaputt genug? Hör dir seine Sätze an, wart, bis er einnickt, nimm ihm den Joint ab und hau ihm eine rein.
-8. Programmsymbol an der `FistusFest.exe` und in der Taskleiste: Erkennst du Fistus auch klein?
-9. Grafik im ganzen Spiel, vor allem Fistus in vier Verfallsstufen, Albrecht, Security, Gäste und Menge: Gibst du sie frei? Falls nicht: Was stört?
-10. Bildrate mit der neuen Grafik, vor allem auf dem Vorplatz und vor der Bühne: Läuft es überall flüssig? Falls nicht: Welche Stelle, welche Grafikstufe, welche Grafikkarte?
-11. Fahrt mit Maria und Messer-Szene: Passen die beiden Filme so?
-12. Jede Figur einmal anhören, dazu die Geräusche: Klingt etwas falsch, schrill oder unverständlich?
-13. Musik anhören und den Refrain mit dem Vorbild vergleichen. Melodien bei Musipedia suchen, die Noten stehen in `quellen/melodien.txt` im Repository.
-14. Auf allen drei Wegen in den Club: Hawaiihemd und Türprüfung, Aufhetzen der Schlange, Kampf?
-15. Einmal ganz durchspielen, mit Backstage und Bühne bis zum Kassenbon. Bitte die Minuten je Zone notieren.
-16. Danach Meilenstein 1 abnehmen: Vom Container bis zum Kassenbon alles spielbar?
+1. Einmal ganz durchspielen bis zum Kassenbon, Minuten je Zone notieren. Danach Meilenstein 1 abnehmen: Ist alles spielbar?
+2. Backstage neu: Findest du dich zurecht, auch ohne Karte? Trödel ruhig, hau alle um, verlier absichtlich: Kommst du immer weiter? Wie viele der sieben Entdeckungen findest du?
+3. Roadies und Holger: Kommen sie von selbst auf dich zu, sind Trommelwürfe und Pausen zu erkennen, macht der Kampf Spaß?
+4. Till im VIP-Raum beklauen und umhauen: Redet er weiter? Das Pärchen: Taugt es als Deckung, taucht es auf, ohne dass du es merkst?
+5. Taste M: Kannst du den Bierdeckel lesen, auch im Gehen? Fehlt dir etwas darauf?
+6. Schlag ins Gesicht, in den Bauch, in den Rücken, leicht und schwer: Siehst du den Unterschied? Fallen sie glaubwürdig?
+7. Bier, Schnaps, Essen, Pille, Joint und Bong nacheinander: Sieht man, was er tut? Und das Porträt mit dem Wahnsinnsring: gut lesbar, auch im Fenster?
+8. Große Prügelei: Endet sie sauber? Stehen irgendwo zwei gleiche Leute nebeneinander?
+9. Grafik im ganzen Spiel, vor allem Fistus, Albrecht, Security, Gäste, Harry in der Chill-Ecke und die Filme mit Maria und dem Messer: Gibst du sie frei? Wo ruckelt es, mit welcher Grafikkarte und Stufe?
+10. Stimmen, Geräusche und Musik: Klingt etwas falsch, schrill oder unverständlich? Erinnert der Refrain an ein bekanntes Lied?

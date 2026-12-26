@@ -1,6 +1,6 @@
 class_name BackstageRaum
-## Aussehen von Zone 3: Flur, VIP-Raum, Garderobe und Lager als je ein Netz aus Vertexfarben.
-## Alles hier ist nur Bild. Kollisionen stehen in zone3.gd.
+## Bausteine für das Aussehen von Zone 3. Die Räume selbst stehen in BackstageFlure, BackstageZimmer und BackstageLager.
+## Alles hier ist nur Bild. Kollisionen stehen in BackstagePlan und BackstageDinge.
 ## Wände werden in ihrer eigenen Lage gebaut: x an der Wand entlang, y hoch, z in den Raum.
 
 const STAHL := Color("#9aa1ab")
@@ -12,11 +12,63 @@ const GOLD := Color("#b98d3c")
 const KARTON := Color("#8c6c48")
 const GELB := Color("#d8b030")
 const PAPIER := Color("#ddd6c4")
+const ROST := Color("#8a4a38")
+
+## Deckenhöhe des Raums, der gerade gebaut wird
+static var decke := 3.5
 
 
 ## Netze eines Raums aufhängen
 static func baue(wurzel: Node3D, name_: String, saat: int, macht: Callable, schatten := true) -> void:
-	Kulisse.haenge_an(wurzel, Kulisse.hole(name_, saat, macht), schatten)
+	for teil: Dictionary in _stuecke(name_, Kulisse.hole(name_, saat, macht)):
+		Kulisse.haenge_an(wurzel, teil, schatten)
+
+
+## Ab so vielen Dreiecken wird ein Netz in Felder zerlegt, damit die Karte nur zeichnet, was man davon sieht
+const GROSS := 6000
+const FELD := 4.0
+static var _zerlegt := {}
+
+
+static func _stuecke(name_: String, netze_: Dictionary) -> Array:
+	if not _zerlegt.has(name_):
+		var liste := {}
+		for s: String in netze_:
+			var a: Array = netze_[s].surface_get_arrays(0)
+			var orte: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			if orte.size() / 3 < GROSS:
+				liste.get_or_add(Vector2i.ZERO, {})[s] = netze_[s]
+				continue
+			var felder := {}
+			for i in range(0, orte.size(), 3):
+				var m := (orte[i] + orte[i + 1] + orte[i + 2]) / 3.0
+				felder.get_or_add(Vector2i(floori(m.x / FELD), floori(m.z / FELD)), PackedInt32Array()).append(i)
+			for f: Vector2i in felder:
+				liste.get_or_add(f, {})[s] = _auszug(a, felder[f])
+		_zerlegt[name_] = liste.values()
+	return _zerlegt[name_]
+
+
+static func _auszug(a: Array, ab: PackedInt32Array) -> ArrayMesh:
+	var orte := PackedVector3Array()
+	var normalen := PackedVector3Array()
+	var farben := PackedColorArray()
+	var uv := PackedVector2Array()
+	for i in ab:
+		for j in 3:
+			orte.append(a[Mesh.ARRAY_VERTEX][i + j])
+			normalen.append(a[Mesh.ARRAY_NORMAL][i + j])
+			farben.append(a[Mesh.ARRAY_COLOR][i + j])
+			uv.append(a[Mesh.ARRAY_TEX_UV][i + j])
+	var neu := []
+	neu.resize(Mesh.ARRAY_MAX)
+	neu[Mesh.ARRAY_VERTEX] = orte
+	neu[Mesh.ARRAY_NORMAL] = normalen
+	neu[Mesh.ARRAY_COLOR] = farben
+	neu[Mesh.ARRAY_TEX_UV] = uv
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, neu)
+	return m
 
 
 ## Aussehen für etwas Umkippbares: die schlichten Klötze weg, ein eigenes Netz dran
@@ -24,8 +76,151 @@ static func kleide(z: Zerstoerbar, name_: String, macht: Callable) -> void:
 	for n: Node in z.modell().get_children():
 		n.free()
 	var knoten := Node3D.new()
-	Kulisse.haenge_an(knoten, Kulisse.hole(name_, hash(name_), macht), true)
+	# Bei einem Stapel Kisten reicht für den Schatten ein Klotz
+	var stapel := z is Kistenstapel
+	Kulisse.haenge_an(knoten, Kulisse.hole(name_, hash(name_), macht), not stapel)
+	if stapel:
+		var klotz := MeshInstance3D.new()
+		var form := BoxMesh.new()
+		form.size = z.groesse - Vector3(0.06, 0.03, 0.06)
+		klotz.mesh = form
+		klotz.position.y = form.size.y / 2.0
+		klotz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		knoten.add_child(klotz)
 	z.mit(knoten)
+
+
+# --- Wände eines Raums aus dem Grundriss ----------------------------------------
+
+## Stellt k an eine Wand des Raums (n, s, w, o). Zurück kommt in Wandlage: a, e (Enden), frei (Stücke ohne Tür),
+## tueren (m, breite, hoehe, name) und hoch (Decke). An der Süd- und Westwand läuft x rückwärts.
+static func seite(k: Kulisse, raum: String, s: String) -> Dictionary:
+	var r: Dictionary = BackstagePlan.RAEUME[raum]
+	var f: Rect2 = r.flaeche
+	var y := BackstagePlan.boden(raum)
+	var d := BackstagePlan.DICK / 2.0
+	var laengs := s in ["n", "s"]
+	var linie: float = {"n": f.position.y, "s": f.end.y, "w": f.position.x, "o": f.end.x}[s]
+	var v := 1.0 if s in ["n", "o"] else -1.0
+	match s:
+		"n": k.stelle(Vector3(0, y, linie + d))
+		"s": k.stelle(Vector3(0, y, linie - d), 180)
+		"w": k.stelle(Vector3(linie + d, y, 0), 90)
+		"o": k.stelle(Vector3(linie - d, y, 0), -90)
+	var von: float = (f.position.x if laengs else f.position.y) + d
+	var bis: float = (f.end.x if laengs else f.end.y) - d
+	var a := minf(von * v, bis * v)
+	var e := maxf(von * v, bis * v)
+	var tueren := []
+	for t: Dictionary in BackstagePlan.TUEREN:
+		var m: float = (t.ort.x if t.laengs else t.ort.y)
+		if raum in [t.a, t.b] and t.laengs == laengs and is_equal_approx(t.ort.y if t.laengs else t.ort.x, linie):
+			tueren.append({"m": m * v, "breite": t.breite, "hoehe": t.hoehe + t.get("ab", 0.0) - y, "name": t.name, "blatt": t.blatt, "ab": 0.0})
+	for t: Dictionary in BackstagePlan.FENSTER:
+		if raum in [t.a, t.b] and t.laengs == laengs and is_equal_approx(t.ort.y if t.laengs else t.ort.x, linie):
+			tueren.append({"m": (t.ort.x if t.laengs else t.ort.y) * v, "breite": t.breite, "hoehe": t.hoehe, "name": "fenster", "blatt": "", "ab": t.ab})
+	tueren.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p.m < q.m)
+	var frei: Array[Vector2] = []
+	var x := a
+	for t: Dictionary in tueren:
+		if t.m - t.breite / 2.0 - x > 0.05:
+			frei.append(Vector2(x, t.m - t.breite / 2.0))
+		x = t.m + t.breite / 2.0
+	if e - x > 0.05:
+		frei.append(Vector2(x, e))
+	return {"a": a, "e": e, "frei": frei, "tueren": tueren, "hoch": r.decke}
+
+
+## Farbe auf der Wand von Höhe ab bis bis, über Türen nur der Sturz
+static func anstrich(k: Kulisse, w: Dictionary, ab: float, bis: float, ton: Color, z := 0.001, stueck := 1.1) -> void:
+	# Anfang, Ende, Unterkante, Oberkante
+	var felder: Array = w.frei.map(func(s: Vector2) -> Array: return [s.x, s.y, ab, bis])
+	for t: Dictionary in w.tueren:
+		felder.append([t.m - t.breite / 2.0, t.m + t.breite / 2.0, maxf(ab, t.hoehe), bis])
+		felder.append([t.m - t.breite / 2.0, t.m + t.breite / 2.0, ab, minf(bis, t.ab)])
+	for f: Array in felder:
+		if f[2] >= f[3] - 0.01:
+			continue
+		var x: float = f[0]
+		while x < f[1] - 0.01:
+			var e := minf(x + stueck, f[1])
+			if f[1] - e < 0.2:
+				e = f[1]
+			k.feld(Vector2((x + e) / 2.0, (f[2] + f[3]) / 2.0), Vector2(e - x, f[3] - f[2]), z, k.schwanke(ton, 0.06))
+			x = e
+
+
+## Zweifarbig gestrichene Wände rundum: Sockel, Stoßkante, Fußleiste, Zargen, Schrammen und Wasserläufer
+static func streiche(k: Kulisse, raum: String, unten: Color, oben: Color, sockel := 1.1, alt := 1.0, zarge := Color("#2e2a30")) -> void:
+	for s: String in ["n", "s", "w", "o"]:
+		var w := seite(k, raum, s)
+		k.aus(Kulisse.PUTZ, func() -> void:
+			anstrich(k, w, sockel, w.hoch, oben)
+			anstrich(k, w, 0.0, sockel, unten))
+		for f: Vector2 in w.frei:
+			var m := (f.x + f.y) / 2.0
+			var b := f.y - f.x
+			k.quader(Vector3(m, sockel, 0.02), Vector3(b, 0.07, 0.04), unten.darkened(0.35), 0.012)
+			k.quader(Vector3(m, 0.0, 0.015), Vector3(b, 0.12, 0.03), DUNKEL, 0.008)
+			for i in int(b * 3.0 * alt):
+				k.feld(Vector2(k.zufall.randf_range(f.x + 0.15, f.y - 0.15), k.zufall.randf_range(0.2, sockel - 0.1)), Vector2(k.zufall.randf_range(0.05, 0.26), 0.008), 0.0075, unten.lightened(k.zufall.randf_range(-0.25, 0.3)), k.zufall.randf_range(-18, 18))
+			for i in int(b * 0.7 * alt):
+				k.schliere(Vector2(k.zufall.randf_range(f.x + 0.1, f.y - 0.1), w.hoch - 0.05), k.zufall.randf_range(0.05, 0.16), k.zufall.randf_range(0.3, 0.9), 0.0055, oben.darkened(0.18))
+		zargen(k, w, zarge)
+
+
+static func zargen(k: Kulisse, w: Dictionary, ton := Color("#2e2a30")) -> void:
+	for t: Dictionary in w.tueren:
+		if t.breite < 1.9 and t.hoehe < w.hoch and t.ab == 0.0:
+			_zarge(k, t.m, t.breite, t.hoehe, ton)
+
+
+## Schrift als Teil des Netzes, in Wandlage. ort ist die Mitte, hoch die Höhe der Buchstaben.
+static func schreibe(k: Kulisse, text: String, ort: Vector2, hoch: float, ton: Color, dreh := 0.0, schrift := "titel", breite := 9.0, z := 0.013) -> void:
+	var art := Flaechen.schrift(schrift)
+	var masse := Schriftzug.setze(text, art, breite, hoch)
+	var war := k.lage
+	k.lage = war * Transform3D(Basis(Vector3.BACK, deg_to_rad(dreh)), Vector3(ort.x, ort.y, z))
+	var m: float = masse.em / Schriftzug.EM
+	for s: Dictionary in masse.stellen:
+		var a := Schriftzug._form(s.zeichen, art, 0.0)
+		var p: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var i: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var ab := Vector3(s.x - masse.mitte.x, -masse.mitte.y, 0)
+		for j in range(0, i.size(), 3):
+			k.dreieck(p[i[j]] * m + ab, p[i[j + 1]] * m + ab, p[i[j + 2]] * m + ab, ton)
+	k.lage = war
+
+
+## Zettel mit Text statt Strichen
+static func zettel_mit(k: Kulisse, text: String, ort: Vector2, g: Vector2, dreh := 0.0, grund := PAPIER, ton := DUNKEL, schrift := "maschine") -> void:
+	var war := k.lage
+	k.lage = war * Transform3D(Basis(Vector3.BACK, deg_to_rad(dreh)), Vector3(ort.x, ort.y, 0))
+	k.feld(Vector2.ZERO, g, 0.018, k.schwanke(grund, 0.06))
+	k.feld(Vector2(0, g.y * 0.48), Vector2(0.09, 0.035), 0.03, Color("#b8b4a8"), 4.0)
+	var zeilen := text.split("\n")
+	for i in zeilen.size():
+		var h := g.y * 0.8 / zeilen.size()
+		schreibe(k, zeilen[i], Vector2(0, g.y * 0.34 - h * (i + 0.35)), h * 0.62, ton, 0.0, schrift, g.x * 0.84, 0.024)
+	k.lage = war
+
+
+## Mit der Hand gezogene Linie auf dem Boden, verwischt und ausgebessert
+static func leitlinie(k: Kulisse, punkte: Array, ton: Color, y := 0.02, breite := 0.09) -> void:
+	k.stelle(Vector3.ZERO)
+	for i in punkte.size() - 1:
+		var a := Vector3(punkte[i].x, y, punkte[i].y)
+		var b := Vector3(punkte[i + 1].x, y, punkte[i + 1].y)
+		var n := maxi(1, roundi(a.distance_to(b) / 0.55))
+		var quer := Vector3.UP.cross(b - a).normalized()
+		var alt := a
+		for j in n:
+			var c := a.lerp(b, (j + 1.0) / n) + quer * (k.zufall.randf_range(-0.03, 0.03) if j < n - 1 else 0.0)
+			if k.zufall.randf() < 0.9:
+				var d := (c - alt).normalized() * breite * 0.4
+				var s := Vector3.UP.cross(c - alt).normalized() * breite * k.zufall.randf_range(0.38, 0.58)
+				k.viereck(alt - s - d, c - s + d, c + s + d, alt + s - d, k.schwanke(ton, 0.12))
+			alt = c
 
 
 # --- Bausteine ---------------------------------------------------------------
@@ -47,6 +242,15 @@ static func _west(k: Kulisse, x: float) -> void:
 ## Ostwand: x = z der Welt
 static func _ost(k: Kulisse, x: float) -> void:
 	k.stelle(Vector3(x, 0, 0), -90)
+
+
+## Eingetretener, trockener Fleck. Eine Lache glänzt, im kalten Licht sähe sie wie ein weißer Fetzen aus.
+static func fleck(k: Kulisse, mitte: Vector3, r: float, ton: Color, ecken := 9) -> void:
+	var rand := []
+	for i in ecken:
+		rand.append(mitte + Vector3(cos(TAU * i / ecken), 0, sin(TAU * i / ecken)) * r * k.zufall.randf_range(0.6, 1.15))
+	for i in ecken:
+		k.dreieck(mitte, rand[i], rand[(i + 1) % ecken], ton)
 
 
 static func _hell(k: Kulisse, macht: Callable) -> void:
@@ -120,7 +324,7 @@ static func _schaltkasten(k: Kulisse, x: float, y: float, offen := false) -> voi
 		k.feld(Vector2(x + 0.18, y + 0.35), Vector2(0.03, 0.12), 0.128, DUNKEL)
 	k.vieleck(PackedVector2Array([Vector2(x - 0.2, y + 0.73), Vector2(x, y + 0.73), Vector2(x - 0.1, y + 0.9)]), 0.02, GELB)
 	k.feld(Vector2(x - 0.1, y + 0.78), Vector2(0.025, 0.06), 0.027, DUNKEL, -15)
-	k.rohr(Vector3(x, y + 0.7, 0.06), Vector3(x, 3.45, 0.06), 0.025, STAHL)
+	k.rohr(Vector3(x, y + 0.7, 0.06), Vector3(x, decke - 0.05, 0.06), 0.025, STAHL)
 
 
 ## Flightcase auf seiner Unterseite, vorn und hinten gleich
@@ -144,7 +348,7 @@ static func _case(k: Kulisse, unten: Vector3, g: Vector3, rollen := false, ton :
 			k.kasten(Vector3(0, y, a * (g.z / 2.0 - d / 2.0 + 0.002)), Vector3(g.x, d, d), STAHL)
 			k.kasten(Vector3(a * (g.x / 2.0 - d / 2.0 + 0.002), y, 0), Vector3(d, d, g.z), STAHL)
 			for b: float in [-1.0, 1.0]:
-				k.kugel(Vector3(a * (g.x / 2.0 - d / 2.0), y, b * (g.z / 2.0 - d / 2.0)), 0.032, STAHL.lightened(0.15), 7)
+				k.kugel(Vector3(a * (g.x / 2.0 - d / 2.0), y, b * (g.z / 2.0 - d / 2.0)), 0.034, STAHL.lightened(0.15), 4)
 	for s: float in [-1.0, 1.0]:
 		var z := s * (g.z / 2.0 - 0.004)
 		k.kasten(Vector3(0, h + hoch * 0.62, z), Vector3(g.x - 0.05, 0.018, 0.012), STAHL.darkened(0.2))
@@ -272,7 +476,7 @@ static func _neonroehre(k: Kulisse, a: Vector3, b: Vector3, ton: Color) -> void:
 	k.kasten((a + b) / 2.0 + Vector3.UP * 0.05, Vector3(absf(d.x) * a.distance_to(b) + 0.1, 0.05, absf(d.z) * a.distance_to(b) + 0.1), Color("#8a8f98"))
 	for p: Vector3 in [a, b]:
 		k.kasten(p, Vector3(0.08, 0.08, 0.08), DUNKEL)
-		k.rohr(p + Vector3.UP * 0.05, Vector3(p.x, 3.5, p.z), 0.008, DUNKEL, 3)
+		k.rohr(p + Vector3.UP * 0.05, Vector3(p.x, decke, p.z), 0.008, DUNKEL, 3)
 	_hell(k, func() -> void: k.rohr(a + d * 0.04, b - d * 0.04, 0.028, ton, 8))
 
 
@@ -284,7 +488,7 @@ static func _rohrzug(k: Kulisse, a: Vector3, b: Vector3, r: float, ton: Color) -
 	for i in n:
 		var p := a.lerp(b, (i + 0.5) / n)
 		k.rohr(p - d * 0.035, p + d * 0.035, r * 1.3, ton.darkened(0.3), 9)
-		k.kasten(Vector3(p.x, (p.y + 3.5) / 2.0, p.z), Vector3(0.02, 3.5 - p.y, 0.02), DUNKEL)
+		k.kasten(Vector3(p.x, (p.y + decke) / 2.0, p.z), Vector3(0.02, decke - p.y, 0.02), DUNKEL)
 
 
 static func _kabelbuendel(k: Kulisse, a: Vector3, b: Vector3) -> void:
@@ -297,7 +501,7 @@ static func _kabelbuendel(k: Kulisse, a: Vector3, b: Vector3) -> void:
 			var v := Vector3(0, (j % 2) * 0.03, j * 0.028 - 0.04)
 			k.kabel(p + v, q + v, k.zufall.randf_range(0.05, 0.16), farben[j], 0.011)
 		k.kasten(q, Vector3(0.05, 0.08, 0.16), STAHL.darkened(0.2))
-		k.kasten(Vector3(q.x, (q.y + 3.5) / 2.0, q.z), Vector3(0.015, 3.5 - q.y, 0.015), DUNKEL)
+		k.kasten(Vector3(q.x, (q.y + decke) / 2.0, q.z), Vector3(0.015, decke - q.y, 0.015), DUNKEL)
 
 
 ## Zarge um eine Tür, in Wandlage
@@ -313,7 +517,7 @@ static func _boden_dreck(k: Kulisse, f: Rect2, risse: int, flecken: int) -> void
 	k.stelle(Vector3.ZERO)
 	for i in flecken:
 		var p := Vector3(k.zufall.randf_range(f.position.x, f.end.x), 0.003 + i % 3 * 0.001, k.zufall.randf_range(f.position.y, f.end.y))
-		k.lache(p, k.zufall.randf_range(0.12, 0.4), [Color("#34302e"), Color("#3a332a"), Color("#55524e")][i % 3])
+		fleck(k, p, k.zufall.randf_range(0.12, 0.4), [Color("#34302e"), Color("#3a332a"), Color("#55524e")][i % 3])
 	for i in risse:
 		var p := Vector3(k.zufall.randf_range(f.position.x, f.end.x), 0.008, k.zufall.randf_range(f.position.y, f.end.y))
 		var w := k.zufall.randf() * TAU
@@ -342,158 +546,6 @@ static func _kippen(k: Kulisse, f: Rect2, zahl: int) -> void:
 		var w := k.zufall.randf() * TAU
 		k.rohr(p, p + Vector3(cos(w), 0, sin(w)) * 0.05, 0.006, PAPIER, 4)
 		k.rohr(p, p - Vector3(cos(w), 0, sin(w)) * 0.022, 0.0062, Color("#c98a3a"), 4)
-
-
-# --- Flur ----------------------------------------------------------------------
-
-static func flur(k: Kulisse) -> void:
-	var unten := Color("#424d58")
-	var oben := Color("#666c74")
-	# Wände: Sockelfarbe, Stoßkante, Fußleiste. Türen aussparen.
-	for seite: Array in [[-1.35, 8.0, false], [1.35, 14.0, true]]:
-		var sued: bool = seite[2]
-		if sued: _sued(k, seite[0])
-		else: _nord(k, seite[0])
-		var v := -1.0 if sued else 1.0
-		var t: float = seite[1]
-		for s: Vector2 in [Vector2(-0.15, t - 0.72), Vector2(t + 0.72, 23.85)]:
-			var x := s.x
-			while x < s.y - 0.01:
-				var e := minf(x + 0.9, s.y)
-				k.feld(Vector2(v * (x + e) / 2.0, 0.55), Vector2(e - x, 1.1), 0.001, k.schwanke(unten, 0.07))
-				x = e
-			k.quader(Vector3(v * (s.x + s.y) / 2.0, 1.1, 0.02), Vector3(s.y - s.x, 0.07, 0.04), Color("#2c323c"), 0.012)
-			k.quader(Vector3(v * (s.x + s.y) / 2.0, 0.0, 0.015), Vector3(s.y - s.x, 0.12, 0.03), Color("#2a2a30"), 0.008)
-		_zarge(k, v * t, 1.2, 2.2)
-		# Schrammen auf Hüfthöhe
-		for i in 90:
-			var x := k.zufall.randf_range(0.1, 23.6)
-			if absf(x - t) > 0.9:
-				k.feld(Vector2(v * x, k.zufall.randf_range(0.2, 1.0)), Vector2(k.zufall.randf_range(0.05, 0.28), 0.008), 0.0075, unten.lightened(k.zufall.randf_range(-0.25, 0.3)), k.zufall.randf_range(-18, 18))
-	# Nordwand
-	_nord(k, -1.35)
-	k.putzstelle(Vector2(1.2, 2.55), Vector2(0.42, 0.28), oben, Color("#8a4a38"))
-	k.putzstelle(Vector2(10.3, 1.9), Vector2(0.55, 0.4), oben, Color("#8a4a38"))
-	k.putzstelle(Vector2(15.3, 2.7), Vector2(0.35, 0.3), oben, Color("#8a4a38"))
-	k.putzstelle(Vector2(21.4, 0.62), Vector2(0.4, 0.24), unten, Color("#8a4a38"))
-	k.plakat(Vector2(1.0, 1.75), Vector2(0.6, 0.85), Color("#c8b48a"), Color("#8a2430"), 0, -3)
-	k.plakat(Vector2(2.2, 1.6), Vector2(0.5, 0.7), Color("#2a3a5a"), GELB, 2, 4)
-	_zettel(k, Vector2(2.85, 1.55), Vector2(0.24, 0.34), -5)
-	_schaltkasten(k, 5.7, 1.3, true)
-	_feuerloescher(k, 6.85)
-	_kritzel(k, Vector2(9.6, 1.45), Vector2(0.5, 0.14), Color("#d84a8a"))
-	for i in 3:
-		_zettel(k, Vector2(9.1 + i * 0.3, 1.75 - 0.05 * (i % 2)), Vector2(0.23, 0.33), k.zufall.randf_range(-6, 6))
-	_kabelrolle(k, Vector2(11.3, 1.85), 0.24, Color("#c8601c"))
-	_kabelrolle(k, Vector2(11.95, 1.85), 0.22, Color("#22222a"))
-	k.plakat(Vector2(13.0, 1.8), Vector2(0.75, 1.05), Color("#e8dcc0"), Color("#2a2036"), 4, 2)
-	k.plakat(Vector2(13.85, 1.65), Vector2(0.55, 0.75), Color("#a8324a"), PAPIER, 5, -5)
-	k.plakat(Vector2(14.5, 2.05), Vector2(0.45, 0.6), Color("#2f6a5a"), PAPIER, 3, 6)
-	_kritzel(k, Vector2(16.4, 1.6), Vector2(0.7, 0.2), DUNKEL, 10)
-	_schaltkasten(k, 19.6, 1.35)
-	_feuerloescher(k, 20.6)
-	_kabelrolle(k, Vector2(21.9, 1.9), 0.25, Color("#22222a"))
-	k.plakat(Vector2(22.9, 1.7), Vector2(0.65, 0.9), Color("#c8b48a"), Color("#2a3a5a"), 1, -2)
-	# Fallrohre, Leerrohre, Dosen und Wasserläufer
-	for seite: Array in [[false, [5.15, 8.8, 16.0, 18.9, 23.4]], [true, [-2.2, -8.4, -13.0, -18.4, -21.7]]]:
-		if seite[0]: _sued(k, 1.35)
-		else: _nord(k, -1.35)
-		for x: float in seite[1]:
-			k.rohr(Vector3(x, 0.12, 0.05), Vector3(x, 3.45, 0.05), 0.035, ROHR.darkened(0.1), 8)
-			for y: float in [0.6, 1.7, 2.8]:
-				k.kasten(Vector3(x, y, 0.045), Vector3(0.11, 0.05, 0.09), STAHL.darkened(0.3))
-			k.rohr(Vector3(x + 0.11, 1.5, 0.02), Vector3(x + 0.11, 3.45, 0.02), 0.013, STAHL, 5)
-			k.quader(Vector3(x + 0.11, 1.4, 0.03), Vector3(0.11, 0.13, 0.05), Color("#d8d4c8"), 0.012)
-			k.schliere(Vector2(x - 0.09, 3.3), 0.07, k.zufall.randf_range(0.5, 1.3), 0.0055, Color("#535660"))
-		for i in 9:
-			var x := k.zufall.randf_range(1.0, 22.0) * (-1.0 if seite[0] else 1.0)
-			k.schliere(Vector2(x, 3.45), k.zufall.randf_range(0.05, 0.16), k.zufall.randf_range(0.3, 0.9), 0.0055, Color("#575b63"))
-	# Lüftungsgitter
-	for x: float in [3.3, 12.2, 17.0]:
-		k.quader(Vector3(x, 2.75, 0.015), Vector3(0.6, 0.34, 0.03), STAHL.darkened(0.25), 0.008)
-		for i in 5:
-			k.kasten(Vector3(x, 2.8 + i * 0.06, 0.034), Vector3(0.52, 0.022, 0.008), DUNKEL)
-	# Südwand
-	_sued(k, 1.35)
-	k.putzstelle(Vector2(-4.6, 2.2), Vector2(0.6, 0.45), oben, Color("#8a4a38"))
-	k.putzstelle(Vector2(-17.6, 2.5), Vector2(0.5, 0.35), oben, Color("#8a4a38"))
-	k.putzstelle(Vector2(-22.6, 0.6), Vector2(0.45, 0.3), unten, Color("#8a4a38"))
-	_kabelrolle(k, Vector2(-3.0, 1.8), 0.25, Color("#22222a"))
-	k.plakat(Vector2(-5.9, 1.75), Vector2(0.8, 1.1), Color("#2a2036"), Color("#e85aa0"), 0, 3)
-	k.plakat(Vector2(-6.85, 1.6), Vector2(0.55, 0.75), Color("#c8b48a"), Color("#8a2430"), 4, -4)
-	for i in 4:
-		_zettel(k, Vector2(-7.55 - i * 0.29, 1.7 + 0.08 * (i % 2)), Vector2(0.23, 0.32), k.zufall.randf_range(-7, 7))
-	_feuerloescher(k, -9.3)
-	_schaltkasten(k, -10.5, 1.4)
-	_kritzel(k, Vector2(-11.9, 2.2), Vector2(0.6, 0.18), Color("#e8e2d4"))
-	k.plakat(Vector2(-15.7, 1.75), Vector2(0.75, 1.05), Color("#a8324a"), GELB, 2, -3)
-	k.plakat(Vector2(-16.65, 1.9), Vector2(0.5, 0.7), Color("#e8dcc0"), Color("#2f6a5a"), 1, 5)
-	_kabelrolle(k, Vector2(-19.2, 1.85), 0.27, Color("#c8601c"))
-	_schaltkasten(k, -20.6, 1.3, true)
-	k.plakat(Vector2(-22.6, 1.8), Vector2(0.7, 0.95), Color("#2a3a5a"), PAPIER, 3, 2)
-	_kritzel(k, Vector2(-1.4, 1.5), Vector2(0.55, 0.2), Color("#2fd0c8"), 9)
-	_zettel(k, Vector2(-0.6, 1.7), Vector2(0.28, 0.4), 4)
-	# Stirnwand am Eingang: Tür zum Club mit Lichtspalt
-	_west(k, -0.15)
-	_zarge(k, 0.0, 1.3, 2.3)
-	k.feld(Vector2(0, 1.15), Vector2(1.3, 2.3), 0.006, Color("#3a2e38"))
-	k.quader(Vector3(0, 0.02, 0.012), Vector3(1.22, 2.24, 0.02), Color("#54453e"), 0.006)
-	for y: float in [0.35, 1.35]:
-		k.quader(Vector3(0, y, 0.026), Vector3(0.9, 0.7, 0.012), Color("#61504a"), 0.004)
-	k.rohr(Vector3(-0.45, 1.05, 0.07), Vector3(0.45, 1.05, 0.07), 0.022, STAHL)
-	_hell(k, func() -> void:
-		k.kasten(Vector3(0, 0.012, 0.03), Vector3(1.2, 0.012, 0.014), Color("#c85aff"))
-		k.kasten(Vector3(0, 2.62, 0.04), Vector3(0.46, 0.17, 0.02), Color("#2fbf6a")))
-	k.feld(Vector2(-0.1, 2.62), Vector2(0.16, 0.035), 0.058, PAPIER)
-	k.vieleck(PackedVector2Array([Vector2(-0.02, 2.67), Vector2(0.08, 2.62), Vector2(-0.02, 2.57)]), 0.064, PAPIER)
-	# Decke: Lüftungskanal, Rohre, Kabel, Lampengehäuse, Querträger
-	k.stelle(Vector3.ZERO)
-	var blech := Color("#878e96")
-	var x := 0.0
-	while x < 23.8:
-		var e := minf(x + 1.5, 23.85)
-		k.kasten(Vector3((x + e) / 2.0, 3.24, 0.82), Vector3(e - x - 0.04, 0.3, 0.46), k.schwanke(blech, 0.08))
-		k.kasten(Vector3(x + 0.02, 3.24, 0.82), Vector3(0.06, 0.35, 0.51), blech.darkened(0.25))
-		k.kasten(Vector3(x + 0.02, 3.44, 0.82), Vector3(0.03, 0.12, 0.54), DUNKEL)
-		x = e
-	for gx: float in [5.5, 12.8, 20.0]:
-		for i in 6:
-			k.kasten(Vector3(gx - 0.25 + i * 0.1, 3.086, 0.82), Vector3(0.05, 0.008, 0.34), DUNKEL)
-	_rohrzug(k, Vector3(-0.15, 3.3, -1.18), Vector3(23.85, 3.3, -1.18), 0.085, ROHR)
-	_rohrzug(k, Vector3(-0.15, 3.36, -0.9), Vector3(23.85, 3.36, -0.9), 0.045, Color("#8a3a34"))
-	_rohrzug(k, Vector3(-0.15, 3.38, -0.68), Vector3(23.85, 3.38, -0.68), 0.032, Color("#54707c"))
-	for ax: float in [7.2, 17.6]:
-		k.rohr(Vector3(ax, 3.3, -1.18), Vector3(ax, 1.2, -1.22), 0.04, ROHR)
-		_ring(k, Vector3(ax, 1.5, -1.14), 0.09, 0.016, Color("#b8262a"))
-	_kabelbuendel(k, Vector3(-0.1, 3.3, -0.4), Vector3(23.8, 3.3, -0.4))
-	for lx: float in [2.5, 9.5, 16.0, 22.0]:
-		k.quader(Vector3(lx, 3.38, 0), Vector3(1.34, 0.09, 0.28), Color("#a8acb0"), 0.02)
-		for s: float in [-0.64, 0.64]:
-			k.quader(Vector3(lx + s, 3.29, 0), Vector3(0.07, 0.1, 0.24), Color("#6a6e74"), 0.012)
-			k.kasten(Vector3(lx + s, 3.48, 0), Vector3(0.03, 0.04, 0.03), DUNKEL)
-		for z: float in [-0.11, 0.11]:
-			k.rohr(Vector3(lx - 0.64, 3.27, z), Vector3(lx + 0.64, 3.27, z), 0.006, DUNKEL, 3)
-	for tx: float in [6.0, 12.6, 19.0]:
-		k.kasten(Vector3(tx, 3.45, 0), Vector3(0.16, 0.1, 2.7), Color("#38343e"))
-	# Boden: Fugen, Klebeband, Flecken, Müll an den Rändern, Kabel am Fuß der Wand
-	for i in 19:
-		k.matte(Vector3(1.25 * i + 0.5, 0.002, 0), Vector2(0.016, 2.7), Color("#35353a"))
-	_boden_dreck(k, Rect2(0.3, -1.0, 23, 2.0), 9, 26)
-	k.stelle(Vector3.ZERO)
-	for i in 30:
-		var bx := 0.5 + i * 0.78
-		k.matte(Vector3(bx, 0.009, -1.08), Vector2(0.45, 0.06), GELB)
-		k.matte(Vector3(bx + 0.3, 0.009, 1.08), Vector2(0.45, 0.06), GELB)
-	for ax: float in [6.6, 15.8, 21.0]:
-		for dx: float in [0.0, 0.3]:
-			for s: float in [-1.0, 1.0]:
-				k.matte(Vector3(ax + dx, 0.011 + 0.001 * s, s * 0.1), Vector2(0.3, 0.07), PAPIER.darkened(0.15), s * 40.0)
-	k.muell(Rect2(0.2, -1.28, 23.4, 0.22), 45)
-	k.muell(Rect2(0.2, 1.06, 23.4, 0.22), 45)
-	_kippen(k, Rect2(0.2, -1.3, 23.4, 2.6), 80)
-	for i in 14:
-		var a := Vector3(i * 1.68, 0.018, -1.28 + k.zufall.randf() * 0.04)
-		k.rohr(a, Vector3((i + 1) * 1.68, 0.018, -1.28 + k.zufall.randf() * 0.04), 0.016, DUNKEL, 4)
 
 
 ## Gehäuseinhalt einer Leuchtstofflampe: zwei Röhren, eigenes Netz zum Flackern
@@ -585,11 +637,11 @@ static func _streifen(k: Kulisse, a: float, e: float, ab: float, ton: Color) -> 
 	var x := a + 0.06
 	var i := 0
 	while x < e - 0.1:
-		k.feld(Vector2(x + 0.08, (ab + 3.5) / 2.0), Vector2(0.16, 3.5 - ab), 0.008, k.schwanke(ton.darkened(0.2), 0.04))
-		k.feld(Vector2(x + 0.21, (ab + 3.5) / 2.0), Vector2(0.018, 3.5 - ab), 0.008, GOLD.darkened(0.2))
+		k.feld(Vector2(x + 0.08, (ab + decke) / 2.0), Vector2(0.16, decke - ab), 0.008, k.schwanke(ton.darkened(0.2), 0.04))
+		k.feld(Vector2(x + 0.21, (ab + decke) / 2.0), Vector2(0.018, decke - ab), 0.008, GOLD.darkened(0.2))
 		x += 0.44
 		i += 1
-	k.quader(Vector3((a + e) / 2.0, 3.36, 0.03), Vector3(e - a, 0.09, 0.06), GOLD.darkened(0.15), 0.015)
+	k.quader(Vector3((a + e) / 2.0, decke - 0.14, 0.03), Vector3(e - a, 0.09, 0.06), GOLD.darkened(0.15), 0.015)
 
 
 static func _bild(k: Kulisse, ort: Vector2, g: Vector2, grund: Color, dreh := 0.0) -> void:
@@ -615,7 +667,7 @@ static func _kissen(k: Kulisse, ort: Vector3, ton: Color, dreh := 0.0, gross := 
 static func sofa(k: Kulisse) -> void:
 	var w := Color("#d6cec4")
 	var fleck := Color("#a58d62")
-	k.stelle(Vector3(8, 0, -7.7))
+	k.stelle(Vector3(2.85, 0.6, -6.5), 90)
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-0.35, 0.35]:
 			k.walze(Vector3(x * 0.98, 0, z), 0.035, 0.1, Color("#4a3020"), 7, 0.05)
@@ -631,9 +683,9 @@ static func sofa(k: Kulisse) -> void:
 		k.kugel(Vector3(x, 0.68, -0.095), 0.022, w.darkened(0.35), 6)
 	k.lache(Vector3(0.35, 0.484, 0.12), 0.15, fleck)
 	k.lache(Vector3(-0.62, 0.484, 0.26), 0.09, fleck.darkened(0.15))
-	k.stelle(Vector3(8, 0, -7.7 + 0.452))
+	k.stelle(Vector3(2.85 + 0.452, 0.6, -6.5), 90)
 	k.klecks(Vector2(-0.3, 0.22), Vector2(0.3, 0.14), 0.0, fleck)
-	k.stelle(Vector3(8, 0, -7.7))
+	k.stelle(Vector3(2.85, 0.6, -6.5), 90)
 	_kissen(k, Vector3(-0.72, 0.47, 0.0), Color("#c0306a"), 25)
 	_kissen(k, Vector3(0.74, 0.47, -0.02), Color("#d8a830"), -18)
 
@@ -661,169 +713,11 @@ static func vip_tisch(k: Kulisse) -> void:
 	k.lache(Vector3(0.1, 0.502, 0.4), 0.09, Color("#d8b860"))
 
 
-static func vip(k: Kulisse) -> void:
-	var wand := Color("#5a2c46")
-	# Nordwand mit Polstern, Neon und Bildern
-	_nord(k, -8.35)
-	_streifen(k, 4.15, 11.85, 1.72, wand)
-	_polster(k, 4.15, 11.85, 1.65, Color("#7a2444"))
-	var rosa := Color("#ff4fa8")
-	var blau := Color("#4fe0ff")
-	k.quader(Vector3(8.0, 1.9, 0.02), Vector3(1.9, 1.15, 0.015), Color("#22121e"), 0.005)
-	_hell(k, func() -> void:
-		# Schiefes Cocktailglas und Stern
-		for p: Array in [[Vector2(7.35, 2.85), Vector2(8.25, 2.85)], [Vector2(7.35, 2.85), Vector2(7.8, 2.4)], [Vector2(8.25, 2.85), Vector2(7.8, 2.4)], [Vector2(7.8, 2.4), Vector2(7.8, 2.08)], [Vector2(7.55, 2.06), Vector2(8.05, 2.06)]]:
-			k.rohr(Vector3(p[0].x, p[0].y, 0.07), Vector3(p[1].x, p[1].y, 0.07), 0.022, rosa, 6)
-		k.rohr(Vector3(7.55, 2.66, 0.07), Vector3(8.05, 2.66, 0.07), 0.016, blau, 6)
-		k.rohr(Vector3(7.95, 2.6, 0.08), Vector3(8.35, 3.0, 0.08), 0.012, blau, 6)
-		var vorher := Vector2.ZERO
-		for i in 11:
-			var p := Vector2(8.6, 2.45) + Vector2.from_angle(TAU * i / 10.0 + PI / 2.0) * (0.24 if i % 2 == 0 else 0.1)
-			if i > 0:
-				k.rohr(Vector3(vorher.x, vorher.y, 0.07), Vector3(p.x, p.y, 0.07), 0.016, Color("#ffd24a"), 5)
-			vorher = p)
-	_bild(k, Vector2(5.1, 2.35), Vector2(0.6, 0.8), Color("#2a3a5a"), -3)
-	_bild(k, Vector2(6.3, 2.5), Vector2(0.45, 0.55), Color("#5a2a30"), 4)
-	_bild(k, Vector2(9.75, 2.45), Vector2(0.5, 0.65), Color("#2f5a4a"), -5)
-	_bild(k, Vector2(10.9, 2.3), Vector2(0.65, 0.85), Color("#4a2a5a"), 2)
-	# Ost- und Westwand
-	for seite: Array in [[false, -8.35, -1.65], [true, 1.65, 8.35]]:
-		if seite[0]: _west(k, 4.15)
-		else: _ost(k, 11.85)
-		_streifen(k, seite[1], seite[2], 1.12, wand)
-		_polster(k, seite[1], seite[2], 1.05, Color("#6a2040"))
-	_ost(k, 11.85)
-	_bild(k, Vector2(-7.0, 1.9), Vector2(0.7, 0.9), Color("#5a2a30"), 3)
-	k.plakat(Vector2(-5.7, 2.1), Vector2(0.8, 1.1), Color("#e8dcc0"), Color("#a8245a"), 4, -2)
-	_bild(k, Vector2(-4.4, 1.85), Vector2(0.55, 0.45), Color("#2a3a5a"), -6)
-	_bild(k, Vector2(-3.4, 2.2), Vector2(0.45, 0.6), Color("#4a2a5a"), 5)
-	# Wandregal mit Flaschen über der Anrichte
-	for y: float in [1.45, 1.95]:
-		k.quader(Vector3(-2.55, y, 0.11), Vector3(1.3, 0.035, 0.22), Color("#3a2418"))
-		for x: float in [-3.05, -2.05]:
-			k.viereck(Vector3(x, y, 0.0), Vector3(x, y, 0.18), Vector3(x, y - 0.14, 0.005), Vector3(x, y - 0.14, 0.0), GOLD)
-			k.viereck(Vector3(x, y - 0.14, 0.0), Vector3(x, y - 0.14, 0.005), Vector3(x, y, 0.18), Vector3(x, y, 0.0), GOLD)
-		for i in 8:
-			k.flasche(Vector3(-3.05 + i * 0.145, y + 0.035, 0.11), k.zufall.randf_range(0.2, 0.34), 0.042, [Color("#3f5a2a"), Color("#5a3018"), Color("#2a5a6a"), Color("#8a2a3a")][k.zufall.randi() % 4], PAPIER, 7)
-	_west(k, 4.15)
-	_bild(k, Vector2(2.6, 1.95), Vector2(0.75, 0.95), Color("#2a3a5a"), -4)
-	_bild(k, Vector2(3.6, 2.45), Vector2(0.4, 0.5), Color("#5a2a30"), 6)
-	_bild(k, Vector2(6.7, 2.0), Vector2(0.7, 0.9), Color("#4a2a5a"), 3)
-	k.plakat(Vector2(7.7, 1.85), Vector2(0.6, 0.85), Color("#2a2036"), GELB, 2, -5)
-	# Südwand beiderseits der Tür
-	_sued(k, -1.65)
-	for f: Array in [[4.15, 7.4, 0.0], [8.6, 11.85, 0.0], [7.4, 8.6, 2.2]]:
-		k.feld(Vector2(-(f[0] + f[1]) / 2.0, (f[2] + 3.5) / 2.0), Vector2(f[1] - f[0], 3.5 - f[2]), 0.001, wand)
-	_streifen(k, -11.85, -8.75, 1.12, wand)
-	_streifen(k, -7.25, -4.15, 1.12, wand)
-	for s: Vector2 in [Vector2(-11.85, -8.75), Vector2(-7.25, -4.15)]:
-		_polster(k, s.x, s.y, 1.05, Color("#6a2040"))
-	_zarge(k, -8.0, 1.2, 2.2, GOLD.darkened(0.3))
-	_bild(k, Vector2(-10.3, 1.95), Vector2(0.8, 1.0), Color("#5a2a30"), 2)
-	k.quader(Vector3(-5.6, 1.45, 0.02), Vector3(1.15, 1.1, 0.015), Color("#22121e"), 0.005)
-	_hell(k, func() -> void:
-		var herz := PackedVector2Array([Vector2(0, -0.34), Vector2(-0.3, -0.04), Vector2(-0.38, 0.14), Vector2(-0.3, 0.3), Vector2(-0.14, 0.32), Vector2(0, 0.18), Vector2(0.14, 0.32), Vector2(0.3, 0.3), Vector2(0.38, 0.14), Vector2(0.3, -0.04), Vector2(0, -0.34)])
-		for i in herz.size() - 1:
-			k.rohr(Vector3(-5.6 + herz[i].x, 2.0 + herz[i].y, 0.07), Vector3(-5.6 + herz[i + 1].x, 2.0 + herz[i + 1].y, 0.07), 0.024, Color("#ffb0dc"), 6)
-		k.rohr(Vector3(-6.05, 1.66, 0.08), Vector3(-5.15, 2.36, 0.08), 0.014, Color("#8ff0ff"), 6))
-	# Teppich mit Rand und Rauten
-	k.stelle(Vector3.ZERO)
-	var t := Color("#4a2844")
-	k.matte(Vector3(8, 0.006, -5.4), Vector2(5.4, 4.8), GOLD.darkened(0.35))
-	k.matte(Vector3(8, 0.011, -5.4), Vector2(5.2, 4.6), Color("#2a1428"))
-	for i in 12:
-		for j in 11:
-			var m := Vector3(8 - 2.4 + i * 0.4 + 0.2, 0.016, -5.4 - 2.2 + j * 0.4 + 0.2)
-			k.matte(m, Vector2(0.386, 0.386), k.schwanke(t.lightened(0.07) if (i + j) % 2 else t, 0.05))
-			if (i + j) % 2 == 0:
-				k.matte(m + Vector3(0, 0.005, 0), Vector2(0.13, 0.13), Color("#8a3a60"), 45)
-	for i in 40:
-		for s: float in [-1.0, 1.0]:
-			k.matte(Vector3(8 - 2.6 + i * 0.133, 0.008, -5.4 + s * 2.5), Vector2(0.025, 0.2), PAPIER.darkened(0.25))
-	k.muell(Rect2(4.4, -8.0, 7.2, 6.2), 34, 0.022, [Rect2(6.8, -8.4, 2.4, 3.2), Rect2(7.3, -3.2, 1.4, 1.6)])
-	# Anrichte an der Ostwand
-	_ost(k, 11.85)
-	k.quader(Vector3(-3.1, 0.14, 0.22), Vector3(1.5, 0.66, 0.4), Color("#3a2418"), 0.02)
-	k.quader(Vector3(-3.1, 0.8, 0.23), Vector3(1.6, 0.05, 0.45), Color("#5a3a24"), 0.012)
-	for i in 3:
-		k.quader(Vector3(-3.59 + i * 0.49, 0.2, 0.425), Vector3(0.44, 0.52, 0.015), Color("#4a3020"), 0.006)
-		k.kugel(Vector3(-3.45 + i * 0.49, 0.48, 0.44), 0.02, GOLD, 6)
-		k.walze(Vector3(-3.75 + i * 0.65, 0, 0.3), 0.025, 0.14, GOLD.darkened(0.3), 6)
-	k.gelage(Vector3(-3.1, 0.85, 0.22), Vector2(1.4, 0.34), 14)
-	# Champagnerkühler neben dem Sofa
-	k.stelle(Vector3(9.55, 0, -8.02))
-	k.drehteil(Vector3.ZERO, [[0.0, 0.14], [0.03, 0.03], [0.5, 0.025], [0.54, 0.09]], STAHL, 10)
-	k.drehteil(Vector3(0, 0.54, 0), [[0.0, 0.1], [0.24, 0.16], [0.26, 0.175]], Color("#c8ced6"), 12)
-	for i in 9:
-		k.quader(Vector3(k.zufall.randf_range(-0.09, 0.09), 0.79, k.zufall.randf_range(-0.09, 0.09)), Vector3(0.05, 0.045, 0.05), Color("#d8eef8"), 0.01, i * 37.0)
-	k.drehteil(Vector3(0.03, 0.62, 0), [[0.0, 0.045], [0.25, 0.045], [0.32, 0.018], [0.42, 0.018]], Color("#2f4a2a"), 8, Basis(Vector3.BACK, -0.25))
-	# Stehlampe in der Ecke
-	k.stelle(Vector3(11.4, 0, -7.9))
-	k.drehteil(Vector3.ZERO, [[0.0, 0.2], [0.04, 0.18], [0.06, 0.03]], GOLD.darkened(0.2), 10)
-	k.walze(Vector3.ZERO, 0.02, 1.55, GOLD.darkened(0.2), 7)
-	_hell(k, func() -> void: k.drehteil(Vector3(0, 1.45, 0), [[0.0, 0.27], [0.32, 0.15]], Color("#d89050"), 12))
-	for i in 12:
-		var w := TAU * i / 12.0
-		k.rohr(Vector3(cos(w) * 0.265, 1.45, sin(w) * 0.265), Vector3(cos(w) * 0.265, 1.36, sin(w) * 0.265), 0.008, GOLD, 3)
-	# Pflanzen in den Ecken
-	k.stelle(Vector3.ZERO)
-	k.pflanze(Vector3(4.6, 0, -7.9), 1.3, GOLD.darkened(0.3))
-	k.pflanze(Vector3(11.45, 0, -1.95), 0.9)
-	k.pflanze(Vector3(4.55, 0, -2.1), 0.9)
-	# Kissen am Boden
-	for p: Array in [[Vector3(4.75, 0.02, -7.0), "#8a2a5a", 20], [Vector3(4.7, 0.02, -6.35), "#d8a830", -30], [Vector3(10.75, 0.02, -8.0), "#2f6a7a", 40], [Vector3(6.3, 0.02, -8.05), "#c0306a", -10]]:
-		_kissen(k, p[0], Color(p[1]), p[2], 0.55)
-	# Kronleuchter
-	k.stelle(Vector3(8, 0, -5.2))
-	k.rohr(Vector3(0, 3.5, 0), Vector3(0, 2.85, 0), 0.012, GOLD, 5)
-	k.drehteil(Vector3(0, 2.78, 0), [[0.0, 0.02], [0.05, 0.09], [0.12, 0.04], [0.2, 0.07], [0.24, 0.02]], GOLD, 10)
-	for etage: Array in [[0.52, 2.82, 10], [0.3, 3.08, 7]]:
-		var r: float = etage[0]
-		var y: float = etage[1]
-		_ring(k, Vector3(0, y, 0), r, 0.014, GOLD, Vector3.RIGHT, Vector3.BACK, 20)
-		for i in etage[2]:
-			var w: float = TAU * i / etage[2]
-			var p := Vector3(cos(w) * r, y, sin(w) * r)
-			k.kabel(Vector3(0, y + 0.02, 0), p, 0.1, GOLD, 0.01)
-			k.walze(p, 0.018, 0.08, PAPIER, 6)
-			_hell(k, func() -> void:
-				k.kugel(p + Vector3(0, 0.11, 0), 0.028, Color("#ffd8a0"), 6)
-				k.drehteil(p + Vector3(0, -0.14, 0), [[0.0, 0.004], [0.05, 0.022], [0.1, 0.004]], Color("#ffc0e0"), 5))
-	# Flipchart auf dünnen Beinen, die Aufschrift liegt auf x = 4,68
-	k.stelle(Vector3(4.6, 0, -5), 90)
-	k.quader(Vector3(0, 0.8, 0), Vector3(1.62, 1.22, 0.05), STAHL.darkened(0.2), 0.008)
-	k.feld(Vector2(0, 1.41), Vector2(1.52, 1.12), 0.05, Color("#f0f0ea"))
-	k.quader(Vector3(0, 2.0, 0.02), Vector3(1.0, 0.08, 0.09), DUNKEL, 0.01)
-	k.quader(Vector3(0, 0.79, 0.06), Vector3(1.4, 0.03, 0.09), STAHL)
-	for i in 3:
-		k.rohr(Vector3(-0.3 + i * 0.12, 0.835, 0.07), Vector3(-0.22 + i * 0.12, 0.835, 0.08), 0.012, [Color("#c4262c"), Color("#2f5a8a"), Color("#2f8a4a")][i], 5)
-	for x: float in [-0.7, 0.7]:
-		k.rohr(Vector3(x, 0.82, 0), Vector3(x * 1.08, 0, 0.0), 0.022, STAHL, 6)
-	var vorher := Vector2(-0.55, 0.98)
-	for p: Vector2 in [Vector2(-0.32, 1.1), Vector2(-0.15, 1.04), Vector2(0.1, 1.2), Vector2(0.28, 1.14), Vector2(0.55, 1.9)]:
-		k.rohr(Vector3(vorher.x, vorher.y, 0.058), Vector3(p.x, p.y, 0.058), 0.009, Color("#c4262c"), 4)
-		vorher = p
-	k.vieleck(PackedVector2Array([Vector2(0.46, 1.86), Vector2(0.58, 1.97), Vector2(0.6, 1.82)]), 0.062, Color("#c4262c"))
-	k.rohr(Vector3(-0.6, 0.93, 0.056), Vector3(0.65, 0.93, 0.056), 0.006, DUNKEL, 4)
-	k.rohr(Vector3(-0.6, 0.93, 0.056), Vector3(-0.6, 1.88, 0.056), 0.006, DUNKEL, 4)
-	# Socke
-	k.vieleck(PackedVector2Array([Vector2(-0.45, 1.85), Vector2(-0.3, 1.85), Vector2(-0.3, 1.62), Vector2(-0.18, 1.56), Vector2(-0.22, 1.48), Vector2(-0.45, 1.58)]), 0.055, Color("#4a6ab0"))
-	# Decke: Balken und Stoffbahnen
-	k.stelle(Vector3.ZERO)
-	for x: float in [5.6, 8.0, 10.4]:
-		k.kasten(Vector3(x, 3.45, -5), Vector3(0.14, 0.1, 6.7), Color("#321a28"))
-	for z: float in [-7.9, -2.1]:
-		var x := 4.2
-		while x < 11.7:
-			k.lichterkette(Vector3(x, 3.38, z), Vector3(x + 1.25, 3.38, z), 0.2, [Color("#ff5fb0"), Color("#ffd24a"), Color("#ff8a5a")], 0.21)
-			x += 1.25
-
-
 # --- Garderobe -------------------------------------------------------------------
 
 ## Das Riesenporträt, 2 x 3 m, Mitte unten bei (0, 0.4). Wandlage, eigenes Netz.
 static func portraet(k: Kulisse) -> void:
-	k.stelle(Vector3(14, 0, 7.35), 180)
+	k.stelle(Vector3(16, 0, 14.85), 180)
 	var v := func(punkte: Array, z: float, ton: Color) -> void:
 		k.vieleck(PackedVector2Array(punkte.map(func(p: Array) -> Vector2: return Vector2(p[0], p[1]))), z, ton)
 	k.feld(Vector2(0, 1.9), Vector2(1.9, 2.9), 0.02, Color("#e83a9a"))
@@ -924,67 +818,69 @@ static func _goldplatte(k: Kulisse, ort: Vector2) -> void:
 	k.drehteil(Vector3(ort.x, ort.y + 0.05, 0.03), [[0.0, 0.045], [0.008, 0.045]], Color("#c4262c"), 14, Basis(Vector3.RIGHT, PI / 2.0))
 	k.feld(Vector2(ort.x, ort.y - 0.16), Vector2(0.22, 0.05), 0.02, PAPIER)
 
+# --- Möbel ---------------------------------------------------------------------
 
-static func garderobe(k: Kulisse) -> void:
-	var wand := Color("#6e4650")
-	# Vertäfelung rundum, darüber Tapete mit Streifen
-	for seite: Array in [["n", 11.15, 13.3], ["n", 14.7, 16.85], ["s", -16.85, -15.12], ["s", -12.88, -11.15], ["w", -7.35, -1.65], ["o", 1.65, 7.35]]:
-		match seite[0]:
-			"n": _nord(k, 1.65)
-			"s": _sued(k, 7.35)
-			"w": _west(k, 11.15)
-			"o": _ost(k, 16.85)
-		var a: float = seite[1]
-		var e: float = seite[2]
-		k.taefelung(a, e, 0.9, Color("#5a3a2c"), 0.26)
-		var x := a + 0.1
-		while x < e - 0.12:
-			k.feld(Vector2(x + 0.05, 2.22), Vector2(0.1, 2.56), 0.007, wand.darkened(0.18))
-			x += 0.34
-		k.quader(Vector3((a + e) / 2.0, 3.36, 0.03), Vector3(e - a, 0.09, 0.06), Color("#3a2420"), 0.015)
-	# Tür
-	k.stelle(Vector3(0, 0, 1.65))
-	for f: Array in [[11.15, 13.4, 0.0], [14.6, 16.85, 0.0], [13.4, 14.6, 2.2]]:
-		k.feld(Vector2((f[0] + f[1]) / 2.0, (f[2] + 3.5) / 2.0), Vector2(f[1] - f[0], 3.5 - f[2]), 0.001, wand)
-	_zarge(k, 14.0, 1.2, 2.2)
-	# Bilder in Goldrahmen
-	_bild(k, Vector2(12.0, 2.45), Vector2(0.5, 0.65), Color("#2a3a5a"), -4)
-	_bild(k, Vector2(12.75, 2.2), Vector2(0.4, 0.5), Color("#5a2a30"), 5)
-	_bild(k, Vector2(15.5, 1.9), Vector2(0.6, 0.8), Color("#2f5a4a"), 3)
-	_bild(k, Vector2(16.3, 2.4), Vector2(0.45, 0.55), Color("#4a2a5a"), -6)
-	_west(k, 11.15)
-	for p: Array in [[-6.8, 2.5, 0.55, 0.7, "#2a3a5a", 3], [-6.0, 2.25, 0.4, 0.5, "#5a2a30", -5], [-5.2, 2.55, 0.5, 0.62, "#2f5a4a", 2], [-4.35, 2.3, 0.42, 0.52, "#4a2a5a", -3], [-3.3, 1.9, 0.8, 1.05, "#2a3a5a", 2], [-2.2, 2.25, 0.45, 0.55, "#5a2a30", -6]]:
-		_bild(k, Vector2(p[0], p[1]), Vector2(p[2], p[3]), Color(p[4]), p[5])
-	k.plakat(Vector2(-2.2, 1.45), Vector2(0.45, 0.6), Color("#c8b48a"), Color("#8a2430"), 4, 4)
-	_ost(k, 16.85)
-	_bild(k, Vector2(2.4, 2.0), Vector2(0.65, 0.85), Color("#2a3a5a"), 4)
-	_bild(k, Vector2(3.05, 2.75), Vector2(0.35, 0.45), Color("#5a2a30"), -5)
-	_bild(k, Vector2(6.3, 2.1), Vector2(0.7, 0.9), Color("#4a2a5a"), -3)
-	k.plakat(Vector2(7.0, 1.4), Vector2(0.4, 0.55), Color("#a8324a"), PAPIER, 0, 5)
-	_bild(k, Vector2(4.5, 2.65), Vector2(0.8, 0.5), Color("#2f5a4a"), 1)
-	# Nordwand (bei z = 7,35) neben dem Porträt
-	_sued(k, 7.35)
-	_bild(k, Vector2(-15.6, 2.3), Vector2(0.55, 0.7), Color("#2f5a4a"), -4)
-	_bild(k, Vector2(-16.35, 1.75), Vector2(0.45, 0.55), Color("#2a3a5a"), 5)
-	_bild(k, Vector2(-16.2, 2.75), Vector2(0.4, 0.4), Color("#5a2a30"), 3)
-	_bild(k, Vector2(-12.35, 2.35), Vector2(0.55, 0.7), Color("#4a2a5a"), 3)
-	_bild(k, Vector2(-11.6, 1.8), Vector2(0.45, 0.55), Color("#5a2a30"), -5)
-	# Boden: Dielen und Teppich
-	k.stelle(Vector3.ZERO)
-	k.dielen(Rect2(11.15, 1.65, 5.7, 5.7), 0.014, Color("#5a4032"), 0.24, 1.8)
-	k.matte(Vector3(14.0, 0.022, 4.8), Vector2(3.0, 2.6), GOLD.darkened(0.3))
-	k.matte(Vector3(14.0, 0.028, 4.8), Vector2(2.82, 2.42), Color("#7a2438"))
-	k.matte(Vector3(14.0, 0.034, 4.8), Vector2(2.2, 1.8), Color("#3a2450"))
-	for i in 5:
-		for j in 4:
-			k.matte(Vector3(13.2 + i * 0.4, 0.04, 4.2 + j * 0.4), Vector2(0.17, 0.17), Color("#c87a50") if (i + j) % 2 else Color("#8a2a50"), 45)
-	for i in 24:
-		for s: float in [-1.0, 1.0]:
-			k.matte(Vector3(14.0 + s * 1.58, 0.02, 3.57 + i * 0.106), Vector2(0.16, 0.025), PAPIER.darkened(0.2))
-	k.muell(Rect2(11.5, 1.9, 5.2, 5.2), 16, 0.03, [Rect2(13.3, 1.6, 1.4, 1.6)])
-	# Schminktisch (Sperre x 16,35 bis 16,85, z 3,4 bis 5,6, Platte bei 0,8)
+## Flipchart mit Umsatzkurve, die am Ende den Rahmen verlässt. Vorn ist +z
+static func _flipchart(k: Kulisse) -> void:
+	k.quader(Vector3(0, 0.8, 0), Vector3(1.62, 1.22, 0.05), STAHL.darkened(0.2), 0.008)
+	k.feld(Vector2(0, 1.41), Vector2(1.52, 1.12), 0.05, Color("#f0f0ea"))
+	k.quader(Vector3(0, 2.0, 0.02), Vector3(1.0, 0.08, 0.09), DUNKEL, 0.01)
+	k.quader(Vector3(0, 0.79, 0.06), Vector3(1.4, 0.03, 0.09), STAHL)
+	for i in 3:
+		k.rohr(Vector3(-0.3 + i * 0.12, 0.835, 0.07), Vector3(-0.22 + i * 0.12, 0.835, 0.08), 0.012, [Color("#c4262c"), Color("#2f5a8a"), Color("#2f8a4a")][i], 5)
+	for x: float in [-0.7, 0.7]:
+		k.rohr(Vector3(x, 0.82, 0), Vector3(x * 1.08, 0, 0.0), 0.022, STAHL, 6)
+	var vorher := Vector2(-0.55, 0.98)
+	for p: Vector2 in [Vector2(-0.32, 1.1), Vector2(-0.15, 1.04), Vector2(0.1, 1.2), Vector2(0.28, 1.14), Vector2(0.55, 1.9)]:
+		k.rohr(Vector3(vorher.x, vorher.y, 0.058), Vector3(p.x, p.y, 0.058), 0.009, Color("#c4262c"), 4)
+		vorher = p
+	k.vieleck(PackedVector2Array([Vector2(0.46, 1.86), Vector2(0.58, 1.97), Vector2(0.6, 1.82)]), 0.062, Color("#c4262c"))
+	k.rohr(Vector3(-0.6, 0.93, 0.056), Vector3(0.65, 0.93, 0.056), 0.006, DUNKEL, 4)
+	k.rohr(Vector3(-0.6, 0.93, 0.056), Vector3(-0.6, 1.88, 0.056), 0.006, DUNKEL, 4)
+	# Socke
+	k.vieleck(PackedVector2Array([Vector2(-0.45, 1.85), Vector2(-0.3, 1.85), Vector2(-0.3, 1.62), Vector2(-0.18, 1.56), Vector2(-0.22, 1.48), Vector2(-0.45, 1.58)]), 0.055, Color("#4a6ab0"))
+
+
+## Kronleuchter, hängt mit der Mitte auf 2,8 m
+static func _kronleuchter(k: Kulisse) -> void:
+	k.rohr(Vector3(0, decke, 0), Vector3(0, 2.85, 0), 0.012, GOLD, 5)
+	k.drehteil(Vector3(0, 2.78, 0), [[0.0, 0.02], [0.05, 0.09], [0.12, 0.04], [0.2, 0.07], [0.24, 0.02]], GOLD, 10)
+	for etage: Array in [[0.52, 2.82, 10], [0.3, 3.08, 7]]:
+		var r: float = etage[0]
+		var y: float = etage[1]
+		_ring(k, Vector3(0, y, 0), r, 0.014, GOLD, Vector3.RIGHT, Vector3.BACK, 20)
+		for i in etage[2]:
+			var w: float = TAU * i / etage[2]
+			var p := Vector3(cos(w) * r, y, sin(w) * r)
+			k.kabel(Vector3(0, y + 0.02, 0), p, 0.1, GOLD, 0.01)
+			k.walze(p, 0.018, 0.08, PAPIER, 6)
+			_hell(k, func() -> void:
+				k.kugel(p + Vector3(0, 0.11, 0), 0.028, Color("#ffd8a0"), 6)
+				k.drehteil(p + Vector3(0, -0.14, 0), [[0.0, 0.004], [0.05, 0.022], [0.1, 0.004]], Color("#ffc0e0"), 5))
+
+
+## Stehlampe mit Fransen
+static func _stehlampe(k: Kulisse) -> void:
+	k.drehteil(Vector3.ZERO, [[0.0, 0.2], [0.04, 0.18], [0.06, 0.03]], GOLD.darkened(0.2), 10)
+	k.walze(Vector3.ZERO, 0.02, 1.55, GOLD.darkened(0.2), 7)
+	_hell(k, func() -> void: k.drehteil(Vector3(0, 1.45, 0), [[0.0, 0.27], [0.32, 0.15]], Color("#d89050"), 12))
+	for i in 12:
+		var w := TAU * i / 12.0
+		k.rohr(Vector3(cos(w) * 0.265, 1.45, sin(w) * 0.265), Vector3(cos(w) * 0.265, 1.36, sin(w) * 0.265), 0.008, GOLD, 3)
+
+
+## Champagnerkühler auf einem Ständer
+static func _kuehler(k: Kulisse) -> void:
+	k.drehteil(Vector3.ZERO, [[0.0, 0.14], [0.03, 0.03], [0.5, 0.025], [0.54, 0.09]], STAHL, 10)
+	k.drehteil(Vector3(0, 0.54, 0), [[0.0, 0.1], [0.24, 0.16], [0.26, 0.175]], Color("#c8ced6"), 12)
+	for i in 9:
+		k.quader(Vector3(k.zufall.randf_range(-0.09, 0.09), 0.79, k.zufall.randf_range(-0.09, 0.09)), Vector3(0.05, 0.045, 0.05), Color("#d8eef8"), 0.01, i * 37.0)
+	k.drehteil(Vector3(0.03, 0.62, 0), [[0.0, 0.045], [0.25, 0.045], [0.32, 0.018], [0.42, 0.018]], Color("#2f4a2a"), 8, Basis(Vector3.BACK, -0.25))
+
+
+## Schminktisch, 2,2 m breit, Platte auf 0,8 m, vorn ist +z
+static func _schminktisch(k: Kulisse) -> void:
 	var holz := Color("#8a6038")
-	k.stelle(Vector3(16.6, 0, 4.5), -90)
 	k.quader(Vector3(0, 0.755, 0), Vector3(2.2, 0.045, 0.52), holz.lightened(0.08), 0.01)
 	for s: float in [-1.0, 1.0]:
 		k.quader(Vector3(s * 0.76, 0.08, -0.01), Vector3(0.62, 0.675, 0.46), holz, 0.015)
@@ -1028,168 +924,10 @@ static func garderobe(k: Kulisse) -> void:
 		k.walze(Vector3(x, o + 0.018, 0.13), 0.06, 0.004, Color("#e8c0a8"), 12)
 	for i in 12:
 		k.matte(Vector3(k.zufall.randf_range(-1.0, 1.0), o + 0.004 + i * 0.0003, k.zufall.randf_range(0.14, 0.23)), Vector2(0.05, 0.035), PAPIER, i * 47.0)
-	# Spiegel mit Birnen ringsum, Schrift liegt auf x = 16,75
-	k.stelle(Vector3(16.85, 0, 4.5), -90)
-	k.quader(Vector3(0, 0.9, 0.012), Vector3(2.16, 1.36, 0.024), holz.darkened(0.25), 0.008)
-	k.feld(Vector2(0, 1.58), Vector2(1.9, 1.12), 0.042, Color("#9ab4c4"))
-	for p: Array in [[-0.62, 0.14], [-0.44, 0.04], [0.7, 0.09]]:
-		k.vieleck(PackedVector2Array([Vector2(p[0], 1.05), Vector2(p[0] + p[1], 1.05), Vector2(p[0] + p[1] + 0.34, 2.12), Vector2(p[0] + 0.34, 2.12)]), 0.048, Color("#b8d0dc"))
-	_zettel(k, Vector2(-0.82, 1.9), Vector2(0.14, 0.2), 8)
-	_zettel(k, Vector2(0.83, 1.3), Vector2(0.16, 0.22), -10, Color("#f0c8d8"))
-	var birnen: Array[Vector2] = []
-	for i in 9:
-		birnen.append(Vector2(-1.0 + i * 0.25, 2.2))
-	for i in 5:
-		for s: float in [-1.0, 1.0]:
-			birnen.append(Vector2(s * 1.0, 1.04 + i * 0.23))
-	for p in birnen:
-		k.drehteil(Vector3(p.x, p.y, 0.024), [[0.0, 0.052], [0.03, 0.036]], GOLD, 9, Basis(Vector3.RIGHT, PI / 2.0))
-		_hell(k, func() -> void: k.kugel(Vector3(p.x, p.y, 0.085), 0.038, Color("#ffeab0"), 8))
-	# Kleiderstange an der Westwand, z 4,4 bis 6,0
-	k.stelle(Vector3.ZERO)
-	for z: float in [4.35, 5.95]:
-		k.rohr(Vector3(11.4, 0.06, z), Vector3(11.4, 1.72, z), 0.022, STAHL, 7)
-		k.rohr(Vector3(11.18, 0.06, z), Vector3(11.62, 0.06, z), 0.02, STAHL, 6)
-		for x: float in [11.2, 11.6]:
-			k.kugel(Vector3(x, 0.04, z), 0.035, DUNKEL, 6)
-	k.rohr(Vector3(11.4, 1.72, 4.3), Vector3(11.4, 1.72, 6.0), 0.022, STAHL, 8)
-	var glitzer := [Color("#c0306a"), Color("#2f8ab0"), Color("#c9a040"), Color("#7a3ab0"), Color("#b8bcc8"), Color("#c4262c")]
-	for i in 12:
-		_bluse(k, Vector3(11.4, 1.63, 4.45 + i * 0.128), glitzer[i % 6])
-	# Schuhe darunter
-	for i in 6:
-		k.quader(Vector3(11.35, 0.02, 4.55 + i * 0.24), Vector3(0.26, 0.09, 0.11), [Color("#e8e2d4"), DUNKEL, Color("#c9a040")][i % 3], 0.035)
-	# Plattenkoffer und Platten an der Südwand links der Tür
-	k.stelle(Vector3.ZERO)
-	for p: Array in [[Vector3(11.75, 0.0, 1.9), Vector3(0.9, 0.34, 0.46), 0], [Vector3(11.73, 0.34, 1.9), Vector3(0.82, 0.3, 0.44), -4], [Vector3(11.8, 0.64, 1.9), Vector3(0.6, 0.26, 0.4), 6]]:
-		_case(k, p[0], p[1], false, Color("#39485c"), p[2])
-	for i in 9:
-		var x := 12.35 + i * 0.045
-		k.kasten(Vector3(x, 0.17, 1.86), Vector3(0.014, 0.32, 0.32), [Color("#c4262c"), PAPIER, DUNKEL, Color("#2f8ab0"), Color("#d8a830")][i % 5], Basis(Vector3.BACK, -0.16 - i * 0.006))
-	k.stelle(Vector3(0, 0, 1.65))
-	for i in 4:
-		var m := Vector2(11.5 + i * 0.45, 1.35 + 0.16 * (i % 2))
-		var rund := PackedVector2Array()
-		for j in 14:
-			rund.append(m + Vector2.from_angle(TAU * j / 14.0) * 0.17)
-		k.vieleck(rund, 0.02, Color("#d8a830") if i % 2 else STAHL.lightened(0.2))
-		k.klecks(m, Vector2(0.11, 0.11), 0.027, Color("#c4262c"), 12)
-	# Goldene Platten, Boas, Hüte und eine Spiegelkugel
-	_sued(k, 7.35)
-	for i in 2:
-		_goldplatte(k, Vector2(-15.55 - i * 0.52, 1.18))
-		_goldplatte(k, Vector2(-12.4 + i * 0.52, 1.35))
-	_boa(k, Vector3(-16.6, 2.3, 0.07), Vector3(-15.2, 3.05, 0.07), 0.35, Color("#ff4fa8"))
-	_boa(k, Vector3(-12.8, 3.1, 0.07), Vector3(-11.3, 2.55, 0.07), 0.3, Color("#8a5ae0"))
-	k.stelle(Vector3(16.85, 0, 4.5), -90)
-	_boa(k, Vector3(-1.12, 2.3, 0.06), Vector3(-0.3, 2.32, 0.11), 0.55, Color("#4fd0e0"))
-	k.stelle(Vector3.ZERO)
-	k.rohr(Vector3(14.9, 3.5, 5.6), Vector3(14.9, 3.05, 5.6), 0.008, STAHL, 4)
-	k.kugel(Vector3(14.9, 2.89, 5.6), 0.16, Color("#c8d4e0"), 14)
-	_hell(k, func() -> void:
-		for i in 22:
-			var w := i * 2.4
-			var h := -0.11 + i * 0.01
-			var rand := sqrt(0.0256 - h * h) + 0.004
-			k.kasten(Vector3(14.9 + cos(w) * rand, 2.89 + h, 5.6 + sin(w) * rand), Vector3(0.022, 0.022, 0.022), Color("#f2f4ff")))
-	for p: Array in [[11.35, 4.55, "#2a2430"], [11.38, 5.05, "#c4262c"], [11.36, 5.6, "#c9a040"]]:
-		var hut := Vector3(p[0], 1.86, p[1])
-		k.quader(hut + Vector3(0, -0.04, 0), Vector3(0.36, 0.025, 0.36), STAHL.darkened(0.2))
-		k.drehteil(hut + Vector3(0, -0.015, 0), [[0.0, 0.17], [0.02, 0.17], [0.025, 0.1], [0.16, 0.09], [0.18, 0.05]], Color(p[2]), 14)
-		k.drehteil(hut + Vector3(0, 0.02, 0), [[0.0, 0.104], [0.035, 0.101]], GOLD, 14)
-	# Kartons an der Ostwand und in der Ecke
-	k.stelle(Vector3.ZERO)
-	for p: Array in [[16.5, 0.0, 6.85, 0.6, 0.42, 0.4, 8], [16.52, 0.42, 6.87, 0.55, 0.36, 0.38, -6], [15.82, 0.0, 7.05, 0.55, 0.36, 0.4, -4], [16.55, 0.0, 2.1, 0.55, 0.4, 0.5, 3], [16.55, 0.4, 2.1, 0.5, 0.34, 0.45, -7], [16.55, 0.0, 2.7, 0.5, 0.3, 0.42, 12]]:
-		_karton(k, Vector3(p[0], p[1], p[2]), Vector3(p[3], p[4], p[5]), p[6], p[1] > 0.0 or p[4] < 0.35)
-	k.pflanze(Vector3(12.75, 0, 6.95), 0.6, GOLD.darkened(0.3), Color("#3a6a44"))
-	# Decke
-	for z: float in [3.0, 6.0]:
-		k.kasten(Vector3(14, 3.45, z), Vector3(5.7, 0.1, 0.14), Color("#3a2420"))
-	_rohrzug(k, Vector3(11.3, 3.32, 1.9), Vector3(11.3, 3.32, 7.3), 0.07, ROHR)
-	k.lichterkette(Vector3(11.3, 3.4, 7.2), Vector3(14, 3.45, 7.2), 0.14, [Color("#ffd24a"), Color("#ff8fd0")], 0.24)
-	k.lichterkette(Vector3(14, 3.45, 7.2), Vector3(16.7, 3.4, 7.2), 0.14, [Color("#ffd24a"), Color("#ff8fd0")], 0.24)
 
 
-# --- Lager ---------------------------------------------------------------------
-
-static func lager(k: Kulisse) -> void:
-	var wand := Color("#5e5848")
-	# Regale an den Wänden
-	_nord(k, -3.85)
-	_regal(k, 30.0, 33.0)
-	_regal(k, 24.75, 27.9)
-	k.putzstelle(Vector2(24.9, 3.1), Vector2(0.35, 0.22), wand, Color("#8a4a38"))
-	_zettel(k, Vector2(27.0, 2.75), Vector2(0.3, 0.42), -4)
-	_zettel(k, Vector2(27.45, 2.7), Vector2(0.3, 0.42), 5)
-	_zarge(k, 29.0, 1.4, 2.3, Color("#2e2e2a"))
-	k.plakat(Vector2(31.0, 2.95), Vector2(0.55, 0.7), Color("#c8b48a"), Color("#2a3a5a"), 5, 4)
-	_sued(k, 3.85)
-	_regal(k, -27.9, -25.1)
-	_regal(k, -32.6, -29.2)
-	k.plakat(Vector2(-28.55, 1.8), Vector2(0.8, 1.1), Color("#2a2036"), GELB, 0, -3)
-	_feuerloescher(k, -33.1)
-	k.putzstelle(Vector2(-26.0, 3.0), Vector2(0.5, 0.3), wand, Color("#8a4a38"))
-	_kritzel(k, Vector2(-30.8, 2.85), Vector2(0.8, 0.22), PAPIER, 10)
-	_west(k, 24.15)
-	_zarge(k, 0.0, 1.6, 2.4, Color("#2e2e2a"))
-	_regal(k, 1.3, 3.0)
-	_schaltkasten(k, -1.55, 1.4, true)
-	_kabelrolle(k, Vector2(-2.3, 1.8), 0.27, Color("#c8601c"))
-	_kabelrolle(k, Vector2(-2.95, 1.75), 0.24, Color("#22222a"))
-	k.putzstelle(Vector2(-3.3, 2.7), Vector2(0.35, 0.3), wand, Color("#8a4a38"))
-	# Ostwand mit Treppe und Lichtschein von der Bühne
-	_ost(k, 33.85)
-	_zarge(k, 0.0, 1.6, 2.95, Color("#2e2e2a"))
-	k.feld(Vector2(0, 1.475), Vector2(1.6, 2.95), 0.006, Color("#1a1022"))
-	_hell(k, func() -> void:
-		for i in 6:
-			k.feld(Vector2(0, 1.0 + i * 0.3), Vector2(1.5 - i * 0.05, 0.28), 0.012 + i * 0.0002, Color("#3a1a5a").lerp(Color("#e8a0ff"), i / 5.0))
-		for s: float in [-1.0, 1.0]:
-			k.kasten(Vector3(s * 0.72, 1.8, 0.02), Vector3(0.03, 2.1, 0.01), Color("#ffd8a0"))
-		k.kasten(Vector3(0, 2.86, 0.02), Vector3(1.45, 0.03, 0.01), Color("#ffd8a0")))
-	for i in 3:
-		k.feld(Vector2(0, 1.0 + i * 0.22), Vector2(1.1 - i * 0.16, 0.05), 0.022, Color("#1a1022"))
-	for s: float in [-1.0, 1.0]:
-		for i in 5:
-			k.feld(Vector2(s * 1.02, 0.35 + i * 0.5), Vector2(0.14, 0.42), 0.006, GELB if i % 2 else DUNKEL)
-	_regal(k, 1.15, 2.1)
-	_regal(k, -2.07, -1.15)
-	# Stufen: Riffelblech mit Warnkante
-	k.stelle(Vector3.ZERO)
-	for i in 3:
-		var x := 33.0 + i * 0.3
-		var h := 0.25 * (i + 1)
-		k.quader(Vector3(x, 0, 0), Vector3(0.3, h - 0.012, 1.8), Color("#57524a"))
-		k.quader(Vector3(x, h - 0.012, 0), Vector3(0.3, 0.012, 1.8), Color("#7a7468"))
-		for j in 15:
-			k.kasten(Vector3(x - 0.155, h - 0.035, -0.84 + j * 0.12), Vector3(0.012, 0.07, 0.11), GELB if j % 2 else DUNKEL)
-		for j in 9:
-			k.kasten(Vector3(x + 0.03, h + 0.003, -0.72 + j * 0.18), Vector3(0.13, 0.006, 0.03), STAHL.darkened(0.15), Basis(Vector3.UP, 0.6 if j % 2 else -0.6))
-	for s: float in [-0.93, 0.93]:
-		for p: Vector2 in [Vector2(32.88, 0.0), Vector2(33.75, 0.75)]:
-			k.rohr(Vector3(p.x, p.y, s), Vector3(p.x, p.y + 0.95, s), 0.022, GELB, 7)
-		k.rohr(Vector3(32.88, 0.95, s), Vector3(33.75, 1.7, s), 0.025, GELB, 7)
-	for i in 6:
-		_warnband(k, Vector3(32.2, 0.008 + i * 0.0002, -0.9 + i * 0.36), Vector3(32.8, 0.008 + i * 0.0002, -0.9 + i * 0.36), 0.07)
-	_warnband(k, Vector3(32.15, 0.012, -1.0), Vector3(32.15, 0.012, 1.0))
-	# Hinter der Hintertür: Außentür, Notlicht, Kisten an der Rückwand
-	_nord(k, -6.85)
-	_zarge(k, 29.0, 1.2, 2.3)
-	k.quader(Vector3(29.0, 0, 0.012), Vector3(1.2, 2.3, 0.024), Color("#3a4a44"), 0.006)
-	k.rohr(Vector3(28.55, 1.05, 0.08), Vector3(29.45, 1.05, 0.08), 0.022, STAHL)
-	_hell(k, func() -> void:
-		k.kasten(Vector3(29.0, 2.72, 0.03), Vector3(0.5, 0.18, 0.03), Color("#3fe08a")))
-	k.stelle(Vector3.ZERO)
-	for p: Array in [[27.6, 0.0, -6.5], [27.6, 0.55, -6.5], [30.4, 0.0, -6.45]]:
-		_holzkiste(k, Vector3(p[0], p[1], p[2]), Vector3(0.62, 0.55, 0.55), 6)
-	_fass(k, Vector3(30.45, 0.55, -6.45), 0.2, 0.45)
-	# Fässer, Bierkästen, Sackkarre, Rollcases an den Wänden
-	for p: Array in [[33.55, 0.0, 3.55], [33.55, 0.0, 3.02], [33.55, 0.62, 3.3], [24.45, 0.0, -3.55], [33.55, 0.0, -2.35]]:
-		_fass(k, Vector3(p[0], p[1], p[2]), 0.23, 0.62, Color("#8a8f98") if p[2] > 0 else Color("#6a5a48"))
-	for p: Array in [[28.25, -3.62, 4], [28.7, -3.62, 2], [33.62, -2.85, 2], [33.62, 2.45, 3], [24.45, 1.05, 2]]:
-		for i in p[2]:
-			_bierkiste(k, Vector3(p[0], i * 0.275, p[1]), i == p[2] - 1, [Color("#7a3430"), Color("#345a3a")][i % 2])
-	k.stelle(Vector3(24.4, 0, -1.06), 90)
+## Sackkarre mit einem Kasten Bier
+static func _sackkarre(k: Kulisse) -> void:
 	var blau := Color("#3f5c6e")
 	for x: float in [-0.18, 0.18]:
 		k.rohr(Vector3(x, 0.08, 0.05), Vector3(x, 1.25, -0.14), 0.022, blau, 7)
@@ -1198,37 +936,3 @@ static func lager(k: Kulisse) -> void:
 		k.rohr(Vector3(-0.18, y, 0.05 - y * 0.16), Vector3(0.18, y, 0.05 - y * 0.16), 0.014, blau, 5)
 	k.quader(Vector3(0, 0.02, 0.14), Vector3(0.46, 0.025, 0.22), blau)
 	_bierkiste(k, Vector3(0, 0.045, 0.14), true)
-	# Traversen mit Scheinwerfern unter der Decke
-	k.stelle(Vector3.ZERO)
-	for z: float in [-2.4, 2.4]:
-		k.traverse(Vector3(24.3, 3.3, z), Vector3(33.7, 3.3, z), 0.24)
-		for i in 5:
-			var x := 25.4 + i * 1.9
-			k.scheinwerfer(Vector3(x, 3.0, z), Vector3(x + 0.6, 0, z * 0.4), [Color("#ffd870"), Color("#c85aff"), Color("#ffd870"), Color("#4fe0ff"), Color("#fff0c8")][i], 0.8)
-	_kabelbuendel(k, Vector3(24.3, 3.36, -0.9), Vector3(33.7, 3.36, -0.9))
-	_rohrzug(k, Vector3(24.2, 3.36, 3.6), Vector3(33.8, 3.36, 3.6), 0.09, ROHR)
-	_rohrzug(k, Vector3(24.2, 3.3, -3.55), Vector3(33.8, 3.3, -3.55), 0.11, Color("#878e96"))
-	for p: Array in [[26.2, 0.9], [29.6, -0.7], [31.2, 1.9]]:
-		_neonroehre(k, Vector3(p[0], 3.05, p[1]), Vector3(p[0] + 1.3, 3.05, p[1]), Color("#fff0b0"))
-	# Betonboden: Plattenfugen, Risse, Öl, Markierungen, Kabel
-	k.stelle(Vector3.ZERO)
-	for i in 4:
-		k.matte(Vector3(26.0 + i * 2.2, 0.002, 0), Vector2(0.02, 7.7), Color("#302e2c"))
-	k.matte(Vector3(29, 0.003, 0.0), Vector2(9.7, 0.02), Color("#302e2c"))
-	_boden_dreck(k, Rect2(24.4, -3.6, 9.2, 7.2), 16, 18)
-	k.stelle(Vector3.ZERO)
-	for p: Array in [[Vector3(31.0, 0.009, -0.2), 0.34], [Vector3(25.9, 0.009, 2.5), 0.22], [Vector3(28.6, 0.009, -2.7), 0.26]]:
-		k.lache(p[0], p[1], Color("#1a181a"))
-		k.lache(p[0] + Vector3(0.05, 0.004, 0.03), p[1] * 0.5, Color("#2a2438"))
-	_warnband(k, Vector3(24.4, 0.015, -0.95), Vector3(26.2, 0.015, -0.95))
-	_warnband(k, Vector3(24.4, 0.015, 0.95), Vector3(26.2, 0.015, 0.95))
-	_warnband(k, Vector3(28.3, 0.015, -3.8), Vector3(28.3, 0.015, -2.9))
-	_warnband(k, Vector3(29.7, 0.015, -3.8), Vector3(29.7, 0.015, -2.9))
-	for i in 3:
-		var v := Vector3(24.2, 0.022, 2.9 - i * 0.07)
-		for p: Vector3 in [Vector3(26.5, 0.022, 3.25 - i * 0.07), Vector3(29.0, 0.022, 2.8 - i * 0.06), Vector3(31.5, 0.022, 3.3 - i * 0.07), Vector3(33.3, 0.022, 1.2 - i * 0.07)]:
-			k.rohr(v, p, 0.018, [DUNKEL, Color("#c8601c"), Color("#24406a")][i], 4)
-			v = p
-	k.muell(Rect2(24.5, -3.6, 9, 0.6), 14)
-	k.muell(Rect2(24.5, 3.0, 9, 0.6), 14)
-	_kippen(k, Rect2(24.4, -3.6, 9.2, 7.2), 40)

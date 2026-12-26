@@ -189,19 +189,31 @@ func _draw() -> void:
 
 
 func _zipfel(r: Rect2, ziel: Vector2, ton: Color) -> void:
-	if r.has_point(ziel):
+	var z := zipfel(r, ziel)
+	if z.is_empty():
 		return
-	var an := ziel.clamp(r.position + Vector2(30, 0), r.end - Vector2(30, 0))
-	var waagerecht := ziel.y >= r.position.y and ziel.y <= r.end.y
-	if waagerecht:
-		an = Vector2(r.position.x if ziel.x < r.position.x else r.end.x, clampf(ziel.y, r.position.y + 16.0, r.end.y - 16.0))
-	var weg := (ziel - an).limit_length(24.0)
-	if weg.length() < 6.0:
-		return
-	var q := Vector2(0, 11) if waagerecht else Vector2(13, 0)
+	var an: Vector2 = z[0]
+	var weg: Vector2 = z[1]
+	var q: Vector2 = z[2]
 	var zurueck := weg.normalized() * 6.0
 	draw_colored_polygon(PackedVector2Array([an - q * 1.45 - zurueck, an + weg * 1.3, an + q * 1.45 - zurueck]), Flaechen.DUNKEL)
 	draw_colored_polygon(PackedVector2Array([an - q * 0.9 - zurueck, an + weg, an + q * 0.9 - zurueck]), ton)
+
+
+## Ansatz am Rand der Blase, Weg zur Spitze und halbe Breite. Leer heißt: Dafür ist kein Platz.
+static func zipfel(r: Rect2, ziel: Vector2) -> Array[Vector2]:
+	if r.has_point(ziel):
+		return []
+	var an := ziel.clamp(r.position + Vector2(30, 0), r.end - Vector2(30, 0))
+	# Auch wer weit seitlich knapp über der Kante steht, bekommt ihn an die Seite: Oben würde er zu einem Strich
+	var waagerecht := ziel.y >= r.position.y and ziel.y <= r.end.y or (ziel.x < r.position.x or ziel.x > r.end.x) and absf(ziel.x - an.x) > 3.0 * absf(ziel.y - an.y)
+	if waagerecht:
+		an = Vector2(r.position.x if ziel.x < r.position.x else r.end.x, clampf(ziel.y, r.position.y + 16.0, r.end.y - 16.0))
+	var weg := (ziel - an).limit_length(24.0)
+	var q := Vector2(0, 11) if waagerecht else Vector2(13, 0)
+	if weg.length() < 6.0 or absf(q.normalized().cross(weg.normalized())) < 0.25:
+		return []
+	return [an, weg, q]
 
 
 ## Alle sichtbaren Blasen, damit keine Marke darauf liegt

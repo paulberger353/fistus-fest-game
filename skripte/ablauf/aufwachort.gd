@@ -45,7 +45,7 @@ static func brennt(z: Zone, ort_: String) -> bool:
 
 static func lage(ort_: String) -> Vector3:
 	return {"dixi": Vector3(-17.5, 0, 5.2), "lastenrad": Vector3(-4, 0, 0.6), "discokugel": Vector3(0, 5.4, -3), "sofa": Vector3(13.6, 0, 8.4),
-		"plattenkoffer": Vector3(12.0, 0, 3.4), "portraet": Vector3(14, 1.7, 7.3), "basstrommel": Vector3(-5, 1, -18), "vorhang": Vector3(2.2, 4.6, -18.6),
+		"plattenkoffer": Vector3(12.0, 0, 14.4), "portraet": Vector3(16, 1.7, 14.8), "basstrommel": Vector3(-5, 1, -18), "vorhang": Vector3(2.2, 4.6, -18.6),
 		"muelleimer_vorplatz": Vector3(1.0, 0, -5.4), "muelleimer_imbiss": Vector3(15.4, 0, -3.4)}[ort_]
 
 
@@ -186,39 +186,27 @@ func _sofa(m: Vector3) -> void:
 
 
 func _plattenkoffer(m: Vector3) -> void:
-	var c := Color("#39485c")
-	add_child(_kiste(m + Vector3(0, 0.05, 0), Vector3(1.0, 0.1, 0.8), c))
-	for s: float in [-1.0, 1.0]:
-		add_child(_kiste(m + Vector3(s * 0.48, 0.28, 0), Vector3(0.05, 0.46, 0.8), c))
-		add_child(_kiste(m + Vector3(0, 0.28, s * 0.38), Vector3(1.0, 0.46, 0.05), c))
-		add_child(_kiste(m + Vector3(s * 0.48, 0.28, 0.38), Vector3(0.08, 0.5, 0.08), Color("#c9ced6")))
-	var deckel := _kiste(m + Vector3(0, 0.88, -0.5), Vector3(1.0, 0.76, 0.06), c)
-	deckel.rotation.x = deg_to_rad(-12)
-	add_child(deckel)
-	# Zusammengefaltet: in der Hocke, die Beine stecken im Koffer
-	_figur("ducken")
-	_halter.position = m + Vector3(0, -0.06, 0.02)
-	_halter.rotation.y = PI
-	_halter.scale = Vector3.ONE * 0.82
-	boden = Vector3(13.2, 0.02, 4.0)
-	blick = deg_to_rad(-60)
-	_auge(m + Vector3(1.6, 1.8, 2.3), m + Vector3(0, 0.55, 0))
-	_innen = Transform3D(Basis(Vector3.UP, PI + 0.5) * Basis(Vector3.BACK, 0.35), m + Vector3(0, 0.75, 0.1))
+	# Der Koffer steht schon da. Fistus steckt darin, die Knie neben den Ohren
+	_figur("wach_plattenkoffer")
+	_halter.position = m + Vector3(0, 0.06, 0.02)
+	_halter.scale = Vector3.ONE * 0.9
+	boden = Vector3(13.2, 0.02, 12.9)
+	blick = deg_to_rad(-20)
+	_auge(m + Vector3(1.6, 1.8, -2.3), m + Vector3(0, 0.55, 0))
+	_innen = Transform3D(Basis(Vector3.UP, 0.5) * Basis(Vector3.BACK, 0.35), m + Vector3(0, 0.75, -0.1))
 	_oeffne_garderobe()
 
 
 func _portraet(m: Vector3) -> void:
 	# Er steckt von hinten drin: nur Kopf und Arme schauen heraus
-	_figur("stehen")
+	_figur("wach_portraet")
 	_halter.position = m + Vector3(0, -1.56, -0.02)
 	for k: Node in _puppe.skelett.get_children():
 		if k is MeshInstance3D and k.skin or k is BoneAttachment3D and not k.has_meta("aussehen"):
 			k.visible = false
-	for i in 9:
-		var w := i * TAU / 9.0
-		var fetzen := _kiste(m + Vector3(cos(w) * 0.17, sin(w) * 0.19 + 0.02, -0.09), Vector3(0.09, 0.05, 0.02), Color("#ff8fd0"))
-		fetzen.rotation = Vector3(0.5 * sin(w), 0.5 * cos(w), w)
-		add_child(fetzen)
+	var leinwand := zone.get_node_or_null("Leinwand")
+	if leinwand:
+		leinwand.reiss()
 	boden = m + Vector3(-0.9, -m.y + 0.02, -1.3)
 	blick = deg_to_rad(10)
 	_auge(m + Vector3(1.1, 0.25, -2.6), m + Vector3(0, -0.15, 0))

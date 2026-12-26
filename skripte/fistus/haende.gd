@@ -88,7 +88,7 @@ func _suche_ziel() -> void:
 		if Vector2(weg.x, weg.z).length() > weite or absf(weg.y) > 2.2:
 			continue
 		var winkel := rad_to_deg(blick.angle_to(weg))
-		if winkel >= bester:
+		if winkel >= bester or verdeckt(n, punkt, auge) and verdeckt(n, n.griffpunkt(), auge):
 			continue
 		var h: String = n.hinweis(fistus)
 		var lang: String = n.hinweis_halten() if n is Kaempfer else ""
@@ -98,6 +98,35 @@ func _suche_ziel() -> void:
 		ziel = n
 		wort = h
 		wort_halten = lang
+
+
+## Liegt eine Wand, Decke oder ein Laufsteg dazwischen? Geprüft wird vom Ding zum Auge: Was in einem Kasten oder Regal
+## steckt, sieht dessen Hülle von innen nicht. Über Möbel, die niedriger sind als seine Augen, greift Fistus hinweg.
+func verdeckt(n: Node3D, punkt: Vector3, auge: Vector3) -> bool:
+	var frage := PhysicsRayQueryParameters3D.create(punkt, auge, Kaempfer.EBENE_WELT)
+	var ohne: Array[RID] = [fistus.get_rid()]
+	if n is CollisionObject3D:
+		ohne.append(n.get_rid())
+	for i in 6:
+		frage.exclude = ohne
+		var da := fistus.get_world_3d().direct_space_state.intersect_ray(frage)
+		if da.is_empty():
+			return false
+		if n.is_ancestor_of(da.collider) or da.collider.is_ancestor_of(n) or _ist_moebel(da, auge):
+			ohne.append(da.rid)
+			continue
+		return true
+	return true
+
+
+func _ist_moebel(da: Dictionary, auge: Vector3) -> bool:
+	var koerper: CollisionObject3D = da.collider
+	var form := koerper.shape_owner_get_owner(koerper.shape_find_owner(da.shape)) as CollisionShape3D
+	if form == null or not form.shape is BoxShape3D and not form.shape is CylinderShape3D:
+		return false
+	var hoch: float = form.shape.size.y if form.shape is BoxShape3D else form.shape.height
+	var oben := form.global_position.y + hoch / 2.0
+	return oben < auge.y and oben > fistus.global_position.y + 0.1
 
 
 ## Greift nach etwas, danach wird tat ausgeführt.

@@ -1,9 +1,9 @@
 class_name Filmbild
 extends SubViewportContainer
 ## Kleine 3D-Kulisse hinter den Texttafeln: eigene Welt, eigenes Licht, ohne Kollision und ohne laufende Zone.
-## Arten: „lied" und „durchsage" (Eröffnung), „container", „klo" und „kiste" (Niederlagen), „abrechnung".
+## Arten: „lied" und „durchsage" (Eröffnung), „container", „klo" und „kiste" (Niederlagen), „abrechnung", „fernglas" (Ausguck im Backstage).
 
-const ARTEN := ["lied", "durchsage", "container", "klo", "kiste", "abrechnung"]
+const ARTEN := ["lied", "durchsage", "container", "klo", "kiste", "abrechnung", "fernglas"]
 
 var art := ""
 var _buehne: SubViewport
@@ -58,10 +58,28 @@ func _bewege(delta: float) -> void:
 	var wackel := Vector3(sin(_uhr * 1.3), sin(_uhr * 1.7), 0) * 0.012
 	_kamera.look_at_from_position(_von.lerp(_nach, t) + wackel, _ziel)
 	if _deckel:
-		# Klappt zu, federt einmal nach
-		var zu := clampf(_uhr / 0.35, 0.0, 1.0)
-		var feder := absf(sin((_uhr - 0.35) * 14.0)) * exp(-(_uhr - 0.35) * 5.0) * 0.25 if _uhr > 0.35 else 0.0
-		_deckel.rotation.x = -lerpf(1.7, 0.42, zu * zu) - feder
+		_packe_ein(delta)
+
+
+## Zwei Roadies drücken ihn in die Kiste, bei 2,5 s ist der Deckel zu, bei 3,5 s sitzen sie darauf
+func _packe_ein(delta: float) -> void:
+	var zu := clampf((_uhr - 2.15) / 0.35, 0.0, 1.0)
+	var feder := absf(sin((_uhr - 2.5) * 14.0)) * exp(-(_uhr - 2.5) * 6.0) * 0.12 if _uhr > 2.5 else 0.0
+	_deckel.rotation.z = lerpf(1.75, 0.0, zu * zu) + feder
+	if _uhr >= 2.5 and _uhr - delta < 2.5:
+		Ton.spiele("kiste_klappt")
+	for i in 2:
+		var r := _figuren[1 + i]
+		var weg := clampf((_uhr - 2.85 - i * 0.12) / 0.5, 0.0, 1.0)
+		var x: float = [-0.42, 0.44][i]
+		r.position = Vector3(x, 0.0, -1.22).lerp(Vector3(x, 0.215, -0.52), smoothstep(0.0, 1.0, weg)) + Vector3.UP * sin(weg * PI) * 0.22
+		if weg > 0.35 and r.grundhaltung != "sitzen":
+			r.loese()
+			r.grundhaltung = "sitzen"
+		if i == 0:
+			r.position.y += 0.012 * maxf(0.0, sin(_uhr * 9.0)) if _uhr > 3.7 else 0.0
+	# Unter den beiden rumpelt es noch einmal
+	_figuren[0].visible = _uhr < 2.5
 
 
 func _blick(von: Vector3, nach: Vector3, ziel: Vector3, weite: float) -> void:
@@ -269,39 +287,89 @@ func _klo() -> void:
 
 func _kiste() -> void:
 	_luft(Color("#141018"), Color("#8c8070"), 0.5)
-	var ton := Color("#33303c")
+	var ton := Color("#4a2c22")
+	var blech := Color("#a0a4b0")
 	Kulisse.haenge_an(_welt, Kulisse.hole("film_kiste", 24, func(k: Kulisse) -> void:
-		k.dielen(Rect2(-5, -3, 10, 8), 0.0, Color("#4c463e"), 1.2, 1.6)
-		k.quader(Vector3(0, 0, -2.6), Vector3(10, 4, 0.2), Color("#565844"))
-		# Offene Kiste aus Wänden mit Kanten aus Blech
-		for x: float in [-0.95, 0.95]:
-			k.quader(Vector3(x, 0.14, -0.5), Vector3(0.06, 0.8, 1.1), ton)
-			k.quader(Vector3(x, 0.92, -0.5), Vector3(0.09, 0.05, 1.16), Color("#a0a4b0"))
-		for z: float in [-1.03, 0.03]:
-			k.quader(Vector3(0, 0.14, z), Vector3(1.94, 0.8, 0.06), ton)
-			k.quader(Vector3(0, 0.92, z), Vector3(1.99, 0.05, 0.09), Color("#a0a4b0"))
-			for x: float in [-0.95, 0.95]:
-				k.quader(Vector3(x, 0.14, z), Vector3(0.1, 0.8, 0.1), Color("#8a8e9a"))
-				k.walze(Vector3(x * 0.85, 0, z * 0.8), 0.07, 0.14, Color("#1c1c22"), 8)
-		k.quader(Vector3(0, 0.14, -0.5), Vector3(1.9, 0.05, 1.1), Color("#1c1820"))
-		for x: float in [-0.5, 0.5]:
-			k.quader(Vector3(x, 0.66, 0.075), Vector3(0.16, 0.2, 0.04), Color("#c0c4d0"), 0.01)
-		k.quader(Vector3(0, 0.34, 0.07), Vector3(0.6, 0.24, 0.01), Color("#e8dcb0"))
-		for s: Array in [[Vector3(-3.0, 0, -1.7), 1.1], [Vector3(2.9, 0, -1.8), 1.3]]:
+		k.dielen(Rect2(-5, -4, 10, 9), 0.0, Color("#5c4632"), 0.4, 2.2)
+		k.quader(Vector3(0, 0, -3.4), Vector3(10, 4, 0.2), Color("#4c4038"))
+		k.quader(Vector3(0, 0, -3.28), Vector3(10, 0.14, 0.06), Color("#2e2620"))
+		# Die Tür zur Instrumentenkammer und ein Schild
+		k.quader(Vector3(1.6, 0, -3.27), Vector3(1.3, 2.25, 0.06), Color("#6a4a30"), 0.01)
+		k.quader(Vector3(1.6, 0.05, -3.24), Vector3(1.06, 2.1, 0.05), Color("#3a2a20"), 0.01)
+		k.lage = Transform3D(Basis(), Vector3(1.6, 2.5, -3.24))
+		k.quader(Vector3(0, -0.17, 0), Vector3(1.5, 0.34, 0.05), Color("#1c1c22"), 0.012)
+		BackstageRaum.schreibe(k, Texte.alle("wand.kreuzung")[6], Vector2.ZERO, 0.15, Color("#e8e0d0"), 0, "titel", 1.36, 0.05)
+		k.lage = Transform3D.IDENTITY
+		# Kontrabasskiste ohne Deckel
+		for z: float in [-0.875, -0.125]:
+			k.quader(Vector3(0, 0.02, z), Vector3(2.0, 0.53, 0.04), ton, 0.006)
+			k.quader(Vector3(0, 0.53, z), Vector3(2.04, 0.04, 0.07), blech, 0.008)
+			for x: float in [-0.97, 0.97]:
+				k.quader(Vector3(x, 0.0, z), Vector3(0.12, 0.13, 0.12), blech, 0.02)
+				k.quader(Vector3(x, 0.44, z), Vector3(0.12, 0.13, 0.12), blech, 0.02)
+		for x: float in [-0.98, 0.98]:
+			k.quader(Vector3(x, 0.02, -0.5), Vector3(0.04, 0.53, 0.75), ton, 0.006)
+			k.quader(Vector3(x, 0.53, -0.5), Vector3(0.07, 0.04, 0.79), blech, 0.008)
+		k.quader(Vector3(0, 0.02, -0.5), Vector3(1.94, 0.04, 0.72), Color("#8a2030"))
+		for x: float in [-0.55, 0.55]:
+			k.quader(Vector3(x, 0.38, -0.095), Vector3(0.14, 0.16, 0.03), blech, 0.01)
+		k.lage = Transform3D(Basis(), Vector3(0, 0.34, -0.1))
+		BackstageRaum.zettel_mit(k, Texte.alle("wand.instrumente")[1], Vector2.ZERO, Vector2(0.62, 0.22), 2)
+		k.lage = Transform3D.IDENTITY
+		for s: Array in [[Vector3(-3.0, 0, -2.4), 1.1], [Vector3(3.1, 0, -2.2), 1.3]]:
 			for i in 3:
-				k.quader(s[0] + Vector3(0.06 * (i % 2), i * 0.62, 0), Vector3(1.3, 0.6, 0.8), k.schwanke(Color("#8a6a42"), 0.2), 0.02)
-				k.quader(s[0] + Vector3(0.06 * (i % 2), i * 0.62 + 0.24, 0.41), Vector3(1.32, 0.09, 0.02), Color("#6a4e2e"))
-		k.muell(Rect2(-2.5, 0.2, 5, 3), 60, 0.006)))
+				k.quader(s[0] + Vector3(0.06 * (i % 2), i * 0.62, 0), Vector3(1.3, 0.6, 0.8), k.schwanke(Color("#33303c"), 0.2), 0.02)
+				for x: float in [-0.62, 0.62]:
+					k.quader(s[0] + Vector3(0.06 * (i % 2) + x, i * 0.62, 0.38), Vector3(0.1, 0.6, 0.08), blech.darkened(0.2), 0.015)
+		# Der Bass lehnt daneben, er brauchte die Kiste ohnehin nie
+		BackstageZimmer._kontrabass(k, Vector3(-1.75, 0, -1.9), 14, Color("#8a4a24"))
+		k.muell(Rect2(-2.5, 0.2, 5, 3), 50, 0.006)))
 	_deckel = Node3D.new()
-	_deckel.position = Vector3(0, 0.97, -1.03)
+	_deckel.position = Vector3(-1.0, 0.57, -0.5)
 	_welt.add_child(_deckel)
 	Kulisse.haenge_an(_deckel, Kulisse.hole("film_deckel", 25, func(k: Kulisse) -> void:
-		k.quader(Vector3(0, 0, 0.54), Vector3(1.98, 0.2, 1.12), ton.lightened(0.05), 0.02)
-		for z: float in [0.0, 1.08]:
-			k.quader(Vector3(0, -0.01, z), Vector3(2.02, 0.06, 0.07), Color("#a0a4b0"))
-		k.quader(Vector3(0.3, 0.2, 0.5), Vector3(0.5, 0.01, 0.3), Color("#c2342c"))), true)
-	_figur("fistus", Vector3(-0.5, 0.3, -0.5), PI + 1.57, "boden_sitzen", 3)
-	_strahl(Vector3(1.8, 3.6, 2.6), Vector3(0, 0.8, -0.5), Color("#ffe0a8"), 17.0, 32.0, true)
+		k.quader(Vector3(1.0, 0, 0), Vector3(2.0, 0.09, 0.79), ton.lightened(0.06), 0.02)
+		for x: float in [0.02, 1.98]:
+			k.quader(Vector3(x, -0.01, 0), Vector3(0.07, 0.11, 0.82), blech, 0.012)
+		k.matte(Vector3(1.0, 0.093, 0.1), Vector2(0.5, 0.3), Color("#c2342c"), 8)), true)
+	_figur("fistus", Vector3(0, 0.03, -0.52), PI, "wach_plattenkoffer", 3)
+	for i in 2:
+		var r := _figur(["roadie_2", "roadie_7"][i], Vector3([-0.42, 0.44][i], 0, -1.22), PI, "stehen")
+		r.spiele("entsorgen", 0.0, "", 0.06 * i)
+	_strahl(Vector3(1.8, 3.6, 2.6), Vector3(0, 0.6, -0.6), Color("#ffe0a8"), 17.0, 36.0, true)
 	_lampe(Vector3(-2.6, 2.2, 1.0), Color("#8a6aff"), 2.4, 5.0)
-	_lampe(Vector3(0.4, 1.9, 1.7), Color("#ffb070"), 1.8, 3.4)
-	_blick(Vector3(-1.3, 1.5, 3.4), Vector3(-0.8, 1.35, 2.6), Vector3(0, 0.85, -0.4), 44.0)
+	_lampe(Vector3(0.4, 1.9, 1.7), Color("#ffb070"), 1.8, 3.8)
+	_blick(Vector3(-1.5, 1.6, 3.6), Vector3(-0.9, 1.4, 2.7), Vector3(0, 0.72, -0.6), 44.0)
+
+
+## Blick durchs Fernglas vom Laufsteg: Detlef übt seine Einsätze, das Publikum ist noch aus Pappe
+func _fernglas() -> void:
+	_luft(Color("#1a0c26"), Color("#7a6a8c"), 0.45)
+	Kulisse.haenge_an(_welt, Kulisse.hole("film_fernglas", 26, func(k: Kulisse) -> void:
+		k.dielen(Rect2(-5, -3.4, 10, 5), 0.0, Color("#3a2c34"), 0.3, 2.4)
+		for i in 26:
+			k.quader(Vector3(-5.0 + i * 0.4, 0, -3.2 + 0.09 * (i % 2)), Vector3(0.4, 5.0, 0.12), k.schwanke(Color("#7a1c34"), 0.14), 0.04)
+		k.lage = Transform3D(Basis(), Vector3(0, 3.0, -3.0))
+		BackstageRaum._hell(k, func() -> void: BackstageRaum.schreibe(k, Texte.alle("schild.fernglas")[0], Vector2.ZERO, 0.62, Color("#ff5ab0"), 0, "titel", 5.0))
+		k.lage = Transform3D.IDENTITY
+		# Pult mit zwei Tellern
+		k.quader(Vector3(0, 0, 0.45), Vector3(2.4, 0.95, 0.6), Color("#22222c"), 0.03)
+		k.quader(Vector3(0, 0.95, 0.45), Vector3(2.5, 0.05, 0.7), Color("#d8a830"), 0.015)
+		for x: float in [-0.75, 0.75]:
+			k.walze(Vector3(x, 1.0, 0.45), 0.24, 0.03, Color("#14141a"), 20)
+			k.walze(Vector3(x, 1.03, 0.45), 0.07, 0.005, Color("#c4262c"), 12)
+		k.quader(Vector3(0, 1.0, 0.45), Vector3(0.4, 0.07, 0.4), Color("#3a3c46"), 0.01)
+		for i in 3:
+			k.scheinwerfer(Vector3(-2.4 + i * 2.4, 3.9, -1.4), Vector3(0, 1.0, 0), Color("#ffd890"), 1.2)
+		# Übungspublikum aus Pappe
+		for i in 7:
+			var c := k.schwanke([Color("#b08a5a"), Color("#a07c50")][i % 2], 0.1)
+			var x := -2.7 + i * 0.9
+			k.quader(Vector3(x, 0, 2.1 + 0.2 * (i % 2)), Vector3(0.5, 0.7 + 0.1 * (i % 3), 0.03), c)
+			k.walze(Vector3(x, 0.72 + 0.1 * (i % 3), 2.1 + 0.2 * (i % 2)), 0.15, 0.3, c.darkened(0.1), 10)), true)
+	var d := _figur("detlef", Vector3(0, 0, -0.25), PI, "tanzen_1")
+	d.halte_oben("jubeln", "oben")
+	_strahl(Vector3(2.4, 4.4, 3.0), Vector3(0, 1.2, -0.2), Color("#ffe0b0"), 16.0, 24.0, true)
+	_strahl(Vector3(-3.0, 4.0, 1.0), Vector3(0, 1.0, -0.6), Color("#ff4fb4"), 11.0, 30.0)
+	_lampe(Vector3(0, 2.4, -2.2), Color("#a060ff"), 2.6, 5.0)
+	_blick(Vector3(1.4, 2.9, 7.0), Vector3(0.9, 2.7, 6.6), Vector3(0, 1.45, -0.2), 26.0)

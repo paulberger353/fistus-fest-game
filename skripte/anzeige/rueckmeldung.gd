@@ -31,6 +31,9 @@ func _ready() -> void:
 			melde("+%d %% %s" % [roundi(mehr), Texte.text("anzeige.pegel")], Flaechen.GELB)
 		if heil > 0.0:
 			melde("+%d %s" % [roundi(heil), Texte.text("anzeige.leben")], Wegweiser.TOENE.heilt))
+	Ereignisse.entdeckt.connect(func(name_: String, zahl: int, alle: int) -> void:
+		melde(Texte.text("anzeige.entdeckt") % [zahl, alle, Texte.text(name_)], Flaechen.GELB)
+		Ton.spiele("pappe", null, "koerper"))
 
 
 ## Kurze Zeile über der linken Hand
@@ -117,6 +120,8 @@ func _draw() -> void:
 		var e := _meldungen[_meldungen.size() - 1 - i]
 		var da := clampf(e.alter * 8.0, 0.0, 1.0)
 		var weg := clampf(e.rest * 3.0, 0.0, 1.0)
-		var ort := Vector2(size.x / 2.0 - 560.0 - (1.0 - da) * 40.0, y - i * 40.0)
+		# Lange Zeilen rücken nach links, rechts daneben steht die Krawatte
+		var breite := s.get_string_size(e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+		var ort := Vector2(maxf(minf(size.x / 2.0 - 560.0, size.x / 2.0 - 295.0 - breite), 24.0) - (1.0 - da) * 40.0, y - i * 40.0)
 		draw_string_outline(s, ort, e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 10, Color(Flaechen.DUNKEL, weg))
 		draw_string(s, ort, e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(e.ton, weg))

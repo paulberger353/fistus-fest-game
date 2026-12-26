@@ -10,6 +10,7 @@ import fein
 
 ZIEL = sys.argv[sys.argv.index('--') + 1]
 HAUT, DUNKEL, ROT, NAGEL, DRECK, HAAR = '#dba583', '#c68c6c', '#d4937a', '#eec6ae', '#6a4a38', '#6b4a35'
+INNEN, LINIE, SCHWIELE = '#e2a68c', '#a8644e', '#e8c096'
 
 # Beugung je Fingerglied in Grad, vom Zeige- zum kleinen Finger. Zuletzt der Daumen: Richtung und Beugung
 FAUST = [(78, 98, 62), (80, 100, 62), (82, 100, 62), (84, 100, 62)]
@@ -122,6 +123,11 @@ def finger(b, wurzel, richtungen, laengen, r, quer, farbe_knoechel=ROT, daumen=F
     platte(((-.92, .86), (-.92, .60), (.92, .60), (.92, .86)), .070, DRECK, .9)
     platte(((-.70, -.50), (-.35, -.70), (.35, -.70), (.70, -.50)), .085, '#f6dccb', 1.05)
     b.t = 1.0
+    # Kuppe: innen ein geröteter Ballen, darunter je Gelenk eine Beugefalte
+    k = p - d * r * .15 - auf * r * f * .90
+    b.t = 1.02
+    b.plaettchen([k + q * x * r * f * .50 + d * y * r - auf * r * .03 for x, y in ((-1, -.5), (-.55, -1.1), (.55, -1.1), (1, -.5), (.75, .35), (0, .6), (-.75, .35))], -auf, '#de8f78')
+    b.t = 1.0
     if pflaster:
         o, dd = Vector(wurzel) + richtungen[0].normalized() * laengen[0] + richtungen[1].normalized() * laengen[1] * .52, richtungen[1].normalized()
         q = (Vector(quer) - dd * dd.dot(Vector(quer))).normalized()
@@ -155,11 +161,43 @@ def ruecken(b, zu):
             rinne = j in (4, 7, 10) and i > 0
             grat = j in (2, 5, 8, 11)
             b.t = .80 if rinne else 1.08 if grat else .86 if j > 13 else 1.0
-            c = ROT if i == 4 and 2 <= j <= 12 and zu else HAUT
+            c = ROT if i == 4 and 2 <= j <= 12 and zu else INNEN if j > 14 else HAUT
             b._flaeche([reihen[i][j], reihen[i][k], reihen[i + 1][k], reihen[i + 1][j]], c, 'Farbe')
     b.t = .9
     b._flaeche(list(reversed(reihen[0])), HAUT, 'Farbe')
     b._flaeche(list(reihen[-1]), DUNKEL, 'Farbe')
+    b.t = 1.0
+
+
+def innenseite(b):
+    """Handlinien, Schwielen und Falten am Handgelenk"""
+    TIEFE = ((-.040, .0225), (-.012, .0220), (.014, .0225), (.040, .0215), (.064, .0190), (.084, .0160))
+    def z(y):
+        for (a, s), (c, u) in zip(TIEFE, TIEFE[1:]):
+            if y <= c:
+                return -(s + (u - s) * max(0, (y - a) / (c - a))) * .92 - .0009
+        return -TIEFE[-1][1] * .92
+    def linie(punkte, breit, col=LINIE, t=1.0):
+        pts = [Vector((x, y, z(y))) for x, y in punkte]
+        b.t = t
+        for i, (a, c) in enumerate(zip(pts, pts[1:])):
+            q = (c - a).cross(Z).normalized()
+            ba, bc = breit * (.4 if i == 0 else 1), breit * (.3 if i == len(pts) - 2 else 1)
+            b.plaettchen([a - q * ba, c - q * bc, c + q * bc, a + q * ba], -Z, col)
+    linie(((-.022, .070), (-.012, .056), (-.006, .038), (-.006, .018), (-.012, -.002)), .0011)
+    linie(((-.022, .068), (-.004, .054), (.012, .046), (.020, .034)), .0010)
+    linie(((-.006, .076), (.004, .066), (.020, .062)), .0010)
+    linie(((.004, .040), (.008, .022), (.006, .006)), .0006, t=1.15)
+    for y in (-.024, -.031):
+        linie(((-.018, y), (-.004, y - .0015), (.010, y - .001), (.022, y + .001)), .0008, t=1.1)
+    for w, r in zip(WURZELN, (.0052, .0060, .0058, .0048)):
+        m = Vector((w[0] * .82, w[1] - .008, z(w[1] - .008)))
+        b.t = 1.0
+        b.plaettchen([m + Vector((math.cos(math.tau * i / 6) * r, math.sin(math.tau * i / 6) * r * .7, 0)) for i in range(6)], -Z, SCHWIELE)
+    # Schmutz und ein halb verschmierter Rest vom letzten Döner
+    b.t = .95
+    for x, y, r in ((.016, .012, .0060), (.006, .058, .0040), (-.004, -.012, .0046)):
+        b.plaettchen([Vector((x + math.cos(math.tau * i / 5 + x * 90) * r * (1 + .3 * ((i * 7) % 3 - 1)), y + math.sin(math.tau * i / 5 + x * 90) * r, z(y) - .0002)) for i in range(5)], -Z, '#b07a5c')
     b.t = 1.0
 
 
@@ -175,6 +213,7 @@ def hand(haltung, name, links):
     beugen, daumen, spreizen = HALTUNG[haltung]
     zu = haltung in ('faust', 'mittelfinger')
     ruecken(b, zu)
+    innenseite(b)
     # Daumenballen und Handkante, kantig
     b.loft([(Vector((-.030, -.004, -.010)), .012, .012, None), (Vector((-.036, .022, -.013)), .021, .019, None), (Vector((-.034, .050, -.012)), .018, .016, None), (Vector((-.028, .066, -.010)), .010, .010, None)], HAUT, X, Z, .4)
     b.loft([(Vector((.026, .004, -.010)), .010, .011, None), (Vector((.034, .030, -.011)), .017, .016, None), (Vector((.036, .062, -.010)), .014, .013, None)], HAUT, X, Z, .4)

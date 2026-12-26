@@ -236,12 +236,35 @@ func _ab_zwischenspeicher(_kennung: String) -> void:
 	pass
 
 
-## Fistus steht hier und schaut dorthin, neben ihm ein Kasten Bier
-func stelle_ab(ort: Vector3, blick: Vector3, kasten: Vector3) -> void:
+## Fistus steht hier und schaut dorthin, neben ihm ein Kasten Bier. daneben: Platz für den Kasten „Aus Mitleid", falls hinter dem ersten keiner ist
+func stelle_ab(ort: Vector3, blick: Vector3, kasten: Vector3, daneben := Vector3.INF) -> void:
 	var f := Spiel.fistus
 	f.position = ort + Vector3.UP * 0.02
 	f.rotation.y = atan2(ort.x - blick.x, ort.z - blick.z)
 	bierkasten(kasten)
+	var laengs := (blick - ort).slide(Vector3.UP).normalized()
+	mitleid(Spiel.stand.merker.speicher, kasten - laengs * 0.6 if daneben == Vector3.INF else daneben, ort)
+
+
+## Wer schon dreimal am selben Gegner verloren hat, findet beim nächsten Versuch einen Kasten mehr
+func mitleid(gegner: String, ort: Vector3, zu: Vector3) -> void:
+	var name_: String = {"lager": "holger", "garderobe": "holger"}.get(gegner, gegner)
+	if int(Spiel.stand.dauerhaft.niederlagen.get(name_, 0)) < int(Werte.zahl("welt", "mitleid.niederlagen")):
+		return
+	bau.sperre(ort, Vector3(0.62, 0.3, 0.42))
+	bau.netz("bierkasten", ort)
+	var v := Vorrat.neu("kasten", ort + Vector3.UP * 0.12, false)
+	v.name = "Mitleid"
+	# Mitleid gibt es nur einmal je Versuch
+	v.dauer = INF
+	for i in int(Werte.zahl("welt", "mitleid.bier")):
+		v.platz(["flasche_braun"], Vector3(-0.14 + (i % 3) * 0.14, 0, -0.07 + (i / 3) * 0.14))
+	for i in int(Werte.zahl("welt", "mitleid.schnaps")):
+		v.platz(["schnaps"], Vector3(0.27, -0.12, -0.08 + i * 0.16))
+	add_child(v)
+	var weg := (zu - ort).slide(Vector3.UP).normalized()
+	bau.tafel(Texte.text("schild.mitleid"), ort + weg * 0.24 + Vector3.UP * 0.17, rad_to_deg(atan2(weg.x, weg.z)), 0.07, Color("#2a1c18"), Color("#f3e6b8"), "papier", 0.4)
+	krawatte.sage(Texte.zufall("krawatte.mitleid"), 1)
 
 
 ## Bierkasten, aus dem immer etwas nachkommt

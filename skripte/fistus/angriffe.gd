@@ -177,6 +177,12 @@ func baue_treffer(angriff: String, faktor := 1.0) -> Treffer:
 	t.blut = int(Werte.zahl("kampf", angriff + ".blut"))
 	t.schwer = angriff in ["schwer", "kopfnuss", "tritt", "flasche", "schwingen", "gepackten_werfen"]
 	t.toetet = angriff in ["messer", "splitter"]
+	match angriff:
+		"leicht": t.ort = "links" if not _links else "rechts"
+		"schwer", "flasche", "splitter", "dose": t.ort = "links"
+		"kopfnuss": t.ort = "kopf"
+		"tritt", "messer": t.ort = "bauch"
+		"schwingen": t.ort = "brust"
 	fistus.rausch.verstaerke(t)
 	return t
 

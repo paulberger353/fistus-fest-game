@@ -19,6 +19,9 @@ signal fistus_verliert
 ## Etwas ging kaputt. Die Kennung steht danach im Spielstand.
 signal zerstoert(kennung: String, ort: Vector3)
 
+## Fund abseits des Wegs: Name aus den Texten, wie viele er in dieser Zone hat und wie viele es gibt
+signal entdeckt(name_: String, zahl: int, alle: int)
+
 ## Anzeigen
 signal sprechblase(wer: Node3D, text: String, dauer: float)
 signal krawatte(text: String, dauer: float)

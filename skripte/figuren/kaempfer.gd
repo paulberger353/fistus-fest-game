@@ -172,7 +172,8 @@ func _taumle(t: Treffer) -> void:
 		_taumelschutz = maxf(t.taumeln, t.betaeubt) + Werte.zahl("kampf", "gegner.taumelschutz")
 		_abbrechen()
 	if figur:
-		figur.spiele("treffer_brust" if Spiel.zufall.randf() < 0.5 else "treffer_kopf", maxf(t.taumeln, 0.35))
+		var wo := t.ort if not t.ort.is_empty() else ["brust", "kopf", "links", "rechts"][randi() % 4] as String
+		figur.zucke(t.richtung, wo, maxf(t.taumeln, 0.5 if t.schwer else 0.35), t.schwer)
 
 
 func betaeube(dauer: float) -> void:
@@ -196,7 +197,7 @@ func falle(t: Treffer) -> void:
 	_flug = t.richtung * weite / (2.0 * hoch / SCHWERKRAFT) * Spiel.flugschwere() + Vector3.UP * hoch
 	liege_zeit = Werte.spanne("kampf", "ko.liegezeit")
 	if figur:
-		figur.falle(weite)
+		figur.falle(weite, (global_basis.inverse() * t.richtung).z < -0.4)
 	var durch_fistus := t.taeter == Spiel.fistus and t.taeter != null
 	if not kennung.is_empty():
 		Spiel.merke_opfer(kennung, tot)

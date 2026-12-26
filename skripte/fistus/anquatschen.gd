@@ -132,7 +132,7 @@ func bettle(z: Node3D, satz: String) -> String:
 	Ereignisse.schandtat.emit("schnorren", z.global_position, z)
 	if _antwortet_pappe(z):
 		return ""
-	var pause: bool = z is Roadie and z.raucht > 0.0
+	var pause: bool = z is Roadie and (z.raucht > 0.0 or z.macht_pause)
 	var chance := Werte.zahl("welt", "schnorren.roadie" if pause else "schnorren.klappt")
 	if Spiel.koerper.nass > 0.0 or satz == Texte.alle("fistus.schnorren")[ZWEI_EURO] or Spiel.zufall.randf() >= chance:
 		_lehne_ab(z)

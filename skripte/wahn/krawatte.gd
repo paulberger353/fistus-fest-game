@@ -122,6 +122,9 @@ func _process(delta: float) -> void:
 	if _ruhe > Werte.zahl("wahn", "krawatte.hetze_nach") and not Spiel.koerper.steht_still:
 		_ruhe = 0.0
 		_schwatze("hetze")
+	# Über der Karte hängt sie nicht, was sie sagen will, hebt sie auf
+	if Spiel.fistus and Spiel.fistus.karte.offen:
+		return
 	for w in _wartend:
 		w.rest -= delta
 		if w.stetig > 0.0:
@@ -168,6 +171,11 @@ func _beobachte() -> void:
 		hinweis("entzug", true)
 	if k.drang >= 50.0:
 		hinweis("pinkeln")
+	# Erst wenn es etwas zu zeigen gibt: drei Räume gesehen und die Karte noch nie gebraucht
+	if f.karte.offen:
+		erledigt("karte")
+	elif Spiel.zone and Karte.besucht(Spiel.zone.nummer).size() >= 3 and not Spiel.kampf.laeuft():
+		hinweis("karte")
 	if _bier_zeit >= 0.0 and _uhr - _bier_zeit > 60.0:
 		hinweis("beleidigen")
 	if Spiel.hand and Spiel.hand.ist_getraenk() and not Spiel.hand.voll():

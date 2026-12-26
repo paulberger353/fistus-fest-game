@@ -186,7 +186,7 @@ func test_slalom_im_flur() -> void:
 		if d.kennung.begins_with("flurkisten"):
 			seiten.append(Vector2(d.position.x, signf(d.position.z)))
 	seiten.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.x < q.x)
-	lauf.pruefe(seiten.size() == 3 and seiten[0].y == -seiten[1].y and seiten[1].y == -seiten[2].y, "Abwechselnd: %s" % [seiten])
-	var weg := NavigationServer3D.map_get_path(z.get_world_3d().navigation_map, z.start, Vector3(23, 0, 0), true)
-	lauf.pruefe(weg.size() > 0 and weg[-1].distance_to(Vector3(23, 0, 0)) < 0.8, "Man kommt durch")
+	lauf.pruefe(seiten.size() == 2 and seiten[0].y == -seiten[1].y, "Abwechselnd: %s" % [seiten])
+	var weg := NavigationServer3D.map_get_path(z.get_world_3d().navigation_map, z.start, Vector3(28, 0, 0), true)
+	lauf.pruefe(weg.size() > 0 and weg[-1].distance_to(Vector3(28, 0, 0)) < 0.8, "Man kommt durch")
 	await Zonenlauf.weg(z, lauf)

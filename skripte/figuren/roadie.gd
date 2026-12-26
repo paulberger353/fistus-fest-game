@@ -2,13 +2,18 @@ class_name Roadie
 extends Gegner
 ## Roadie im Backstage: Kabeltrommel aus der Ferne, Mikrofonständer aus der Nähe, nach drei Angriffen Pause.
 
-const MODELLE := ["roadie_1", "roadie_2", "roadie_3", "roadie_4", "roadie_5", "roadie_6", "roadie_7", "roadie_8", "roadie_9", "roadie_10", "roadie_11", "roadie_12"]
+const MODELLE := ["roadie_1", "roadie_2", "roadie_3", "roadie_4", "roadie_5", "roadie_6", "roadie_7", "roadie_8", "roadie_9", "roadie_10", "roadie_11", "roadie_12", "roadie_13", "roadie_14"]
+
+## Ab diesem Höhenunterschied wirft er nicht mehr
+const STUFE := 0.3
 
 ## Raucht nur noch: besiegt oder Holger liegt
 var feierabend := false
 ## Greift an, sobald er Fistus sieht
 var wachsam := true
 var raucht := 0.0
+## Will nur seine Ruhe, bis ihn jemand reizt
+var macht_pause := false
 ## Lag schon einmal am Boden
 var besiegt := false
 ## Nach dem K. o. auf dem Heimweg
@@ -68,7 +73,7 @@ func _hoehe() -> float:
 
 
 func _verhalten(delta: float) -> void:
-	if geht:
+	if geht and Spiel.zone:
 		laufe_zu(Spiel.zone.ausgang, 1.0)
 		var weg := Spiel.zone.ausgang - global_position
 		if Vector2(weg.x, weg.z).length() < 0.9:
@@ -84,7 +89,7 @@ func _verhalten(delta: float) -> void:
 			figur.in_hand(null, "Left")
 			werde_wuetend()
 		return
-	if feierabend:
+	if feierabend or macht_pause:
 		stehe()
 		figur.halte("telefon")
 		return
@@ -102,16 +107,27 @@ func werde_wuetend() -> void:
 	# In der Pause bringt ihn nichts aus der Ruhe
 	if wuetend or liegt or feierabend or raucht > 0.0:
 		return
+	macht_pause = false
 	super()
 	if Spiel.zufall.randf() < 0.5:
 		sagt(Texte.zufall("roadie.kampf"))
 	Spiel.zone.krawatte.hinweis("roadie")
 
 
+## Zwischen Treppe und Laufsteg fliegt jede Trommel ins Geländer. Dort steigt er erst zu Fistus hinauf oder hinunter.
 func waehle_angriff(weit: float) -> String:
+	if absf(Spiel.fistus.global_position.y - global_position.y) > STUFE or global_position.y > 1.0 and not _wurf_frei():
+		return "roadie_staender"
 	if weit >= Werte.zahl("figuren", "roadie.trommel_ab") and freie_bahn(Spiel.fistus):
 		return "roadie_trommel"
 	return "roadie_staender"
+
+
+## Oben am Geländer entlang: Fliegt die Trommel bis zu ihm?
+func _wurf_frei() -> bool:
+	var hoch := Vector3.UP * 0.5
+	var frage := PhysicsRayQueryParameters3D.create(global_position + hoch, Spiel.fistus.global_position + hoch, EBENE_WELT)
+	return get_world_3d().direct_space_state.intersect_ray(frage).is_empty()
 
 
 func clip_fuer(name_: String) -> String:
@@ -167,6 +183,13 @@ func _mache_pause() -> void:
 	Spiel.zone.krawatte.hinweis("pause")
 
 
+## Hier piept es, also raucht er woanders weiter
+func geh_hinaus() -> void:
+	mach_feierabend()
+	figur.in_hand(null, "Left")
+	geht = true
+
+
 ## Holger liegt, keiner hat mehr Lust
 func mach_feierabend() -> void:
 	beruhige_dich()
@@ -211,7 +234,7 @@ func beklaut(_was: String) -> void:
 
 ## Kämpft noch oder würde es tun
 func im_dienst() -> bool:
-	return not liegt and not feierabend
+	return not liegt and not feierabend and not macht_pause
 
 
 func soll_ausweichen() -> bool:

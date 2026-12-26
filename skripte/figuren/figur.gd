@@ -102,6 +102,10 @@ static func spielfigur(name_: String, tonung := Color.WHITE, schildtext := "") -
 	return f
 
 
+## Liegt auf der Seite statt auf dem Rücken
+var _auf_seite := false
+
+
 func _enter_tree() -> void:
 	if unten:
 		Skelettverteiler.melde(self)
@@ -282,7 +286,8 @@ func loese() -> void:
 
 
 ## Umfallen. Weiter als 1,5 m purzelt die Figur, am Ende liegt sie auf dem Rücken oder der Seite.
-func falle(weite: float) -> void:
+## nach_vorn: Der Stoß kam von hinten.
+func falle(weite: float, nach_vorn := false) -> void:
 	if unten == null or liegt:
 		return
 	loese()
@@ -291,24 +296,48 @@ func falle(weite: float) -> void:
 	if schild:
 		schild.position.y = 0.7
 	unten.speed_scale = 1.0
-	if weite > 1.5:
-		unten.play(Bewegungen.clip("purzeln"), UEBERGANG, 1.4)
-		unten.queue(Bewegungen.clip("umfallen_1"))
-	else:
-		unten.play(Bewegungen.clip("umfallen_1"), UEBERGANG, 2.0)
+	# Von vorn getroffen fliegt er öfter rücklings, sonst überschlägt er sich
+	if weite > 1.5 and (nach_vorn or randf() < 0.45):
+		_auf_seite = randf() < 0.5
+		unten.play(Bewegungen.clip("purzeln_seite" if _auf_seite else "purzeln_ruecken"), UEBERGANG, 1.2)
+		return
+	# Nur fürs Auge, deshalb nicht aus dem Zufall der Regeln
+	var clip := "umfallen_3" if nach_vorn else ("umfallen_1" if weite <= 1.5 and randf() < 0.5 else "umfallen_2")
+	_auf_seite = clip == "umfallen_3"
+	unten.play(Bewegungen.clip(clip), UEBERGANG, 1.0 if clip == "umfallen_2" else 2.0)
 
 
 ## Sofort hinlegen, für Figuren, die beim Laden schon am Boden sind
 func lege_hin() -> void:
 	falle(0.0)
-	unten.seek(Bewegungen.laenge("umfallen_1"), true)
+	_auf_seite = randf() < 0.5
+	var clip := "umfallen_3" if _auf_seite else "umfallen_1"
+	unten.play(Bewegungen.clip(clip), 0.0)
+	unten.seek(Bewegungen.laenge(clip), true)
 
 
 func stehe_auf() -> void:
 	liegt = false
 	if schild:
 		schild.position.y = 2.12
-	spiele("aufstehen_1", Werte.zahl("kampf", "ko.aufstehen"))
+	spiele("aufstehen_2" if _auf_seite else "aufstehen_1", Werte.zahl("kampf", "ko.aufstehen"))
+
+
+## Zuckt dort zusammen, wo es ihn trifft. stoss: Richtung des Schlags in Weltrichtung.
+func zucke(stoss: Vector3, wo: String, dauer: float, schwer := false) -> void:
+	var lokal := global_basis.orthonormalized().inverse() * stoss
+	var clip := "treffer_kopf"
+	if lokal.z < -0.6:
+		clip = "treffer_ruecken"
+	elif wo == "bauch":
+		clip = "treffer_bauch"
+	elif wo == "brust":
+		clip = "treffer_brust"
+	elif wo == "links" or lokal.x < -0.5:
+		clip = "treffer_links"
+	elif wo == "rechts" or lokal.x > 0.5:
+		clip = "treffer_rechts"
+	spiele(clip + "_schwer" if schwer else clip, dauer)
 
 
 ## Legt ein Netz aus den Requisiten in eine Hand. Leerer Name räumt sie leer.

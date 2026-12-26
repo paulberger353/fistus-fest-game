@@ -7,6 +7,8 @@ extends Node
 const OHNE_ZIEL := 120.0
 const HOECHSTENS := 5400.0
 const NIEDERLAGEN := 6
+## So lange versucht er, an Wütenden vorbeizukommen, dann haut er sie um
+const VORBEI := 8.0
 
 var _seit := 0.0
 var _ganz := 0.0
@@ -28,6 +30,8 @@ var _niederlagen := 0
 var _zone_nr := 0
 var _fertig := false
 var _ausweich := 0.0
+## So lange sitzt ihm schon ein Wütender auf der Pelle, während er woanders hin will
+var _bedraengt := 0.0
 ## Wird er beim Trinken dauernd gestört, kämpft er erst einmal weiter
 var _schlucke := 0
 var _durst_ort := Vector3.INF
@@ -193,6 +197,13 @@ func _spiele(delta: float) -> void:
 		return
 	if _weiche_aus():
 		return
+	# Eingekesselt kommt er weder zur Tür noch zum Bier, also erst Platz schaffen
+	var stoerer := _stoerer() if ziel.tat in ["benutzen", "gehen"] and not ziel.get("eilig", false) else null
+	_bedraengt = _bedraengt + delta if stoerer else maxf(_bedraengt - delta * 2.0, 0.0)
+	if stoerer and _bedraengt > VORBEI:
+		_merke("Platz schaffen %d" % Spiel.stand.statistik.get("ko", 0))
+		_kaempfe({"ziel": stoerer}, "schlagen", delta)
+		return
 	if not ziel.get("eilig", false):
 		var trinken := _trinken(ziel)
 		if trinken == "wartet":
@@ -218,6 +229,15 @@ func _spiele(delta: float) -> void:
 				_lasse_los()
 				if _schaue(_punkt(n)):
 					_tippe("beleidigen")
+
+
+## Der nächste Wütende, der ihm auf der Pelle sitzt
+func _stoerer() -> Gegner:
+	var bester: Gegner
+	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+		if k is Gegner and k.wuetend and not k.liegt and k.abstand(Spiel.fistus) < 2.2 and (bester == null or k.abstand(Spiel.fistus) < bester.abstand(Spiel.fistus)):
+			bester = k
+	return bester
 
 
 ## Weicht jedem aus, der gleich trifft

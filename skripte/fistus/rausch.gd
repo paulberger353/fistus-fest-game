@@ -11,6 +11,7 @@ var mischung := ""
 var mischrest := 0.0
 
 var _will_kotzen := false
+var _schwall: Strahl
 var _finger := false
 var _erledigt := 0
 var _aussen: Camera3D
@@ -122,7 +123,7 @@ func _stelle_kamera() -> void:
 		var frei := weg.length() if stoss.is_empty() else ziel.distance_to(stoss.position) - 0.25
 		if frei > bester + 0.2:
 			bester = frei
-			_aussen.look_at_from_position(ziel + weg.normalized() * maxf(frei, 0.6), ziel + Vector3.DOWN * 0.1)
+			_aussen.look_at_from_position(ziel + weg.normalized() * maxf(frei, 0.6), ziel + Vector3.DOWN * 0.42)
 
 
 func _kotze(delta: float) -> void:
@@ -132,7 +133,9 @@ func _kotze(delta: float) -> void:
 	if _erledigt < 1 and anteil > 0.22:
 		_erledigt = 1
 		Ton.stimme(fistus, "kotzen")
-		_spucke()
+		_schwall = Strahl.new()
+		_schwall.schwall = true
+		Spiel.zone.add_child(_schwall)
 	if _erledigt < 2 and anteil > 0.32:
 		_erledigt = 2
 		Spiel.koerper.gekotzt(_finger)
@@ -140,10 +143,12 @@ func _kotze(delta: float) -> void:
 		Spiel.stand.flecken.kotze = minf(Spiel.stand.flecken.kotze + Werte.zahl("fistus", "kotzen.fleck"), 1.0)
 		var p := Pfuetze.neu(_mundort())
 		p.radius = Werte.zahl("fistus", "kotzen.pfuetze")
-		p.farbe = Color("#a9a34a", 0.85)
+		p.farbe = Color("#a9a34a", 0.95)
+		p.brocken = true
 		Spiel.zone.add_child(p)
 		Ton.spiele("platschen", p.global_position, "koerper")
 		Ereignisse.schandtat.emit("kotzen", fistus.global_position, null)
+	_speie(anteil, delta)
 	if _erledigt < 3 and anteil > 0.72:
 		_erledigt = 3
 		fistus.sagt(Texte.zufall("fistus.kotzen"))
@@ -151,8 +156,24 @@ func _kotze(delta: float) -> void:
 		_beende_kotzen()
 
 
+## Zwei Schübe aus dem Mund, dazwischen und danach tropft es nur noch
+func _speie(anteil: float, delta: float) -> void:
+	if not is_instance_valid(_schwall):
+		return
+	var druck := maxf(smoothstep(0.22, 0.27, anteil) * smoothstep(0.43, 0.38, anteil), 0.8 * smoothstep(0.48, 0.52, anteil) * smoothstep(0.66, 0.58, anteil))
+	if druck < 0.04:
+		_schwall.aus()
+		return
+	var s := fistus.figur.skelett
+	var kopf := s.global_transform * s.get_bone_global_pose(s.find_bone("Head"))
+	var mund := kopf * Vector3(0.0, 0.075, 0.135)
+	_schwall.ziele(mund, (fistus.vorn() + Vector3.DOWN * 0.45).normalized(), druck, delta)
+
+
 func _beende_kotzen() -> void:
 	kotzzeit = -1.0
+	if is_instance_valid(_schwall):
+		_schwall.queue_free()
 	Aussehen.joint(fistus.figur, false)
 	fistus.figur.ohne_kopf(true)
 	fistus.ich.active = true
@@ -166,30 +187,6 @@ func _beende_kotzen() -> void:
 ## Auf dem Boden vor seinen Füßen
 func _mundort() -> Vector3:
 	return fistus.global_position + fistus.vorn() * 0.75
-
-
-func _spucke() -> void:
-	var s := CPUParticles3D.new()
-	s.one_shot = true
-	s.amount = 60
-	s.lifetime = 0.55
-	s.explosiveness = 0.0
-	s.direction = Vector3(0, -0.35, -1)
-	s.spread = 9.0
-	s.initial_velocity_min = 1.2
-	s.initial_velocity_max = 2.4
-	s.scale_amount_min = 0.5
-	var m := SphereMesh.new()
-	m.radius = 0.035
-	m.height = 0.06
-	m.radial_segments = 6
-	m.rings = 3
-	m.material = Bau.farbe(Color("#b6ac4c"))
-	s.mesh = m
-	fistus.sicht.add_child(s)
-	s.position = Vector3(0, 1.05, -0.42)
-	s.finished.connect(s.queue_free)
-	s.emitting = true
 
 
 ## Alle treten auf drei Meter zurück, auch wer gerade zuschlagen wollte

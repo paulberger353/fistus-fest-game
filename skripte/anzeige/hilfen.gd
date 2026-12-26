@@ -6,7 +6,7 @@ extends Control
 const GRAU := Color(1, 1, 1, 0.42)
 const UEBERSICHT := [["bewegen", ["vor", "links", "zurueck", "rechts"]], ["umsehen", []], ["rennen", ["rennen"]], ["ausweichen", ["ausweichen"]],
 	["schlagen", ["schlagen"]], ["treten", ["treten"]], ["benutzen", ["benutzen"]], ["konsumieren", ["konsumieren"]], ["werfen", ["werfen"]],
-	["pinkeln", ["pinkeln"]], ["beleidigen", ["beleidigen"]], ["schnorren", ["schnorren"]], ["lied", ["lied"]], ["packen", ["packen"]], ["zustechen", ["zustechen"]], ["raserei", ["raserei"]]]
+	["pinkeln", ["pinkeln"]], ["beleidigen", ["beleidigen"]], ["schnorren", ["schnorren"]], ["lied", ["lied"]], ["packen", ["packen"]], ["zustechen", ["zustechen"]], ["raserei", ["raserei"]], ["karte", ["karte"]]]
 const DAUERHAFT := ["bewegen", "umsehen", "rennen", "ausweichen", "schlagen", "treten", "pinkeln", "beleidigen"]
 ## Muss man lernen oder finden, vorher steht es nicht in der Übersicht
 const GELERNT := ["packen", "raserei"]
@@ -64,7 +64,7 @@ func zeige(f: Fistus) -> void:
 	_punkt.zeige(z != null, gegner != null)
 	_punkt.position.x = size.x / 2.0 - 40.0 + rueckmeldung.ruetteln()
 	var delta := get_process_delta_time()
-	_wegweiser.zeige(f, frei, delta)
+	_wegweiser.zeige(f, frei and f.karte.anteil < 0.5, delta)
 	rueckmeldung.zeige(f, delta)
 	_zeige_namen(f, z)
 	_zeige_ziel(f, z, gegner)

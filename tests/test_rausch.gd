@@ -147,12 +147,19 @@ func test_kotzen() -> void:
 	var t := 0.1
 	var vorher := k.pegel
 	var weg := 0.0
+	var lang := 0
+	var boden := false
 	while f.rausch.kotzt() and t < 6.0:
+		if is_instance_valid(f.rausch._schwall):
+			lang = maxi(lang, f.rausch._schwall.laenge())
+			boden = boden or f.rausch._schwall.liegt_flach
 		weg = maxf(weg, vorher - k.pegel)
 		vorher = k.pegel
 		await Arena.warte(lauf, 0.05)
 		t += 0.05
 	lauf.pruefe(absf(t - 3.5) < 0.2, "Es dauert 3,5 s, war %.2f" % t)
+	lauf.pruefe(lang > 8 and boden, "Der Schwall reicht vom Mund bis zum Boden: %d Stücke" % lang)
+	lauf.pruefe(not is_instance_valid(f.rausch._schwall) or f.rausch._schwall.is_queued_for_deletion(), "Danach ist er weg")
 	lauf.pruefe(absf(weg - 15.0) < 0.2, "Pegel −15, ist −%.1f" % weg)
 	lauf.pruefe(k.leben >= 70.0, "Kein Schaden")
 	lauf.pruefe(k.kotzruhe > 85.0, "Danach ist 90 s Ruhe")

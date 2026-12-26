@@ -507,10 +507,11 @@ Alle Tasten lassen sich ändern (Kapitel 19), nur Esc ist fest.
 | Nach dem Lied fragen | Z | |
 | Wegschnippen | H | Zigarette oder Joint aus dem Mund |
 | Finger in den Hals | K | |
+| Karte | M | zieht den Bierdeckel hervor und steckt ihn wieder weg (Kapitel 19) |
 | Antwort 1, 2, 3 | 1, 2, 3 | nur bei der Türprüfung |
 | Pause | Esc | fest |
 
-**Namen in Texten und im Code:** `vor`, `links`, `zurueck`, `rechts`, `rennen`, `ausweichen`, `schlagen`, `konsumieren`, `benutzen`, `treten`, `zustechen`, `packen`, `werfen`, `raserei`, `pinkeln`, `beleidigen`, `schnorren`, `lied`, `schnippen`, `hals`, `antwort_1` bis `antwort_3`, `pause`.
+**Namen in Texten und im Code:** `vor`, `links`, `zurueck`, `rechts`, `rennen`, `ausweichen`, `schlagen`, `konsumieren`, `benutzen`, `treten`, `zustechen`, `packen`, `werfen`, `raserei`, `pinkeln`, `beleidigen`, `schnorren`, `lied`, `schnippen`, `hals`, `karte`, `antwort_1` bis `antwort_3`, `pause`.
 
 **Deutsche Tastatur:** Gespeichert wird die Lage einer Taste. Das deutsche Z ist deshalb `KEY_Y`. Godot nennt Tasten englisch (Shift, Space), eine Liste unter `[tasten]` in der Textdatei übersetzt sie: Umschalttaste, Leertaste, Strg, Alt, Eingabe, Rücktaste, Entf, Einfg, Pos1, Ende, Bild auf, Bild ab, Feststelltaste, Pfeil hoch, runter, links und rechts, linke, rechte und mittlere Maustaste, Mausrad hoch und runter.
 
@@ -518,7 +519,7 @@ Bei der Türprüfung hält die Maus das Gleichgewicht (Kapitel 14). Beim Rauswur
 
 ### Zielen und Benutzen
 
-- Benutzbar ist, was höchstens 2,2 m entfernt und höchstens 20° neben der Bildmitte liegt. Bei Hohem wie Bong, Zapfhahn und Shake zählt die ganze Höhe. Bei mehreren Dingen gewinnt das mit dem kleinsten Winkel.
+- Benutzbar ist, was höchstens 2,2 m entfernt und höchstens 20° neben der Bildmitte liegt. Bei Hohem wie Bong, Zapfhahn und Shake zählt die ganze Höhe. Bei mehreren Dingen gewinnt das mit dem kleinsten Winkel. Durch Wände, Decken und Laufstege greift er nicht, über Möbel unter Augenhöhe schon (`verdeckt` in `haende.gd`).
 - Es bekommt einen hellen Rand, daneben steht kurz die Taste und was passiert („E Bier klauen"). Schaut gerade jemand hin, steht ein kleines Auge davor.
 - In der Bildmitte sitzt nur ein kleiner Punkt.
 
@@ -618,6 +619,7 @@ So sind Bosse nüchtern kaum zu schaffen (L-ZONE-05), ohne dass es eine Sperre g
 - Bier +20, Bierpong +60, Reste +12, Schnaps und Hanfschnaps +6.
 - Der Strahl verbraucht 12 % je Sekunde und reicht 2,5 m. Auch bei leerer Blase kommen 1,5 s, danach 10 s Pause.
 - Eine Figur gilt nach 0,5 s im Strahl als angepinkelt. Sonst zählt der Strahl am Ende einmal als „Öffentliches Urinieren", in Klo oder Pinkelbecken als „Bestimmungsgemäßer Gebrauch". Gegen ein Dixi-Klo zählt es wie überall.
+- Pfützen haben 15 ungleiche Ecken, einen gewölbten dunkleren Rand, nassen Glanz und Spritzer drumherum. Die nach dem Kotzen ist trüb und voller Brocken.
 - Je Sekunde entsteht eine Pfütze mit 0,4 bis 0,9 m Radius, sie bleibt 60 s. Wer hindurchläuft, rutscht zu 60 % aus und liegt 1,5 s. Bosse taumeln nur 0,8 s. Fistus rutscht nicht aus.
 - Bei 100 % trippelt er 30 s mit verschränkten Beinen. Danach macht er sich in die Hose: Harndrang 0, Pegel −8, 90 s nasse Hose. So lange quatschen die Schritte, Gäste im Umkreis von 3 m weichen aus, Schnorren klappt nie, und an der Hose ist ein dunkler Fleck zu sehen (Kapitel 21). Niederlage, geladener Stand und Blackout beenden das sofort.
 
@@ -760,7 +762,8 @@ Sie lösen aus, sobald beide Substanzen gleichzeitig wirken. Ihr Name steht dann
 ### Kotzen (L-SUBST-07, L-SUBST-08)
 
 - Ab 70 % Pegel würfelt das Spiel alle 30 s: Chance 15 %, ab 85 % Pegel 30 %. Jeder Rest, den er in den letzten 60 s getrunken hat, erhöht die Chance um 20 Prozentpunkte, höchstens um 60. Nach dem Kotzen ist 90 s Ruhe.
-- **Szene, 3,5 s:** Die Kamera springt 2,5 m schräg vor Fistus. Er krümmt sich, kotzt laut auf den Boden, wischt sich den Mund und sagt einen Spruch aus A.5. Das Spiel läuft weiter, er ist unverwundbar, niemand greift an. Gäste weichen auf 3 m zurück.
+- **Szene, 3,5 s:** Die Kamera springt 2,9 m schräg vor Fistus. Er krümmt sich, kotzt laut auf den Boden, wischt sich den Mund und sagt einen Spruch aus A.5. Das Spiel läuft weiter, er ist unverwundbar, niemand greift an. Gäste weichen auf 3 m zurück.
+- **Schwall:** Er kommt in zwei Schüben aus dem Mund, 2 bis 5 cm dick, mit Klumpen und bunten Brocken, die am Boden wegspritzen (`Strahl` mit `schwall`).
 - Danach Pegel −15 und eine Pfütze mit 1 m Radius. Sie bleibt 60 s, Gegner rutschen darauf aus wie auf der Pinkelpfütze (Kapitel 8).
 - **Finger in den Hals:** jederzeit mit K. Nach 1,2 s folgt dieselbe Szene, Pegel −25.
 - Kein Kotzen gibt es bei der Türprüfung, in Szenen, während der Raserei, wenn Fistus gehalten wird, im Trip und auf der Schlussparty.
@@ -942,15 +945,19 @@ Wackeln: Die Kamera schlägt zufällig bis Wert × 4° und Wert × 8 cm aus und 
 | Boden neben dem Buffet | 1 angebissene Pizza | 120 s |
 | Tische im Raucherhof | 2 Bier, 2 Joints, Aschenbecher mit 2 Zigaretten | 60 s |
 | **Backstage:** Eingang | 4 Bier | 45 s |
+| Kreuzung, neben den Cases | 4 Bier | 45 s |
+| Catering-Küche | 3 Bier | 45 s |
+| Radler-Automat, erst nach Tritten | leer, zwei Tritte je Ladung | 60 s |
 | Tills Tisch | 4 Kokain, 4 Pillen, 3 Pilze, 2 Joints, 2 Schnaps | 30 s |
-| Detlefs Garderobe | 2 Kokain, 1 Schnaps | 60 s |
+| Nest auf dem Kabelboden | 2 Bier, 1 Kokain | 120 s |
+| Detlefs Garderobe | 2 Kokain, 1 Schnaps, dazu ein Kasten mit 3 Bier (45 s) | 60 s |
 | Lager | 6 Bier, am Boden 1 angebissene Pizza | 45 s |
 | **Bühne:** Treppenaufgang | 4 Bier | 45 s |
 | Detlefs Pult | 8 Portionen (Kapitel 15) | nie |
 
 - „Neu nach" gilt je Stück. Neues erscheint nur, wenn der Ort gerade nicht im Bild ist. Kofferraum und Kästen haben dann immer mindestens ein Bier. Umgeworfene Tische füllen sich nicht mehr.
 - **Bier geht nie aus:** Kofferraum, Zapfhahn, Bierfass und die Kästen an den Eingängen von Zone 3 und 4 sind unzerstörbar.
-- **Kasten „Aus Mitleid" (L-MENU-06):** Nach drei Niederlagen am selben Boss oder in der großen Prügelei stehen am Zonenanfang zusätzlich 6 Bier und 2 Schnaps. „Zone neu starten" zählt nicht mit. Die Krawatte lästert (Kapitel 22). Nach dem Sieg zählt es wieder ab null.
+- **Kasten „Aus Mitleid" (L-MENU-06):** Nach drei Niederlagen am selben Boss oder in der großen Prügelei stehen am Zwischenspeicher neben dem Bierkasten, auf der Bühne am Zonenanfang, zusätzlich 6 Bier und 2 Schnaps mit Zettel, einmal je Versuch (`mitleid` in `zone.gd`). „Zone neu starten" zählt nicht mit. Die Krawatte lästert (Kapitel 22). Nach dem Sieg zählt es wieder ab null.
 
 ### Klauen (L-KLAU-01, L-KLAU-02, L-KLAU-05, L-GAST-01)
 
@@ -1116,7 +1123,7 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 - **Raucherpause:** nach je drei Angriffen 5 s. Der Roadie steckt sich eine an, sagt seinen Satz und ist offen. In der Pause gehen Schnorren (40 % Erfolg, immer eine Zigarette) und die Frage nach dem Lied.
 - Beim ersten Roadie erklärt die Krawatte, dass es ein Bändchen nur mit Prügel gibt.
 - **Holger:** Leben 120, kämpft nie. Zweimal entkommt er, erst im Lager bleibt er (Kapitel 14). Unter 5 m Abstand rennt er mit 4,8 m/s zum am weitesten entfernten Punkt des Lagers, in der Ecke duckt er sich 3 s hinter das Klemmbrett (Schaden ×0,5) und rennt dann weiter. Nach einem schweren Treffer liegt er 1,5 s und ist offen.
-- Im Lager ruft er höchstens dreimal je zwei neue Roadies durch die Hintertür, frühestens alle 12 s, höchstens fünf sind gleichzeitig da. Jeder Ruf streicht einen Zettel am Klemmbrett durch. Nach dem dritten kommt keiner mehr, und er läuft deutlich langsamer. Sie kommen erst ganz herein und greifen dann an, sonst würfen sie aus dem Gang, wohin Fistus nicht kommt. Ist er K. o., kommen keine mehr, die übrigen geben auf und rauchen.
+- Im Lager ruft er höchstens dreimal je zwei neue Roadies durch die Hintertür, frühestens alle 12 s, höchstens fünf sind gleichzeitig da. Jeder Ruf streicht einen Zettel am Klemmbrett durch. Steht Fistus auf dem Laufsteg, wartet er mit dem nächsten Zettel, bis die letzten Roadies oben sind. Nach dem dritten kommt keiner mehr, und er läuft deutlich langsamer. Sie kommen erst ganz herein und greifen dann an, sonst würfen sie aus dem Gang, wohin Fistus nicht kommt. Ist er K. o., kommen keine mehr, die übrigen geben auf und rauchen.
 
 ## 13. Krawatte und Wahnsinn
 
@@ -1640,7 +1647,7 @@ x = 0 ist der Eingang aus dem Club, z = 0 die Mitte des Flurs, y = 0 der Boden. 
 |---|---|---|---|---|
 | S | Start, daneben ein Kasten Bier bei 1,6 / 1,1 | 1, 0 | – | – |
 | 1 | Flur West mit zwei Nischen (3–5 und 8–10, je 1,5 m tief) | 5,5, 0 | 0–11 / −1,5–1,5 | 3,2 |
-| 2 | Kreuzung, H ist Holger am Stehpult | 16, 0 | 11–21 / −5–5 | 5,2 |
+| 2 | Kreuzung, H ist Holger am Stehpult (19 / −0,5) | 16, 0 | 11–21 / −5–5 | 5,2 |
 | 3 | Flur Ost, am Ende die Lagertür | 25, 0 | 21–29 / −1,5–1,5 | 3,2 |
 | 4 | VIP-Raum, Tür bei 6,5 / −3 | 6,5, −6,5 | 2–11 / −10 bis −3 | 3,5 |
 | 5 | Catering-Küche | 6, 5,5 | 1–11 / 1,5–9,5 | 3,2 |
@@ -1661,15 +1668,15 @@ x = 0 ist der Eingang aus dem Club, z = 0 die Mitte des Flurs, y = 0 der Boden. 
 - **Leitlinien am Boden,** von Hand aufgemalt, verwischt und mehrfach verbessert: rot zur Bühne, gelb zum Essen, blau durch den Technikgang, rosa zu Detlef. An der Kreuzung laufen alle durcheinander, eine fünfte in Grün läuft im Kreis und endet an einer Wand mit „ENTSCHULDIGUNG".
 - **Wahrzeichen:** Detlefs Kopf aus Pappmaché, 2,5 m hoch, mit leuchtender Sonnenbrille. Er hängt an einem Kettenzug über der Kreuzung (16 / 0, Unterkante 2,6 m) und ist vom Eingang, aus beiden Fluren und durch die offene Lagertür zu sehen.
 
-**Höhen:** Boden 0. Laufsteg an der Nordwand des Lagers und Kabelboden davor 2,8 m, darunter bleiben 2,6 m frei. Podest mit Tills Sofa 0,6 m, drei Stufen auf ganzer Breite. Alle Treppen mit Geländer und Kollision, Steigung höchstens 32°. Roadies und Holger laufen auf dem Navigationsnetz mit hinauf, oben ist man also nicht sicher.
+**Höhen:** Boden 0. Laufsteg an der Nordwand des Lagers und Kabelboden davor 2,8 m, darunter bleiben 2,6 m frei. Podest mit Tills Sofa 0,6 m, drei Stufen auf ganzer Breite bis x = 6,4. Laufsteg und Lagertreppen sind 1,6 m breit (Treppen bei x 29–30,65 und 40,35–42), darunter stehen Regale. Alle Treppen mit Geländer und Kollision, Steigung höchstens 32°. Roadies und Holger laufen auf dem Navigationsnetz mit hinauf, oben ist man also nicht sicher.
 
 **Kampfplätze** (Mitte frei, Einrichtung nur am Rand)
 
 | Ort | frei | Ausgänge | zum Werfen, Umwerfen, Zerschlagen |
 |---|---|---|---|
 | Kreuzung | 8 × 8 m | beide Flure, Küche, Garderobe, Raucher- und Instrumentenkammer | vier Kabeltrommeln, Boxenstapel, Case-Stapel, Holgers Stehpult, Flaschen. Winde an der Nordwand: Ein Tritt, und der Kopf kracht herunter (45 Schaden im Umkreis von 1,5 m, einmal) |
-| Garderobe | 8 × 8 m | Flurtür, Schranktür zum Kostümgang | Schminkspiegel, Kleiderstange, Kartons, Plattenkoffer, Discokugel, Porträt |
-| Lager | 8,6 × 9 m | Haupttür, Kostümgang, zwei Treppen zum Laufsteg | Regale, Bierkästen, Kistenberg, Boxen. Oben am Laufsteg zwei lose Scheinwerfer: Ein Tritt wirft sie nach unten |
+| Garderobe | 8 × 8 m | Flurtür, Schranktür zum Kostümgang | Kleiderstange, Kartons, Plattenkoffer. Die Discokugel fällt, wenn etwas sie trifft. Das Porträt bekommt von einem Tritt ein Loch |
+| Lager | 8,6 × 9 m | Haupttür, Kostümgang, zwei Treppen zum Laufsteg | Regale, Bierkästen, Kistenberg, Boxen. Oben am Laufsteg zwei lose Scheinwerfer (33,5 und 37,5): Ein Tritt wirft sie nach unten, je 45 Schaden |
 
 **Räume**
 
@@ -1689,14 +1696,14 @@ x = 0 ist der Eingang aus dem Club, z = 0 die Mitte des Flurs, y = 0 der Boden. 
 | Lager | letzter Kampf gegen Holger | oben Neonröhren, Lichtkegel in der Mitte, Violett von der Bühne | Beton, auf dem Laufsteg Gitterrost | Im Kistenberg liegen 47 Kisten „ZUGABE", alle unbenutzt |
 | Technikgang | Abkürzung | blaue Punktlichter, durch die Spalten fällt das Licht der Räume | Gitterrost | Strichliste „TAGE OHNE DETLEF: 0", dazu die Wetten der Roadies auf Holgers Blutdruck |
 
-**Tiefe und Durchblick:** Vom Start durch den Slalom auf den hängenden Kopf und Holger. Aus der Küche durch die Durchreiche in die Garderobe. Aus dem Technikgang durch ein Lüftungsgitter in die Instrumentenkammer und von oben durch die Regale ins Lager. Aus der Lagertür quer durch den Raum auf den Aufgang mit dem Schild BÜHNE, dahinter Nebel und die Schatten der Menge. Kein Raum hat Fenster nach draußen, an der Laderampe steht ein beladener Laster im Tor. Weltende gibt es also keins.
+**Tiefe und Durchblick:** Vom Start durch den Slalom auf den hängenden Kopf und Holger. Aus der Küche durch die Durchreiche (11 / 7,5) in die Garderobe. Aus dem Technikgang durch ein Lüftungsgitter (18,5 / −10) in die Instrumentenkammer und von oben durch die Regale ins Lager. Aus der Lagertür quer durch den Raum auf den Aufgang mit dem Schild BÜHNE, dahinter Nebel und die Schatten der Menge. Kein Raum hat Fenster nach draußen, an der Laderampe steht ein beladener Laster im Tor. Weltende gibt es also keins.
 
 **Entdeckungen** (`bau.entdeckung`, jede mit Text, auf der Karte)
 
 | Kennung | Ort | Was |
 |---|---|---|
-| `torte` | Küche, Buffet 7,5 / 2 | Torte in Form von Detlef, „NUR FÜR DETLEF". Essen gibt 15 Leben, anpinkeln oder hineinschlagen zählt als Schandtat |
-| `thron` | Klo 27, 2,5 | Benutzen löst den Harndrang und zählt als Schandtat, eine kurze Fanfare ertönt |
+| `torte` | Küche, Buffet 7,5 / 2 | Torte in Form von Detlef, „NUR FÜR DETLEF". Essen gibt 15 Leben, anpinkeln oder hineinschlagen zählt als Schandtat (150 Punkte) |
+| `thron` | Klo 27, 2,5 | Benutzen löst den Harndrang und zählt als Schandtat (100 Punkte), eine kurze Fanfare ertönt |
 | `kontrabass` | Instrumentenkammer 16,6 / −8,5 | E zupft einen Ton. Beim vierten geht die Kiste auf: 2 Schnaps und der Zettel „BESETZT" |
 | `socke` | Raucherkammer 14, −9 | Socke abziehen: Es piept, die Raucher gehen fluchend hinaus. Darin steckten 2 Joints |
 | `kabelboden` | 30, −9, Höhe 2,8 | Nest eines Roadies aus Vorhangstoff: Kissen mit Holgers Gesicht, 2 Bier, 1 Tütchen |
@@ -1705,12 +1712,12 @@ x = 0 ist der Eingang aus dem Club, z = 0 die Mitte des Flurs, y = 0 der Boden. 
 
 **Schminkspiegel** (Garderobe 11,2 / 10,5): antwortet wie der Klospiegel, solange kein Kampf läuft.
 **Till** sitzt auf dem Podest bei 3,2 / −6,5, der Tisch mit dem Stoff steht bei 7,7 / −6,7, man geht also vor seiner Nase vorbei.
-**Pärchen:** Plätze Nische Spinde 9 / −2,2, VIP-Raum 9,6 / −8,5, Kreuzung 13 / 3,4, Küche 9 / 7, Garderobe 18,8 / 6,2, Kostümgang 23,5 / 6,5, Lager 31,6 / −4,6. Überall bleibt mindestens 1 m frei. In Kreuzung und Lager steht es am Rand der Kampffläche und taugt als Deckung: Kabeltrommeln prallen an ihm ab.
-**Aufwach-Orte:** im Plattenkoffer (12 / 14,4) und im Porträt (16 / 14,8, Kopf auf 1,7 m).
+**Pärchen:** Plätze Nische Spinde 9 / −2,2, VIP-Raum 9,6 / −8,5, Kreuzung 13 / 3,4, Küche 9 / 7, Garderobe 20 / 12,8, Kostümgang 23,5 / 6,5, Lager 33,8 / −5,9, Raucherkammer 15,1 / −8,9, Instrumentenkammer 19 / −9,2, Künstlerklo 22,9 / 5,3 (in der Dusche), Flur Ost 22,35 / −1 (hinter einem Case-Stapel), Technikgang 0,8 / −11,3. Überall bleibt mindestens 1 m frei. In Kreuzung und Lager steht es am Rand der Kampffläche und taugt als Deckung: Kabeltrommeln prallen an ihm ab. Es steht in dem Raum, auf dessen Tür Fistus zugeht, und wird nur umgestellt, wenn er weder den alten noch den neuen Platz sieht.
+**Aufwach-Orte:** im Plattenkoffer (12 / 14,4) und im Porträt (16 / 14,8, Kopf auf 1,7 m). Im Porträt bleibt danach ein Loch.
 **Niederlage:** Kontrabasskiste vor der Instrumentenkammer (18,5 / −6,2).
 **Bier:** Eingang 4, Automat 4 Radler, Küche 3, Lager zwei Kästen.
 
-**Figuren:** 9 Roadies am Anfang, alle verschieden: 2 an der Kreuzung, 2 in der Garderobe, 3 im Lager, 1 am Buffet, 1 in der Raucherkammer. Die beiden letzten greifen erst an, wenn man sie reizt. Dazu kommen höchstens 2 in der Garderobe und dreimal 2 durch Holgers Zettel, aber nie mehr als 12 gleichzeitig, denn es gibt zwölf Gesichter.
+**Figuren:** 9 Roadies am Anfang, alle verschieden: 2 an der Kreuzung, 2 in der Garderobe, 3 im Lager, 1 am Buffet, 1 in der Raucherkammer. Die beiden letzten greifen erst an, wenn man sie reizt. Dazu kommen höchstens 2 in der Garderobe und dreimal 2 durch Holgers Zettel, aber nie mehr als 14 gleichzeitig, denn es gibt vierzehn Gesichter.
 
 | Schritt | Auslöser | Was passiert |
 |---|---|---|
@@ -1723,10 +1730,10 @@ x = 0 ist der Eingang aus dem Club, z = 0 die Mitte des Flurs, y = 0 der Boden. 
 - **Nie festhängen:** Kein Schritt hängt an einer Uhr. Jede Tür geht mit E auf und bleibt offen. Lagertüren und Aufgang nennen vorher bei E ihren Grund. Die goldene Marke zeigt in jedem Schritt auf Holger, seine Tür oder den Aufgang. Stehen Besiegte wieder auf, zählen sie als erledigt.
 - **Holgers Ecken im Lager:** 31,8 / −4,8, 38,8 / −4,8, 38,6 / 3,2 und 31,8 / 3,2, alle auf dem Boden der Kampffläche.
 - **Besiegte** torkeln vorn hinaus (0,4 / 0), nach der zweiten Flucht zur Laderampe.
-- **Zwischenspeicher:** nach der ersten Flucht (Start 13 / 3,6) und beim Betreten des Lagers (Start 27,5 / 0). An beiden steht ein Bier in Reichweite.
+- **Zwischenspeicher:** sobald Holger in der Garderobe ist (Start 14,8 / 3,2, Kasten 14,95 / 4,4) und beim Betreten des Lagers (Start 27,5 / 0, Kasten 26,5 / −1,1). Holger behält das Leben, das er beim ersten Mal hatte.
 - **Filmriss vor der ersten Flucht:** Die Flurtür der Garderobe steht danach offen, die zwei Roadies darin bleiben friedlich. Der Schritt „Flur" läuft unverändert, sobald Fistus Holger sieht.
 - Auf der Flucht rennt Holger 6 m/s und ist unverwundbar. Sein Leben bleibt, wie es ist. **Vor der zweiten Flucht geht er nie K. o.:** Sein Leben sinkt bis dahin nicht unter 40, und packen lässt er sich erst im Lager. Ein Treffer im Flur löst sofort die erste Flucht aus, einer in der Garderobe die zweite, wenn er auf 40 Leben steht.
-- **Leistung:** unter 350.000 Primitiven und 600 Zeichenaufrufen je Bild. Räume hinter geschlossenen Wänden werden ausgeblendet, je Raum höchstens ein Licht mit Schatten.
+- **Leistung:** unter 350.000 Primitiven und 600 Zeichenaufrufen je Bild. Gezeichnet werden nur Räume und darin die 4-m-Felder, die man durch offene Türen und Durchblicke im Blickfeld sehen kann, mit 10 Grad Rand je Seite (`BackstageSicht`). Höchstens zwei Lichter werfen zugleich Schatten, in der Garderobe eines, sie blenden in 0,4 s über. Gemessen auf Stufe hoch: bei geschlossenen Türen höchstens 277.561 Primitive, mit allen Türen offen höchstens 320.401 Primitive und 296 Zeichenaufrufe.
 
 ### Zone 4: Bühne (L-BUEHNE-01 bis 04)
 
@@ -2190,6 +2197,16 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 - **Hauptmenü:** die Chill-Ecke als eigene kleine 3D-Szene. Fistus in Stufe 4 liegt regungslos mit offenen Augen auf dem Sofa, der Joint qualmt, überall liegt Zeug, dahinter Party in Unschärfe, darüber das Logo. Alle 16–24 s ein Rülpser oder ein zuckendes Auge, eine Fliege krabbelt über sein Gesicht. Die Kamera wiegt sich um 2 cm.
 - „Weitersaufen" erscheint nur mit Spielstand. „Neu anfangen" fragt dann nach: „Dann ist alles weg. Wie gestern." „Nach Hause gehen" beendet das Spiel.
 - **Bedienung:** Maus, Pfeiltasten, Eingabe und Esc funktionieren in allen Menüs immer, unabhängig von der Belegung.
+
+### Übersichtskarte (L-DARST-07)
+
+- **Bierdeckel** (`skripte/fistus/karte.gd`): Fistus hält ihn mit der rechten Hand vors Gesicht, 0,40 m breit, 0,43 m vor der Kamera. Er wippt beim Gehen und schwankt im Rausch. Gehen, Rennen und Umsehen gehen weiter. Jede Handlung mit der Hand, ein Treffer, ein Kampf, eine Szene und die Türprüfung stecken ihn weg. Im Kampf lässt er sich nicht hervorziehen, dann steht „Erst hauen, dann Karten lesen" da. Solange er offen ist, sind Wegweiser aus.
+- **Zeichnung** (`skripte/anzeige/kartenbild.gd`, 1200 × 960, alle 0,2 s neu): kommt ganz aus dem `Grundriss`, den `Bau` beim Aufbau der Zone füllt. Räume, Wände mit Lücken an den Türen, Treppen mit Pfeil nach oben, Marken wie Theke und Wahrzeichen. Norden ist −z.
+- **Unbekanntes** bleibt leer. Ein Raum steht auf der Karte, sobald Fistus ihn betreten hat. An Türen zu unbekannten Räumen steht ein rotes Fragezeichen.
+- **Stockwerke:** Das eigene ist ausgemalt, andere sind gestrichelt, hinter dem Namen steht ▲ oder ▼. Dasselbe gilt für das Ziel.
+- **Zeichen:** roter Pfeil „ICH" mit Blickrichtung, rotes Kreuz im Kreis „DA HIN" am Ziel der Zone, auch wenn der Raum unbekannt ist. Namen weichen einander und den Zeichen aus.
+- **Entdeckungen:** Kommt Fistus nah genug, meldet die Anzeige „Entdeckt (2 von 7): …". Auf der Karte steht eine goldene Nummer, die letzten vier Namen stehen darunter.
+- **Gespeichert** wird unter `dauerhaft`: `karte` je Haus die Namen der Räume (Bühne und Club sind ein Haus), `entdeckt` die Funde. Beides bleibt nach einer Niederlage. Ein Spielstand ohne diese Felder lädt mit leerer Karte.
 
 ### Pausenmenü (L-MENU-04)
 
@@ -3122,6 +3139,7 @@ Jeder kommt höchstens einmal im Spiel. Wer die Aktion schon von selbst gemacht 
 | Dritter Gast unter 3 m | „Frag ihn nach 'ner Kippe. {taste:schnorren}. Er sagt nein. Das ist der Spaß daran." |
 | 60 s nach dem Pflicht-Bier | „Sag ihm, was du denkst. {taste:beleidigen}. Denk vorher bloß nicht nach." |
 | Warteschlange unter 6 m | „Vielleicht kennt einer unser Lied. {taste:lied}. Vielleicht lachen sie auch. Dann merk dir die Gesichter." |
+| Drei Räume einer Zone betreten, Karte noch nie gezückt | „Verlaufen? Du kritzelst doch alles auf deinen Bierdeckel. {taste:karte}." |
 | Harndrang ab 50 % | „Du musst mal. {taste:pinkeln} halten. Wohin, ist Geschmackssache." |
 | Leeres Gefäß in der Hand | „Leer? Dann ist sie jetzt ein Argument. {taste:werfen}." |
 | Mülleimer unter 3 m | „Da drin liegt Abendessen. {taste:benutzen}." |
@@ -3486,8 +3504,8 @@ Die drei Dateien liegen schon in `modelle/`. Neu übertragen wird nur, wenn sich
 | Gepackten halten, Rauswurf durch zwei Security-Leute | `tragen` |
 | Wegschubsen (Türsteher, Menge an der Bühnenkante, Streit), Schlichten in der Schlange | `schieben`, 0,4 s |
 | Wehrlos nach der Raserei, betäubt, Bier im Gesicht, Huckepack-Duo nach dem Aufprall (nur Jannik) / Schwanken nach dem K. o., Davonhumpeln, Detlef auf Schnaps | `benommen` / `torkeln` |
-| Taumeln | `treffer_brust`, `treffer_kopf` im Wechsel |
-| K. o. und Tod | unter 1,5 m Flug `umfallen_1` bis `_3`, `_1` und `_3` im doppelten Tempo, weiter `purzeln`, am Ende eine Liegehaltung |
+| Taumeln | nach Ort und Richtung: `treffer_kopf`, `_links`, `_rechts`, `_brust`, `_bauch`, von hinten `_ruecken`. Schwere Treffer nehmen `_schwer`: weiter gebogen, Arme fliegen, Knie geben 13 cm nach |
+| K. o. und Tod | von vorn `umfallen_1` oder `_2`, von hinten `umfallen_3`, `_1` und `_3` im doppelten Tempo. Ab 1,5 m Flug auch `purzeln_ruecken` und `purzeln_seite`, von vorn in 45 % der Fälle |
 | Ausrutschen, umgerannt oder geworfen werden, Rülpsbombe | `rueckstoss`, danach `aufstehen_1` |
 | Gegner ohne freien Platz feuern an, Gäste jubeln | `jubeln` |
 | Gäste mit Handy | `handy`, `telefon` |
@@ -3508,7 +3526,8 @@ Die drei Dateien liegen schon in `modelle/`. Neu übertragen wird nur, wenn sich
 | Schläge des Huckepack-Duos, Kai wirft Becher | `schlag_rechts`, `schlag_links`, `werfen`, nur Arme |
 
 - **Vier Liegehaltungen** (Kapitel 10): letztes Bild von `umfallen_1` (Rücken), `liegen` (Seite), dazu selbst gebaut `liegen_bauch` und `liegen_verdreht`. Vom Rücken steht man mit `aufstehen_1` auf, sonst mit `aufstehen_2`.
-- `umfallen_2` und `umfallen_3` enden schräg in der Luft, die Hüfte 0,34 und 0,51 m hoch. In den letzten 0,25 s blenden sie deshalb in die Rückenlage und in `liegen_bauch` über, die Hüfte behält dabei ihren Platz am Boden.
+- `umfallen_2` und `umfallen_3` enden schräg in der Luft, `purzeln` im Stehen. Beim Laden entstehen daraus in `Bewegungen` Clips, die am Schluss in die Rücken- oder Seitenlage überblenden, die Hüfte behält dabei ihren Platz am Boden. Wer auf der Seite liegt, steht mit `aufstehen_2` auf, sonst mit `aufstehen_1`.
+- **Treffer nach Ort:** `Treffer.ort` nennt Kopf, linke oder rechte Wange, Brust oder Bauch. Ein rechter Haken dreht den Kopf zur anderen Seite, ein Tritt klappt den Oberkörper nach vorn, ein Schlag von hinten biegt ihn durch. Die Clips entstehen beim Laden aus `treffer_kopf` und `treffer_brust`.
 - `boden_sitzen` ist Reserve, die Füße stecken darin 6 cm im Boden.
 - **Füße rutschen nicht:** Bis 1,8 m/s läuft `gehen`, bis 4,5 m/s `laufen`, darüber `rennen`. Abspieltempo ist Lauftempo geteilt durch das Tempo des Clips: `gehen` und `stolzieren` 1,0 m/s, `laufen` 5,5, `rennen` 5,8, `torkeln` 0,8, `tragen` 0,6 (an den Füßen gemessen), bei anderer Beinlänge mal `motion_scale`. Fistus' Gehen mit 3,6 m/s ist also `laufen` mit 0,65-fachem Tempo. Rückwärts läuft der Clip rückwärts.
 - **Greta** spielt nur ihre eigenen Clips, damit die linke Hand kleben bleibt. Treffer zeigen bei ihr nur Kopf und rechter Arm.
@@ -3852,7 +3871,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-GAST-09 | Beide Schlafenden reagieren auf keinen Treffer und kein Feuer, lassen sich einmal beklauen, der Bärtige ist danach verrußt | T, B | 7 |
 | L-GEGN-01 | Ärger 30, 60 und 100 ruft einen, zwei und vier Leute. Harmlose Taten bringen 3, andere 15. Er sinkt nach 10 s Ruhe. In der großen Prügelei und gegen Albrecht steht er still | T | 3 |
 | L-GEGN-02 | Roadies greifen auf Sicht an, werfen Kabeltrommeln, schwingen Mikrofonständer und machen nach drei Angriffen 5 s Pause, in der sie offen sind | T, S | 9 |
-| L-GEGN-03 | Holger schlägt nie, entkommt aus Flur und Garderobe, flieht im Lager unter 5 m, ruft dort alle 12 s zwei Roadies und geht auch durchs Messer nur K. o. Danach ist die Treppe frei. Das gelingt auch, wenn Fistus vor der ersten Flucht einen Filmriss hat. Würfe, Tritte und Packen in Flur und Garderobe bringen Holger nie K. o. | T | 9 |
+| L-GEGN-03 | Holger schlägt nie, entkommt aus Flur und Garderobe, flieht im Lager unter 5 m, ruft dort alle 12 s zwei Roadies, höchstens dreimal. Steht Fistus auf dem Laufsteg, wartet er damit, bis die letzten Roadies oben sind. Danach ist er außer Puste und langsamer. Er geht auch durchs Messer nur K. o. Danach ist die Treppe frei. Das gelingt auch, wenn Fistus vor der ersten Flucht einen Filmriss hat. Würfe, Tritte und Packen in Flur und Garderobe bringen Holger nie K. o. | T | 9 |
 | L-GEGN-04 | Bei zehn Gegnern greifen nie mehr als fünf an, nie mehr als zwei sind zugleich zwischen Beginn der Ansage und Treffer, und zwischen zwei Ansagen liegen mindestens 1,2 s | T | 1 |
 | L-GEGN-05 | Der Rauswurf endet kopfüber im Klo: Leben −10, nie unter 5, Pegel −10, Sache weg. Losreißen gelingt mit 5 Tastendrücken je Sekunde in etwa 4 s. Kein Neustart der Zone | T, S | 3 |
 | L-BOSS-01 | Ein letzter Treffer mit dem Messer schickt Jannik und Kai, das Huckepack-Duo und Albrecht nur K. o., Detlef beendet die Raserei. Alle liegen bis zum Zonenende und stöhnen | T | 10 |

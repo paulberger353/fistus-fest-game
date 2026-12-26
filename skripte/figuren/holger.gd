@@ -6,6 +6,9 @@ extends Kaempfer
 signal entkommen(wohin: String)
 signal liegt_endlich
 
+## So lange rennt er höchstens gegen ein Hindernis an
+const STOCKT := 3.0
+
 enum Lage { FLUR, FLIEHT, GARDEROBE, LAGER }
 
 var lage := Lage.FLUR
@@ -21,6 +24,9 @@ var ausser_puste := false
 var _wege: Array[Vector3] = []
 var _wohin := ""
 var _ecke := Vector3.INF
+## Sekunden ohne Fortschritt auf dem Weg zur Ecke und der kürzeste Abstand bisher
+var _stockt := 0.0
+var _rest := INF
 ## So lange hält er beim Rufen das Brett hoch und bleibt dabei stehen
 var _zeigt := 0.0
 
@@ -106,8 +112,8 @@ func lauftempo() -> float:
 
 
 ## Ab dem Zwischenspeicher: Beide Fluchten sind vorbei
-func schon_im_lager(leben_: float) -> void:
-	_wohin = "lager"
+func schon_da(wohin: String, leben_: float) -> void:
+	_wohin = wohin
 	leben = clampf(leben_, 1.0, leben_max)
 	_angekommen()
 
@@ -141,12 +147,17 @@ func _weiche_aus(delta: float) -> void:
 			_ecke = Vector3.INF
 			geduckt = Werte.zahl("figuren", "holger.ducken")
 			Ton.spiele("klemmbrett", global_position)
+			return
+		var rest := weit(global_position, _ecke)
+		_stockt += delta
+		if rest < _rest - 0.2:
+			_rest = rest
+			_stockt = 0.0
+		elif _stockt > STOCKT:
+			_nimm_ecke(_ecke)
 		return
 	if abstand(f) < Werte.zahl("figuren", "holger.abstand"):
-		_ecke = ecken[0]
-		for e in ecken:
-			if e.distance_to(f.global_position) > _ecke.distance_to(f.global_position):
-				_ecke = e
+		_nimm_ecke()
 		if _ecke.distance_to(global_position) < 1.0:
 			geduckt = Werte.zahl("figuren", "holger.ducken")
 			_ecke = Vector3.INF
@@ -154,6 +165,17 @@ func _weiche_aus(delta: float) -> void:
 	stehe()
 	schaue_zu(f.global_position, delta)
 	figur.halte("winken")
+
+
+## Die Ecke, die am weitesten von Fistus weg ist. Kommt er dort nicht hin, eine andere.
+func _nimm_ecke(ausser := Vector3.INF) -> void:
+	var f := Spiel.fistus.global_position
+	_ecke = Vector3.INF
+	for e in ecken:
+		if e != ausser and (_ecke == Vector3.INF or e.distance_to(f) > _ecke.distance_to(f)):
+			_ecke = e
+	_stockt = 0.0
+	_rest = INF
 
 
 func _schadensfaktor(t: Treffer) -> float:

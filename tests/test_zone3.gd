@@ -31,7 +31,7 @@ func test_holger() -> void:
 	lauf.pruefe(z.lager.verschlossen and z.treppe.hinweis(f) == "", "Lager und Treppe sind zu")
 	lauf.pruefe("Holger" in z.lager.grund and "Holger" in z.treppe.grund, "Beide nennen den Grund")
 	lauf.pruefe(z.aufgabe() == Texte.text("aufgabe.zone3"), "Erst muss er ihn finden")
-	await _stelle(Vector3(5.6, 0.02, 0.9))
+	await _stelle(Vector3(11.5, 0.02, 0.9))
 	lauf.pruefe(z.flur_leute.all(func(r: Roadie) -> bool: return r.wuetend), "Im Flur greifen beide Roadies an")
 	_hau(h, 999.0)
 	await Arena.warte(lauf, 0.05)
@@ -43,7 +43,7 @@ func test_holger() -> void:
 	lauf.pruefe(await _bis(func() -> bool: return h.lage == Holger.Lage.GARDEROBE, 5.0), "Er kommt in der Garderobe an")
 	lauf.pruefe(not z.garderobe.offen and z.garderobe.hinweis(f) != "", "Die Tür ist zu, E öffnet sie")
 	z.garderobe.benutze(f)
-	await _stelle(Vector3(14, 0.02, 2.6))
+	await _stelle(Vector3(16, 0.02, 6.6))
 	lauf.pruefe(z.garderobe_leute.size() == 2 and z.garderobe_leute.all(func(r: Roadie) -> bool: return r.wuetend), "Beide Roadies greifen an")
 	f.schutz_zeit = 99.0
 	await Arena.warte(lauf, 6.1)
@@ -53,7 +53,7 @@ func test_holger() -> void:
 	await Arena.warte(lauf, 0.05)
 	lauf.pruefe(h.lage == Holger.Lage.FLIEHT and z.lager.offen, "40 Leben weg: zweite Flucht, das Lager ist offen")
 	lauf.pruefe(await _bis(func() -> bool: return h.lage == Holger.Lage.LAGER, 8.0) and not h.nicht_packbar, "Im Lager lässt er sich packen")
-	await _stelle(Vector3(25.5, 0.02, 0))
+	await _stelle(Vector3(31, 0.02, 0))
 	lauf.pruefe(z.lager_leute.filter(func(r: Roadie) -> bool: return r.wuetend).size() == 3, "Drei Roadies im Lager")
 	z._ruft = 0.0
 	await Arena.warte(lauf, 0.05)
@@ -76,9 +76,9 @@ func test_roadie() -> void:
 	var f := Spiel.fistus
 	var r: Roadie = z.flur_leute[0]
 	z.flur_leute[1].mach_feierabend()
-	z.holger.global_position = Vector3(23, 0, 0)
-	r.global_position = Vector3(16, 0, 0.6)
-	f.global_position = Vector3(21.5, 0.02, 0.6)
+	z.holger.global_position = Vector3(25, 0, 0)
+	r.global_position = Vector3(13, 0, 0.6)
+	f.global_position = Vector3(18.5, 0.02, 0.6)
 	r.schaue_zu(f.global_position)
 	r.werde_wuetend()
 	lauf.pruefe(r.waehle_angriff(5.0) == "roadie_trommel" and r.waehle_angriff(3.0) == "roadie_staender", "Trommel ab 4 m")
@@ -100,7 +100,7 @@ func test_bjoerns_tisch() -> void:
 	var z := await Zonenlauf.neu(lauf, 3)
 	var zahl := {}
 	for s: Node in lauf.get_nodes_in_group("benutzbar"):
-		if s is Vorrat.Stueck and s.global_position.z < -3.0 and s.global_position.x < 13.0:
+		if s is Vorrat.Stueck and BackstagePlan.raum_bei(s.global_position) == "vip":
 			zahl[s.sache.art] = zahl.get(s.sache.art, 0) + 1
 	lauf.pruefe(zahl == {"tuetchen": 4, "pille": 4, "pilz": 3, "joint": 2, "schnaps": 2}, "Alles da: %s" % zahl)
 	z.vip.benutze(Spiel.fistus)
@@ -149,14 +149,13 @@ func test_drei_rufe() -> void:
 func _im_lager() -> Zone:
 	var z := await Zonenlauf.neu(lauf, 3)
 	z.set_physics_process(false)
-	z.lager.verschlossen = false
-	z.lager.oeffne()
+	z.oeffne_lager()
 	z.schritt_nr = z.Schritt.LAGER
-	z.holger.global_position = Vector3(32, 0, -2.6)
+	z.holger.global_position = Vector3(38, 0, -3)
 	z.holger.lage = Holger.Lage.LAGER
 	z.holger.nicht_packbar = false
 	z._ruft = 99.0
-	await _stelle(Vector3(25.5, 0.02, 0))
+	await _stelle(Vector3(31, 0.02, 0))
 	z.set_physics_process(true)
 	await Arena.warte(lauf, 0.05)
 	return z
@@ -188,8 +187,8 @@ func test_ziel_in_jedem_schritt() -> void:
 	z.schritt_nr = z.Schritt.TUER
 	z.garderobe.oeffne()
 	h.lage = Holger.Lage.GARDEROBE
-	h.global_position = Vector3(14, 0, 6.2)
-	f.global_position = Vector3(14, 0.02, 3)
+	h.global_position = Vector3(13, 0, 12.5)
+	f.global_position = Vector3(16, 0.02, 7)
 	z.set_physics_process(true)
 	await Arena.warte(lauf, 0.3)
 	lauf.pruefe(z.anzeige._boss == h and z.anzeige._boss_feld.visible and z.anzeige._boss_name.text == "Holger", "Holger hat eine Lebensleiste")
@@ -228,7 +227,7 @@ func test_raucherpause() -> void:
 	z.set_physics_process(false)
 	f.schutz_zeit = 999.0
 	r.werde_wuetend()
-	await _stelle(Vector3(6, 0.02, 0.5))
+	await _stelle(Vector3(15, 0.02, 0.5))
 	r.global_position = f.global_position + f.vorn() * 1.6
 	r._mache_pause()
 	lauf.pruefe(r.raucht > 0.0 and not r.wuetend and r.ist_offen(), "Er raucht und ist nicht mehr wütend")
@@ -283,7 +282,7 @@ func test_keine_doppelgaenger() -> void:
 	lauf.pruefe(gesehen.size() == Roadie.MODELLE.size(), "Alle kommen dran: %d" % gesehen.size())
 	# Sind alle da, kommt keiner. Geht einer, wird sein Aussehen frei
 	while true:
-		var r: Roadie = z._roadie(Vector3(20, 0, 0), 0)
+		var r: Roadie = z._roadie(Vector3(25, 0, 0), 0)
 		if r == null:
 			break
 	lauf.pruefe(Roadie.freies_aussehen(lauf) == "", "Sind alle da, ist keines frei")
@@ -302,19 +301,19 @@ func test_troedeln_und_alle_umhauen() -> void:
 	var f := Spiel.fistus
 	var h: Holger = z.holger
 	f.schutz_zeit = 99999.0
-	await _stelle(Vector3(5.6, 0.02, 0.9))
+	await _stelle(Vector3(11.5, 0.02, 0.9))
 	lauf.pruefe(z.schritt_nr == z.Schritt.FLUR, "Holger ist entdeckt")
 	await _raeume_auf(2)
 	lauf.pruefe(z.schritt_nr == z.Schritt.TUER and h.lage == Holger.Lage.GARDEROBE, "Holger wartet in der Garderobe")
 	lauf.pruefe(z.wegziel().is_finite(), "Die Marke zeigt hin")
 	if not z.garderobe.offen:
 		z.garderobe.benutze(f)
-	await _stelle(Vector3(14, 0.02, 2.6))
+	await _stelle(Vector3(16, 0.02, 6.6))
 	await Arena.warte(lauf, 0.2)
 	await _raeume_auf(3)
 	lauf.pruefe(z.schritt_nr == z.Schritt.LAGER and z.lager.offen, "Ohne einen Schlag gegen Holger geht das Lager auf")
 	await _bis(func() -> bool: return h.lage == Holger.Lage.LAGER, 10.0)
-	await _stelle(Vector3(25.5, 0.02, 0))
+	await _stelle(Vector3(31, 0.02, 0))
 	await _raeume_auf(3)
 	lauf.pruefe(h.ausser_puste and h.rufe_uebrig() == 0, "Nach drei Rufen ist Schluss")
 	lauf.pruefe(not lauf.get_nodes_in_group("figuren").any(func(k: Kaempfer) -> bool: return k is Roadie and k.im_dienst()), "Kein Roadie kämpft mehr")
@@ -341,3 +340,54 @@ func _raeume_auf(runden: int) -> void:
 				_hau(k, 999.0)
 		for n in 6:
 			await Arena.warte(lauf, 10.0)
+
+
+## L-BACK-01, Grundriss: Alle Räume liegen auf einem Wegenetz, die drei Kampfplätze haben 8 × 8 m und zwei Ausgänge
+func test_grundriss() -> void:
+	var z := await Zonenlauf.neu(lauf, 3)
+	var karte := z.get_world_3d().navigation_map
+	var flaeche := 0.0
+	for name_: String in BackstagePlan.RAEUME:
+		var r: Dictionary = BackstagePlan.RAEUME[name_]
+		flaeche += r.flaeche.get_area()
+		var ziel := Vector3(r.flaeche.get_center().x, BackstagePlan.boden(name_), r.flaeche.get_center().y)
+		if name_ in ["automat", "kueche", "gang_treppe"]:
+			ziel = {"automat": Vector3(4, 0, -1.7), "kueche": Vector3(6, 0, 3.4), "gang_treppe": Vector3(29.5, 2.8, -11)}[name_]
+		var weg := NavigationServer3D.map_get_path(karte, z.start, ziel, true)
+		lauf.pruefe(weg.size() > 0 and weg[-1].distance_to(ziel) < 0.9, "%s ist zu erreichen: endet bei %s" % [name_, weg[-1] if weg.size() > 0 else "nichts"])
+		lauf.pruefe(z.bau.riss.raum_bei(ziel) == "raum." + name_ or name_ == "gang_treppe", "%s steht auf der Karte" % name_)
+		lauf.pruefe(Texte.gibt_es("raum." + name_), "%s hat einen Namen" % name_)
+	lauf.pruefe(flaeche >= 1.5 * 244.0, "Mindestens 1,5-mal so groß wie vorher: %.0f m²" % flaeche)
+	var raum := z.get_world_3d().direct_space_state
+	for k: Array in [["kreuzung", Rect2(12, -4, 8, 8)], ["garderobe", Rect2(12, 6, 8, 8)], ["lager", Rect2(31, -5.2, 8.6, 8.8)]]:
+		var form := BoxShape3D.new()
+		form.size = Vector3(k[1].size.x - 0.1, 1.6, k[1].size.y - 0.1)
+		var frage := PhysicsShapeQueryParameters3D.new()
+		frage.shape = form
+		frage.collision_mask = Kaempfer.EBENE_WELT
+		frage.transform.origin = Vector3(k[1].get_center().x, 1.0, k[1].get_center().y)
+		lauf.pruefe(raum.intersect_shape(frage).is_empty(), "%s ist in der Mitte frei" % k[0])
+		var aus := BackstagePlan.TUEREN.filter(func(t: Dictionary) -> bool: return k[0] in [t.a, t.b] and not "rampe" in [t.a, t.b]).size()
+		lauf.pruefe(aus >= 2, "%s hat %d Ausgänge" % [k[0], aus])
+	for oben: Vector3 in [Vector3(35.5, 2.8, -7.2), Vector3(30, 2.8, -9)]:
+		var weg := NavigationServer3D.map_get_path(karte, Vector3(35, 0, 0), oben, true)
+		lauf.pruefe(weg.size() > 0 and weg[-1].distance_to(oben) < 0.6, "Vom Lager geht es hinauf nach %s" % oben)
+	await Zonenlauf.weg(z, lauf)
+
+
+## Verschlossen sind nur die drei Lagertüren, und jede sagt warum. Alle anderen gehen mit E auf.
+func test_tueren() -> void:
+	var z := await Zonenlauf.neu(lauf, 3)
+	var gruende := {}
+	for n: String in z.tueren:
+		var t: Tuer = z.tueren[n]
+		if n in z.LAGERTUEREN:
+			gruende[t.grund] = true
+			lauf.pruefe(t.verschlossen and not t.grund.is_empty(), "%s ist zu: %s" % [n, t.grund])
+		else:
+			t.benutze(Spiel.fistus)
+			lauf.pruefe(t.offen, "%s geht mit E auf" % n)
+	lauf.pruefe(gruende.size() == 3, "Drei verschiedene Gründe")
+	z.oeffne_lager()
+	lauf.pruefe(z.LAGERTUEREN.all(func(n: String) -> bool: return z.tueren[n].offen), "Danach sind alle offen")
+	await Zonenlauf.weg(z, lauf)

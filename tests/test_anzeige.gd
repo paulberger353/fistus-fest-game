@@ -108,6 +108,26 @@ func test_blase_bleibt_beim_sprecher() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
+## Der Zipfel zeigt immer nach außen und ist nie nur ein Strich, egal wo der Sprecher steht
+func test_zipfel_hat_flaeche() -> void:
+	var r := Rect2(400, 300, 260, 70)
+	var duenn := 0
+	var innen := 0
+	var da := 0
+	for x in range(-400, 1500, 7):
+		for y in range(-300, 1100, 3):
+			var z := Sprechblasen.zipfel(r, Vector2(x, y))
+			if z.is_empty():
+				continue
+			da += 1
+			duenn += int(absf(z[2].cross(z[1])) < 15.0)
+			innen += int(r.grow(-1.0).has_point(z[0] + z[1]))
+	lauf.pruefe(duenn == 0 and innen == 0, "%d Striche, %d zeigen nach innen" % [duenn, innen])
+	lauf.pruefe(da > 120000, "Fast überall gibt es einen: %d von 126.900" % da)
+	for p: Vector2 in [Vector2(-300, 298), Vector2(1400, 372), Vector2(530, 100), Vector2(530, 900)]:
+		lauf.pruefe(not Sprechblasen.zipfel(r, p).is_empty(), "Zipfel nach %s" % p)
+
+
 ## Keine Taste steht zweimal da, und beim Tragen nur, was dann geht
 func test_tasten_einmal() -> void:
 	var z := await Zonenlauf.neu(lauf, 2)

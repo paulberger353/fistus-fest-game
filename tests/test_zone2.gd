@@ -367,6 +367,45 @@ func test_pruegelei_einzeln() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
+## L-ZONE-01: Albrecht liegt, aber fünf Wütende kesseln Fistus vor der Backstage-Tür ein.
+## Nur Ausweichen hilft da nicht, mit Zurückschlagen kommt er immer durch.
+func test_eingekesselt_vor_der_tuer() -> void:
+	var z := await Zonenlauf.neu(lauf, 2, func() -> void: Spiel.stand.merker["pruegelei_gewonnen"] = true)
+	var f := Spiel.fistus
+	Spiel._prueft_angriffe = true
+	z.starte_boss("broesel", 1)
+	z.broesel.leben = 1.0
+	z.broesel.phase = 3
+	z.broesel.nimm_treffer(_treffer(50.0))
+	lauf.pruefe(z.broesel.liegt and z.naechstes_ziel().ziel == z.backstage, "Albrecht liegt, die Tür ist dran")
+	f.global_position = Vector3(14.1, 0.02, -10.3)
+	Spiel.koerper.steht_still = false
+	var leute := []
+	for ort: Vector3 in [Vector3(13.7, 0, -9.7), Vector3(13.2, 0, -9.2), Vector3(13.8, 0, -8.8), Vector3(14.3, 0, -9.3), Vector3(13.1, 0, -9.9)]:
+		var s := Security.neu(false)
+		z.add_child(s)
+		s.global_position = ort
+		s.werde_wuetend()
+		leute.append(s)
+	var spieler := Testspieler.new()
+	lauf.root.add_child(spieler)
+	spieler._zone_nr = 2
+	for i in 60 * 180:
+		if z.backstage.offen:
+			break
+		# Satt und gesund, sonst liefe er zwischendurch Bier holen
+		Spiel.koerper.leben = maxf(Spiel.koerper.leben, 80.0)
+		Spiel.koerper.pegel = maxf(Spiel.koerper.pegel, 50.0)
+		# Ein Rempler alle halbe Sekunde, damit er nie als festgefahren gilt
+		if i % 30 == 0:
+			spieler._fest = 0
+		await lauf.physics_frame
+	lauf.pruefe(z.backstage.offen, "Er kommt durch, steht bei %s nach %d s" % [f.global_position, spieler._seit])
+	spieler._lasse_los()
+	spieler.queue_free()
+	await Zonenlauf.weg(z, lauf)
+
+
 ## Warten, ohne dass Fistus dabei draufgeht
 func _ruhig(sekunden: float) -> void:
 	var rest := sekunden

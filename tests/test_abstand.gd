@@ -60,7 +60,7 @@ func test_security_mit_abstand() -> void:
 
 func test_garderobe_mit_abstand() -> void:
 	var z := await Zonenlauf.neu(lauf, 3)
-	Spiel.fistus.global_position = Vector3(14, 0.02, 4)
+	Spiel.fistus.global_position = Vector3(16, 0.02, 9)
 	z.garderobe.oeffne()
 	z._hetze(z.garderobe_leute)
 	z._verstaerkung = 1.0
@@ -72,18 +72,18 @@ func test_garderobe_mit_abstand() -> void:
 ## Gerufene Roadies kommen herein, auch wenn sie Fistus schon durch die Hintertür sehen
 func test_hintertuer() -> void:
 	var z := await Zonenlauf.neu(lauf, 3)
-	Spiel.fistus.global_position = Vector3(29, 0.02, 0)
-	z.lager.oeffne()
-	z.holger.global_position = Vector3(32, 0, -2.6)
+	Spiel.fistus.global_position = Vector3(37, 0.02, 0)
+	z.oeffne_lager()
+	z.holger.global_position = Vector3(32, 0, 3)
 	z.holger.lage = Holger.Lage.LAGER
 	z.schritt_nr = z.Schritt.LAGER
 	z._ruft = 0.0
 	await Arena.warte(lauf, 0.1)
-	var neue: Array = z.lager_leute.filter(func(r: Roadie) -> bool: return r.global_position.z < -4.0)
+	var neue: Array = z.lager_leute.filter(func(r: Roadie) -> bool: return r.global_position.z < -8.0)
 	lauf.pruefe(neue.size() == 2, "Zwei kommen durch die Hintertür: %d" % neue.size())
 	z._ruft = 99.0
 	var e := await _beobachte(3.0)
-	lauf.pruefe(neue.all(func(r: Roadie) -> bool: return r.global_position.z > -4.0 and r.tritt_ein == Vector3.INF), "Nach 3 s stehen beide im Lager")
+	lauf.pruefe(neue.all(func(r: Roadie) -> bool: return r.global_position.z > -8.0 and r.tritt_ein == Vector3.INF), "Nach 3 s stehen beide im Lager")
 	lauf.pruefe(e.laengste <= KURZ, "Lager: längstens %.2f s ineinander" % e.laengste)
 	_pruefe("Lager", await _beobachte(12.0), 5)
 	await Zonenlauf.weg(z, lauf)

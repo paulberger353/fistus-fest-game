@@ -495,6 +495,10 @@ Mein Handy! ... Oh, die Zahlen! LASS ES LIEGEN!
 [vivi.boden]
 Nicht vergessen ... Glocke ... aktivieren ...
 
+[paar]
+*schmatz*
+Nicht aufhören. Da kotzt nur einer.
+
 [bjoern.redet]
 Wir sind quasi Carsharing, nur für Socken.
 Ich hab 'ne Vision. Oder das ist das Koks.
@@ -531,6 +535,10 @@ Ohne ... Bändchen ... ist das ... illegal ...
 
 [roadie.trommel]
 Vorsicht, schwer! *wirft Kabeltrommel*
+
+[roadie.piept]
+Na toll. Fünf Jahre hat das keiner gemerkt.
+Wer war das? Ach, egal, ich rauch draußen.
 
 [roadie.pause]
 Pause. Fünf Minuten. Hau mich nachher weiter.
@@ -903,6 +911,15 @@ Entwendung eines Beinkleids
 [schandtat.zerstoeren]
 Sachbeschädigung
 
+[schandtat.torte]
+Mord an einem Kuchen
+
+[schandtat.thron]
+Thronbesteigung ohne Genehmigung
+
+[schandtat.kunde_vier]
+Kundenpflege
+
 [schandtat.buffet]
 Verstoß gegen die Lebensmittelhygiene
 
@@ -1112,6 +1129,9 @@ Sag ihm, was du denkst. {taste:beleidigen}. Denk vorher bloß nicht nach.
 Vielleicht kennt einer unser Lied. {taste:lied}. Vielleicht lachen sie auch. Dann merk dir die Gesichter.
 
 ; Harndrang ab 50 %
+[hinweis.karte]
+Verlaufen? Du kritzelst doch alles auf deinen Bierdeckel. {taste:karte}.
+
 [hinweis.pinkeln]
 Du musst mal. {taste:pinkeln} halten. Wohin, ist Geschmackssache.
 
@@ -1245,6 +1265,9 @@ Du bist ihm nicht irre genug. Das kann man trinken.
 [krawatte.pruegelei]
 Hörst du das? Alle hauen alle. Fistus, das ist unser Lied. Fast.
 
+[schild.mitleid]
+Aus Mitleid
+
 [krawatte.mitleid]
 Oh. Sogar der Getränkelieferant hat dich aufgegeben.
 Aus Mitleid. Trink es trotzdem. Trink es GERADE deshalb.
@@ -1304,6 +1327,21 @@ Ich stell mich an. ICH. Stell mich AN.
 
 [fistus.bestanden]
 Wasser. Haha. WASSER.
+
+[wort.thron]
+Thronen
+
+[wort.zupfen]
+Zupfen
+
+[wort.abziehen]
+Socke abziehen
+
+[wort.schauen]
+Durchs Fernglas schauen
+
+[wort.essen_torte]
+Torte essen
 
 [wort.nehmen]
 Nehmen
@@ -1399,6 +1437,9 @@ Werfen
 [steuerung.pinkeln]
 Pinkeln (halten)
 
+[steuerung.karte]
+Karte
+
 [steuerung.schnippen]
 Glut wegschnippen
 
@@ -1443,6 +1484,9 @@ Leben
 
 [anzeige.pegel]
 Pegel
+
+[anzeige.entdeckt]
+Entdeckt (%d von %d): %s
 
 [anzeige.gespeichert]
 Gespeichert
@@ -1785,6 +1829,12 @@ DETLEF (EINZELKABINE)
 DETLEF-SHIRTS, 2.000 STÜCK, UNVERKAUFT
 Du bist Detlef.
 
+[schild.fernglas]
+DETLEF
+
+[fernglas.detlef]
+Detlef ist BEREIT! ... Nochmal. Detlef IST bereit!
+
 [schild.lager]
 SCHICHTPLAN: ALLE. IMMER.
 
@@ -2010,6 +2060,9 @@ Nach dem Lied fragen
 [aktion.schnippen]
 Wegschnippen
 
+[aktion.karte]
+Bierdeckelkarte
+
 [aktion.hals]
 Finger in den Hals
 
@@ -2179,8 +2232,20 @@ Alles voller Gaffer. Erst die Prügelei gewinnen
 [gesperrt.lager]
 Abgeschlossen. Den Schlüssel hat Holger
 
+[gesperrt.kostuem]
+Von innen verriegelt. Holger hat den Schlüssel und die Panik
+
+[gesperrt.steg]
+Abgeschlossen. Holger mag keine Überraschungen von oben
+
 [gesperrt.treppe]
 Erst Holger umhauen, sonst holt er dich wieder runter
+
+[gesperrt.karte_kampf]
+Erst hauen, dann Karten lesen
+
+[gesperrt.karte_leer]
+Der Deckel ist noch leer
 
 [gesperrt.nichts]
 Hier gibt es nichts zu holen
@@ -2190,3 +2255,184 @@ Hand ist leer
 
 [gesperrt.leer]
 Ausgetrunken
+
+; Backstage: Räume, Marken und Entdeckungen auf der Karte
+; Worte auf der Übersichtskarte
+[karte.ich]
+ICH
+
+[karte.ziel]
+DA HIN
+
+[karte.entdeckt]
+ENTDECKT: %d VON %d
+
+[raum.flur]
+Flur
+
+[raum.automat]
+Automat
+
+[raum.windfang]
+VIP-Eingang
+
+[raum.spinde]
+Spinde
+
+[raum.gang_west]
+Technikgang
+
+[raum.gang_nord]
+Technikgang
+
+[raum.gang_treppe]
+Technikgang
+
+[raum.gang_oben]
+Gang oben
+
+[raum.kabelboden]
+Kabelboden
+
+[raum.vip]
+VIP-Raum
+
+[raum.kreuzung]
+Kreuzung
+
+[raum.raucher]
+Raucherkammer
+
+[raum.instrumente]
+Instrumente
+
+[raum.kueche]
+Catering
+
+[raum.garderobe]
+Detlefs Garderobe
+
+[raum.kostuem]
+Kostümgang
+
+[raum.flur_ost]
+Flur zum Lager
+
+[raum.klo]
+Künstlerklo
+
+[raum.lager]
+Lager
+
+[raum.laufsteg]
+Laufsteg
+
+[raum.rampe]
+Laderampe
+
+[marke.eingang]
+Club
+
+[marke.kopf]
+Detlefs Kopf
+
+[marke.essen]
+Essen
+
+[marke.garderobe]
+Detlef
+
+[marke.buehne]
+Bühne
+
+[entdeckung.torte]
+Die Torte ist nur für Detlef
+
+[entdeckung.thron]
+Der goldene Thron
+
+[entdeckung.kontrabass]
+Ein Kontrabass, in dem jemand wohnt
+
+[entdeckung.socke]
+Die Socke auf dem Rauchmelder
+
+[entdeckung.kabelboden]
+Das Nest auf dem Kabelboden
+
+[entdeckung.ausguck]
+Der beste Platz mit Blick auf die Bühne
+
+[entdeckung.kunde_vier]
+400 linke Socken
+
+; Backstage: was an Wänden, Zetteln und Kisten steht. Ein Schrägstrich ist ein Zeilenumbruch.
+[wand.flur]
+WER WAR DAS?
+DETLEF
+Detlef
+det lef
+VERMISST / Schokoriegel / Fach D4 / seit 2009
+HIER KEINE KABEL
+Wer das liest, arbeitet nicht.
+
+[wand.kreuzung]
+ENTSCHULDIGUNG
+KOPF FÜR BÜHNE / Tür 1: nein / Tür 2: nein / Tür 3: nein / Decke: vielleicht
+NICHT TRETEN. AUCH NICHT KURZ.
+GARDEROBE
+CATERING
+RAUCHER
+INSTRUMENTE
+
+[wand.gang]
+TAGE OHNE DETLEF: 0
+HOLGERS BLUTDRUCK / 180 Kalle / 210 Ronny / 240 Uwe / 300 der Arzt
+KOPF EINZIEHEN
+ABKÜRZUNG (STEHT IN KEINEM PLAN)
+IBIZA
+USEDOM
+
+[wand.flur_ost]
+NOCH 8 METER
+NOCH 6 METER
+NOCH 9 METER
+NOCH 1 BIER
+
+[wand.kueche]
+HEUTE: SUPPE / GESTERN: SUPPE / MORGEN: WASSER
+KOCH GESUCHT / ab gestern
+NUR FÜR DETLEF
+HÄNDE WASCHEN / Detlef: BEIDE
+
+[wand.raucher]
+DANKE TILL
+RAUCHEN VERBOTEN
+
+[wand.instrumente]
+KONTRABASS 1 BIS 8 / im Programm: 0
+BESETZT
+
+[wand.klo]
+NUR DETLEF
+ALLE ANDEREN
+
+[wand.kostuem]
+1984
+1989
+1994
+1999
+2004
+2009
+2014
+2019
+
+[wand.vip]
+KUNDE NR. 1
+KUNDE NR. 2
+KUNDE NR. 3
+SOCKEN, LINKS, 400 STÜCK
+
+[wand.lager]
+ZUGABE
+LAST: 500 KG ODER 1 HOLGER

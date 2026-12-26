@@ -5,8 +5,8 @@ const TABELLE := {
 	1: {"kofferraum": {"bier": 4, "schnaps": 1, "joint": 1}, "imbisstisch": {"rest": 2, "pommes": 1}, "imbissboden": {"bratwurst": 1, "pizza": 1}},
 	2: {"tanztisch": {"bier": 12, "rest": 4}, "theke": {"schnaps": 4}, "chill": {"tuetchen": 2, "pille": 2, "joint": 1}, "buffet": {"pizza": 1},
 		"raucherhof": {"bier": 2, "joint": 2}},
-	3: {"kasten": {"bier": 4}, "bjoern": {"tuetchen": 4, "pille": 4, "pilz": 3, "joint": 2, "schnaps": 2}, "garderobe": {"tuetchen": 2, "schnaps": 1},
-		"lager": {"bier": 6}, "lagerboden": {"pizza": 1}},
+	3: {"kasten": {"bier": 4}, "kreuzungskasten": {"bier": 4}, "garderobenkasten": {"bier": 3}, "bjoern": {"tuetchen": 4, "pille": 4, "pilz": 3, "joint": 2, "schnaps": 2}, "garderobe": {"tuetchen": 2, "schnaps": 1},
+		"lager": {"bier": 6}, "lagerboden": {"pizza": 1}, "nest": {"bier": 2, "tuetchen": 1}, "kueche": {"bier": 3}, "automat": {}},
 	4: {"kasten": {"bier": 4}},
 }
 
@@ -81,7 +81,7 @@ func test_backstage_ohne_boss() -> void:
 	Ereignisse.boss_beginnt.connect(merke)
 	var z := await Zonenlauf.neu(lauf, 3)
 	var leben := Spiel.koerper.leben
-	Spiel.fistus.global_position = Vector3(5.6, 0.02, 0.9)
+	Spiel.fistus.global_position = Vector3(11.5, 0.02, 0.9)
 	lauf.pruefe(await _bis(func() -> bool: return Spiel.koerper.leben < leben, 15.0), "Roadies greifen an und treffen")
 	for r: Node in lauf.get_nodes_in_group("figuren"):
 		lauf.pruefe(not r is Boss and not r.ist_boss, "%s ist kein Boss" % r.name_text)

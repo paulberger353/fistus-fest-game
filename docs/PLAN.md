@@ -11,7 +11,7 @@
 | 6 | Zone 1 fertig, Gästebaukasten | DRAUSSEN 1–5, 7–18 · GAST 2 · ASO 6, 11, 12 · BLACK 1 · HUMOR 1 · DARST 7 | offen |
 | 7 | Zone 2: Räume, Figuren, Eröffnung | STORY 1 · START 1 · CLUB 1, 3–5, 7, 8, 10, 11, 13, 15 · GAST 3, 4, 9 · BLACK 2 · PUNKT 1 · GRAFIK 4–7 | offen |
 | 8 | Zone 2: große Prügelei, Messer-Szene, Albrecht | DRAUSSEN 6 · CLUB 6, 12, 14 · BOSS 2–4, 10 · MESSER 1–8 | offen |
-| 9 | Zone 3 fertig | BACK 1, 2 · GAST 5, 6 · GEGN 2, 3 · BLACK 3 | offen |
+| 9 | Zone 3 fertig | BACK 1, 2 · GAST 5, 6 · GEGN 2, 3 · BLACK 3 | gebaut |
 | 10 | Zone 4 fertig: Detlef und der Trip | ZONE 7, 14 · CLUB 2 · BUEHNE 1–4 · BOSS 1, 5–9 · MESSER 9 · BLACK 4 · MENU 6 · GRAFIK 10 · HUMOR 7 | offen |
 | 11 | Schlussparty, Schlussgag, Endabrechnung | STORY 3 · ZONE 12 · ENDE 1–5 · PUNKT 2, 4 · DARST 6 · MUSIK 3 | offen |
 | 12 | Menüs, Anzeigen, Logo, Stufe Niedrig | ZONE 13 · DARST 1, 5 · MENU 1–4, 8 · GRAFIK 8 · TECH 4 | offen |
@@ -35,7 +35,7 @@ Reihe der Versionen, jede ein Commit und ein Release. Die Nummern dürfen tausch
 | Version | Inhalt | Stand |
 |---|---|---|
 | 0.2.3 | Sackgassen und Fehler aus dem Testspiel, Zwischenspeicher, verschiedene Leute, Konsum in der Ich-Sicht, Anzeige, Materialien und Mimik | veröffentlicht 25.12.2026 |
-| 0.2.4 | Backstage neu, Meilenstein 9, Übersichtskarte | in Arbeit |
+| 0.2.4 | Backstage neu, Meilenstein 9, Übersichtskarte | veröffentlicht 26.12.2026 |
 | 0.2.5 | Vorplatz neu, Meilenstein 6 | in Arbeit |
 | 0.2.6 | Club neu, Meilenstein 7 | in Arbeit |
 | 0.2.7 | Große Prügelei, Messer-Szene, Albrecht, Meilenstein 8 | offen |
@@ -50,6 +50,16 @@ Version 0.2.3 im Einzelnen:
 - [x] D. Konsum in der Ich-Sicht, je Substanz vier Momente
 - [x] E. Anzeige: großes Porträt mit Wahnsinnsring, Sprechblasen, Pausenmenü, Einstellungen, Ladebildschirm
 - [x] F. Materialien mit eigenem Glanz, Mimik für alle, feinere Gäste, Kai und Detlef
+
+Version 0.2.4 im Einzelnen:
+
+- [x] Übersichtskarte: vollgekritzelter Bierdeckel auf Taste M, aus den Grundrissdaten
+- [x] Backstage neu gebaut: zwei Ebenen, Küche, Technikgang, Lager mit Laufsteg, sieben Entdeckungen
+- [x] Meilenstein 9: VIP Till, Pärchen als Deckung, antwortender Schminkspiegel, Fernglas, Posen an den Aufwach-Orten
+- [x] Fistus greift nicht mehr durch Wände und Decken
+- [x] Trefferreaktionen nach Ort und Stärke, fünf Arten umzufallen, zwei aufzustehen
+- [x] Schwall mit Brocken, Pfützen mit Rand und Glanz, Hände mit Innenseite
+- [x] Kasten „Aus Mitleid" nach drei Niederlagen (Meilenstein 10)
 
 ## Offene Punkte
 
