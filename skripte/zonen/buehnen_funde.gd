@@ -15,7 +15,7 @@ static func stelle_auf(z: Zone) -> void:
 	_stulle(z)
 	# Udo mit Sonnenbrille, auf Frottee
 	var tuch := Buehnenteile.handtuch()
-	tuch.position = Vector3(6.1, BuehnenPlan.BODEN + 1.33, -22.69)
+	tuch.position = Vector3(6.1, BuehnenPlan.BODEN + 1.33, -30.69)
 	tuch.rotation_degrees.y = -18
 	z.get_node("Buehne_haupt").add_child(tuch)
 	for e: Array in [["jubelband", BAND], ["konfetti", KANONE], ["peruecken", REGAL], ["stulle", STULLE]]:

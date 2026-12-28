@@ -23,13 +23,17 @@ func _ready() -> void:
 	_rauch.mesh = ArrayMesh.new()
 	_rauch.top_level = true
 	_rauch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rauch.material_override = rauchstoff()
+	fistus.add_child(_rauch)
+
+
+static func rauchstoff() -> StandardMaterial3D:
 	var s := StandardMaterial3D.new()
 	s.vertex_color_use_as_albedo = true
 	s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	s.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	s.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_rauch.material_override = s
-	fistus.add_child(_rauch)
+	return s
 
 
 ## Neues ersetzt das Alte. art: „zigarette" oder „joint". Auch fürs Schnorren gedacht.

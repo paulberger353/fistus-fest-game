@@ -14,9 +14,20 @@ var gassen: Array[Rect2] = []
 ## Stellen zum Kotzen: [Ort, Blick]
 var kotzorte: Array = []
 var runden: Array[Dictionary] = []
-## Sein nächster Gast, der sich übergibt
+## Weiter weg von Fistus fängt kein Gespräch an, in Räumen sähe es niemand
+var sicht := INF
+## Was es außer Bier, Schnaps und Cannabis gibt: Bewegung -> Flächen, in denen man sich das traut
+var stoffe := {}
+## Sekunden bis zum Nächsten, der sich übergibt
 var bis_kotzen := 0.0
 var kotzer: Gast
+## Dort prügelt sich jemand oder benimmt sich daneben, und so viele Sekunden schauen noch alle hin
+var kracht_ort := Vector3.INF
+var kracht := 0.0
+## So weit bekommen es alle mit, bei der großen Prügelei jeder
+var kracht_weite := 0.0
+## Was die Umstehenden dazu sagen
+const ZURUFE := {"anfeuern": "gast.feuert_an", "filmen": "gast.filmt", "abruecken": "gast.rueckt_ab"}
 
 var _takt := 0.0
 var _satzpause := 6.0
@@ -29,24 +40,86 @@ static func neu(zone_: Zone) -> Gesellschaft:
 
 
 func _ready() -> void:
+	zone.gesellschaft = self
 	bis_kotzen = Gastleben._spanne("kotzen") * 0.6
+	Ereignisse.schandtat.connect(_bei_schandtat)
 
 
 func _physics_process(delta: float) -> void:
-	if Spiel.szene != null:
+	if Spiel.szene != null or Spiel.fistus == null:
 		return
 	_satzpause -= delta
+	_verfolge_krach(delta)
 	for r in runden.duplicate():
 		_fuehre(r, delta)
 	_fuehre_kotzer(delta)
+	if kracht > 0.0:
+		return
 	_takt -= delta
 	if _takt <= 0.0:
 		_takt = 0.4
 		_suche()
 
 
+# --- Krach ----------------------------------------------------------------
+
+func _bei_schandtat(_art: String, ort: Vector3, _opfer: Node) -> void:
+	kracht = Werte.zahl("figuren", "treiben.gaffen")
+	kracht_weite = Werte.zahl("figuren", "treiben.gaffen_weite")
+	kracht_ort = ort
+
+
+## Die große Prügelei hört erst auf, wenn sie vorbei ist
+func _verfolge_krach(delta: float) -> void:
+	var p: Variant = zone.get("pruegelei")
+	if p is Pruegelei and p.laeuft:
+		kracht = 1.0
+		kracht_weite = INF
+		kracht_ort = Spiel.fistus.global_position
+	kracht = maxf(kracht - delta, 0.0)
+	if kracht <= 0.0 or _satzpause > 0.0:
+		return
+	var da := get_tree().get_nodes_in_group("figuren").filter(func(k: Node) -> bool: return k is Gast and k.treiben != null and ZURUFE.has(k.treiben.tut) and k.abstand(Spiel.fistus) < Werte.zahl("figuren", "treiben.hoerweite"))
+	if not da.is_empty():
+		_satzpause = Werte.zahl("figuren", "treiben.zuruf")
+		var g: Gast = da[Gastleben.wuerfel.randi() % da.size()]
+		g.sagt(Texte.zufall(ZURUFE[g.treiben.tut]))
+
+
+## Bekommt er das mit?
+func kracht_bei(g: Gast) -> bool:
+	return kracht > 0.0 and g.abstand_zu(kracht_ort) < kracht_weite and absf(g.global_position.y - kracht_ort.y) < 5.0
+
+
 func _bereite() -> Array:
-	return get_tree().get_nodes_in_group("figuren").filter(func(k: Node) -> bool: return k is Gast and k.treiben != null and k.treiben.bereit())
+	return get_tree().get_nodes_in_group("figuren").filter(func(k: Node) -> bool: return k is Gast and k.treiben != null and k.treiben.bereit() and (sicht == INF or k.abstand(Spiel.fistus) < sicht))
+
+
+func stoff_bei(ort: Vector3) -> String:
+	for s: String in stoffe:
+		if stoffe[s].any(func(r: Rect2) -> bool: return r.has_point(Vector2(ort.x, ort.z))):
+			return s
+	return ""
+
+
+## Sitzplätze auf Bänken und Stühlen. Je Zeile: Mitte am Boden, Drehung, Sitze links und rechts der Mitte, wohin man schaut (0 vorn, 180 hinten),
+## Sitzhöhe, wo man aufsteht (1 vorn, −1 hinter der Bank), Kennung des Möbels, das umfallen kann
+static func sitzplaetze(baum: SceneTree, zeilen: Array) -> Array[Dictionary]:
+	var alle: Array[Dictionary] = []
+	for s: Array in zeilen:
+		var lage := Basis(Vector3.UP, deg_to_rad(s[1]))
+		var vorn := Basis(Vector3.UP, deg_to_rad(s[1] + s[3])) * Vector3.BACK
+		var auf: Zerstoerbar
+		for z: Zerstoerbar in baum.get_nodes_in_group("zerstoerbar"):
+			if z.kennung == s[6] and not s[6].is_empty():
+				auf = z
+		for ab: float in s[2]:
+			var ort: Vector3 = s[0] + lage * Vector3(ab, 0, 0)
+			var p := {"ort": ort + vorn * s[5] * 0.72, "blick": ort + vorn * 1.4, "sitz": ort + Vector3.UP * s[4]}
+			if auf:
+				p.auf = auf
+			alle.append(p)
+	return alle
 
 
 # --- Gespräche ------------------------------------------------------------
@@ -64,7 +137,7 @@ func _suche() -> void:
 		var bester: Gast
 		var weit := Werte.zahl("figuren", "treiben.gespraech_weite")
 		for b: Gast in da:
-			if a == b or a.abstand(b) >= weit or not (_kann_ansehen(a, b) and _kann_ansehen(b, a)):
+			if a == b or a.abstand(b) >= weit or absf(a.global_position.y - b.global_position.y) > 1.0 or not (_kann_ansehen(a, b) and _kann_ansehen(b, a)) or not a.freie_bahn(b):
 				continue
 			weit = a.abstand(b)
 			bester = b
@@ -226,27 +299,43 @@ func _fuehre_kotzer(delta: float) -> void:
 	kotzer = null
 	bis_kotzen -= delta
 	if bis_kotzen <= 0.0:
-		bis_kotzen = Gastleben._spanne("kotzen")
-		schicke_kotzen()
+		# Kann gerade niemand, wird bald wieder gefragt
+		bis_kotzen = Gastleben._spanne("kotzen") if schicke_kotzen() else 5.0
 
 
 ## Wer der nächsten Stelle am nächsten steht und trinkt, muss hin
 func schicke_kotzen() -> bool:
 	var weit := Werte.zahl("figuren", "treiben.kotzen_weg")
-	var ziel := []
+	var wahl := []
 	for g: Gast in _bereite():
 		if g.steht_fest or g.treiben.sitzt or g.sache == null:
 			continue
 		for k: Array in kotzorte:
-			if g.abstand_zu(k[0]) < weit and steht_frei(k[0], [g]):
-				weit = g.abstand_zu(k[0])
-				ziel = [g, k]
+			if g.abstand_zu(k[0]) < weit and absf(g.global_position.y - k[0].y) < 1.0 and steht_frei(k[0], [g]):
+				wahl.append([g, k])
+	wahl.sort_custom(func(a: Array, b: Array) -> bool: return a[0].abstand_zu(a[1][0]) < b[0].abstand_zu(b[1][0]))
+	var ziel := []
+	for w: Array in wahl.slice(0, 6):
+		if _weg(w[0].global_position, w[1][0]) < weit:
+			ziel = w
+			break
 	if ziel.is_empty():
 		return false
 	kotzer = ziel[0]
 	kotzer.remove_meta("gekotzt")
 	kotzer.treiben.kotze(ziel[1][0], ziel[1][1])
 	return true
+
+
+## Um Wände und durch Türen, in Metern
+func _weg(von: Vector3, nach: Vector3) -> float:
+	var punkte := NavigationServer3D.map_get_path(zone.get_world_3d().navigation_map, von, nach, true)
+	if punkte.is_empty() or Kaempfer.weit(punkte[-1], nach) > 0.4:
+		return INF
+	var lang := 0.0
+	for i in range(1, punkte.size()):
+		lang += punkte[i - 1].distance_to(punkte[i])
+	return lang
 
 
 ## Die Nächsten finden es eklig, einer sagt etwas

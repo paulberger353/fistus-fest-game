@@ -11,6 +11,8 @@ func _ready() -> void:
 
 
 func _los() -> void:
+	if Einzeln.zweiter:
+		return
 	if Aufruf.hat("selbstlauf"):
 		var t := Testspieler.new()
 		get_tree().root.add_child(t)

@@ -128,6 +128,11 @@ func _baue_kegel(von: Vector3, nach: Vector3, ton: Color) -> MeshInstance3D:
 	return m
 
 
+## Steht still und zeigt immer auf dieselbe Stelle
+func fester_kegel(von: Vector3, nach: Vector3, ton: Color) -> void:
+	_baue_kegel(von, nach, ton)
+
+
 func _richte_kegel(m: MeshInstance3D, von: Vector3, nach: Vector3) -> void:
 	var y := von - nach
 	var x := y.cross(Vector3.FORWARD).normalized()

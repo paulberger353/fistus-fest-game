@@ -181,13 +181,22 @@ func test_kotzen() -> void:
 	await Arena.weg(a, lauf)
 
 
-## L-SUBST-04: Fünf Sekunden über 100 %, nur der Finger im Hals rettet
+## L-SUBST-04: 12,5 Sekunden über 100 %, nur der Finger im Hals rettet. Wie, steht groß im Bild.
 func test_ueberschaeumen() -> void:
 	var a := await Arena.neu(lauf)
 	var k := Spiel.koerper
 	k.pegel = 108.0
 	await Arena.warte(lauf, 0.2)
 	lauf.pruefe(k.schaeumt, "Über 100 % schäumt er über")
+	lauf.pruefe(is_equal_approx(Werte.zahl("fistus", "filmriss.schaum"), 12.5), "Zweieinhalbmal so lang wie früher")
+	await Arena.warte(lauf, 6.0)
+	lauf.pruefe(k.schaeumt and Spiel.szene == null and absf(Schaum.rest() - 0.5) < 0.05, "Nach sechs Sekunden ist noch die Hälfte übrig: %.2f" % Schaum.rest())
+	var s := Schaum.new()
+	lauf.root.add_child(s)
+	await lauf.process_frame
+	await lauf.process_frame
+	lauf.pruefe(s.visible and Texte.tastenname_fuer("hals") in s._taste.text and "kotzen" in s._taste.text, "Die Taste steht groß da: %s" % s._taste.text)
+	s.free()
 	k.pegel = 80.0
 	await Arena.warte(lauf, 0.5)
 	lauf.pruefe(k.schaeumt, "Absinken allein rettet ihn nicht")

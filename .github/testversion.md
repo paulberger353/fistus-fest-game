@@ -8,6 +8,17 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
 
+**Neu in 0.2.9:** Aus dem letzten Testspiel:
+
+- **Start und Fenster:** Doppelklick öffnet das Spiel nur noch einmal. Vollbild, maximiert mit Taskleiste oder Fenster, F11 schaltet um.
+- **Mauszeiger:** Er soll im laufenden Spiel nirgends mehr stehen bleiben. Falls doch: Esc drücken und weiterspielen fängt ihn wieder ein.
+- **Flüssiger:** Beim ersten Aufheben, Trinken und Zuschlagen soll nichts mehr hängen, das lädt jetzt vorher.
+- **Essen:** Sechs neue Gerichte, die niemand essen sollte, an Orten, an die sie nicht gehören. Sie heilen und liegen jedes Mal woanders.
+- **Überdosis:** 12,5 Sekunden Zeit und ein großer Hinweis, was jetzt hilft.
+- **Club:** Der Mann am Bierfass steht kopf auf einem Tisch, drei Freunde feiern ihn. Schubs ihn. Albrecht ist 10 % schwächer.
+- **Backstage:** Der Eingang zur Bühne ist nicht mehr zu übersehen. Ein paar Leute mit Bändchen hängen herum.
+- **Bühne und Udopia:** Viel mehr Platz, Deckung, Bier und Drogen. Die Leiste zeigt, wie viel von Udo übrig ist, falsche Udos hinterlassen Bier und Essen. Wer im Trip verliert, fängt direkt davor wieder an.
+
 **Neu in 0.2.8:** Bühne und Finale sind neu gebaut:
 
 - **Drei Ebenen:** Über die Lichtbrücke und unter der Bühne hindurch kommst du zurück zu Udo. Unterwegs warten vier Entdeckungen.
@@ -81,13 +92,13 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bitte testen:**
 
-1. Einmal ganz durchspielen bis zum Kassenbon, Minuten je Zone notieren. Danach Meilenstein 1 abnehmen: Ist alles spielbar?
-2. Vorplatz: Alle drei Wege in den Club einmal gehen. Findest du sie ohne Hilfe? Ist die Türprüfung fair, sind die verlallten Antworten lustig? Macht der Türsteherkampf Spaß, wenn Jannik Kai trifft?
-3. Vorplatz ablaufen, auch Dach, Lieferhof und Park: Lohnt sich der Umweg? Trifft Bio-Bernd deinen Humor? Wirken die Gäste lebendig, erkennst du an der Haltung, wer etwas springen lässt und wer petzt?
-4. Club ablaufen, auch Empore, Kühlraum, Kickerecke und Hof: Findest du dich zurecht? Siehst du überall die Bühne, ohne hinaufzukommen? Lohnen sich die Umwege? Bei Spitzer klauen, wenn er hinsieht, wegschaut und liegt. Wünsche der Krawatte erfüllen. Greta, Spitzer, Leopold, Vivi, der im Kopfstand und der auf dem Sofa: Erkennst du sofort, was für Leute das sind, und trifft es deinen Humor? Eröffnung ansehen: Ist ohne Erklärung klar, dass Fistus sein Lied hören will? Passt das Tempo?
-5. Große Prügelei, Duo, Messer und Albrecht: Endet die Prügelei sauber, stehen irgendwo zwei gleiche Leute? Rennt das Duo in die Einrichtung, wenn du spät ausweichst? Wirkt die Messer-Szene romantisch bis zum Witz, erkennst du das Vorbild, sind die Sätze danach zärtlich? Hat Albrecht Wucht, blendet die Glatze nur beim Hinsehen, reicht Ausdauer ohne Trick?
-6. Backstage: Findest du dich zurecht, auch ohne Karte (Taste M)? Till beklauen und umhauen, das Pärchen als Deckung nehmen. Trödel, hau alle um, verlier absichtlich: Kommst du in allen Zonen immer weiter?
-7. Bühne und Udo: Findest du über die Brücke und unter der Bühne zurück? Erkennst du die Pose nach jedem dritten Schlag als Lücke, gelingt das Zurückhauen der Platte? Siehst du ihm die Drogen an? Kippt der Turm mit Wucht, klingt die Musik danach blechern? Ist der Trip lustig, verstehst du, welcher Udo der echte ist, hörst du Blondie, Krawatte und Riesenkopf auseinander, sitzt der Schnitt als Pointe?
-8. Schläge ins Gesicht, in den Bauch, in den Rücken und dazu Bier, Schnaps, Essen, Pille, Joint und Bong: Sieht man, was passiert?
-9. Grafik im ganzen Spiel, vor allem Fistus, Albrecht, Security, Gäste, Harry in der Chill-Ecke und die Filme mit Maria und dem Messer: Gibst du sie frei? Sehen alle Figuren mit Namen so aus, wie du sie willst? Wo ruckelt es, mit welcher Grafikkarte und Stufe?
-10. Stimmen, Geräusche und Musik: Klingt etwas falsch, schrill oder unverständlich? Erinnert der Refrain an ein bekanntes Lied?
+1. Zweimal schnell doppelklicken, dann alle drei Bildarten und F11 ausprobieren: Startet nur ein Spiel, stimmt das Bild, bleibt die Einstellung?
+2. Mauszeiger: Im Spiel mit Alt+Tab und der Windows-Taste heraus und zurück, auch in Filmszenen und beim Laden. Bleibt er irgendwo stehen?
+3. Hänger: Mit F3 die Bildrate einblenden, dann aufheben, trinken, essen, kämpfen. Ruckelt noch etwas beim ersten Mal, wo, und wie viele Bilder schafft jede Zone?
+4. Essen und Überdosis: Findest du die Gerichte ohne Suchen? Reicht das Heilen? Verstehst du bei der Überdosis sofort, was zu tun ist?
+5. Club: Wirkt die Runde am Bierfass, sitzt der Sturz? Ist Albrecht jetzt schaffbar? Endet die große Prügelei sauber?
+6. Backstage: Findest du den Bühneneingang sofort, passt die Bewegung hinein? Sollen die sieben Leute mit Bändchen dort bleiben?
+7. Bühne und Udopia: Hilft die Deckung, reicht der Vorrat? Schaffst du den Trip, ohne dass er zu leicht ist? Verstehst du Udos „BUHT, LEUTE!" und „UDO IST BASS"?
+8. Leute in allen Zonen: Sitzen, reden, trinken und kotzen sie glaubwürdig, steht irgendwo jemand im Weg?
+9. Einmal ganz durchspielen bis zum Kassenbon. Danach Meilenstein 1 (alles spielbar) und Meilenstein 2 (Grafik der Figuren) freigeben oder sagen, was fehlt.
+10. Musik und Stimmen: Klingt etwas falsch, schrill oder unverständlich? Erinnert der Refrain oder die Melodie beim Messer an ein bekanntes Lied?

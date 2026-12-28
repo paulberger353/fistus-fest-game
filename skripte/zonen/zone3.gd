@@ -14,6 +14,12 @@ const FLUCHT_2: Array[Vector3] = [Vector3(19.5, 0, 7), Vector3(28, 0, 7), Vector
 const PAAR := {"spinde": [Vector3(9, 0, -2.2), 90], "vip": [Vector3(9.6, 0, -8.5), 30], "kreuzung": [Vector3(13, 0, 3.4), 20], "kueche": [Vector3(9, 0, 7), 70],
 	"garderobe": [Vector3(20.0, 0, 12.8), 150], "kostuem": [Vector3(23.5, 0, 6.5), 90], "lager": [Vector3(33.8, 0, -5.9), 40],
 	"raucher": [Vector3(15.1, 0, -8.9), 60], "instrumente": [Vector3(19.0, 0, -9.2), 100], "klo": [Vector3(22.9, 0.12, 5.3), 20], "flur_ost": [Vector3(22.35, 0, -0.98), 90], "gang": [Vector3(0.8, 0, -11.3), 45]}
+## Leute mit Bändchen: Ort, Blick, was sie in der Hand haben. Neben den Wegen, und nie dort, wo Holger kämpft.
+const LEUTE := [[Vector3(12.45, 0, -8.55), Vector3(11.5, 0, -8.5), "joint"], [Vector3(9.2, 0, -4.1), Vector3(9.2, 0, -5.2), "schnaps"], [Vector3(9.2, 0, -5.2), Vector3(9.2, 0, -4.1), "becher"],
+	[Vector3(3.0, 0, 7.0), Vector3(4.0, 0, 7.2), "flasche_gruen"], [Vector3(4.0, 0, 7.2), Vector3(3.0, 0, 7.0), "becher"], [Vector3(25.0, 0, 3.3), Vector3(24.0, 0, 1.8), "flasche_braun"]]
+## Auf der Palettenbank der Raucherkammer, siehe Gesellschaft.sitzplaetze
+const SITZE := [[Vector3(11.42, 0, -7.5), 90.0, [1.0], 0.0, 0.46, 1.0, ""]]
+const KOTZORTE := [[Vector3(25.4, 0, 5.2), Vector3(25.4, 0, 6)]]
 const ECKEN: Array[Vector3] = [Vector3(31.8, 0, -4.8), Vector3(38.8, 0, -4.8), Vector3(38.6, 0, 3.2), Vector3(31.8, 0, 3.2)]
 ## Diese drei Türen gehen erst mit Holgers zweiter Flucht auf
 const LAGERTUEREN := ["lager", "kostuem", "steg"]
@@ -27,7 +33,7 @@ var tueren := {}
 var vip: Tuer
 var garderobe: Tuer
 var lager: Tuer
-var treppe: Benutzbar
+var treppe: Buehneneingang
 var till: Till
 var paar: Paerchen
 var flur_leute: Array[Roadie] = []
@@ -90,7 +96,7 @@ func _exit_tree() -> void:
 	get_viewport().use_occlusion_culling = false
 
 
-## Aufgang zur Bühne
+## Am Ende des Bühneneingangs
 func gehe_auf_die_buehne() -> void:
 	if not _verlaesst:
 		_verlaesst = true
@@ -105,6 +111,7 @@ func schritt_bei(ort: Vector3) -> String:
 
 
 func _bevoelkere() -> void:
+	Fundessen.verteile(self)
 	holger = Holger.neuer()
 	holger.position = Vector3(19.0, 0, -0.5)
 	holger.rotation.y = PI / 2.0
@@ -138,9 +145,28 @@ func _bevoelkere() -> void:
 	for r: Roadie in [_roadie(Vector3(8.6, 0, 3.0), 0), _roadie(Vector3(12.2, 0, -7.4), -90)]:
 		if r:
 			r.macht_pause = true
+	_stelle_leute()
 	Ton.musikfilter(0.0)
 	Ton.musik("jazz")
 	Ton.durch_die_wand("techno")
+
+
+func _stelle_leute() -> void:
+	for l: Array in LEUTE:
+		var g := Gast.neu("meckerer" if l[2] != "becher" else "aengstlich", l[0])
+		# In ihrem Raum bleiben sie. Nur wer am Klo steht, muss auch mal.
+		g.steht_fest = l != LEUTE[-1]
+		g.sache = Sache.neu(l[2])
+		stelle_gast({"ort": l[0], "blick": l[1]}, g)
+	var sitzt := Gast.neu("meckerer", SITZE[0][0])
+	sitzt.steht_fest = true
+	stelle_gast(Gesellschaft.sitzplaetze(get_tree(), SITZE)[0], sitzt)
+	var g := Gesellschaft.neu(self)
+	for t: Dictionary in BackstagePlan.TUEREN:
+		g.gassen.append(Rect2(t.ort - Vector2.ONE * 0.9, Vector2.ONE * 1.8))
+	g.kotzorte = KOTZORTE
+	g.stoffe = {"einwerfen": [BackstagePlan.RAEUME.vip.flaeche], "schniefen": [BackstagePlan.RAEUME.klo.flaeche]}
+	add_child(g)
 
 
 ## Der Technikgang ist für das Pärchen ein einziger Raum

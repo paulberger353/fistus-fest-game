@@ -29,6 +29,14 @@ func _init() -> void:
 		_ziel[art] = stark
 
 
+func stark(art_: String) -> ShaderMaterial:
+	return _ziel[art_]
+
+
+func schwach(art_: String) -> ShaderMaterial:
+	return _nah[art_]
+
+
 static func _stoff(ton: Color, grund: float, saum: float, streifen: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shader/hervorheben.gdshader")

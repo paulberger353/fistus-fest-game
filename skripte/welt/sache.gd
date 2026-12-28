@@ -23,6 +23,12 @@ const ARTEN := {
 	"doener": {"klasse": "anderes", "substanz": "doener"},
 	"pommes": {"klasse": "anderes", "substanz": "pommes"},
 	"bratwurst": {"klasse": "anderes", "substanz": "bratwurst"},
+	"sockengurke": {"klasse": "anderes", "substanz": "sockengurke"},
+	"keule": {"klasse": "anderes", "substanz": "keule"},
+	"trittburger": {"klasse": "anderes", "substanz": "trittburger"},
+	"fischbroetchen": {"klasse": "anderes", "substanz": "fischbroetchen"},
+	"mettigel": {"klasse": "anderes", "substanz": "mettigel"},
+	"kippentorte": {"klasse": "anderes", "substanz": "kippentorte"},
 	"shake": {"klasse": "anderes", "substanz": "shake"},
 	"zigarette": {"klasse": "anderes", "substanz": "zigarette"},
 }
@@ -119,6 +125,10 @@ static func hole_netz(name_: String) -> Node3D:
 					_netze[String(k.name)] = k.mesh
 			szene.free()
 	var m := MeshInstance3D.new()
+	if Gerichte.ist(name_):
+		m.mesh = Gerichte.netz(name_)
+		m.material_override = Materialien.hole("Kulisse")
+		return m
 	if not _netze.has(name_):
 		push_error("Requisite fehlt: " + name_)
 		return m

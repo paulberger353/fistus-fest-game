@@ -30,7 +30,6 @@ static func lager(k: Kulisse) -> void:
 	_kabelrolle(k, Vector2(-4.0, 1.85), 0.27, Color("#22222a"))
 	k.plakat(Vector2(-4.6, 3.4), Vector2(1.5, 2.1), Color("#2a2036"), Color("#e85aa0"), 0, 2)
 	_ostwand(k)
-	_stufen(k)
 	_decke(k)
 	_boden(k)
 	_kram(k)
@@ -80,69 +79,12 @@ static func _suedwand(k: Kulisse) -> void:
 ## Aufgang zur Bühne: Vorhangspalt mit violettem Licht, davor die Schatten der Menge
 static func _ostwand(k: Kulisse) -> void:
 	seite(k, "lager", "o")
-	var m := 2.5
-	k.quader(Vector3(m - 1.28, 0.7, 0.08), Vector3(0.22, 2.9, 0.16), Color("#2e2e2a"), 0.02)
-	k.quader(Vector3(m + 1.28, 0.7, 0.08), Vector3(0.22, 2.9, 0.16), Color("#2e2e2a"), 0.02)
-	k.quader(Vector3(m, 3.6, 0.08), Vector3(2.78, 0.24, 0.16), Color("#2e2e2a"), 0.02)
-	k.feld(Vector2(m, 2.15), Vector2(2.36, 2.9), 0.006, Color("#160c20"))
-	_hell(k, func() -> void:
-		for i in 9:
-			k.feld(Vector2(m, 0.92 + i * 0.3), Vector2(2.3, 0.3), 0.012 + i * 0.0002, Color("#24103c").lerp(Color("#d88aff"), pow(i / 8.0, 1.4)))
-		for i in 5:
-			k.vieleck(PackedVector2Array([Vector2(m - 0.9 + i * 0.45, 3.55), Vector2(m - 0.98 + i * 0.36, 1.2), Vector2(m - 0.7 + i * 0.36, 1.2)]), 0.02, Color("#ffd8ff")))
-	# Köpfe und Arme der Menge
-	for i in 13:
-		var x := m - 1.1 + i * 0.18
-		var h := 1.18 + 0.16 * sin(i * 2.3)
-		k.klecks(Vector2(x, h), Vector2(0.1, 0.12), 0.026, Color("#0e0716"), 9)
-		k.feld(Vector2(x, 0.92), Vector2(0.24, 0.42), 0.0265, Color("#0e0716"))
-		if i % 3 == 1:
-			k.feld(Vector2(x + 0.1, h + 0.22), Vector2(0.045, 0.42), 0.027, Color("#0e0716"), -12)
-			k.klecks(Vector2(x + 0.14, h + 0.45), Vector2(0.045, 0.05), 0.0275, Color("#0e0716"), 7)
-	# Vorhang, halb aufgezogen
-	k.belag = Kulisse.STOFF
-	for s: float in [-1.0, 1.0]:
-		for i in 5:
-			k.rohr(Vector3(m + s * (1.14 - i * 0.12), 0.75, 0.12), Vector3(m + s * (1.12 - i * 0.07), 3.6, 0.12), 0.08, k.schwanke(Color("#7a1424"), 0.12), 6)
-	k.belag = -1
-	for s: float in [-1.0, 1.0]:
-		for i in 9:
-			k.feld(Vector2(m + s * 1.28, 0.85 + i * 0.32), Vector2(0.22, 0.16), 0.163, GELB if i % 2 else DUNKEL)
-	# Schild aus Glühbirnen
-	k.quader(Vector3(m, 3.95, 0.1), Vector3(3.1, 0.86, 0.12), Color("#3a1424"), 0.02)
-	schreibe(k, Texte.alle("schild.flur")[2], Vector2(m, 4.38), 0.5, Color("#ffe08a"), 0, "titel", 2.7, 0.175)
-	_hell(k, func() -> void:
-		for i in 15:
-			for y: float in [4.0, 4.76]:
-				k.kugel(Vector3(m - 1.47 + i * 0.21, y, 0.19), 0.032, Color("#ffe6a0"), 6)
-		k.kasten(Vector3(m, 3.58, 0.17), Vector3(2.3, 0.03, 0.02), Color("#ffb0ff")))
-	# Rest der Wand: Boxenturm in der Ecke und Lastentafel
+	# In der Mitte steht der Bühneneingang, siehe buehneneingang.gd. Rest der Wand: Boxenturm in der Ecke und Lastentafel
 	schreibe(k, _wort("wand.lager", 1), Vector2(-2.7, 3.5), 0.17, GELB, 0, "titel", 3.0)
 	k.plakat(Vector2(-4.4, 1.7), Vector2(0.8, 1.1), Color("#2a2036"), GELB, 4, 4)
 	_zettel(k, Vector2(-3.0, 1.75), Vector2(0.3, 0.42), -6)
 	_zettel(k, Vector2(-2.6, 1.7), Vector2(0.3, 0.42), 7)
 	_feuerloescher(k, -0.1)
-
-
-## Drei breite Stufen mit Riffelblech und Warnkante, dazu Geländer
-static func _stufen(k: Kulisse) -> void:
-	k.stelle(Vector3(0, 0, 2.5))
-	for i in 3:
-		var x := 40.55 + i * 0.5
-		var h := 0.25 * (i + 1)
-		k.quader(Vector3(x, 0, 0), Vector3(0.5, h - 0.012, 3.0), Color("#57524a"))
-		k.quader(Vector3(x, h - 0.012, 0), Vector3(0.5, 0.012, 3.0), Color("#7a7468"))
-		for j in 25:
-			k.kasten(Vector3(x - 0.255, h - 0.035, -1.44 + j * 0.12), Vector3(0.012, 0.07, 0.11), GELB if j % 2 else DUNKEL)
-		for j in 15:
-			k.kasten(Vector3(x + 0.04, h + 0.003, -1.3 + j * 0.186), Vector3(0.2, 0.006, 0.03), STAHL.darkened(0.15), Basis(Vector3.UP, 0.6 if j % 2 else -0.6))
-	for s: float in [-1.52, 1.52]:
-		for p: Vector2 in [Vector2(40.36, 0.0), Vector2(41.7, 0.75)]:
-			k.rohr(Vector3(p.x, p.y, s), Vector3(p.x, p.y + 0.95, s), 0.024, GELB, 7)
-		k.rohr(Vector3(40.36, 0.95, s), Vector3(41.7, 1.7, s), 0.027, GELB, 7)
-		k.rohr(Vector3(40.36, 0.5, s), Vector3(41.7, 1.25, s), 0.018, GELB, 6)
-	k.stelle(Vector3.ZERO)
-	_warnband(k, Vector3(39.9, 0.014, 1.0), Vector3(39.9, 0.014, 4.0), 0.12)
 
 
 static func _decke(k: Kulisse) -> void:
@@ -202,7 +144,7 @@ static func _kram(k: Kulisse) -> void:
 	for p: Array in [[39.3, -7.6, 4], [39.75, -7.6, 3], [31.0, 5.0, 3]]:
 		for i in p[2]:
 			_bierkiste(k, Vector3(p[0], i * 0.275, p[1]), i == p[2] - 1, [Color("#7a3430"), Color("#345a3a")][i % 2])
-	k.stelle(Vector3(39.75, 0, 3.75), 200)
+	k.stelle(Vector3(39.72, 0, 4.85), 200)
 	_sackkarre(k)
 	k.stelle(Vector3.ZERO)
 

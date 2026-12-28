@@ -5,6 +5,9 @@ const B := 1.02
 const O := 4.82
 const U := -1.58
 
+## Hier geht es nach einer Niederlage im Trip weiter
+const TRIP_START := Vector3(0, 1.0, -13.6)
+
 var lauf: SceneTree
 
 
@@ -174,12 +177,19 @@ func _geht_weiter(z: Zone, name_: String) -> void:
 	if neu == null or neu.nummer != 4:
 		return
 	var f := Spiel.fistus
-	lauf.pruefe(f.global_position.distance_to(neu.start) < 0.6 and not lauf.root.disable_3d and f.kamera.current, "%s: Am Start, mit Bild: %s" % [name_, f.global_position.snappedf(0.1)])
+	# Seit 0.2.9 gibt es vor dem Trip einen Zwischenspeicher
+	var im_trip := name_ == "Trip"
+	lauf.pruefe(f.global_position.distance_to(TRIP_START if im_trip else neu.start) < 0.6 and not lauf.root.disable_3d and f.kamera.current, "%s: Am Start, mit Bild: %s" % [name_, f.global_position.snappedf(0.1)])
 	var bier := INF
 	for n in lauf.get_nodes_in_group("benutzbar"):
 		if n is Vorrat.Stueck and n.sache.art == "flasche_braun":
 			bier = minf(bier, n.global_position.distance_to(f.global_position))
 	lauf.pruefe(bier < 4.5, "%s: Bier nach %.1f m" % [name_, bier])
+	if im_trip:
+		lauf.pruefe(neu.ingo.phase == 3 and await _bis(func() -> bool: return neu.trip != null and neu.trip.teil == Trip.Teil.KAMPF, 12.0), "Trip: Es geht direkt davor weiter")
+		lauf.pruefe(neu.trip.wut < 5.0 and is_equal_approx(neu.trip.ingos.size(), 3), "Trip: Er beginnt von vorn")
+		await Zonenlauf.weg(neu, lauf)
+		return
 	lauf.pruefe(neu.ingo.phase == 1 and neu.ingo.leben == 2000.0 and neu.trip == null and neu.pult.rest() == 8, "%s: Udo fängt von vorn an" % name_)
 	f.schutz_zeit = 999.0
 	f.global_position = Vector3(5.0, B, -19.0)

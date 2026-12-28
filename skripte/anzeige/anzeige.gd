@@ -25,6 +25,7 @@ var rauschbild := Rauschbild.new()
 var _bogen: Bogen
 var _fehler: Label
 var _losreissen: Losreissen
+var _schaum: Schaum
 var _verschwommen := 0.0
 var _uhr := 0.0
 
@@ -86,7 +87,8 @@ func _ready() -> void:
 	_oben.add_child(_tafel)
 	hilfen = Hilfen.new()
 	_oben.add_child(hilfen)
-	_oben.add_child(Schaum.new())
+	_schaum = Schaum.new()
+	_oben.add_child(_schaum)
 	_fehler = _setze_text("", 20, "maschine", Flaechen.Anker.OBEN_LINKS, 40, 210, 540, 80, HORIZONTAL_ALIGNMENT_LEFT)
 	if OS.is_debug_build() and not Werte.fehler.is_empty():
 		_fehler.text = "\n".join(Werte.fehler.slice(0, 3))
@@ -202,6 +204,8 @@ func _halte_frei() -> void:
 	for c: Control in [_boss_feld, _tafel, _losreissen, _mitte]:
 		if c.visible:
 			fest.append(c.get_rect().grow(12.0))
+	if _schaum.visible:
+		fest.append(_schaum._feld.get_rect().grow(12.0))
 	fest.append(Rect2(_punkte.position.x - 100.0, 0, 420, 100))
 	if not _taten_text.text.is_empty():
 		fest.append(_taten_text.get_rect())

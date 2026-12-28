@@ -1,19 +1,29 @@
 class_name Kopfsteher
 extends Gast
-## Macht am Bierfass Kopfstand und trinkt dabei aus dem Schlauch. Jeder Treffer und jeder Rempler im Rennen wirft ihn um.
-## Nach einer Weile steht er wieder kopf.
+## Macht auf dem Tisch am Bierfass Handstand mit gestreckten Armen und trinkt dabei aus dem Schlauch. Drei Freunde feuern ihn an.
+## Jeder Treffer und jeder Rempler im Rennen wirft ihn vom Tisch: Er überschlägt sich, das Bier spritzt. Nach einer Weile steigt er wieder hinauf.
 
-## Auf dem Kopf stehend liegt der Scheitel so hoch über dem Boden
-const KOPF_AB := 0.03
+## So hoch hängt der Scheitel über der Tischplatte, die Arme sind dabei gestreckt
+const KOPF_AB := 0.045
+## So lange dauern der Sturz und der Weg zurück, in Sekunden
+const STURZ := 0.85
+const HINAUF := 1.3
 
 ## Hahn am Fass, von dort läuft der Schlauch zu seinem Mund
 var fass := Vector3.ZERO
 var steht_kopf := true
+## Höhe der Tischplatte und die Stelle davor, auf die er knallt
+var tisch := 0.0
+var fallort := Vector3.INF
+var freunde: Array[Fassfreund] = []
 
 var _arm: Klebearm
 var _unten_rest := 0.0
 var _kippt := 0.0
+## 0 steht er unten, 1 im Handstand auf dem Tisch
 var _dreht := 1.0
+var _stuerzt := false
+var _rueckwaerts := false
 var _schluck := 2.0
 var _schlauch: Node3D
 var _uhr := 0.0
@@ -49,11 +59,14 @@ func _ready() -> void:
 			k.rohr(bogen[i], bogen[i + 1], 0.012, Color("#d8c070"), 6))
 	add_child(_schlauch)
 	_stelle_auf()
+	_dreht = 1.0
 
 
 func _stelle_auf() -> void:
 	steht_kopf = true
+	_rueckwaerts = false
 	_unten_rest = 0.0
+	_stuerzt = false
 	_dreht = 0.0
 	figur.liegt = false
 	figur.loese()
@@ -62,22 +75,31 @@ func _stelle_auf() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	_uhr += delta
-	_dreht = move_toward(_dreht, 1.0 if steht_kopf else 0.0, delta * (1.6 if steht_kopf else 4.0))
-	var t := smoothstep(0.0, 1.0, _dreht)
+	_dreht = move_toward(_dreht, 1.0 if steht_kopf else 0.0, delta / (HINAUF if steht_kopf else STURZ))
+	var t := smoothstep(0.0, 1.0, _dreht) if steht_kopf else _dreht
 	# Er schwankt immer ein bisschen, die Beine rudern gegen
 	var schwankt := Vector3(sin(_uhr * 1.3) * 0.05, 0, sin(_uhr * 1.9) * 0.06) * t
-	figur.basis = Basis.from_euler(Vector3(PI * t, 0, 0) + schwankt).scaled(Vector3.ONE * groesse)
-	figur.position.y = (1.8 * groesse + KOPF_AB) * t
+	# Hinauf dreht er sich auf die Hände, hinunter geht es über den Kopf weiter: Das gibt den Überschlag
+	var auf := steht_kopf or _rueckwaerts
+	var kippt := PI * t if auf else TAU - PI * t
+	figur.basis = Basis.from_euler(Vector3(kippt, 0, 0) + schwankt).scaled(Vector3.ONE * groesse)
+	var boegen := sin(PI * t) * (0.25 if auf else 0.45)
+	figur.position.y = (tisch + 1.8 * groesse + KOPF_AB) * t + boegen if auf else (tisch + 1.8 * groesse + KOPF_AB) * t * t + boegen
+	if not platz.is_empty() and fallort.is_finite() and not fliegt and not gepackt:
+		var o: Vector3 = fallort.lerp(platz.ort, t)
+		global_position = Vector3(o.x, global_position.y, o.z)
+	if _stuerzt:
+		_sturz(t)
 	if figur.schild:
 		figur.schild.visible = t < 0.5
 	for seite: String in ["Left", "Right"]:
 		_arm.kraft[seite] = smoothstep(0.6, 1.0, t)
-		var x := 0.36 if seite == "Right" else -0.36
-		_arm.ziele[seite] = global_position + global_basis * Vector3(-x, 0.09, -0.16)
+		var x := 0.21 if seite == "Right" else -0.21
+		_arm.ziele[seite] = global_position + global_basis * Vector3(-x, tisch + 0.06, -0.02)
 		_arm.finger[seite] = global_basis * Vector3(-x * 0.3, -0.05, -1.0)
 	_schlauch.visible = steht_kopf and _dreht > 0.95 and fass != Vector3.ZERO
 	if _schlauch.visible:
-		var mund := global_position + global_basis * Vector3(0, 0.22, -0.14)
+		var mund := global_position + global_basis * Vector3(0, tisch + KOPF_AB + 0.19, -0.13)
 		var weg := mund - fass
 		var lang := weg.length()
 		_schlauch.global_transform = Transform3D(Basis.looking_at(weg / lang, Vector3.UP, true) * Basis.from_scale(Vector3(1, lang, lang)), fass)
@@ -99,7 +121,7 @@ func _verhalten(delta: float) -> void:
 	if not platz.is_empty():
 		schaue_zu(platz.blick, delta)
 	var f := Spiel.fistus
-	if f and abstand(f) < 0.95 and Vector2(f.velocity.x, f.velocity.z).length() > Werte.zahl("figuren", "kopfstand.rempler"):
+	if f and abstand(f) < Werte.zahl("figuren", "kopfstand.nah") and Vector2(f.velocity.x, f.velocity.z).length() > Werte.zahl("figuren", "kopfstand.rempler"):
 		wirf_um()
 
 
@@ -109,10 +131,33 @@ func wirf_um() -> void:
 		return
 	steht_kopf = false
 	_unten_rest = Werte.zahl("figuren", "kopfstand.wieder")
-	_dreht = 0.35
-	figur.falle(0.5)
+	_stuerze()
 	sagt(Texte.text("kopfstand.faellt"))
-	Ton.spiele("koerper_faellt", global_position)
+
+
+## Der Schlauch reißt ab, das Bier spritzt, und die Freunde lachen
+func _stuerze() -> void:
+	# Noch halb beim Hinaufklettern fällt er dorthin zurück, wo er herkam, ohne Überschlag
+	_rueckwaerts = _dreht < 0.9
+	_dreht = smoothstep(0.0, 1.0, _dreht) if _rueckwaerts else 1.0
+	_stuerzt = true
+	Ton.spiele("tisch_kippt", global_position)
+	if is_inside_tree():
+		for i in 3:
+			Blut._wolke(global_position + Vector3.UP * (tisch + 0.3 + i * 0.35), Vector3(i - 1.0, 1.4, 0.4), 26, [Color("#f2b83a"), Color("#fff2d0"), Color("#e09a20")][i], 0.13)
+	for g in freunde:
+		if is_instance_valid(g):
+			g.lache()
+
+
+## Kurz vor dem Boden geht er in die Liegehaltung über, dann knallt es
+func _sturz(t: float) -> void:
+	if t < 0.4 and not figur.liegt:
+		figur.falle(0.5)
+	if t <= 0.0:
+		_stuerzt = false
+		Ton.spiele("koerper_faellt", global_position, "koerper")
+		Ereignisse.wucht.emit(0.0, 0.25)
 
 
 func _bei_treffer(_t: Treffer) -> void:
@@ -128,8 +173,9 @@ func _taumle(t: Treffer) -> void:
 
 
 func _bei_fall(t: Treffer) -> void:
+	if steht_kopf:
+		_stuerze()
 	steht_kopf = false
-	_dreht = 0.0
 	liege_zeit = Werte.zahl("figuren", "kopfstand.wieder")
 	super(t)
 	sagt(Texte.text("kopfstand.faellt"))

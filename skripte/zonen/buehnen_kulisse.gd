@@ -52,13 +52,13 @@ static func _licht(bau: Bau, unten: Node3D) -> void:
 
 static func haupt(k: Kulisse) -> void:
 	k.stelle(Vector3.ZERO)
-	k.dielen(Rect2(-7.85, -23.8, 15.7, 11.8), B + 0.006, Color("#3f3238"), 0.34, 3.4)
+	k.dielen(Rect2(-7.85, -31.8, 15.7, 19.8), B + 0.006, Color("#3f3238"), 0.34, 3.4)
 	_vorderkante(k)
 	_oben(k)
 	# Roter Stoff an den Seiten. Vor den Portalen ist er zur Seite gerafft.
 	for s: float in [-1.0, 1.0]:
 		# Er beginnt hinter der Brücke, sonst hinge er in ihrem Durchgang
-		for i in 35:
+		for i in 62:
 			var z := -13.9 - i * 0.285
 			if z < -17.9 and z > -21.1:
 				continue
@@ -76,16 +76,16 @@ static func haupt(k: Kulisse) -> void:
 	k.stelle(Vector3.ZERO)
 	_marken(k)
 	# Kabel an den Rändern entlang, die Mitte bleibt frei
-	for i in 18:
+	for i in 26:
 		var s := 1.0 if i % 2 else -1.0
-		var a := Vector3(s * k.zufall.randf_range(4.4, 7.2), B + 0.018, k.zufall.randf_range(-22.5, -14.0))
+		var a := Vector3(s * k.zufall.randf_range(4.4, 7.2), B + 0.018, k.zufall.randf_range(-29.5, -14.0))
 		k.kabel(a, a + Vector3(s * k.zufall.randf_range(-0.3, 0.4), 0, k.zufall.randf_range(-2.4, 2.4)), 0.0, [DUNKEL, Color("#8a3a2a"), Color("#2f4a7a")][i % 3], 0.014)
-	k.muell(Rect2(-7, -23, 14, 10), 60, B + 0.012, [BuehnenPlan.KAMPF, Rect2(-2.6, -23, 5.2, 2)] as Array[Rect2])
+	k.muell(Rect2(-7, -31, 14, 18), 110, B + 0.012, [BuehnenPlan.KAMPF, Rect2(-2.6, -31, 5.2, 2)] as Array[Rect2])
 	# Hinten: Kisten und Verstärker
-	for p: Array in [[Vector3(6.9, B, -23.2), Vector3(0.95, 1.2, 0.7)], [Vector3(-7.2, B, -23.2), Vector3(0.8, 1.3, 0.7)], [Vector3(3.6, B, -23.25), Vector3(0.9, 0.8, 0.6)], [Vector3(-3.2, B, -23.25), Vector3(0.8, 1.0, 0.6)]]:
+	for p: Array in [[Vector3(6.9, B, -31.2), Vector3(0.95, 1.2, 0.7)], [Vector3(-7.2, B, -31.2), Vector3(0.8, 1.3, 0.7)], [Vector3(3.6, B, -31.25), Vector3(0.9, 0.8, 0.6)], [Vector3(-3.2, B, -31.25), Vector3(0.8, 1.0, 0.6)]]:
 		BackstageRaum._case(k, p[0], p[1], true)
 	# Ständer mit Udos Handtuch
-	k.stelle(Vector3(6.1, B, -22.6), -18)
+	k.stelle(Vector3(6.1, B, -30.6), -18)
 	k.quader(Vector3.ZERO, Vector3(0.5, 0.03, 0.36), DUNKEL, 0.01)
 	k.rohr(Vector3(0, 0, -0.08), Vector3(0, 1.32, -0.08), 0.018, STAHL, 6)
 	k.rohr(Vector3(-0.3, 1.32, -0.1), Vector3(0.3, 1.32, -0.1), 0.014, STAHL, 6)
@@ -107,11 +107,14 @@ static func _vorderkante(k: Kulisse) -> void:
 ## Gestänge unter der Decke, Scheinwerfer an der Unterseite der Brücke, hängende Boxen vor der Bühne
 static func _oben(k: Kulisse) -> void:
 	k.traverse(Vector3(-7.7, 7.6, -13.0), Vector3(7.7, 7.6, -13.0), 0.34)
-	k.traverse(Vector3(-7.6, 7.3, -19.4), Vector3(7.6, 7.3, -19.4), 0.32)
+	for z: float in [-19.4, -26.4]:
+		k.traverse(Vector3(-7.6, 7.3, z), Vector3(7.6, 7.3, z), 0.32)
 	var toene := [Color("#ffd080"), Color("#ff5fc0"), Color("#5fd8ff"), Color("#ffb04a"), Color("#a07aff"), Color("#ff7a4a"), Color("#ffd080")]
 	for i in 7:
 		k.scheinwerfer(Vector3(-6 + i * 2.0, O - 0.42, -13.75), Vector3(-4 + i * 1.3, B, -18.5), toene[i], 1.1)
 		k.scheinwerfer(Vector3(-6 + i * 2.0, 6.95, -19.4), Vector3(-5 + i * 1.6, B, -16), toene[6 - i], 1.1)
+		if i % 2:
+			k.scheinwerfer(Vector3(-6 + i * 2.0, 6.95, -26.4), Vector3(-5 + i * 1.6, B, -24), toene[i], 1.1)
 	for s: float in [-1.0, 1.0]:
 		for i in 4:
 			k.stelle(Vector3(s * 7.0, 4.1 - i * 0.42, -11.75 - i * i * 0.03), -s * 8.0, i * 7.0)

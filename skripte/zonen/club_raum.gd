@@ -13,7 +13,13 @@ var zone: Zone
 var bau: Bau
 var platten: MultiMesh
 var kugel: Node3D
+## Bierfass und Tisch in der linken Ecke neben der Bühne
+const FASS := Vector3(-10.85, 0, -10.45)
+const FASSTISCH := Vector3(-9.6, 0, -10.25)
+const TISCHHOCH := 0.76
+
 var fass: Node3D
+var fasstisch: StaticBody3D
 var ingo_schild: Label3D
 var lichtspiel: Lichtspiel
 var anbauten: ClubAnbauten
@@ -274,11 +280,34 @@ func moebel() -> void:
 	if zone.nummer == 2:
 		_hofmoebel()
 	# Fass
-	bau.sperre(Vector3(-10, 0, -10.4), Vector3(0.7, 1.0, 0.7))
-	fass = bau.netz("fass", Vector3(-10, 0, -10.4))
+	bau.sperre(FASS, Vector3(0.7, 1.0, 0.7))
+	fass = bau.netz("fass", FASS)
+	# Der Tisch daneben gehört dem Handstand
+	fasstisch = bau.sperre(FASSTISCH, Vector3(1.4, TISCHHOCH, 0.86))
+	var platte := Einrichtung.hole("fasstisch", 21, _fasstisch)
+	platte.position = FASSTISCH
+	zone.add_child(platte)
 	bau.stehtisch("prahltisch", Vector3(9, 0, 6))
 	bau.kasten(Vector3(9.2, 0, -2), Vector3(1.6, 0.45, 1.6), Color("#4a4460"))
 	bau.schild(Texte.text("schild.podest"), Vector3(8.35, 0.25, -2), -90, 0.14)
+
+
+## Bohlen auf Böcken, nass vom Bier, mit Bechern am Rand
+static func _fasstisch(k: Kulisse) -> void:
+	for i in 4:
+		k.quader(Vector3(0, TISCHHOCH - 0.07, -0.32 + i * 0.214), Vector3(1.4, 0.07, 0.205), k.schwanke(Color("#8a5a34"), 0.12), 0.01)
+	for x: float in [-0.52, 0.52]:
+		for z: float in [-0.3, 0.3]:
+			k.rohr(Vector3(x, 0, z * 1.15), Vector3(x, TISCHHOCH - 0.06, z * 0.5), 0.035, Color("#5a3a24"), 6)
+		k.quader(Vector3(x, 0.3, 0), Vector3(0.05, 0.05, 0.5), Color("#5a3a24"))
+	k.quader(Vector3(0, 0.31, 0), Vector3(1.04, 0.05, 0.05), Color("#5a3a24"))
+	k.lache(Vector3(0.08, TISCHHOCH + 0.004, 0.05), 0.36, Color("#d8a03a"))
+	k.lache(Vector3(-0.5, TISCHHOCH + 0.004, -0.2), 0.12, Color("#d8a03a"))
+	k.becher(Vector3(0.58, TISCHHOCH, -0.28))
+	k.becher(Vector3(0.6, TISCHHOCH, 0.26), Color("#c4262c"), true, 40.0)
+	k.becher(Vector3(-0.6, TISCHHOCH, 0.28))
+	for i in 4:
+		k.becher(Vector3(0.45 + i * 0.05, 0.0, 0.62 + (i % 2) * 0.12), Color("#c4262c"), true, i * 70.0)
 
 
 func _hofmoebel() -> void:

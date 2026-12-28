@@ -28,7 +28,7 @@ var _redet_in := 0.0
 var _staub: Node3D
 ## So lange ist Fistus schon außer Sicht
 var _allein := 0.0
-const MITTE := Vector3(0, BuehnenPlan.BODEN, -17)
+const MITTE := Vector3(0, BuehnenPlan.BODEN, -18.5)
 
 
 func _init() -> void:
@@ -55,9 +55,9 @@ func beginne_kampf() -> void:
 	_pult_in = Werte.zahl(DATEI, "ingo.pult_alle")
 
 
-## Während des Trips zeigt die Leiste oben seine Wut-Anzeige
+## Im Trip zeigt die Leiste oben, was er noch aushält: Sie beginnt halb voll und sinkt mit Fistus' Wut.
 func anteil() -> float:
-	return trip.wut / 100.0 if trip else super()
+	return trip.rest() if trip else super()
 
 
 func nuechtern() -> bool:

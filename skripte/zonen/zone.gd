@@ -38,6 +38,8 @@ var foto_blick := 0.0
 var anzeige: Anzeige
 ## Wer was sieht und wovon sich alle ablenken lassen
 var zeugen := Zeugen.new()
+## Bringt die Gäste zusammen, null in Zonen ohne Gäste
+var gesellschaft: Gesellschaft
 ## Die Security trägt Fistus gerade hinaus
 var rauswurf: Rauswurf
 var _nachschub := 5.0
@@ -256,7 +258,7 @@ func stelle_ab(ort: Vector3, blick: Vector3, kasten: Vector3, daneben := Vector3
 
 ## Wer schon dreimal am selben Gegner verloren hat, findet beim nächsten Versuch einen Kasten mehr
 func mitleid(gegner: String, ort: Vector3, zu: Vector3) -> void:
-	var name_: String = {"lager": "holger", "garderobe": "holger"}.get(gegner, gegner)
+	var name_: String = {"lager": "holger", "garderobe": "holger", "trip": "ingo"}.get(gegner, gegner)
 	if int(Spiel.stand.dauerhaft.niederlagen.get(name_, 0)) < int(Werte.zahl("welt", "mitleid.niederlagen")):
 		return
 	bau.sperre(ort, Vector3(0.62, 0.3, 0.42))

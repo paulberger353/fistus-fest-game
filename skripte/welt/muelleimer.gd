@@ -3,7 +3,7 @@ extends Zerstoerbar
 ## Mülleimer: mit E darin wühlen, mit einem Tritt umwerfen. Nach drei Funden ist er eine Weile leer.
 
 const GROESSE := Vector3(0.45, 0.8, 0.45)
-const ESSEN := ["pizza", "doener", "pommes", "bratwurst"]
+const ESSEN := ["pizza", "doener", "pommes", "bratwurst", "sockengurke", "keule", "trittburger", "fischbroetchen"]
 
 var funde := 0
 

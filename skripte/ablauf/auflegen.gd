@@ -26,7 +26,7 @@ func _spiele() -> void:
 	_kamera = Camera3D.new()
 	Spiel.zone.add_child(_kamera)
 	_kamera.fov = 50.0
-	_kamera.look_at_from_position(Vector3(0, 3.6, -14.2), Vector3(0, 4.9, -23.0))
+	_kamera.look_at_from_position(Vector3(0, 3.6, -22.2), Vector3(0, 4.9, -31.0))
 	_kamera.make_current()
 	Ton.spiele("neon_brummt")
 	_oben = schild.position

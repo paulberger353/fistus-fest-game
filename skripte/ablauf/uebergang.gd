@@ -167,6 +167,7 @@ func _ergebnis() -> void:
 	Spiel.fistus.schaue_an(Vector3(0, _maschine.y + 1.5, -17.0))
 	Spiel.fistus.reset_physics_interpolation()
 	Spiel.fistus.kamera.make_current()
+	Spiel.koerper.leben = minf(Spiel.koerper.leben + Werte.zahl("bosse", "trip.erholung"), Werte.zahl("fistus", "leben.start"))
 
 
 ## Spricht mit Udos Stimme, wo gerade der Kopf der Figur ist

@@ -10,8 +10,14 @@ const SITZ_ZURUECK := 0.27
 const SITZDREH := 35.0
 ## Beim Anstoßen dreht sich jeder so weit, dass sich die linken Hände treffen, in Grad
 const PROSTDREH := 20.0
+## So weit vor der Wand steht, wer sich anlehnt, in Metern
+const ANGELEHNT := 0.32
 ## Bei diesen Haltungen bleibt der Körper, wie er ist
 const FEST: Array[String] = ["haende_waermen", "boden_sitzen"]
+## Was er dabei in der Hand hat: Netz, Hand, Drehung in Grad. Zum Telefonieren zeigt der Bildschirm zum Ohr, sonst zum Gesicht.
+const IN_DER_HAND := {"telefon": ["handy", "Right", 90.0], "handy": ["handy", "Right", 150.0], "filmen": ["handy", "Right", 150.0], "schniefen": ["tuetchen", "Left", 0.0], "einwerfen": ["pille", "Left", 0.0]}
+## Was jeder tut, wenn es in der Nähe kracht
+const ROLLEN := {"schlaeger": "anfeuern", "meckerer": "filmen", "aengstlich": "abruecken"}
 ## Wer das tut, will nicht reden
 const ALLEIN: Array[String] = ["telefon", "handy", "zeigen"]
 
@@ -41,6 +47,7 @@ var genug := false
 var _gleitet := 0.0
 var _von := Transform3D.IDENTITY
 var _nach := Transform3D.IDENTITY
+var _wand := {}
 var _qualm: CPUParticles3D
 var _qualm_in := -1.0
 var _strahl: Strahl
@@ -48,8 +55,8 @@ var _kotzort := Vector3.INF
 var _kotzblick := Vector3.INF
 var _gekotzt := 0
 var _haelt := false
-## Wofür er das Handy gerade in der Hand hat, leer heißt weggesteckt
-var _handy := ""
+## Wofür er gerade etwas in der Hand hat, leer heißt weggesteckt
+var _griff := ""
 
 
 func _init(gast_: Gast) -> void:
@@ -97,7 +104,7 @@ func schritt(delta: float) -> bool:
 	_rauche(delta)
 	halte_getraenk(tut != "telefon" and gast.sache != null and gast.sache.ist_getraenk() and gast.figur.grundhaltung != "haende_waermen")
 	var haltung := gast.figur.grundhaltung if tut.is_empty() else tut
-	nimm_handy(haltung if haltung in ["telefon", "handy"] else "")
+	nimm_in_hand(haltung if IN_DER_HAND.has(haltung) else "")
 	if _gleitet > 0.0:
 		_gleite(delta)
 		return true
@@ -110,7 +117,12 @@ func schritt(delta: float) -> bool:
 	if sitzt and not kann_sitzen(gast.platz, gast):
 		brich_ab()
 		return true
+	if _gafft(delta):
+		return true
 	_treibe(delta)
+	if tut == "anlehnen":
+		_lehne_an(delta)
+		return true
 	if not runde.is_empty():
 		_rede_mit(delta)
 		return true
@@ -123,7 +135,7 @@ func schritt(delta: float) -> bool:
 func _treibe(delta: float) -> void:
 	if not tut.is_empty():
 		rest -= delta
-		if tut in ["frieren", "tanzen_1"]:
+		if tut in ["frieren", "tanzen_1", "anlehnen"]:
 			gast.figur.halte(tut)
 		if rest <= 0.0:
 			_hoer_auf()
@@ -136,14 +148,21 @@ func _treibe(delta: float) -> void:
 ## Was zu dem passt, was er in der Hand hat
 func _waehle() -> String:
 	var wahl: Array[String] = []
-	if gast.sache and gast.sache.art == "joint":
+	if gast.sache and gast.sache.art in ["joint", "zigarette"]:
 		return "rauchen"
+	if gast.sache == null and runde.is_empty() and Spiel.zone.gesellschaft and wuerfel.randf() < Werte.zahl("figuren", "treiben.anderes"):
+		var stoff := Spiel.zone.gesellschaft.stoff_bei(gast.global_position)
+		if not stoff.is_empty():
+			return stoff
 	if gast.sache and gast.sache.ist_getraenk():
 		wahl.assign(["trinken", "trinken", "trinken", "trinken"])
 	elif runde.is_empty():
 		wahl.append_array(["handy", "handy", "telefon"])
 	if runde.is_empty() and not sitzt and not gast.platz.has("haltung"):
 		wahl.append_array(["tanzen_1", "frieren"] if Spiel.stand.zone == 1 else ["tanzen_1", "tanzen_1"])
+		_wand = _wand_dahinter()
+		if not _wand.is_empty():
+			wahl.append_array(["anlehnen", "anlehnen", "anlehnen"])
 	return wahl[wuerfel.randi() % wahl.size()] if not wahl.is_empty() else ""
 
 
@@ -165,12 +184,46 @@ func beginne(was: String) -> void:
 		"telefon", "handy":
 			rest = _spanne("telefon")
 			f.halte_oben(was, "oben")
+		"schniefen", "einwerfen":
+			rest = Bewegungen.laenge(was) * 1.4
+			f.spiele(was, rest, "oben")
+			Ton.spiele("schniefen" if was == "schniefen" else "kauen", gast.global_position + Vector3.UP * 1.5, "trinken")
+		"anlehnen":
+			rest = _spanne("telefon")
 		_:
 			rest = _spanne("bewegt")
 
 
+## Prügelei oder Schandtat in der Nähe: Der eine feuert an, der andere filmt, der dritte will nichts damit zu tun haben
+func _gafft(delta: float) -> bool:
+	# Zwischen zwei Zonen gibt es kurz keine
+	var g: Gesellschaft = Spiel.zone.gesellschaft if Spiel.zone else null
+	var rolle: String = ROLLEN.get(gast.art, "")
+	if g == null or rolle.is_empty() or not g.kracht_bei(gast):
+		if tut in ROLLEN.values():
+			_hoer_auf()
+		return false
+	if tut != rolle:
+		verlasse_runde()
+		halte_getraenk(false)
+		if not tut.is_empty():
+			_hoer_auf()
+		tut = rolle
+		if rolle == "anfeuern":
+			gast.figur.halte_oben("jubeln", "oben")
+		elif rolle == "filmen":
+			gast.figur.halte_oben("handy", "oben")
+	gast.stehe()
+	_schau(g.kracht_ort + Vector3.UP * 1.4)
+	if not sitzt:
+		gast.schaue_zu(g.kracht_ort, delta)
+		if rolle == "abruecken" and not gast.steht_fest:
+			gast.mach_platz(g.kracht_ort, Werte.zahl("figuren", "treiben.abruecken"))
+	return true
+
+
 func _hoer_auf() -> void:
-	if tut in ["telefon", "handy"]:
+	if tut in ["telefon", "handy", "filmen", "anfeuern"]:
 		gast.figur.halte_oben("")
 	tut = ""
 	_schau(Vector3.INF)
@@ -186,15 +239,35 @@ func halte_getraenk(ja: bool) -> void:
 			gast.figur.halte_oben("")  # Telefon und Panik bleiben
 
 
-## Zum Telefonieren zeigt der Bildschirm zum Ohr, sonst zum Gesicht
-func nimm_handy(wofuer: String) -> void:
-	if wofuer == _handy:
+func nimm_in_hand(wofuer: String) -> void:
+	if wofuer == _griff:
 		return
-	_handy = wofuer
-	var netz: Node3D = Sache.hole_netz("handy") if not wofuer.is_empty() else null
-	gast.figur.in_hand(netz, "Right", 0.03)
-	if netz:
-		netz.rotate_object_local(Vector3.UP, deg_to_rad(90.0 if wofuer == "telefon" else 150.0))
+	if not _griff.is_empty():
+		gast.figur.in_hand(null, IN_DER_HAND[_griff][1])
+	_griff = wofuer
+	if wofuer.is_empty():
+		return
+	var netz := Sache.hole_netz(IN_DER_HAND[wofuer][0])
+	gast.figur.in_hand(netz, IN_DER_HAND[wofuer][1], 0.03)
+	netz.rotate_object_local(Vector3.UP, deg_to_rad(IN_DER_HAND[wofuer][2]))
+
+
+## Wand im Rücken seines Platzes: position und normal, sonst leer
+func _wand_dahinter() -> Dictionary:
+	if not gast.platz.has("ort") or not gast.platz.has("blick"):
+		return {}
+	var von: Vector3 = gast.platz.ort + Vector3.UP
+	var weg: Vector3 = gast.platz.ort - gast.platz.blick
+	weg.y = 0.0
+	return gast.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(von, von + weg.normalized() * 0.8, Kaempfer.EBENE_WELT))
+
+
+## Er dreht sich von der Wand weg und schiebt sich nach hinten, bis er sie berührt
+func _lehne_an(delta: float) -> void:
+	gast.stehe()
+	gast.schaue_zu(gast.global_position + _wand.normal, delta)
+	var ort: Vector3 = _wand.position + _wand.normal * ANGELEHNT
+	gast.global_position = gast.global_position.move_toward(Vector3(ort.x, gast.global_position.y, ort.z), delta * 0.4)
 
 
 func _schau(wohin: Vector3) -> void:
@@ -425,7 +498,7 @@ func _ende_kotzen() -> void:
 func brich_ab() -> void:
 	verlasse_runde()
 	halte_getraenk(false)
-	nimm_handy("")
+	nimm_in_hand("")
 	if tut == "kotzen":
 		_ende_kotzen()
 		gast.figur.loese()

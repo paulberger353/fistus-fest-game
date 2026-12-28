@@ -3,6 +3,9 @@ extends Node3D
 ## Was Fistus isst, trinkt und raucht, fein genug für die Nähe: Füllstand, Bisse, Glut und Rauch im Glas.
 ## Ursprung ist der Boden der Sache, +y zeigt zur Öffnung oder zum Mundstück. griff ist die Höhe, an der die Hand zupackt.
 
+const ALLE: Array[String] = ["flasche_gruen", "flasche_braun", "flasche_radler", "flasche_alkoholfrei", "schnaps", "gin", "einmachglas", "dose", "becher", "rest", "hugo", "joint",
+	"zigarette", "tuetchen", "pilz", "pille", "pizza", "doener", "pommes", "bratwurst", "sockengurke", "keule", "trittburger", "fischbroetchen", "mettigel", "kippentorte", "shake", "humpen", "bong", "ballbecher"]
+const HILFEN: Array[String] = ["feuerzeug", "schein", "fritten"]
 const BIER := Color("#e08a12")
 const SCHAUM := Color("#ffe6ae")
 
@@ -32,8 +35,7 @@ var _biss_orte := []
 
 ## Kennt diese Sache ein Schaustück?
 static func kennt(name_: String) -> bool:
-	return name_ in ["flasche_gruen", "flasche_braun", "flasche_radler", "flasche_alkoholfrei", "schnaps", "gin", "einmachglas", "dose", "becher", "rest", "hugo", "joint",
-		"zigarette", "tuetchen", "pilz", "pille", "pizza", "doener", "pommes", "bratwurst", "shake", "humpen", "bong", "ballbecher"]
+	return name_ in ALLE
 
 
 static func neu(name_: String) -> Schauding:
@@ -116,6 +118,7 @@ func _baue() -> void:
 		"doener": _doener()
 		"bratwurst": _wurst()
 		"pommes": _pommes()
+		"sockengurke", "keule", "trittburger", "fischbroetchen", "mettigel", "kippentorte": _gericht()
 		"bong": _bong()
 		"feuerzeug": _feuerzeug()
 		"schein": _schein()
@@ -598,6 +601,15 @@ func _wurst() -> void:
 			var a := Vector3(0.006 * (1 if i % 2 else -1), 0.026 + i * 0.012, 0.0285)
 			var b := Vector3(-a.x, a.y + 0.012, 0.0285)
 			k.rohr(a, b, 0.0028, Color("#f2b81a"), 5))
+
+
+## Die Gerichte aus gerichte.gd sind in der Hand dieselben wie am Fundort
+func _gericht() -> void:
+	var m: Dictionary = Gerichte.MASSE[art]
+	hoch = m.hoch
+	griff = m.griff
+	dick = m.dick
+	_mach_essbar("gericht_" + art, m.innen, m.bisse, Gerichte.baue(art))
 
 
 ## Schale mit Fritten, in drei Griffen geleert. Den Bissen hält die andere Hand.

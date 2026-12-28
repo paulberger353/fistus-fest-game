@@ -182,14 +182,18 @@ func test_vivi() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
-## L-CLUB-15: Kopfstand am Bierfass
+## L-CLUB-15: Handstand auf dem Tisch am Bierfass, drei Freunde feuern ihn an
 func test_kopfstand() -> void:
 	var z := await _club()
 	var k: Kopfsteher = z.kopfsteher
 	await Arena.warte(lauf, 1.0)
 	var kopf_hoch := (k.figur.skelett.global_transform * k.figur.skelett.get_bone_global_pose(k.figur.skelett.find_bone("Head"))).origin.y
 	var fuss_hoch := (k.figur.skelett.global_transform * k.figur.skelett.get_bone_global_pose(k.figur.skelett.find_bone("LeftFoot"))).origin.y
-	lauf.pruefe(kopf_hoch < 0.5 and fuss_hoch > 1.3, "Er steht kopf: Kopf %.2f, Fuß %.2f" % [kopf_hoch, fuss_hoch])
+	lauf.pruefe(kopf_hoch > ClubRaum.TISCHHOCH + 0.1 and kopf_hoch < 1.4 and fuss_hoch > 2.2, "Er steht auf dem Tisch kopf: Kopf %.2f, Fuß %.2f" % [kopf_hoch, fuss_hoch])
+	for s: String in ["Left", "Right"]:
+		var hand: Vector3 = k._arm.hand[s]
+		lauf.pruefe(hand.y - ClubRaum.TISCHHOCH > 0.0 and hand.y - ClubRaum.TISCHHOCH < 0.18 and Kaempfer.weit(hand, ClubRaum.FASSTISCH) < 0.45, "%s stützt sich auf die Platte, das Handgelenk %.2f darüber" % [s, hand.y - ClubRaum.TISCHHOCH])
+	lauf.pruefe(k._schlauch.visible and k.freunde.size() == 3 and k.freunde.all(func(g: Fassfreund) -> bool: return Kaempfer.weit(g.global_position, ClubRaum.FASSTISCH) < 2.2), "Schlauch im Mund, drei Freunde stehen drumherum")
 	lauf.pruefe(k.leben_max == 30.0 and k.modell == "gast_05", "30 Leben, Modell gast_05")
 	# Vorbeigehen stört ihn nicht, Rennen wirft ihn um
 	Spiel.fistus.global_position = k.global_position + Vector3(0.7, 0.02, 0)
@@ -199,9 +203,18 @@ func test_kopfstand() -> void:
 	Spiel.fistus.velocity = Vector3(5, 0, 0)
 	k._verhalten(0.016)
 	lauf.pruefe(not k.steht_kopf and not k.liegt, "Ein Rempler beim Rennen wirft ihn um")
+	lauf.pruefe(k.freunde.all(func(g: Fassfreund) -> bool: return g._lacht > 0.0), "Die Freunde lachen ihn aus")
+	# Wer seinen Platz verloren hat, kommt ohne ihn zurecht
+	var ohne: Fassfreund = k.freunde[0]
+	var sein_platz: Dictionary = ohne.platz
+	ohne.platz = {}
+	ohne._verhalten(0.1)
+	ohne.platz = sein_platz
+	await Arena.warte(lauf, 1.0)
+	lauf.pruefe(k.figur.liegt and absf(k.figur.position.y) < 0.05 and Kaempfer.weit(k.global_position, k.fallort) < 0.1, "Er liegt vor dem Tisch am Boden: %s" % k.global_position.snappedf(0.01))
 	Spiel.fistus.global_position = Vector3(3, 0.02, 6)
 	var dauer := await _bis(func() -> bool: return k.steht_kopf, 25.0)
-	lauf.pruefe(absf(dauer - 20.0) < 0.5, "Nach 20 s steht er wieder kopf: %.1f" % dauer)
+	lauf.pruefe(absf(dauer - 19.0) < 0.6, "20 s nach dem Sturz steht er wieder kopf: %.1f" % dauer)
 	_schlag(k, 1.0)
 	lauf.pruefe(not k.steht_kopf, "Jeder Treffer wirft ihn um")
 	k._unten_rest = 0.0

@@ -5,9 +5,27 @@ extends SceneTree
 
 var fehler := 0
 var geprueft := 0
+var _mithoerer := Mithoerer.new()
+
+
+## Ein Skriptfehler bricht nur die eine Funktion ab, die Prüfung liefe sonst grün weiter
+class Mithoerer extends Logger:
+	var zahl := 0
+	var erster := ""
+	var _riegel := Mutex.new()
+
+	func _log_error(_funktion: String, datei: String, zeile: int, code: String, grund: String, _editor: bool, art: int, _spuren: Array[ScriptBacktrace]) -> void:
+		if art != ERROR_TYPE_SCRIPT:
+			return
+		_riegel.lock()
+		if zahl == 0:
+			erster = "%s:%d %s" % [datei, zeile, grund if grund else code]
+		zahl += 1
+		_riegel.unlock()
 
 
 func _initialize() -> void:
+	OS.add_logger(_mithoerer)
 	_lauf.call_deferred()
 
 
@@ -36,6 +54,10 @@ func _lauf() -> void:
 				if geprueft == zuvor:
 					fehler += 1
 					printerr("  %s hat nichts geprüft" % m.name)
+				if _mithoerer.zahl > 0:
+					fehler += 1
+					printerr("  %s: %d Skriptfehler, der erste: %s" % [m.name, _mithoerer.zahl, _mithoerer.erster])
+					_mithoerer.zahl = 0
 				if paused:
 					# Sonst stehen alle folgenden Prüfungen still und scheitern ohne eigene Schuld
 					paused = false

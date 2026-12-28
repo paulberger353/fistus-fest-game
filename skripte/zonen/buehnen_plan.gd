@@ -8,8 +8,10 @@ const OBEN := 4.8
 const UNTEN := -1.6
 const DECKE := 8.0
 ## Um so viel weiter hinten als in Zone 2 stehen Pult, Vorhang und Neonschild
-const TIEFER := 4.0
-const HAUPT := Rect2(-8, -24, 16, 12)
+const TIEFER := 12.0
+## Im Endkampf ist die Bühne nach hinten gewachsen: gut anderthalbmal so groß wie das, was man vom Saal aus sieht
+const HAUPT := Rect2(-8, -32, 16, 20)
+const HINTEN := -32.0
 const OST := Rect2(8, -22, 5, 10)
 const WEST := Rect2(-13, -22, 5, 10)
 const BRUECKE := Rect2(-13, -13.6, 26, 1.25)
@@ -32,11 +34,18 @@ const NACHSETZEN := 2.5
 const UDO_RAND := 7.5
 ## Feste Möbel: Mitte am Boden, Größe, Drehung in Grad. Die Bilder dazu stehen in BuehnenKulisse.
 const MOEBEL := [
-	["Kiste hinten Ost", Vector3(6.9, BODEN, -23.2), Vector3(0.95, 1.2, 0.7), 0], ["Kiste hinten West", Vector3(-7.2, BODEN, -23.2), Vector3(0.8, 1.3, 0.7), 0],
-	["Kiste neben dem Pult Ost", Vector3(3.6, BODEN, -23.25), Vector3(0.9, 0.8, 0.6), 0], ["Kiste neben dem Pult West", Vector3(-3.2, BODEN, -23.25), Vector3(0.8, 1.0, 0.6), 0],
-	["Roter Stoff Ost", Vector3(7.7, BODEN, -15.9), Vector3(0.3, 3.0, 4.0), 0], ["Roter Stoff Ost hinten", Vector3(7.7, BODEN, -22.35), Vector3(0.3, 3.0, 2.5), 0],
-	["Roter Stoff West", Vector3(-7.7, BODEN, -15.9), Vector3(0.3, 3.0, 4.0), 0], ["Roter Stoff West hinten", Vector3(-7.7, BODEN, -22.35), Vector3(0.3, 3.0, 2.5), 0],
-	["Handtuchständer", Vector3(6.1, BODEN, -22.6), Vector3(0.6, 1.5, 0.36), -18],
+	["Kiste hinten Ost", Vector3(6.9, BODEN, -31.2), Vector3(0.95, 1.2, 0.7), 0], ["Kiste hinten West", Vector3(-7.2, BODEN, -31.2), Vector3(0.8, 1.3, 0.7), 0],
+	["Kiste neben dem Pult Ost", Vector3(3.6, BODEN, -31.25), Vector3(0.9, 0.8, 0.6), 0], ["Kiste neben dem Pult West", Vector3(-3.2, BODEN, -31.25), Vector3(0.8, 1.0, 0.6), 0],
+	["Roter Stoff Ost", Vector3(7.7, BODEN, -15.9), Vector3(0.3, 3.0, 4.0), 0], ["Roter Stoff Ost hinten", Vector3(7.7, BODEN, -26.35), Vector3(0.3, 3.0, 10.5), 0],
+	["Roter Stoff West", Vector3(-7.7, BODEN, -15.9), Vector3(0.3, 3.0, 4.0), 0], ["Roter Stoff West hinten", Vector3(-7.7, BODEN, -26.35), Vector3(0.3, 3.0, 10.5), 0],
+	["Handtuchständer", Vector3(6.1, BODEN, -30.6), Vector3(0.6, 1.5, 0.36), -18],
+	# Das Spielfeld: Deckung vor fliegenden Platten, dazwischen bleibt überall Platz für einen Haken
+	["Eiswanne", Vector3(0.6, BODEN, -24.6), Vector3(2.3, 0.62, 1.35), 0], ["Würfel West", Vector3(-3.6, BODEN, -23.6), Vector3(1.3, 1.3, 1.3), 20], ["Würfel Ost", Vector3(4.4, BODEN, -26.2), Vector3(1.3, 1.3, 1.3), -14],
+	["Kistenburg West", Vector3(-5.7, BODEN, -26.6), Vector3(1.9, 1.15, 0.85), 24], ["Kistenburg Ost", Vector3(5.7, BODEN, -22.9), Vector3(1.7, 0.95, 0.8), -10],
+	["Traverse am Boden", Vector3(-1.6, BODEN, -27.4), Vector3(3.6, 0.45, 0.45), 9], ["Scheinwerfer am Boden", Vector3(-0.4, BODEN, -26.75), Vector3(0.6, 0.5, 0.6), 0],
+	["Bierkästen", Vector3(-6.75, BODEN, -24.4), Vector3(0.95, 1.25, 1.3), 0], ["Fässer", Vector3(6.6, BODEN, -25.0), Vector3(1.1, 0.7, 1.1), 0], ["Pulverberg", Vector3(2.4, BODEN, -28.0), Vector3(1.3, 0.55, 1.2), 0],
+	["Pillenglas", Vector3(6.5, BODEN, -28.4), Vector3(0.85, 1.15, 0.85), 0], ["Pilzkiste", Vector3(2.9, BODEN, -22.2), Vector3(0.9, 0.42, 0.65), 12],
+	["Topf West", Vector3(-6.95, BODEN, -28.6), Vector3(0.9, 1.0, 0.9), 0], ["Topf Ost", Vector3(6.95, BODEN, -21.9), Vector3(0.9, 1.0, 0.9), 0],
 	["Inspizientenpult", Vector3(8.45, BODEN, -15.6), Vector3(0.62, 1.7, 1.5), 0], ["Kiste an der Südwand", Vector3(8.62, BODEN, -13.0), Vector3(0.7, 0.9, 0.9), 4],
 	["Strandkulisse", Vector3(12.62, BODEN, -14.9), Vector3(0.4, 1.7, 2.1), 0],
 	["Schminktisch", Vector3(-8.43, BODEN, -15.4), Vector3(0.52, 1.2, 2.2), 0], ["Hocker", Vector3(-8.5, BODEN, -13.95), Vector3(0.38, 0.51, 0.38), 0],
@@ -58,8 +67,8 @@ static func baue(raum: ClubRaum) -> void:
 	bau.boden(HAUPT.position, HAUPT.end, HOLZ, BODEN)
 	# Vorderkante bis auf den Boden des Saals
 	bau.kasten(Vector3(0, 0, -12.1), Vector3(16, BODEN - 0.4, 0.2), HOLZ)
-	bau.wand(Vector2(-8, -24), Vector2(8, -24), DECKE - BODEN, SCHWARZ, [], 0.3, BODEN)
-	z.add_child(Bau.klotz(Vector3(0, DECKE, -18), Vector3(26.6, 0.2, 12.3), Color("#171216")))
+	bau.wand(Vector2(-8, HINTEN), Vector2(8, HINTEN), DECKE - BODEN, SCHWARZ, [], 0.3, BODEN)
+	z.add_child(Bau.klotz(Vector3(0, DECKE, -22), Vector3(26.6, 0.2, 20.3), Color("#171216")))
 	for s: float in [-1.0, 1.0]:
 		_seite(raum, s)
 	_bruecke(raum)
@@ -87,8 +96,8 @@ static func _seite(raum: ClubRaum, s: float) -> void:
 	for r: Array in [[8.0, AB.x, -22.0, -12.0], [AB.x, AB.y, -22.0, AB_BIS], [AB.x, AB.y, AB_VON, -12.0], [AB.y, 13.0, -22.0, -12.0]]:
 		_block(bau, s, r[0], r[1], r[2], r[3], BODEN - 0.4, BODEN, dielen)
 	# Wand zur Hauptbühne: unten das Portal, oben der Durchgang der Brücke
-	bau.wand(Vector2(s * 8.0, -24), Vector2(s * 8.0, -12), OBEN - 0.2 - BODEN, SCHWARZ, [[PORTAL, 3.0, 3.0]], 0.3, BODEN)
-	bau.wand(Vector2(s * 8.0, -24), Vector2(s * 8.0, -12), DECKE - OBEN + 0.2, SCHWARZ, [[BRUECKE.get_center().y, 1.3, 2.4]], 0.3, OBEN - 0.2)
+	bau.wand(Vector2(s * 8.0, HINTEN), Vector2(s * 8.0, -12), OBEN - 0.2 - BODEN, SCHWARZ, [[PORTAL, 3.0, 3.0]], 0.3, BODEN)
+	bau.wand(Vector2(s * 8.0, HINTEN), Vector2(s * 8.0, -12), DECKE - OBEN + 0.2, SCHWARZ, [[BRUECKE.get_center().y, 1.3, 2.4]], 0.3, OBEN - 0.2)
 	bau.wand(Vector2(s * 13.0, -22), Vector2(s * 13.0, -12), DECKE - BODEN, SCHWARZ, [], 0.3, BODEN)
 	bau.wand(Vector2(minf(s * 8.0, s * 13.0), -22), Vector2(maxf(s * 8.0, s * 13.0), -22), DECKE - BODEN, SCHWARZ, [], 0.3, BODEN)
 	_block(bau, s, 8.0, 13.0, -12.35, -12.15, BODEN, DECKE, SCHWARZ)

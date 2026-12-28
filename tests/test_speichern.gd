@@ -50,7 +50,7 @@ func test_einstellungen_bleiben() -> void:
 	var e := Einstellungen
 	Speicher.loesche(e.datei)
 	e.lade()
-	var neu := {"musik": 0.3, "geraeusche": 0.5, "maus": 2.0, "rennen_umschalten": true, "grafikstufe": "hoch", "aufloesung": "1280x720", "vollbild": false}
+	var neu := {"musik": 0.3, "geraeusche": 0.5, "maus": 2.0, "rennen_umschalten": true, "grafikstufe": "hoch", "aufloesung": "1280x720", "bildmodus": "fenster"}
 	var gemeldet := [0]
 	var zaehle := func() -> void: gemeldet[0] += 1
 	e.geaendert.connect(zaehle)

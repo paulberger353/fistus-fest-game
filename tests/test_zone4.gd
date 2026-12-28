@@ -355,7 +355,7 @@ func test_trip_und_ende() -> void:
 		_hau(z.trip.echter(), 8.0)
 	await Arena.warte(lauf, 5.0)
 	lauf.pruefe(absf(z.trip.wut - wut - 10.0) < 0.5, "Wut steigt höchstens um 2 je Sekunde: %.1f in 5 s" % (z.trip.wut - wut))
-	lauf.pruefe(is_equal_approx(i.anteil(), z.trip.wut / 100.0), "Die Leiste zeigt die Wut")
+	lauf.pruefe(is_equal_approx(i.anteil(), 0.5 * (1.0 - z.trip.wut / 100.0)), "Die Leiste zeigt Udos Rest, er beginnt bei der Hälfte: %.2f" % i.anteil())
 	z.trip.wut = 99.9
 	lauf.pruefe(await _bis(func() -> bool: return z.trip.teil == Trip.Teil.WARTET, 1.0), "Bei 100 wartet alles auf die Raserei")
 	await Arena.tippe(lauf, "raserei", 0.2)
@@ -567,7 +567,7 @@ func test_drei_udos() -> void:
 	echt.global_position = f.global_position + Vector3(0, 0, -1.2)
 	echt._huepfe(0.1)
 	echt.triff("trip_ingo")
-	lauf.pruefe(is_equal_approx(echt.baue_treffer("trip_ingo").schaden, 12.0) and Spiel.koerper.leben < leben - 3.0, "Der dritte macht 12 Schaden, der Rausch dämpft: %.1f" % (leben - Spiel.koerper.leben))
+	lauf.pruefe(is_equal_approx(echt.baue_treffer("trip_ingo").schaden, 8.0) and Spiel.koerper.leben < leben - 2.0, "Der dritte macht 8 Schaden, der Rausch dämpft: %.1f" % (leben - Spiel.koerper.leben))
 	for n in 8:
 		echt.global_position = f.global_position + Vector3.FORWARD.rotated(Vector3.UP, n * TAU / 8.0) * 2.0
 		echt._huepfe(0.05)
@@ -646,7 +646,7 @@ func test_trip_koerper() -> void:
 		await Arena.warte(lauf, 6.0)
 		lauf.pruefe(k.pegel == pegel and schlimm.is_empty() and k.entzug == 0, "Pegel %.0f bleibt ohne Folgen: %.2f %s, Entzug %d" % [pegel, k.pegel, schlimm, k.entzug])
 	var f := Spiel.fistus
-	for ort: Vector3 in [Vector3(-7.55, 1.02, -16), Vector3(7.55, 1.02, -18.6), Vector3(-1, 1.02, -23.4), Vector3(1.5, 1.02, -12.6)]:
+	for ort: Vector3 in [Vector3(-7.55, 1.02, -16), Vector3(7.55, 1.02, -18.6), Vector3(-1, 1.02, -31.4), Vector3(1.5, 1.02, -12.6)]:
 		f.global_position = ort
 		z._geschubst = 0.0
 		await Arena.warte(lauf, 0.6)

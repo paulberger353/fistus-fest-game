@@ -25,12 +25,19 @@ var schreibt := true
 var ordner := "user://"
 var laedt := false
 var pause: Pausenmenue
+## Auch in Tests anhalten, wenn das Fenster den Fokus verliert
+var pausiert_im_test := false
 
 var _gespeichert := {}
 var _gesehen := []
 var _dauerhaft_hash := 0
 var _seit_schreiben := 0.0
 var _fokus_weg := false
+## So viele Sekunden hat das Fenster den Fokus schon wieder, ohne dass Windows es gemeldet hat
+var _fokus_da := 0.0
+var _maus_pruefen := 0.0
+## So oft stand sie hintereinander weit weg von der Bildmitte
+var _maus_fern := 0
 var _prueft_angriffe := false
 var _sieg_bild := -1
 var _stopp := 0.0
@@ -77,6 +84,7 @@ func _exit_tree() -> void:
 	Kulisse.leeren()
 	Konsum.Ballen.leeren()
 	Kloschuessel.leeren()
+	Vorbau.leeren()
 
 
 func _verbinde_koerper() -> void:
@@ -197,17 +205,67 @@ func fange_maus(neu := false) -> void:
 	Input.mouse_mode = maus_soll()
 
 
-## Nur das Pausenmenü und die Menüs ohne Zone zeigen den Mauszeiger, sonst kann Fistus sich immer umsehen.
+## Nur das Pausenmenü und die Menüs ohne Zone zeigen den Mauszeiger, sonst kann Fistus sich immer umsehen. Filme zeigen ihn nie.
 func maus_soll() -> Input.MouseMode:
-	return Input.MOUSE_MODE_CAPTURED if laeuft() and pause == null else Input.MOUSE_MODE_VISIBLE
+	return Input.MOUSE_MODE_CAPTURED if (laeuft() or szene != null) and not ist_pause() else Input.MOUSE_MODE_VISIBLE
+
+
+## Nur ein Pausenmenü, das man auch sieht, zählt
+func ist_pause() -> bool:
+	return pause != null and is_instance_valid(pause) and pause.is_inside_tree()
 
 
 func pausiere() -> void:
-	if pause or laedt or not (laeuft() or szene):
+	if ist_pause() or laedt or not (laeuft() or szene):
 		return
+	_verwirf_pause()
 	pause = Pausenmenue.new()
 	get_tree().root.add_child(pause)
+	# Der Baum nimmt gerade nichts an: lieber gar keine Pause als eine, die niemand sieht
+	if not pause.is_inside_tree():
+		_verwirf_pause()
 	fange_maus()
+
+
+func _verwirf_pause() -> void:
+	if pause != null and is_instance_valid(pause) and not pause.is_inside_tree():
+		pause.free()
+	if not ist_pause():
+		pause = null
+
+
+## Was auch immer schiefging: Ohne sichtbares Pausenmenü läuft das Spiel, und die Maus gehört wieder der Kamera.
+func _heile(echt: float) -> void:
+	if pause != null and not ist_pause():
+		_verwirf_pause()
+		if _fokus_weg:
+			_ohne_fokus()
+	if DisplayServer.get_name() == "headless" or Aufruf.nimmt_auf():
+		return
+	var da := DisplayServer.window_is_focused()
+	_fokus_da = _fokus_da + echt if _fokus_weg and da else 0.0
+	if _fokus_da > 0.3:
+		_fokus_weg = false
+		_fokus_da = 0.0
+		_maus_fern = 0
+		if not laedt:
+			fange_maus(true)
+	# Gefangen kann sie das Fenster nicht verlassen. Ist sie draußen, hat Windows sie heimlich freigegeben.
+	_maus_pruefen -= echt
+	if _maus_pruefen <= 0.0 and da and not _fokus_weg and laeuft() and not laedt and not ist_pause():
+		_maus_pruefen = 0.5
+		var fenster := Rect2i(DisplayServer.window_get_position(), DisplayServer.window_get_size())
+		var maus := DisplayServer.mouse_get_position()
+		if not fenster.grow(2).has_point(maus):
+			fange_maus(true)
+		# Im Vollbild auf einem Monitor kommt sie nie hinaus. Gefangen stellt das System sie immer wieder in die Mitte.
+		# Hilft einmal Fangen nicht, steht sie auf diesem Rechner eben woanders, dann bleibt es dabei.
+		elif Vector2(maus - fenster.get_center()).length() > minf(fenster.size.x, fenster.size.y) * 0.25:
+			_maus_fern += 1
+			if _maus_fern == 2:
+				fange_maus(true)
+		else:
+			_maus_fern = 0
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -227,9 +285,11 @@ func _notification(was: int) -> void:
 		_sichere_dauerhaft()
 
 
+## Die Meldung kommt mitten in einem Rundgang durch alle Knoten, solange nimmt der Baum kein neues Kind an.
+## Deshalb öffnet das Pausenmenü erst danach.
 func _ohne_fokus() -> void:
-	if not (Aufruf.hat("selbstlauf") or Aufruf.hat("messen") or Aufruf.nimmt_auf() or Aufruf.testlauf()):
-		pausiere()
+	if not (Aufruf.hat("selbstlauf") or Aufruf.hat("messen") or Aufruf.nimmt_auf()) and (pausiert_im_test or not Aufruf.testlauf()):
+		pausiere.call_deferred()
 
 
 func ins_menue() -> void:
@@ -402,8 +462,9 @@ func _bei_wucht(bildstopp: float, _wackeln: float) -> void:
 func _process(delta: float) -> void:
 	var echt := delta / maxf(Engine.time_scale, 0.001)
 	_seit_schreiben += echt
+	_heile(echt)
 	# Egal, was sie freigegeben hat: Ohne gefangene Maus könnte er sich nicht mehr umsehen
-	if laeuft() and not laedt and not _fokus_weg and Input.mouse_mode != maus_soll():
+	if (laeuft() or szene != null) and not laedt and not _fokus_weg and Input.mouse_mode != maus_soll():
 		fange_maus()
 	if not laeuft() or laedt:
 		return

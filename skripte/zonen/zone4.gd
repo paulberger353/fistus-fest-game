@@ -3,8 +3,8 @@ extends Zone
 
 const BODEN := 1.0
 const KANTE := -12.75
-const PULT := Vector3(0, BODEN, -22)
-const TROMMELN := Vector3(-5.2, BODEN, -22)
+const PULT := Vector3(0, BODEN, -30)
+const TROMMELN := Vector3(-5.2, BODEN, -30)
 const NEBEL := Vector3(5.6, BODEN, -16.8)
 const PYRO := Vector3(-5.6, BODEN, -16.8)
 const MENGE_VORN := Rect2(-7, -11.6, 14, 13.6)
@@ -47,7 +47,7 @@ func _baue() -> void:
 	_sperre = bau.sperre(Vector3(0, BODEN, -11.9), Vector3(16, 7.0, 0.25))
 	bau.netz("djpult", PULT, 0, 1.3)
 	bau.sperre(PULT, Vector3(4.4, 1.6, 1.0))
-	raum.ingo_schild = bau.schild(Texte.alle("schild.buehne")[0], Vector3(0, 5.6, -23.7), 0, 1.8, Color("#ff3fae"), true)
+	raum.ingo_schild = bau.schild(Texte.alle("schild.buehne")[0], Vector3(0, 5.6, -31.7), 0, 1.8, Color("#ff3fae"), true)
 	# Wie im Club, nur tiefer: Hier hängen die Boxen davor
 	for x: float in [-1, 1]:
 		bau.schild(Texte.alle("schild.buehne")[1 if x < 0 else 2], Vector3(x * 6.7, 2.5, -11.6), 0, 0.22, Color("#ffe08a"), true)
@@ -77,12 +77,15 @@ func _baue() -> void:
 	_unten = BuehnenKulisse.stelle_auf(self)
 	BuehnenFunde.stelle_auf(self)
 	bau.schild(Texte.alle("schild.zone4")[0], PULT + Vector3(0, 0.9, 0.75), 0, 0.07)
-	_aufsteller = bau.ding("ingo_aufsteller", Vector3(5.2, BODEN, -22.8), Vector3(0.6, 1.8, 0.2), 1, "pappe")
+	Spielfeld.stelle_auf(self)
+	_aufsteller = bau.ding("ingo_aufsteller", Vector3(5.2, BODEN, -30.8), Vector3(0.6, 1.8, 0.2), 1, "pappe")
 	_aufsteller.mit(Einrichtung.aufsteller())
 	var ort := Vector3(7.35, BODEN, -17.3)
 	bierkasten(ort)
 	bau.licht(Vector3(6, BODEN + 3.2, -18), Color("#ff9ae0"), 1.8, 7.0)
 	bau.licht(Vector3(-6, BODEN + 3.2, -18), Color("#7ad0ff"), 1.8, 7.0)
+	bau.licht(Vector3(5, BODEN + 3.4, -26), Color("#7ad0ff"), 2.2, 8.5)
+	bau.licht(Vector3(-5, BODEN + 3.4, -26), Color("#ff9ae0"), 2.2, 8.5)
 	Ton.schleife("umgebung_club", self)
 
 
@@ -102,13 +105,13 @@ func _schlagzeug() -> void:
 
 ## Goldener Stoff hinter dem Pult, die Falten in einem Zeichenaufruf
 func _baue_vorhang() -> void:
-	add_child(Bau.klotz(Vector3(0, BODEN, -23.81), Vector3(15.3, 6.2, 0.04), Color("#8a682c")))
+	add_child(Bau.klotz(Vector3(0, BODEN, -31.81), Vector3(15.3, 6.2, 0.04), Color("#8a682c")))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = BoxMesh.new()
 	mm.instance_count = 22
 	for i in 22:
-		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, 0.7).scaled_local(Vector3(0.12, 6.1, 0.12)), Vector3(-7.4 + i * 0.705, BODEN + 3.05, -23.78)))
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, 0.7).scaled_local(Vector3(0.12, 6.1, 0.12)), Vector3(-7.4 + i * 0.705, BODEN + 3.05, -31.78)))
 	var falten := MultiMeshInstance3D.new()
 	falten.multimesh = mm
 	falten.material_override = Bau.farbe(Color("#604820"))
@@ -116,6 +119,7 @@ func _baue_vorhang() -> void:
 
 
 func _bevoelkere() -> void:
+	Fundessen.verteile(self)
 	# Die Rohre an der Brücke und das Geländer der Empore halten nur ihn auf
 	Spiel.fistus.collision_mask |= ClubAnbauten.EBENE_FISTUS_SPERRE
 	menge = Menge.neu(int(Werte.zahl("zonen", "zone4.menge")), [MENGE_VORN], Vector3(0, 0, -16))
@@ -240,7 +244,7 @@ func _schubse(delta: float) -> void:
 func _schubse_vom_rand(kraft: float) -> void:
 	var o := Spiel.fistus.global_position
 	var rand := Werte.zahl("bosse", "trip.rand")
-	var hinein := Vector3(float(o.x < -8.0 + rand) - float(o.x > 8.0 - rand), 0, float(o.z < -23.8 + rand))
+	var hinein := Vector3(float(o.x < -8.0 + rand) - float(o.x > 8.0 - rand), 0, float(o.z < BuehnenPlan.HINTEN + 0.2 + rand))
 	if hinein != Vector3.ZERO and _geschubst <= 0.0:
 		_geschubst = 0.4
 		Spiel.fistus.stosse(hinein.normalized() * kraft * 0.6)
@@ -248,6 +252,8 @@ func _schubse_vom_rand(kraft: float) -> void:
 
 
 func beginne_trip() -> void:
+	# Wer im Trip verliert, fängt hier wieder an und nicht bei Udos erster Phase
+	zwischenspeicher("trip")
 	nebel.lichte()
 	# Der Trip spielt nur auf der Hauptbühne, egal wo Fistus gerade steckt
 	if not BuehnenPlan.auf_der_buehne(Spiel.fistus.global_position):
@@ -260,6 +266,20 @@ func beginne_trip() -> void:
 		_riegel.append(bau.sperre(Vector3(x, BODEN, BuehnenPlan.PORTAL), Vector3(0.3, 3.0, 3.0)))
 	ingo.kerben = []
 	Ereignisse.boss_beginnt.emit(ingo)
+
+
+func _ab_zwischenspeicher(_kennung: String) -> void:
+	stelle_ab(Vector3(0, BODEN, -13.6), Vector3(0, BODEN, -17), Vector3(4.3, BODEN, -13.9))
+	# Erst nach dem Ladebildschirm: Sonst liefe das Spiel hinter der Szene weiter, und niemand sähe ihren Anfang
+	if Spiel.laedt:
+		Spiel.zone_fertig.connect(_ab_trip.unbind(1), CONNECT_ONE_SHOT)
+	else:
+		_ab_trip.call_deferred()
+
+
+func _ab_trip() -> void:
+	if ingo and not ingo.kampf_laeuft:
+		starte_boss("ingo", 3)
 
 
 ## Harter Schnitt: Fistus kniet auf dem Aufsteller, Ingo liegt daneben.

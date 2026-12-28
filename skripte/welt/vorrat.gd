@@ -9,6 +9,8 @@ var dauer := 45.0
 var aktiv := true
 ## Hier geht das Bier nie aus
 var immer_bier := false
+## So groß liegt es da, damit man es im Getümmel sieht
+var gross := 1.0
 ## Wer etwas nimmt, klaut. Am Boden liegt nur Abfall.
 var klauen := true
 var plaetze: Array[Dictionary] = []
@@ -47,6 +49,7 @@ func _fuelle(p: Dictionary) -> void:
 	s.sache = Sache.neu(p.arten[Spiel.zufall.randi() % p.arten.size()])
 	s.vorrat = self
 	s.position = p.ort
+	s.scale = Vector3.ONE * gross
 	p.stueck = s
 	add_child(s)
 

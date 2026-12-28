@@ -116,8 +116,8 @@ func test_einstellungen() -> void:
 	await _druecke(s, "menue.rennen")
 	await _druecke(s, "menue.grafik")
 	await _druecke(s, "menue.aufloesung")
-	await _druecke(s, "menue.vollbild")
-	var soll := {"rennen_umschalten": true, "grafikstufe": "hoch", "vollbild": false, "aufloesung": "1600x900", "maus": 2.0}
+	await _druecke(s, "menue.bildmodus")
+	var soll := {"rennen_umschalten": true, "grafikstufe": "hoch", "bildmodus": "maximiert", "aufloesung": "1600x900", "maus": 2.0}
 	for n: String in soll:
 		lauf.pruefe(Einstellungen.werte[n] == soll[n], "%s ist %s" % [n, Einstellungen.werte[n]])
 	await _druecke(s, "menue.zurueck")
@@ -174,13 +174,17 @@ func test_fenster() -> void:
 		return
 	var fenster := lauf.root
 	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
-	Einstellungen.werte.vollbild = false
+	Einstellungen.werte.bildmodus = "fenster"
 	for a: String in ["1280x720", "1600x900"]:
 		Einstellungen.werte.aufloesung = a
 		Einstellungen._wende_bild_an()
 		await Arena.warte(lauf, 0.3)
 		lauf.pruefe(fenster.mode == Window.MODE_WINDOWED and fenster.size == Einstellungen.lies_aufloesung(a), "Fenster %s: %s" % [a, fenster.size])
-	Einstellungen.werte.vollbild = true
+	Einstellungen.werte.bildmodus = "maximiert"
+	Einstellungen._wende_bild_an()
+	await Arena.warte(lauf, 0.3)
+	lauf.pruefe(fenster.mode == Window.MODE_MAXIMIZED, "Großes Fenster: %s" % fenster.mode)
+	Einstellungen.werte.bildmodus = "vollbild"
 	Einstellungen._wende_bild_an()
 	await Arena.warte(lauf, 0.3)
 	lauf.pruefe(fenster.mode == Window.MODE_FULLSCREEN and is_equal_approx(Einstellungen.bildfaktor(), 900.0 / Einstellungen.monitor().y), "Vollbild, das 3D-Bild wird kleiner gerechnet")
@@ -231,7 +235,7 @@ func test_tasten() -> void:
 	s._tasten.packen.pressed.emit()
 	await _taste(KEY_F11)
 	await _taste(KEY_F11, false)
-	lauf.pruefe(Einstellungen.tasten.packen == KEY_F and s._meldung.text == Texte.text("menue.gehoert_nicht") and Einstellungen.werte.vollbild, "F11 wird abgelehnt")
+	lauf.pruefe(Einstellungen.tasten.packen == KEY_F and s._meldung.text == Texte.text("menue.gehoert_nicht") and Einstellungen.werte.bildmodus == "vollbild", "F11 wird abgelehnt")
 	s._tasten.packen.pressed.emit()
 	await _taste(KEY_ESCAPE)
 	await _taste(KEY_ESCAPE, false)
@@ -366,4 +370,84 @@ func test_maus_nur_im_menue_frei() -> void:
 	lauf.pruefe(Spiel.maus_soll() == Input.MOUSE_MODE_CAPTURED, "Auch in Szenen")
 	n.ende()
 	await Zonenlauf.weg(z, lauf)
+	var film := Niederlage.new()
+	Spiel.szene = film
+	lauf.pruefe(Spiel.maus_soll() == Input.MOUSE_MODE_CAPTURED, "Auch im Film ohne Zone, wie der Eröffnung")
+	Spiel.szene = null
+	film.free()
 	lauf.pruefe(Spiel.maus_soll() == Input.MOUSE_MODE_VISIBLE, "Im Hauptmenü frei")
+
+
+## Verliert das Fenster den Fokus, steht ein sichtbares Pausenmenü da und Esc spielt weiter.
+## Die Engine meldet das mitten im Rundgang durch alle Knoten, da nimmt der Baum kein Kind an.
+func test_fokus_weg() -> void:
+	var z := await Zonenlauf.neu(lauf, 1)
+	Spiel.pausiert_im_test = true
+	for i in 3:
+		lauf.root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+		await lauf.process_frame
+		await lauf.process_frame
+		lauf.pruefe(Spiel.ist_pause() and lauf.paused and Spiel.maus_soll() == Input.MOUSE_MODE_VISIBLE, "Das Pausenmenü ist zu sehen, das Spiel steht")
+		lauf.root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+		await lauf.process_frame
+		await _taste(KEY_ESCAPE)
+		await _taste(KEY_ESCAPE, false)
+		lauf.pruefe(Spiel.pause == null and not lauf.paused and Spiel.maus_soll() == Input.MOUSE_MODE_CAPTURED, "Esc spielt weiter, die Maus gehört wieder der Kamera")
+	Spiel.pausiert_im_test = false
+	await Zonenlauf.weg(z, lauf)
+
+
+## Hängt aus irgendeinem Grund ein Pausenmenü, das niemand sieht, wirft das Spiel es weg und Esc geht wieder.
+func test_pause_heilt() -> void:
+	var z := await Zonenlauf.neu(lauf, 1)
+	Spiel.pause = Pausenmenue.new()
+	lauf.pruefe(Spiel.maus_soll() == Input.MOUSE_MODE_CAPTURED, "Ein unsichtbares Pausenmenü gibt die Maus nicht frei")
+	await lauf.process_frame
+	await lauf.process_frame
+	lauf.pruefe(Spiel.pause == null and not lauf.paused, "Es ist weg")
+	await _taste(KEY_ESCAPE)
+	await _taste(KEY_ESCAPE, false)
+	lauf.pruefe(Spiel.ist_pause() and lauf.paused, "Esc hält wieder an")
+	Spiel.pause.schliesse()
+	await Zonenlauf.weg(z, lauf)
+
+
+## Alte Einstellungen kannten nur Vollbild an oder aus
+func test_alter_bildmodus() -> void:
+	for alt: bool in [true, false]:
+		var c := ConfigFile.new()
+		c.set_value("einstellungen", "vollbild", alt)
+		Speicher.schreibe(Einstellungen.datei, c.encode_to_text())
+		Einstellungen.lade()
+		lauf.pruefe(Einstellungen.werte.bildmodus == ("vollbild" if alt else "fenster"), "Vollbild %s wird zu %s" % [alt, Einstellungen.werte.bildmodus])
+	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
+	for soll: String in ["maximiert", "fenster", "vollbild"]:
+		await _taste(KEY_F11)
+		await _taste(KEY_F11, false)
+		lauf.pruefe(Einstellungen.werte.bildmodus == soll, "F11 schaltet weiter: %s" % soll)
+	var f := ConfigFile.new()
+	f.parse(Einstellungen.startfenster(Window.MODE_MAXIMIZED))
+	lauf.pruefe(f.get_value("display", "window/size/mode") == Window.MODE_MAXIMIZED, "Beim nächsten Start geht das Fenster gleich so auf")
+	Einstellungen.speichere()
+
+
+## Ein zweiter Start klopft beim laufenden Spiel an und beendet sich. Nach einem Absturz startet er ganz normal.
+func test_nur_einmal() -> void:
+	const ORDNER := "user://test/laeuft"
+	var skript: GDScript = load("res://skripte/kern/einzeln.gd")
+	var erstes: Node = skript.new()
+	var zweites: Node = skript.new()
+	lauf.root.add_child(erstes)
+	lauf.pruefe(erstes.belege(ORDNER), "Das erste darf laufen")
+	lauf.pruefe(not zweites.belege(ORDNER), "Das zweite merkt, dass schon eins läuft")
+	await lauf.process_frame
+	await lauf.process_frame
+	lauf.pruefe(erstes.geklopft == 1, "Das erste kommt nach vorn")
+	erstes.queue_free()
+	await lauf.process_frame
+	await lauf.process_frame
+	lauf.pruefe(not DirAccess.dir_exists_absolute(ORDNER), "Beim Beenden wird der Platz frei")
+	DirAccess.make_dir_absolute(ORDNER)
+	lauf.pruefe(zweites.belege(ORDNER, 0.4), "Nach einem Absturz antwortet niemand, dann startet es normal")
+	zweites.gib_frei()
+	zweites.free()

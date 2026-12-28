@@ -6,6 +6,22 @@ const TANZMITTE := Vector3(0, 0, -3)
 ## Bierkästen rund um Albrechts Kampfplatz: Einer ist immer weit genug weg von ihm, um in Ruhe zu trinken
 const BIERSTELLEN: Array[Vector3] = [Vector3(7.6, 0, -6.2), Vector3(14.5, 0, -4.2), Vector3(7.25, 0, 2.2), Vector3(14.5, 0, 3.4), Vector3(-7.25, 0, -8.4)]
 
+## Zeilen wie in Gesellschaft.sitzplaetze: Biertische im Hof, Bänke an der Nordmauer, Stammstück am Feuer, Sessel in der Spielecke, Bank auf der Empore
+const HOFSITZE := [[Vector3(20.65, 0, 7.6), 90.0, [0.55, -0.55], 0.0, 0.48, -1.0, "biertischbank_1_1"], [Vector3(22.15, 0, 7.6), 90.0, [-0.05], 180.0, 0.48, -1.0, "biertischbank_1_2"],
+	[Vector3(24.25, 0, 7.6), 90.0, [0.4], 0.0, 0.48, -1.0, "biertischbank_2_1"], [Vector3(25.75, 0, 7.6), 90.0, [0.55, -0.55], 180.0, 0.48, -1.0, "biertischbank_2_2"]]
+const SITZE := [[Vector3(19.6, 0, -6.2), 0.0, [-0.55, 0.55], 0.0, 0.48, 1.0, "hofbank_1"], [Vector3(-9.2, 0, 13.6), 90.0, [-0.48, 0.48], 0.0, 0.5, 1.0, ""], [Vector3(-14.5, ClubAnbauten.OBEN, -3.6), 90.0, [-0.55, 0.55], 0.0, 0.54, 1.0, ""],
+	[Vector3(22.2, 0, -6.2), 0.0, [-0.55, 0.55], 0.0, 0.48, 1.0, "hofbank_2"], [Vector3(-14.5, ClubAnbauten.OBEN, -3.6), 90.0, [-1.7, 1.7], 0.0, 0.54, 1.0, ""]]
+## So viele der Sitze sind von Anfang an besetzt
+const SITZEN_SCHON := 6
+## Diese Stehplätze bleiben am Anfang frei
+const NOCH_FREI := [3, 4, 9, 16, 17, 20, 21, 22, 23, 24, 25, 26, 29, 30]
+## Hier bleibt niemand stehen, um zu reden: Eingang, Spielecke, Klos, Klo zur Gasse, Hoftür, Backstage-Tür, Hallentreppe, Leergut, Gasse zum Hof, Außentreppe, Stahltür
+const GASSEN: Array[Rect2] = [Rect2(-13.4, 9.2, 2.8, 3), Rect2(-8, 11.2, 6, 1.6), Rect2(2.9, 10.8, 2.2, 2.6), Rect2(7.9, 15.9, 2.2, 1.8), Rect2(13.8, -1.3, 2.6, 2.6), Rect2(9.6, -12, 2.8, 2.8),
+	Rect2(0.4, 7, 1.8, 2), Rect2(-16, 3.6, 2.4, 2), Rect2(15.4, 11, 2.8, 2.2), Rect2(15.1, 0.4, 1.9, 1.9), Rect2(13.8, 9.2, 2.4, 1.8)]
+## Klos, Gasse und drei Ecken im Hof: [Ort, Blick]
+const KOTZORTE := [[Vector3(0.0, 0, 17.6), Vector3(-1, 0, 17.6)], [Vector3(16.9, 0, 19.0), Vector3(17.8, 0, 19.8)], [Vector3(28.1, 0, -5.8), Vector3(28.9, 0, -6.6)], [Vector3(28.2, 0, 9.0), Vector3(29, 0, 9.0)],
+	[Vector3(18.7, 0, 11.1), Vector3(18.7, 0, 12)]]
+
 ## Greta steht am Südende der Theke, ihre linke Hand klebt auf der Platte
 const GRETA := Vector3(-10.16, 0, 1.4)
 const GRETA_HAND := Vector3(-10.6, 1.13, 1.12)
@@ -37,7 +53,6 @@ var wachen: Array[Security] = []
 var aerger := Aerger.new()
 var tausch: Mengentausch
 var funde: ClubFunde
-var gastleben: ClubLeben
 
 var _zeit := 0.0
 var _durchsage := 20.0
@@ -87,7 +102,7 @@ func _baue() -> void:
 	zapfhahn.konsum = "zapfhahn"
 	zapfhahn.ragt = 0.45
 	add_child(zapfhahn)
-	var fass := Benutzbar.neu(Texte.text("wort.zapfen"), Vector3(-10, 1.0, -10.3), func() -> void:
+	var fass := Benutzbar.neu(Texte.text("wort.zapfen"), ClubRaum.FASS + Vector3(0, 1.0, 0.1), func() -> void:
 		Spiel.fistus.haende.greife(Werte.zahl("welt", "klauen.tisch"), func() -> void:
 			Spiel.fistus.haende.nimm(Sache.neu("becher"))
 			Spiel.fistus.haende.melde_diebstahl(Vector3(-10, 0, -10))))
@@ -157,6 +172,7 @@ func schritt_bei(ort: Vector3) -> String:
 
 
 func _bevoelkere() -> void:
+	Fundessen.verteile(self)
 	Spiel.fistus.collision_mask |= ClubAnbauten.EBENE_FISTUS_SPERRE
 	menge = Menge.neu(int(Werte.zahl("zonen", "zone2.menge")), [TANZ], Vector3(0, 0, -16))
 	menge.verdeckt = ClubAnbauten.hinter_wand
@@ -174,8 +190,12 @@ func _bevoelkere() -> void:
 	add_child(ostereier)
 	funde = ClubFunde.neu(self, raum)
 	add_child(funde)
-	gastleben = ClubLeben.new(self)
-	add_child(gastleben)
+	var g := Gesellschaft.neu(self)
+	g.gassen = GASSEN
+	g.kotzorte = KOTZORTE
+	g.sicht = Werte.zahl("zonen", "zone2.gespraeche_sicht")
+	g.stoffe = {"schniefen": [ClubAnbauten.KLOS, ClubAnbauten.GASSE], "einwerfen": [Rect2(-12, -10, 26, 20), ClubAnbauten.SPIEL]}
+	add_child(g)
 	add_child(Hoerraum.neu(0.0).raum(ClubAnbauten.KLOS, "klos").raum(ClubAnbauten.HOF, "raucherhof").raum(ClubAnbauten.GASSE, "raucherhof")
 		.raum(ClubAnbauten.KUEHL, "kuehlraum").raum(ClubAnbauten.LEERGUT, "leergut").raum(ClubAnbauten.SPIEL, "spielecke"))
 	Ton.musik("techno")
@@ -197,8 +217,21 @@ func _stelle_personal() -> void:
 	konstantin = _wenn_da(platz(9.8, 6.6, 9, 6), konstantin)
 	raucher = _wenn_da(platz(12.7, 10.3, 9, 8), Raucher.neuer())
 	kopfsteher = Kopfsteher.neuer()
-	kopfsteher.fass = Vector3(-9.92, 0.6, -10.32)
-	kopfsteher = _wenn_da(platz(-8.75, -10.4, -4, -8), kopfsteher)
+	kopfsteher.fass = ClubRaum.FASS + Vector3(0.25, 0.72, 0.06)
+	kopfsteher.tisch = ClubRaum.TISCHHOCH
+	kopfsteher.fallort = ClubRaum.FASSTISCH + Vector3(0.35, 0, 1.45)
+	kopfsteher = _wenn_da(platz(ClubRaum.FASSTISCH.x, ClubRaum.FASSTISCH.z, -8.0, -4), kopfsteher)
+	if kopfsteher:
+		kopfsteher.add_collision_exception_with(raum.fasstisch)
+	# Dicht am Tisch, davor geht es zur Theke
+	for i in 3:
+		var o: Vector2 = [Vector2(-10.6, -9.5), Vector2(-8.3, -10.2), Vector2(-8.6, -11.2)][i]
+		var g := _wenn_da(platz(o.x, o.y, ClubRaum.FASSTISCH.x, ClubRaum.FASSTISCH.z), Fassfreund.neuer(i)) as Fassfreund
+		if g and kopfsteher:
+			kopfsteher.freunde.append(g)
+	# Eigener Lichtkegel: Die Ecke soll man vom Eingang aus sehen
+	bau.strahler(Vector3(-8.9, 5.2, -7.2), ClubRaum.FASSTISCH + Vector3(0, 1.4, 0), Color("#ffe2a0"), 14.0, 24.0, 9.0)
+	raum.lichtspiel.fester_kegel(Vector3(-8.9, 5.2, -7.2), ClubRaum.FASSTISCH, Color("#8a6c3c"))
 	baertiger = Baertiger.neuer_baertiger()
 	stelle_gast(platz(13.55, 8.85, 8, 8.85, "sitzen"), baertiger)
 	broesel = Broesel.new()
@@ -266,6 +299,8 @@ func _stelle_gaeste() -> void:
 		plaetze.append(platz(p[0], p[1], p[2], p[3]))
 	for p: Array in [[-12.75, -5.6, 0, -3], [-12.75, 1.4, 0, -3], [2.4, 9.35, 0, -3], [8.65, 10.95, 8, 10.4], [7.45, 11.05, 8, 10.4]]:
 		plaetze.append(platz_oben(p[0], p[1], p[2], p[3]))
+	# Mit dem Rücken zur Wand: unter der Empore und an der Hofmauer
+	plaetze.append_array([platz(8.6, 11.4, 8.2, 6), platz(28.4, -1.6, 24, -1)])
 	var schlaeger: Array[Gast] = []
 	for i in 2:
 		var g := Gast.neu("schlaeger")
@@ -274,10 +309,16 @@ func _stelle_gaeste() -> void:
 		schlaeger.append(g)
 	set_meta("raufbolde", schlaeger)
 	sollzahl = int(Werte.zahl("zonen", "zone2.gaeste"))
-	# Die letzten zwei kommen erst durch den Eingang, wenn er schon da ist
-	for i in plaetze.size() - 1:
-		if i != 17 and zaehle_gaeste() < sollzahl:
+	for i in plaetze.size():
+		if not i in NOCH_FREI:
 			stelle_gast(plaetze[i])
+			# Auf dem Klo hat man die Hände frei
+			if ClubAnbauten.in_flaeche(plaetze[i].ort, ClubAnbauten.KLOS):
+				plaetze[i].wer.sache = null
+	var sitze := Gesellschaft.sitzplaetze(get_tree(), SITZE)
+	plaetze.append_array(sitze)
+	for i in SITZEN_SCHON:
+		stelle_gast(sitze[i])
 	for i in 4:
 		var g := Gast.neu("meckerer")
 		g.kennung = "kicker_%d" % (i + 1)
@@ -287,15 +328,20 @@ func _stelle_gaeste() -> void:
 	for i in 4:
 		var g := Gast.neu("aengstlich" if i % 2 else "meckerer")
 		g.kennung = "feuer_%d" % (i + 1)
+		g.statist = true
 		g.steht_fest = true
 		g.sache = Sache.neu("joint" if i == 0 else "zigarette")
 		var w: float = [1.25, 1.95, 4.2, 5.1][i]
-		var ort := ClubUmbau.FEUER + Vector3(sin(w), 0, cos(w)) * (1.5 if i % 2 else 1.35)
-		_wenn_da(platz(ort.x, ort.z, ClubUmbau.FEUER.x, ClubUmbau.FEUER.z, "sitzen" if i % 2 else ""), g)
+		var weg := Vector3(sin(w), 0, cos(w))
+		var p := {"ort": ClubUmbau.FEUER + weg * (2.15 if i % 2 else 1.35), "blick": ClubUmbau.FEUER}
+		if i % 2:
+			p.sitz = ClubUmbau.FEUER + weg * 1.5 + Vector3.UP * 0.41
+		_wenn_da(p, g)
 	_stelle_hofrunden()
 	for i in 4:
 		var g := Gast.neu("meckerer")
 		g.kennung = "bierpong_%d" % (i + 1)
+		g.statist = true
 		g.steht_fest = true
 		g.sache = Sache.neu("becher")
 		g = _wenn_da(platz(-9.4 + (i % 2) * 0.9, -3.1 + (i / 2) * 3.5, -9, -1.4), g)
@@ -305,18 +351,17 @@ func _stelle_gaeste() -> void:
 
 ## Der Hof ist voll: zwei Tischrunden auf den Bierbänken, zwei an der Palettenbar, zwei am Grill, einer an der Mauer
 func _stelle_hofrunden() -> void:
-	var runden := [[20.65, 7.0, 21.4, 7.3, "sitzen_reden", "becher"], [20.65, 8.1, 21.4, 7.7, "sitzen", "flasche_braun"], [22.15, 7.5, 21.4, 7.5, "sitzen_reden", ""],
-		[24.25, 7.2, 25, 7.4, "sitzen_reden", ""], [25.75, 6.9, 25, 7.2, "sitzen", "becher"], [25.75, 8.0, 25, 7.6, "sitzen_reden", "zigarette"],
-		[23.9, -5.45, 24.7, -5.6, "plaudern", "flasche_gruen"], [25.1, -5.4, 24.3, -5.5, "plaudern", "becher"],
-		[22.6, 9.95, 23.2, 10.7, "plaudern", "flasche_braun"], [23.9, 9.9, 23.2, 10.6, "arme_verschraenkt", ""], [28.55, 3.1, 24, 2.4, "anlehnen", "joint"]]
+	var stehen: Array[Dictionary] = [platz(23.9, -5.45, 24.7, -5.6), platz(25.1, -5.4, 24.3, -5.5), platz(22.6, 9.95, 23.2, 10.7), platz(23.9, 9.9, 23.2, 10.6, "arme_verschraenkt"), platz(28.55, 3.1, 24, 2.4, "anlehnen")]
+	var runden := Gesellschaft.sitzplaetze(get_tree(), HOFSITZE) + stehen
+	var haben := ["becher", "flasche_braun", "", "", "becher", "zigarette", "flasche_gruen", "becher", "flasche_braun", "", "joint"]
 	for i in runden.size():
-		var r: Array = runden[i]
 		var g := Gast.neu(["meckerer", "meckerer", "aengstlich", "schlaeger"][i % 4])
 		g.kennung = "hof_%d" % (i + 1)
+		g.statist = true
 		g.steht_fest = true
-		if not r[5].is_empty():
-			g.sache = Sache.neu(r[5])
-		_wenn_da(platz(r[0], r[1], r[2], r[3], r[4]), g)
+		if not haben[i].is_empty():
+			g.sache = Sache.neu(haben[i])
+		_wenn_da(runden[i], g)
 
 
 # --- Theke, Bong, Bierpong ------------------------------------------------

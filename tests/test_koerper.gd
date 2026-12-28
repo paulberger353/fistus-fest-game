@@ -108,9 +108,10 @@ func test_leben_und_pegel_getrennt() -> void:
 
 ## L-WERT-05
 func test_heilen() -> void:
-	var heilt := {"bier": 8.0, "radler": 8.0, "hugo": 8.0, "zapfhahn": 8.0, "bierpong": 8.0, "pflichtbier": 8.0, "pommes": 10.0, "bratwurst": 12.0, "pizza": 14.0, "doener": 18.0, "shake": 20.0}
+	var heilt := {"bier": 8.0, "radler": 8.0, "hugo": 8.0, "zapfhahn": 8.0, "bierpong": 8.0, "pflichtbier": 8.0, "pommes": 10.0, "bratwurst": 12.0, "pizza": 14.0, "doener": 18.0, "shake": 20.0,
+		"sockengurke": 12.0, "keule": 15.0, "trittburger": 16.0, "fischbroetchen": 16.0, "mettigel": 18.0, "kippentorte": 20.0}
 	for s: String in ["bier", "radler", "alkoholfrei", "hugo", "zapfhahn", "pflichtbier", "schnaps", "gin", "hanfschnaps", "reste", "bierpong",
-			"joint", "bong", "kokain", "pilz", "pille", "pommes", "bratwurst", "pizza", "doener", "shake"]:
+			"joint", "bong", "kokain", "pilz", "pille", "pommes", "bratwurst", "pizza", "doener", "shake"] + Gerichte.ARTEN:
 		var k := _neu(50.0)
 		k.leben = 50.0
 		k.konsumiere(s)

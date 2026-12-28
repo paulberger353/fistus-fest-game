@@ -4,7 +4,7 @@ extends RefCounted
 var lauf: SceneTree
 
 
-## L-SUBST-03: Nach 5 s Überschäumen Blackout von 8 s, danach Pegel 45 an einem anderen Ort der Zone
+## L-SUBST-03: Nach 12,5 s Überschäumen Blackout von 8 s, danach Pegel 45 an einem anderen Ort der Zone
 ## L-BLACK-05: Danach trägt er eins der fünf Fundstücke, das er vorher nicht trug
 func test_ablauf() -> void:
 	var z := await Zonenlauf.neu(lauf, 1)
@@ -22,10 +22,15 @@ func test_ablauf() -> void:
 	var merke := func(art: String, _o: Vector3, _w: Node) -> void: arten.append(art)
 	Ereignisse.schandtat.connect(merke)
 	k.pegel = 112.0
-	await Arena.warte(lauf, 4.6)
-	lauf.pruefe(Spiel.szene == null and k.schaeumt, "Nach 4,6 s ist er noch da")
+	await Arena.warte(lauf, 2.0)
+	Ereignisse.krawatte.emit("Zu viel! Finger in den Hals, K! Oder gute Nacht.", 4.0)
+	await Arena.warte(lauf, 0.3)
+	var kasten: Rect2 = z.anzeige._schaum._feld.get_rect()
+	lauf.pruefe(z.anzeige._schaum.visible and z.anzeige.blasen.belegt().all(func(r: Rect2) -> bool: return not r.intersects(kasten)), "Keine Sprechblase liegt unter dem Kasten zur Überdosis")
+	await Arena.warte(lauf, 9.8)
+	lauf.pruefe(Spiel.szene == null and k.schaeumt, "Nach 12,1 s ist er noch da")
 	await Arena.warte(lauf, 0.8)
-	lauf.pruefe(Spiel.szene is Filmriss, "Nach 5 s reißt der Film")
+	lauf.pruefe(Spiel.szene is Filmriss, "Nach 12,5 s reißt der Film")
 	var s: Filmriss = Spiel.szene
 	while s.zeit < 2.0:
 		await lauf.process_frame

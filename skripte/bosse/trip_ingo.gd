@@ -3,11 +3,14 @@ extends Gegner
 ## Einer der drei Ingos im Trip. Zwei zerplatzen, der dritte ist der Pappaufsteller und hält alles aus.
 
 signal getroffen(echt: bool)
+## Ein falscher zerplatzt, dem echten fällt ab und zu etwas aus der Tasche
+signal verliert(anzahl: int)
 
 var echt := false
 ## So lange ist ein falscher noch Konfetti
 var weg := 0.0
 var _uhr := 0.0
+var _eingesteckt := 0
 
 
 static func neu(echt_: bool, ort: Vector3) -> TripIngo:
@@ -79,12 +82,16 @@ func nimm_treffer(t: Treffer) -> bool:
 	if echt:
 		Ton.spiele("pappe", global_position)
 		figur.spiele("treffer_brust", 0.3)
+		_eingesteckt += 1
+		if _eingesteckt % int(Werte.zahl("bosse", "trip.beute_echt")) == 0:
+			verliert.emit(1)
 		return true
 	weg = Werte.zahl("bosse", "trip.wieder")
 	_abbrechen()
 	visible = false
 	collision_layer = 0
 	_konfetti()
+	verliert.emit(int(Werte.zahl("bosse", "trip.beute")))
 	return true
 
 

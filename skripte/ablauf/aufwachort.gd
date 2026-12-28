@@ -46,7 +46,7 @@ static func brennt(z: Zone, ort_: String) -> bool:
 
 static func lage(ort_: String) -> Vector3:
 	return {"dixi": Vector3(-17.5, 0, 4.8), "lastenrad": Vector3(-4, 0, 0.6), "discokugel": Vector3(0, 5.4, -3), "sofa": Vector3(13.6, 0, 8.4),
-		"plattenkoffer": Vector3(12.0, 0, 14.4), "portraet": Vector3(16, 1.7, 14.8), "basstrommel": Vector3(-5.2, 1, -22), "vorhang": Vector3(2.2, 4.6, -22.6),
+		"plattenkoffer": Vector3(12.0, 0, 14.4), "portraet": Vector3(16, 1.7, 14.8), "basstrommel": Vector3(-5.2, 1, -30), "vorhang": Vector3(-2.2, 4.6, -30.9),
 		"muelleimer_vorplatz": Vector3(1.0, 0, -5.4), "muelleimer_imbiss": Vector3(15.4, 0, -3.4)}[ort_]
 
 

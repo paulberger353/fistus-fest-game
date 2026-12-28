@@ -1487,6 +1487,9 @@ Zustecken
 [wort.oeffnen]
 Öffnen
 
+[wort.buehne]
+Auf die Bühne!
+
 [wort.eintreten]
 Eintreten
 
@@ -1516,6 +1519,12 @@ Hebel: Alles aus
 
 [wort.schleudergang]
 Hebel: Schleudergang
+
+[anzeige.ueberdosis]
+Überdosis!
+
+[anzeige.kotzen]
+Finger in den Hals und kotzen!
 
 [wort.losreissen]
 Losreißen!
@@ -2092,14 +2101,17 @@ Grafikstufe
 [menue.aufloesung]
 Auflösung
 
-[menue.vollbild]
+[menue.bildmodus]
+Anzeige (F11)
+
+[menue.modus_vollbild]
 Vollbild
 
-[menue.an]
-an
+[menue.modus_maximiert]
+großes Fenster
 
-[menue.aus]
-aus
+[menue.modus_fenster]
+Fenster
 
 [menue.standard]
 Standardbelegung wiederherstellen
@@ -2352,6 +2364,24 @@ Pommes
 
 [ding.bratwurst]
 Bratwurst
+
+[ding.sockengurke]
+Gurke im Socken
+
+[ding.keule]
+Angenagte Keule
+
+[ding.trittburger]
+Burger mit Schuhabdruck
+
+[ding.fischbroetchen]
+Fischbrötchen von gestern
+
+[ding.mettigel]
+Warmer Mettigel
+
+[ding.kippentorte]
+Torte mit Kippe
 
 [ding.shake]
 Shake

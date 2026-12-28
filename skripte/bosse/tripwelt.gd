@@ -1,14 +1,15 @@
 class_name Tripwelt
 extends Node3D
 ## Was Fistus im Trip auf der Bühne sieht: Die Wände fliegen davon, die Bühne schwebt in Farbwirbeln, jeder in der Menge hat sein Gesicht.
-## Dazu Augen, die ihm folgen, Pilze, kreisende Flaschen und Ringe. Nichts davon hat Kollision, alles bleibt außerhalb des Kampfplatzes.
+## Dazu Augen, die ihm folgen, Pilze, kreisende Flaschen und Ringe, ringsum schweben Joints, Pillen und Tütchen so groß wie Boote, und es regnet Kleinkram. Nichts davon hat Kollision, alles bleibt außerhalb des Kampfplatzes.
 
 const MITTE := Vector3(0, 1.0, -15.6)
 ## Was ganz hier drin steht, bleibt: Pult, Türme, Bierkasten, Nebelmaschine
-const BUEHNE := AABB(Vector3(-7.95, 0.98, -23.6), Vector3(15.9, 5.2, 11.7))
+const BUEHNE := AABB(Vector3(-7.95, 0.98, -31.6), Vector3(15.9, 5.2, 19.7))
 const FLIEGT := 1.8
 ## So viel größer als ihr eigener sitzt sein Kopf auf den Leuten
 const KOPF := 1.32
+const REGEN := 150
 const BUNT: Array[Color] = [Color("#ff3fae"), Color("#29d8e6"), Color("#ffc23a"), Color("#8a4bff"), Color("#5fe06a"), Color("#ff6a3a")]
 
 var _uhr := 0.0
@@ -18,6 +19,9 @@ var _augen: Array[Node3D] = []
 var _pilze: Array[Node3D] = []
 var _kreis: Node3D
 var _ringe: Array[Node3D] = []
+var _riesen: Array[Node3D] = []
+var _regen: MultiMeshInstance3D
+var _tropfen: Array[Vector4] = []
 ## Netz -> alter Ort, dazu die Richtung, in die es davonfliegt
 var _versteckt: Array[Dictionary] = []
 var _luft := {}
@@ -38,11 +42,11 @@ func _ready() -> void:
 	for i in 11:
 		var a := _teil("auge_%d" % (i % 3), _baue_auge.bind(i % 3))
 		var w := lerpf(-1.15, 1.15, i / 10.0)
-		a.position = Vector3(sin(w) * 9.0, 4.4 + (i % 3) * 1.1, -10.2 - cos(w) * 1.5 + (i % 2) * 0.8) if i % 2 else Vector3(sin(w) * 7.0, 5.0 + (i % 3) * 0.7, -22.6)
+		a.position = Vector3(sin(w) * 9.0, 4.4 + (i % 3) * 1.1, -10.2 - cos(w) * 1.5 + (i % 2) * 0.8) if i % 2 else Vector3(sin(w) * 7.0, 5.0 + (i % 3) * 0.7, -30.6)
 		a.set_meta("gross", z.randf_range(0.7, 1.5))
 		a.set_meta("ort", a.position)
 		_augen.append(a)
-	for p: Array in [[Vector3(-7.1, 1, -18.9), 2.6], [Vector3(7.1, 1, -19.4), 2.2], [Vector3(-6.4, 1, -23.2), 3.4], [Vector3(4.0, 1, -23.2), 2.9], [Vector3(-3.0, 1, -23.3), 1.9], [Vector3(6.7, 1, -22.6), 3.6], [Vector3(-7.2, 1, -12.6), 1.5], [Vector3(7.2, 1, -12.6), 1.7]]:
+	for p: Array in [[Vector3(-7.1, 1, -18.9), 2.6], [Vector3(7.1, 1, -19.4), 2.2], [Vector3(-6.4, 1, -31.2), 3.4], [Vector3(4.0, 1, -31.2), 2.9], [Vector3(-3.0, 1, -31.3), 1.9], [Vector3(6.7, 1, -30.6), 3.6], [Vector3(-7.2, 1, -12.6), 1.5], [Vector3(7.2, 1, -12.6), 1.7]]:
 		var n := _teil("pilz_%d" % (_pilze.size() % 3), _baue_pilz.bind(_pilze.size() % 3))
 		n.position = p[0]
 		n.set_meta("gross", p[1])
@@ -53,6 +57,14 @@ func _ready() -> void:
 	for i in 5:
 		var r := _teil("ring_%d" % i, _baue_ring.bind(BUNT[i]))
 		_ringe.append(r)
+	# Neben und hinter der Scholle, nie über dem Kampfplatz
+	for p: Array in [["joint", Vector3(-11.5, 3.6, -16.0), 1.25], ["pille", Vector3(11.0, 4.4, -15.0), 1.1], ["tuete", Vector3(-12.5, 5.2, -22.5), 1.3], ["joint", Vector3(12.0, 6.0, -21.5), 1.5], ["pille", Vector3(-10.5, 2.6, -28.0), 1.3],
+			["tuete", Vector3(11.5, 3.2, -27.5), 1.2], ["pille", Vector3(-4.6, 8.4, -34.5), 1.5], ["joint", Vector3(5.0, 8.0, -34.0), 1.3], ["tuete", Vector3(-9.6, 7.4, -12.2), 1.0], ["pille", Vector3(9.8, 7.8, -11.4), 0.9]]:
+		var n := _teil("riesen" + p[0], {"joint": _baue_joint, "pille": _baue_pille, "tuete": _baue_tuete}[p[0]])
+		n.set_meta("ort", p[1])
+		n.set_meta("gross", p[2])
+		_riesen.append(n)
+	_baue_regen(z)
 
 
 ## Alles außer der Bühne selbst, den Figuren und der Menge verschwindet, Großes fliegt sichtbar davon.
@@ -93,8 +105,8 @@ func _baue_himmel() -> void:
 	_flaeche(kugel, MITTE, 0.26, false)
 	# Die Bühne ist eine Scholle, darunter dreht sich alles weiter
 	var platte := BoxMesh.new()
-	platte.size = Vector3(16.0, 0.16, 12.0)
-	_flaeche(platte, Vector3(0, 0.92, -18), 0.34, true)
+	platte.size = Vector3(16.0, 0.16, 20.0)
+	_flaeche(platte, Vector3(0, 0.92, -22), 0.34, true)
 	var scheibe := CylinderMesh.new()
 	scheibe.top_radius = 21.0
 	scheibe.bottom_radius = 21.0
@@ -108,8 +120,8 @@ func _baue_himmel() -> void:
 	kegel.height = 0.84
 	kegel.radial_segments = 14
 	scholle.mesh = kegel
-	scholle.scale = Vector3(8.6, 1.0, 6.5)
-	scholle.position = Vector3(0, 0.42, -18)
+	scholle.scale = Vector3(8.6, 1.0, 10.6)
+	scholle.position = Vector3(0, 0.42, -22)
 	scholle.material_override = Bau.farbe(Color("#3a1450"))
 	add_child(scholle)
 
@@ -253,6 +265,75 @@ func _baue_kreis(k: Kulisse) -> void:
 			3: k.drehteil(Vector3.ZERO, [[-0.09, 0.05], [-0.05, 0.1], [0.05, 0.1], [0.09, 0.05]], BUNT[(i + 2) % 6], 8)
 
 
+## Zweieinhalb Meter, die Spitze glüht
+func _baue_joint(k: Kulisse) -> void:
+	k.belag = Kulisse.PUTZ
+	k.drehteil(Vector3(0, -1.3, 0), [[0.0, 0.10], [0.5, 0.13]], Color("#d8b070"), 10)
+	k.drehteil(Vector3(0, -0.8, 0), [[0.0, 0.13], [0.7, 0.18], [1.4, 0.24], [1.85, 0.25]], Color("#f4ecd8"), 10)
+	for i in 3:
+		k.drehteil(Vector3(0, -0.5 + i * 0.5, 0), [[0.0, 0.158 + i * 0.036], [0.03, 0.160 + i * 0.036]], Color("#d8ccb0"), 10, Basis(Vector3.BACK, 0.2))
+	k.stoff = "hell"
+	k.drehteil(Vector3(0, 1.05, 0), [[0.0, 0.255], [0.10, 0.24], [0.22, 0.12]], Color("#ff6a20"), 9)
+	k.drehteil(Vector3(0, 1.20, 0), [[0.0, 0.17], [0.12, 0.06]], Color("#ffd060"), 7)
+	k.stoff = "matt"
+
+
+func _baue_pille(k: Kulisse) -> void:
+	k.belag = Kulisse.LACK
+	k.drehteil(Vector3.ZERO, [[-0.95, 0.10], [-0.86, 0.28], [-0.65, 0.40], [0.0, 0.42]], Color("#ff3fae"), 12)
+	k.drehteil(Vector3.ZERO, [[0.0, 0.40], [0.65, 0.38], [0.86, 0.27], [0.95, 0.10]], Color("#fff4e0"), 12)
+	# Sie grinst
+	k.stoff = "hell"
+	for s: float in [-1.0, 1.0]:
+		k.kugel(Vector3(s * 0.13, 0.50, 0.36), 0.05, Color("#29103c"), 6)
+	for i in 7:
+		var w := PI * (0.2 + i * 0.1)
+		k.kugel(Vector3(cos(w) * 0.17, 0.36 - sin(w) * 0.12, 0.39), 0.028, Color("#29103c"), 5)
+	k.stoff = "matt"
+
+
+func _baue_tuete(k: Kulisse) -> void:
+	k.belag = Kulisse.LACK
+	for s: float in [-1.0, 1.0]:
+		k.lage = Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3.ZERO)
+		k.vieleck(PackedVector2Array([Vector2(-0.62, -0.75), Vector2(0.62, -0.75), Vector2(0.66, 0.62), Vector2(-0.66, 0.62)]), 0.10, Color("#cfe4ee"))
+		k.vieleck(PackedVector2Array([Vector2(-0.52, -0.66), Vector2(0.52, -0.66), Vector2(0.54, -0.02), Vector2(0.22, 0.12), Vector2(-0.16, 0.0), Vector2(-0.52, 0.16)]), 0.115, Color("#ffffff"))
+		k.feld(Vector2(0, 0.52), Vector2(1.30, 0.11), 0.112, Color("#e8303a"))
+	k.lage = Transform3D.IDENTITY
+	k.quader(Vector3(0, -0.76, 0), Vector3(1.26, 0.06, 0.20), Color("#a8c4d4"))
+	k.quader(Vector3(0, 0.60, 0), Vector3(1.34, 0.12, 0.20), Color("#e8303a"))
+	for s: float in [-0.64, 0.64]:
+		k.quader(Vector3(s, -0.74, 0), Vector3(0.05, 1.36, 0.19), Color("#b8d2e0"))
+
+
+## Kleine Pillen fallen langsam rings um die Scholle, alle in einem Zeichenaufruf
+func _baue_regen(z: RandomNumberGenerator) -> void:
+	var k := CapsuleMesh.new()
+	k.radius = 0.07
+	k.height = 0.26
+	k.radial_segments = 6
+	k.rings = 1
+	var stoff := StandardMaterial3D.new()
+	stoff.vertex_color_use_as_albedo = true
+	stoff.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	k.material = stoff
+	var m := MultiMesh.new()
+	m.transform_format = MultiMesh.TRANSFORM_3D
+	m.use_colors = true
+	m.mesh = k
+	m.instance_count = REGEN
+	for i in REGEN:
+		var w := z.randf() * TAU
+		var ort := MITTE + Vector3(cos(w) * z.randf_range(9.5, 17.0), 0, -6.0 + sin(w) * z.randf_range(12.0, 19.0))
+		_tropfen.append(Vector4(ort.x, z.randf() * 14.0, ort.z, z.randf_range(0.7, 1.6)))
+		m.set_instance_color(i, BUNT[i % BUNT.size()].lightened(0.25))
+	_regen = MultiMeshInstance3D.new()
+	_regen.multimesh = m
+	_regen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_regen.custom_aabb = AABB(Vector3(-20, -6, -45), Vector3(40, 22, 50))
+	add_child(_regen)
+
+
 func _baue_ring(k: Kulisse, ton: Color) -> void:
 	k.stoff = "hell"
 	for i in 28:
@@ -297,3 +378,14 @@ func _process(delta: float) -> void:
 		_ringe[i].position = Vector3(0, 1.03 + i * 0.002, -15.6)
 		_ringe[i].scale = Vector3(0.3 + t * 7.0, 1.0, 0.3 + t * 3.6)
 		_ringe[i].visible = da > 0.3
+	for i in _riesen.size():
+		var r := _riesen[i]
+		var o: Vector3 = r.get_meta("ort")
+		r.position = o + Vector3(sin(_uhr * 0.5 + i * 1.9) * 0.6, sin(_uhr * 0.8 + i) * 0.5, cos(_uhr * 0.4 + i) * 0.4)
+		r.rotation = Vector3(sin(_uhr * 0.6 + i) * 0.35, sin(_uhr * 0.35 + i * 1.3) * 0.7, 0.5 + sin(_uhr * 0.45 + i * 2.0) * 0.6)
+		r.scale = Vector3.ONE * (r.get_meta("gross") * maxf(smoothstep(0.3 + i * 0.12, 1.6 + i * 0.12, _uhr), 0.01))
+	_regen.visible = da > 0.2
+	for i in REGEN:
+		var p := _tropfen[i]
+		var y := 12.0 - fposmod(p.y + _uhr * p.w, 14.0)
+		_regen.multimesh.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(_uhr * p.w + i, i * 1.7, _uhr * 0.8 * p.w)), Vector3(p.x, y, p.z)))

@@ -46,8 +46,7 @@ func _zeige_haupt() -> void:
 		func() -> void: Einstellungen.setze("rennen_umschalten", not Einstellungen.werte.rennen_umschalten))
 	hand.punkt(Texte.text("menue.tasten"), _zeige_tasten)
 	var bild := _gruppe(spalten, "bild")
-	_schalter(bild, "vollbild", func() -> String: return Texte.text("menue.an" if Einstellungen.werte.vollbild else "menue.aus"),
-		func() -> void: Einstellungen.setze("vollbild", not Einstellungen.werte.vollbild))
+	_schalter(bild, "bildmodus", func() -> String: return Texte.text("menue.modus_" + Einstellungen.werte.bildmodus), Einstellungen.naechster_bildmodus)
 	_schalter(bild, "aufloesung", func() -> String:
 		var a := Einstellungen.aufloesung()
 		return "%d × %d" % [a.x, a.y], _naechste_aufloesung)

@@ -73,6 +73,7 @@ func _zeige_zone(grund: Control, bild: Texture2D, spruch: Label) -> void:
 
 func lade(pfad: String) -> void:
 	var baum := Spiel.get_tree()
+	Vorbau.lade_shader()
 	ResourceLoader.load_threaded_request(pfad)
 	var stand := []
 	var zeit := 0.0
@@ -94,6 +95,7 @@ func lade(pfad: String) -> void:
 		baum.change_scene_to_packed(szene)
 		await baum.scene_changed
 		await baum.process_frame
+		await Vorbau.zeige()
 	queue_free()
 
 

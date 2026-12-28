@@ -66,6 +66,13 @@ func test_holger() -> void:
 	lauf.pruefe(z.treppe.hinweis(f) == "", "Die Treppe wartet noch")
 	h.nimm_treffer(Treffer.neu(f, "messer", 999.0))
 	lauf.pruefe(h.liegt and not h.tot and z.treppe.hinweis(f) != "", "Holger ist K. o., die Treppe ist frei")
+	# Von der untersten Stufe aus trifft er den Eingang links, in der Mitte und rechts
+	for seite: float in [-1.3, 0.0, 1.3]:
+		f.global_position = Vector3(38.4, 0.02, 2.5)
+		f.schaue_an(Vector3(41.0, 1.9, 2.5 + seite))
+		f._process(0.0)
+		await _bis(func() -> bool: return f.haende.ziel == z.treppe, 1.0)
+		lauf.pruefe(f.haende.ziel == z.treppe, "Der Eingang ist bei %.1f zu greifen: %s" % [seite, f.haende.ziel])
 	lauf.pruefe(z.lager_leute.all(func(r: Roadie) -> bool: return not r.wuetend and r.feierabend), "Die übrigen geben auf")
 	await Zonenlauf.weg(z, lauf)
 
@@ -100,7 +107,8 @@ func test_bjoerns_tisch() -> void:
 	var z := await Zonenlauf.neu(lauf, 3)
 	var zahl := {}
 	for s: Node in lauf.get_nodes_in_group("benutzbar"):
-		if s is Vorrat.Stueck and BackstagePlan.raum_bei(s.global_position) == "vip":
+		# Das Gericht an der Schnur daneben gehört nicht zum Tisch
+		if s is Vorrat.Stueck and not s.find_parent("Fundessen") and BackstagePlan.raum_bei(s.global_position) == "vip":
 			zahl[s.sache.art] = zahl.get(s.sache.art, 0) + 1
 	lauf.pruefe(zahl == {"tuetchen": 4, "pille": 4, "pilz": 3, "joint": 2, "schnaps": 2}, "Alles da: %s" % zahl)
 	z.vip.benutze(Spiel.fistus)
@@ -391,3 +399,29 @@ func test_tueren() -> void:
 	z.oeffne_lager()
 	lauf.pruefe(z.LAGERTUEREN.all(func(n: String) -> bool: return z.tueren[n].offen), "Danach sind alle offen")
 	await Zonenlauf.weg(z, lauf)
+
+
+## Beim Eintreten geht der Vorhang auf, Fistus steigt hinauf und kann nichts mehr tun. Hineinlaufen reicht auch.
+func test_buehneneingang() -> void:
+	for wie: String in ["benutzen", "laufen"]:
+		var z := await Zonenlauf.neu(lauf, 3)
+		var f := Spiel.fistus
+		z.schritt_nr = z.Schritt.TREPPE
+		var e: Buehneneingang = z.treppe
+		f.global_position = Vector3(41.2, 0.77, 2.5)
+		await Arena.warte(lauf, 0.2)
+		lauf.pruefe(e._geht < 0.0, "Gesperrt lässt er niemanden durch")
+		e.aktiv = true
+		if wie == "benutzen":
+			f.global_position = Vector3(38.8, 0.02, 2.2)
+			await Arena.warte(lauf, 0.2)
+			lauf.pruefe(e._geht < 0.0 and e._zug < Buehneneingang.ZU, "Frei: Der Vorhang geht ein Stück auf")
+			e.benutze(f)
+		await Arena.warte(lauf, 0.3)
+		lauf.pruefe(e._geht > 0.0 and not f.kann_steuern() and e.hinweis(f) == "", "%s: Er geht hinein" % wie)
+		# Der Szenenwechsel gehört nicht in diesen Test
+		z._verlaesst = true
+		await Arena.warte(lauf, 1.3)
+		lauf.pruefe(f.global_position.y > 0.6 and f.global_position.x > 40.8, "%s: Er ist oben: %s" % [wie, f.global_position.snappedf(0.01)])
+		lauf.pruefe(e._zug < 0.3 and e._weiss.color.a > 0.1, "%s: Der Vorhang ist auf, es wird hell" % wie)
+		await Zonenlauf.weg(z, lauf)

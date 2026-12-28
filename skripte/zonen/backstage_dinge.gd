@@ -137,11 +137,9 @@ static func _lager(z: Zone) -> void:
 	kasten(z, Vector3(41.4, 0, -1.0), "lager", 3)
 	z.add_child(Vorrat.neu("lagerboden", Vector3(35.6, 0.02, 4.0), false).platz(["pizza"], Vector3.ZERO))
 	z.bau.stehtisch("lagertisch", Vector3(41.4, 0, 0.1))
-	for i in 3:
-		z.bau.sperre(Vector3(40.55 + i * 0.5, 0, 2.5), Vector3(0.5, 0.25 * (i + 1), 3.0))
-	z.treppe = Benutzbar.neu(Texte.text("wort.oeffnen"), Vector3(41.5, 1.3, 2.5), z.gehe_auf_die_buehne)
+	z.treppe = Buehneneingang.neuer(z, Vector3(41.8, 0, 2.5))
 	z.treppe.aktiv = false
 	z.treppe.grund = Texte.text("gesperrt.treppe")
 	z.add_child(z.treppe)
-	z.bau.marke("marke.buehne", Vector3(41.5, 0, 2.5), Vector2(1.5, 3), "ziel")
+	z.bau.marke("marke.buehne", Vector3(40.9, 0, 2.5), Vector2(1.9, 3.7), "ziel")
 	z.bau.entdeckung("entdeckung.ausguck", Vector3(41, BackstagePlan.OBEN, -7.2), 1.4)

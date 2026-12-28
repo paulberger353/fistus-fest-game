@@ -55,9 +55,9 @@ func test_shake() -> void:
 		await Zonenlauf.weg(z, lauf)
 
 
-## L-BOSS-10: Doppelt so zäh wie das Duo und immer verwundbar, egal was er gerade macht, außer 1 s beim Phasenwechsel.
+## L-BOSS-10: 1,8-mal so zäh wie das Duo und immer verwundbar, egal was er gerade macht, außer 1 s beim Phasenwechsel.
 func test_immer_verwundbar() -> void:
-	lauf.pruefe(Werte.zahl("bosse", "broesel.leben") == 2.0 * Werte.zahl("bosse", "huckepack.leben"), "Doppelt so viel Leben wie das Duo")
+	lauf.pruefe(Werte.zahl("bosse", "broesel.leben") == 1.8 * Werte.zahl("bosse", "huckepack.leben"), "1,8-mal so viel Leben wie das Duo")
 	var z := await _albrecht(1)
 	var b: Broesel = z.broesel
 	Spiel.fistus.global_position = Vector3(8, 0.02, -2)

@@ -1,6 +1,6 @@
 class_name Trip
 extends Node
-## Ingos dritte Phase: Übergang, drei Ingos, Wut-Anzeige bis 100, Ausrasten, harter Schnitt.
+## Ingos dritte Phase: Übergang, drei Ingos, Udos Rest sinkt mit jeder Wut, Ausrasten, harter Schnitt.
 
 signal vorbei
 
@@ -51,6 +51,11 @@ func _beginne() -> void:
 		_bereit = true
 
 
+## Udos Rest für die Leiste oben, 0 bis 1
+func rest() -> float:
+	return Werte.zahl("bosse", "trip.leiste_ab") * (1.0 - wut / 100.0)
+
+
 func _physics_process(delta: float) -> void:
 	match teil:
 		Teil.UEBERGANG:
@@ -82,6 +87,7 @@ func _verwandle() -> void:
 	for i in 3:
 		var t := TripIngo.neu(i == 2, Vector3(-3.5 + i * 3.5, ingo.global_position.y, -16.2 + (i % 2) * 1.4))
 		t.getroffen.connect(_bei_treffer)
+		t.verliert.connect(func(anzahl: int) -> void: Tripbeute.streue(t.mitte(), anzahl))
 		Spiel.zone.add_child(t)
 		ingos.append(t)
 
@@ -134,6 +140,8 @@ func _sammle(delta: float) -> void:
 ## Die Taste blinkt, bis er ausrastet.
 func _warte(delta: float) -> void:
 	Spiel.koerper.wut = 100.0
+	# Udo ist fertig. Wer die Taste erst suchen muss, stirbt dabei nicht mehr.
+	Spiel.fistus.schutz_zeit = maxf(Spiel.fistus.schutz_zeit, 0.5)
 	_blinkt -= delta
 	if _blinkt <= 0.0:
 		_blinkt = 1.0
@@ -152,7 +160,7 @@ func _schnitt() -> void:
 	for n: Node in [welt, riese]:
 		if is_instance_valid(n):
 			n.queue_free()
-	for n in get_tree().get_nodes_in_group("spuckplatten"):
+	for n in get_tree().get_nodes_in_group("spuckplatten") + get_tree().get_nodes_in_group("tripbeute"):
 		n.queue_free()
 	Spiel.zone.anzeige.trip = 0.0
 	Spiel.zone.anzeige.blasen.leere()

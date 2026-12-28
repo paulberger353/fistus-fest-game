@@ -118,6 +118,35 @@ func test_buehne() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
+## Im Trip verloren: Er steht wieder auf der Bühne, der Ladebildschirm ist weg, dann erst beginnt die Szene. Beim vierten Versuch hilft das Mitleid.
+func test_trip() -> void:
+	var z := await Zonenlauf.neu(lauf, 4)
+	z.starte_boss("ingo", 3)
+	lauf.pruefe(Spiel.stand.merker.speicher == "trip" and Spiel._gespeichert.merker.speicher == "trip", "Vor dem Trip wird gespeichert")
+	if Spiel.szene:
+		Spiel.szene.ende()
+	await Zonenlauf.weg(z, lauf)
+	for verloren: int in [0, 3]:
+		Spiel.laedt = true
+		z = await Zonenlauf.neu(lauf, 4, func() -> void:
+			Spiel.stand.merker.speicher = "trip"
+			Spiel.stand.dauerhaft.niederlagen["ingo"] = verloren
+			Spiel.stand.dauerhaft.angriffe.append("raserei")
+			Spiel.koerper.neustart())
+		lauf.pruefe(Spiel.szene == null and z.trip == null, "Hinter dem Ladebildschirm passiert noch nichts")
+		var kasten := z.find_children("*", "Vorrat", true, false).filter(func(n: Vorrat) -> bool: return n.dauer == INF and n.wo == "kasten" and BuehnenPlan.HAUPT.has_point(Vector2(n.global_position.x, n.global_position.z)))
+		lauf.pruefe(kasten.size() == (1 if verloren else 0), "Nach %d Niederlagen %d Kästen aus Mitleid auf der Bühne" % [verloren, kasten.size()])
+		lauf.pruefe(_bier_nah(z, 5.0) and Spiel.koerper.leben == 100.0, "Volles Leben, Bier steht auf der Bühne")
+		Spiel.laedt = false
+		Spiel.zone_fertig.emit(4)
+		await lauf.process_frame
+		lauf.pruefe(Spiel.szene is Uebergang and lauf.paused and z.trip != null, "Danach geht es gleich mit der Szene weiter, das Spiel steht so lange")
+		Spiel.szene.ende()
+		await Arena.warte(lauf, 2.0)
+		lauf.pruefe(not lauf.paused and z.trip != null and z.trip.teil == Trip.Teil.KAMPF, "Und dann in den Trip, nicht zu Udos erster Phase: Teil %s, Szene %s, Pause %s" % [z.trip.teil if z.trip else -1, Spiel.szene, lauf.paused])
+		await Zonenlauf.weg(z, lauf)
+
+
 ## Der Zwischenspeicher gilt nur für seine Zone, ein Stand von früher hat keinen
 func test_vergisst_beim_zonenwechsel() -> void:
 	var alt := Spielstand.new().als_daten()

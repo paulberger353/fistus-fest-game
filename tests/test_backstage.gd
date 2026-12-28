@@ -614,11 +614,17 @@ func test_holger_und_messer() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
-## L-BACK-02: Hier gibt es keine normalen Gäste
-func test_keine_gaeste() -> void:
+## L-BACK-02: Außer den wenigen Leuten mit Bändchen kommt hier kein Gast herein, und die bleiben auf ihrem Platz
+func test_nur_mit_baendchen() -> void:
 	var z := await Zonenlauf.neu(lauf, 3)
+	var mit_baendchen := 0
 	for k: Kaempfer in lauf.get_nodes_in_group("figuren"):
-		lauf.pruefe(k is Roadie or k is Holger or k is Till, "%s gehört hierher" % k.name_text)
+		if k is Gast and k.kennung.is_empty():
+			mit_baendchen += 1
+			lauf.pruefe(z.LEUTE.any(func(l: Array) -> bool: return Kaempfer.weit(k.global_position, l[0]) < 1.0) or k.treiben.sitzt, "Der Gast bei %s steht auf seinem Platz" % k.global_position.snappedf(0.1))
+		else:
+			lauf.pruefe(k is Roadie or k is Holger or k is Till, "%s gehört hierher" % k.name_text)
+	lauf.pruefe(mit_baendchen == z.LEUTE.size() + 1, "Genau die Leute mit Bändchen: %d" % mit_baendchen)
 	await Zonenlauf.weg(z, lauf)
 
 

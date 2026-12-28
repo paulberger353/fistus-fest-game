@@ -306,6 +306,7 @@ func _baue_licht() -> void:
 
 
 func _bevoelkere() -> void:
+	Fundessen.verteile(self)
 	# Zuerst die mit festem Platz, danach verteilen sich die Gesichter der Gäste
 	leben = PlatzLeben.neu(self)
 	add_child(leben)
@@ -347,7 +348,7 @@ func _bevoelkere() -> void:
 	# Eine Tätigkeit gehört zum Platz, nicht zu dem, der gerade dort steht. Die ersten sind von Anfang an besetzt.
 	for p: Array in PLAETZE:
 		plaetze.append(platz(p[0], p[1], p[2], p[3], p[4] if p.size() > 4 else ""))
-	var sitze := _sitzplaetze()
+	var sitze := Gesellschaft.sitzplaetze(get_tree(), SITZE)
 	plaetze.append_array(sitze)
 	# Jeder dritte sitzt von Anfang an
 	for i in 22:
@@ -370,24 +371,6 @@ func _bevoelkere() -> void:
 	var f := Spiel.fistus
 	f.gehalten = true
 	get_tree().create_timer(Werte.zahl("zonen", "hinterhof.klettern"), false).timeout.connect(_ist_geklettert)
-
-
-func _sitzplaetze() -> Array[Dictionary]:
-	var alle: Array[Dictionary] = []
-	for s: Array in SITZE:
-		var lage_ := Basis(Vector3.UP, deg_to_rad(s[1]))
-		var vorn := Basis(Vector3.UP, deg_to_rad(s[1] + s[3])) * Vector3.BACK
-		var auf: Zerstoerbar
-		for z: Zerstoerbar in get_tree().get_nodes_in_group("zerstoerbar"):
-			if z.kennung == s[6] and not s[6].is_empty():
-				auf = z
-		for ab: float in s[2]:
-			var ort: Vector3 = s[0] + lage_ * Vector3(ab, 0, 0)
-			var p := {"ort": ort + vorn * s[5] * 0.72, "blick": ort + vorn * 1.4, "sitz": ort + Vector3.UP * s[4]}
-			if auf:
-				p.auf = auf
-			alle.append(p)
-	return alle
 
 
 func _ist_geklettert() -> void:

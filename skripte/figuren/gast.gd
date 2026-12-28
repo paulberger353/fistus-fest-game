@@ -67,6 +67,8 @@ var huepft := 0.0
 var _schimpft := 0.0
 ## Was er tut, wenn ihn niemand stört. Figuren mit Namen und Tänzer haben ihr eigenes Leben.
 var treiben: Gastleben
+## Hat zwar eine Kennung, treibt es aber wie die Namenlosen: Bierpong, Kicker, Runden im Hof
+var statist := false
 ## Er musste seinen Platz aufgeben und braucht einen neuen
 var _platzlos := false
 ## Er redet gerade mit einem anderen Gast, dann geht der Mund
@@ -278,7 +280,7 @@ func _ready() -> void:
 	figur.grundhaltung = haltung if haltung != "stehen" or not platz.is_empty() and not kennung.is_empty() else HALTUNGEN[art]
 	add_child(figur)
 	ziehe_kleidung_an()
-	if kennung.is_empty() and not has_meta("tanzt"):
+	if statist or kennung.is_empty() and not has_meta("tanzt"):
 		treiben = Gastleben.new(self)
 		if Gastleben.kann_sitzen(platz):
 			treiben.setz_dich(true)
@@ -395,6 +397,8 @@ func _alltag(delta: float) -> void:
 		var grund: Vector3 = platz.blick - global_position
 		schaue_zu(global_position + grund.rotated(Vector3.UP, deg_to_rad(_blickwinkel)), delta * 0.35)
 	if steht_fest:
+		if treiben and treiben.unterwegs():
+			return
 		# Die letzten Zentimeter auf seinen Platz, sonst verengt er den Durchgang daneben
 		if not platz.is_empty() and (Spiel.fistus == null or Vector2(Spiel.fistus.global_position.x - platz.ort.x, Spiel.fistus.global_position.z - platz.ort.z).length() > 0.7):
 			global_position = global_position.move_toward(Vector3(platz.ort.x, global_position.y, platz.ort.z), delta * 0.5)

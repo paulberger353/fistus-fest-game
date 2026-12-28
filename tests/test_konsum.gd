@@ -4,10 +4,11 @@ extends RefCounted
 
 ## Sache in der Hand oder "=substanz" für alles, was irgendwo steht
 const ALLE := ["flasche_gruen", "flasche_braun", "flasche_radler", "flasche_alkoholfrei", "dose", "becher", "rest", "hugo", "schnaps", "gin", "einmachglas",
-	"pommes", "bratwurst", "pizza", "doener", "joint", "tuetchen", "pilz", "pille", "=zapfhahn", "=bierpong", "=bong", "=shake", "=pflichtbier", "=schluck", "=zug", "=zigarette"]
+	"pommes", "bratwurst", "pizza", "doener", "sockengurke", "keule", "trittburger", "fischbroetchen", "mettigel", "kippentorte", "joint", "tuetchen", "pilz", "pille", "=zapfhahn", "=bierpong", "=bong", "=shake", "=pflichtbier", "=schluck", "=zug", "=zigarette"]
 ## So lange dauerte es, bevor es etwas zu sehen gab. Mehr als eine Sekunde darf nicht dazukommen.
 const FRUEHER := {"bier": 1.6, "radler": 1.6, "alkoholfrei": 1.6, "hugo": 1.6, "zapfhahn": 1.6, "schnaps": 0.9, "gin": 0.9, "hanfschnaps": 1.2, "reste": 0.8, "joint": 1.5, "zug": 1.5,
-	"schluck": 0.8, "bong": 2.5, "kokain": 1.2, "pilz": 1.0, "pille": 0.7, "pommes": 2.0, "bratwurst": 2.0, "pizza": 2.0, "doener": 2.0, "shake": 2.5}
+	"schluck": 0.8, "bong": 2.5, "kokain": 1.2, "pilz": 1.0, "pille": 0.7, "pommes": 2.0, "bratwurst": 2.0, "pizza": 2.0, "doener": 2.0, "shake": 2.5,
+	"sockengurke": 2.0, "keule": 2.0, "trittburger": 2.0, "fischbroetchen": 2.0, "mettigel": 2.0, "kippentorte": 2.0}
 
 var lauf: SceneTree
 
@@ -181,7 +182,7 @@ func test_bier_ist_kein_schnaps() -> void:
 func test_bisse() -> void:
 	var a := await Arena.neu(lauf)
 	var f := Spiel.fistus
-	for art: String in ["bratwurst", "pizza", "doener"]:
+	for art: String in ["bratwurst", "pizza", "doener"] + Gerichte.ARTEN:
 		var h := await _beginne(art)
 		var bisse := {}
 		while f.handlung == h and h.zeit / h.dauer < 0.95:

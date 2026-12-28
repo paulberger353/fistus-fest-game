@@ -120,6 +120,8 @@ static func bahn_zu(art: String) -> String:
 		"tuetchen": return "pulver"
 		"joint", "zigarette": return "glimmt"
 		"pizza", "doener", "bratwurst", "pommes": return "essen"
+	if Gerichte.ist(art):
+		return "essen"
 	return "flasche"
 
 
@@ -156,7 +158,7 @@ static func _vom_blick(s: Schauding, finger: Vector3, flaeche: Vector3) -> Array
 static func ruhe(s: Schauding) -> Array:
 	var r: Array = RUHE.get(bahn_zu(s.art), RUHE.flasche)
 	var grad: Vector3 = (r[1] as Vector3) * Vector3(1, -1, -1)
-	if s.art in ["doener", "bratwurst"]:
+	if s.art in ["doener", "bratwurst"] or Gerichte.ist(s.art):
 		grad = Vector3(20, 0, 0)
 	elif s.art == "pommes":
 		grad = Vector3(24, 0, 0)
@@ -370,8 +372,12 @@ func _trinke(u: float) -> void:
 		sahne.scale = Vector3.ONE * lerpf(0.62, 1.0, clampf(ding.fuellung / 0.9, 0.0, 1.0))
 
 
+static func _bisszeiten(art: String) -> Array:
+	return Gerichte.MASSE[art].zeiten if Gerichte.ist(art) else BISSE[art]
+
+
 func _iss(u: float) -> void:
-	var zeiten: Array = BISSE[ding.art]
+	var zeiten := _bisszeiten(ding.art)
 	if ding.art == "pommes" and u > 0.02:
 		_hilf("fritten")
 		# Er hat erst etwas in den Fingern, wenn er in der Schale war
@@ -382,7 +388,9 @@ func _iss(u: float) -> void:
 	if _gebissen < zeiten.size() and u >= zeiten[_gebissen]:
 		_gebissen += 1
 		ding.beisse(_gebissen)
-		var krume: Color = {"pizza": Color("#e0ac54"), "doener": Color("#d8b070"), "bratwurst": Color("#c87838"), "pommes": Color("#f6c83c"), "pilz": Color("#b08050")}[ding.art]
+		var krume: Color = {"pizza": Color("#e0ac54"), "doener": Color("#d8b070"), "bratwurst": Color("#c87838"), "pommes": Color("#f6c83c"), "pilz": Color("#b08050")}.get(ding.art, Color.WHITE)
+		if Gerichte.ist(ding.art):
+			krume = Gerichte.MASSE[ding.art].krume
 		_werfe(krume, 9, _zur_welt(Vector3(0.0, -0.085, -0.15)), Vector3(0, 0.25, -0.45), 0.0055, 0.9)
 		if ding.art == "doener":
 			_werfe(Color("#6cc04a"), 4, _zur_welt(Vector3(0.0, -0.085, -0.15)), Vector3(0, 0.2, -0.4), 0.007, 0.9)
@@ -499,13 +507,7 @@ func _zapfe(u: float) -> void:
 			z.radial_segments = 6
 			_strahl.mesh = z
 			_strahl.top_level = true
-			var m := StandardMaterial3D.new()
-			m.albedo_color = Color("#f0a020")
-			m.emission_enabled = true
-			m.emission = Color("#c87810")
-			m.emission_energy_multiplier = 0.5
-			m.roughness = 0.1
-			_strahl.material_override = m
+			_strahl.material_override = zapfstoff()
 			add_child(_strahl)
 		var oben := ding.global_transform * Vector3(0.0, ding.hoch + 0.05, 0.0)
 		var unten := ding.global_transform * Vector3(0.012, lerpf(0.02, ding.hoch * 0.9, ding.fuellung), 0.0)
@@ -514,6 +516,16 @@ func _zapfe(u: float) -> void:
 	elif is_instance_valid(_strahl):
 		_strahl.queue_free()
 		_strahl = null
+
+
+static func zapfstoff() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color("#f0a020")
+	m.emission_enabled = true
+	m.emission = Color("#c87810")
+	m.emission_energy_multiplier = 0.5
+	m.roughness = 0.1
+	return m
 
 
 ## Fünf Becher nacheinander, in jedem schwimmt der Ball. Leere fliegen über die Schulter.
@@ -570,10 +582,10 @@ func lage(u: float) -> Transform3D:
 		grad.z += 70.0 * smoothstep(0.86, 1.0, v)
 	if bahn in ["essen", "pilz"] and ding.art != "pommes":
 		var beisst := 0.0
-		for z: float in BISSE[ding.art]:
+		for z: float in _bisszeiten(ding.art):
 			beisst = maxf(beisst, smoothstep(z - 0.085, z - 0.01, u) * (1.0 - smoothstep(z + 0.015, z + 0.075, u)))
 		var gradb := Basis.from_euler(grad * (PI / 180.0))
-		ort = ort.lerp(Vector3(0.0, -0.062, -0.150), beisst) + gradb.y * BISSTIEFE[ding.art] * _weich_bisse(u)
+		ort = ort.lerp(Vector3(0.0, -0.062, -0.150), beisst) + gradb.y * (Gerichte.MASSE[ding.art].tiefe if Gerichte.ist(ding.art) else BISSTIEFE[ding.art]) * _weich_bisse(u)
 		grad.x += 14.0 * beisst
 	if ding.art == "pizza":
 		grad.x += 16.0
@@ -594,7 +606,7 @@ func lage(u: float) -> Transform3D:
 
 func _weich_bisse(u: float) -> float:
 	var n := 0.0
-	for z: float in BISSE[ding.art]:
+	for z: float in _bisszeiten(ding.art):
 		n += smoothstep(z + 0.01, z + 0.09, u)
 	return minf(n, ding.biss_zahl() - 1)
 

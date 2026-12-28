@@ -133,6 +133,9 @@ func _process(delta: float) -> void:
 		_krawatte.visible = false
 	# Links unter dem Zielpunkt, wo sie sich aufrichtet. Die Bildmitte bleibt frei.
 	_krawatte.position = Vector2(size.x / 2.0 - 96.0 - _krawatte.size.x, size.y - (410.0 if Spiel.kampf.laeuft() else 450.0) - _krawatte.size.y)
+	# Bei der Überdosis steht dort der große Kasten, dann rückt sie daneben
+	if Spiel.koerper.schaeumt:
+		_krawatte.position.x = minf(_krawatte.position.x, size.x / 2.0 - Schaum.FELD.size.x / 2.0 - 16.0 - _krawatte.size.x)
 	var belegt := sperren.duplicate()
 	for b: Control in [_eigene, _krawatte]:
 		if b.visible:

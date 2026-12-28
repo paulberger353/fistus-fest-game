@@ -60,7 +60,7 @@ func test_broesel() -> void:
 	z.starte_boss("broesel", 1)
 	f.global_position = Vector3(3, 0.02, 8)
 	b.nimm_treffer(_treffer(9999.0))
-	lauf.pruefe(b.leben == 800.0 and b.phase == 2 and not b.nimm_treffer(_treffer(50.0)), "An der Kerbe ist Schluss, 1 s unverwundbar")
+	lauf.pruefe(b.leben == 720.0 and b.leben_max == 1080.0 and b.phase == 2 and not b.nimm_treffer(_treffer(50.0)), "An der Kerbe ist Schluss, 1 s unverwundbar")
 	for i in 900:
 		if b.schnell:
 			break
@@ -68,7 +68,7 @@ func test_broesel() -> void:
 	lauf.pruefe(b.schnell and not b.shake_da and absf(b.kampftempo() - 3.9) < 0.01 and not z.shake.visible, "Mit Shake läuft er %.1f m/s" % b.kampftempo())
 	b._abbrechen()
 	b.nimm_treffer(_treffer(9999.0))
-	lauf.pruefe(b.phase == 3 and b.leben == 400.0 and z.backstage.verschlossen, "Phase 3, die Tür ist noch zu")
+	lauf.pruefe(b.phase == 3 and b.leben == 360.0 and z.backstage.verschlossen, "Phase 3, die Tür ist noch zu")
 	await Arena.warte(lauf, 1.1)
 	b.nimm_treffer(_treffer(9999.0))
 	lauf.pruefe(b.liegt and not b.tot and not z.backstage.verschlossen, "K. o., jetzt geht sie auf")
@@ -92,7 +92,7 @@ func test_broesel_angriffe() -> void:
 	await Arena.warte(lauf, 0.8)
 	lauf.pruefe(f.gehalten, "Er hält Fistus fest")
 	await Arena.warte(lauf, 0.7)
-	lauf.pruefe(not f.gehalten and f.boden_zeit > 0.0 and absf(Spiel.koerper.leben - (100.0 - 18.0 * Werte.zahl("fistus", "leben.erlitten"))) < 0.1, "Danach fliegt er mit 18 Schaden: %.0f" % Spiel.koerper.leben)
+	lauf.pruefe(not f.gehalten and f.boden_zeit > 0.0 and absf(Spiel.koerper.leben - (100.0 - 16.2 * Werte.zahl("fistus", "leben.erlitten"))) < 0.1, "Danach fliegt er mit 16,2 Schaden: %.0f" % Spiel.koerper.leben)
 	Spiel.koerper.leben = 100.0
 	f.boden_zeit = 0.0
 	f.schutz_zeit = 0.0
@@ -101,7 +101,7 @@ func test_broesel_angriffe() -> void:
 	f.global_position = Vector3(6, 0.02, 7)
 	b.beginne_sturm("broesel_ramme")
 	await Arena.warte(lauf, 0.6)
-	lauf.pruefe(absf(Spiel.koerper.leben - (100.0 - 20.0 * Werte.zahl("fistus", "leben.erlitten"))) < 0.1 and f.boden_zeit > 0.0, "Rammen: 20 Schaden, er liegt: %.0f" % Spiel.koerper.leben)
+	lauf.pruefe(absf(Spiel.koerper.leben - (100.0 - 18.0 * Werte.zahl("fistus", "leben.erlitten"))) < 0.1 and f.boden_zeit > 0.0, "Rammen: 18 Schaden, er liegt: %.0f" % Spiel.koerper.leben)
 	await Zonenlauf.weg(z, lauf)
 
 

@@ -40,7 +40,8 @@ Reihe der Versionen, jede ein Commit und ein Release. Die Nummern dürfen tausch
 | 0.2.6 | Club neu, Meilenstein 7 | veröffentlicht 26.12.2026 |
 | 0.2.7 | Große Prügelei, Messer-Szene, Albrecht, Meilenstein 8 | veröffentlicht 26.12.2026 |
 | 0.2.8 | Bühne, Udo und der Trip, Meilenstein 10 | veröffentlicht 26.12.2026 |
-| ab 0.2.9 | Detail und Tiefe: Trefferreaktionen, Umfallen und Aufstehen, Hände, Kotzstrahl, Pfützen, Verhalten der Gäste | offen |
+| 0.2.9 | Rückmeldungen zu 0.2.8: Fenster, Mauszeiger, Hänger, Essen, Bühne als Spielfeld, Udopia leichter, Gäste leben überall | veröffentlicht 28.12.2026 |
+| ab 0.2.10 | Detail und Tiefe: Trefferreaktionen, Umfallen und Aufstehen, Hände, Kotzstrahl, Pfützen | offen |
 
 Version 0.2.3 im Einzelnen:
 
@@ -92,6 +93,21 @@ Version 0.2.8 im Einzelnen:
 - [x] Der Trip: Riesenkopf, Menge mit Fistus' Gesicht, drei Udos, Blondie spricht, harter Schnitt zum Pappaufsteller
 - [x] Fest heißt UDOPIA, der DJ heißt Udo, 30 Sätze neu eingesprochen. Nach dem Sieg kracht das Schild herunter, „Fistus  fest" steht aus Ketchup und Senf an der Wand
 - [x] Vier Szenen nach einer Niederlage, neue Aufwach-Orte in Basstrommel und Vorhang
+
+Version 0.2.9 im Einzelnen, alles aus dem Testspiel mit 0.2.8:
+
+- [x] Doppelter Start öffnet kein zweites Spiel, das Fenster flackert beim Start nicht
+- [x] Vollbild, maximiertes Fenster mit Taskleiste oder Fenster, F11 wechselt
+- [x] Mauszeiger im laufenden Spiel: Fokusverlust öffnet immer das Pausenmenü, danach ist die Maus wieder gefangen
+- [x] Keine Hänger beim ersten Aufheben, Trinken, Essen und Kämpfen, alles wird im Ladebildschirm vorgebaut
+- [x] Sechs räudige Gerichte an 54 unmöglichen Stellen, in jeder Zone mehrere, der Ort wechselt
+- [x] Überschäumen 12,5 statt 5 Sekunden, großer Kasten mit Taste und Zeit
+- [x] Kopfstand-Gast auf einem Tisch mit drei Freunden und eigenem Licht, stürzt dramatisch
+- [x] Albrecht mit 10 % weniger Leben und Schaden
+- [x] Bühneneingang im Backstage: Portal mit Vorhang und Licht, große Trefferfläche, Bewegung beim Hineingehen
+- [x] Bühne 16 × 20 statt 16 × 12 m, mit Deckung und Udos Vorrat aus Bier, Essen und Drogen, auch im Trip
+- [x] Udopia leichter: Leiste zeigt Udos Leben ab der Hälfte, Schaden 8 statt 12, falsche Udos lassen Bier und Essen fallen, 10 Leben nach der Szene, Zwischenspeicher direkt davor
+- [x] Gäste leben jetzt auch in Club und Backstage, auf der Bühne lebt weiter nur die Menge davor. L-BACK-02 schloss Gäste im Backstage aus und ist angepasst: sieben Leute mit Bändchen auf festen Plätzen
 
 ## Offene Punkte
 
