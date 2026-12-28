@@ -50,6 +50,11 @@ func test_ablaufen() -> void:
 				lauf.pruefe(da, "Fistus kommt von %s nach %s, steht bei %s" % [punkte[i - 1], punkte[i], Spiel.fistus.global_position.snappedf(0.1)])
 				if not da:
 					Spiel.fistus.global_position = punkte[i] + Vector3.UP * 0.05
+	# Auf der Empore ist der Gang vor der Bank schmal: Wer dort zum Reden stünde, versperrte ihn
+	Spiel.fistus.global_position = Vector3(0, 0.05, 0)
+	for n in 14:
+		var ort := Vector3(-13.6, 3.7, -7.0 + n)
+		lauf.pruefe(not z.gesellschaft.steht_frei(ort), "Im Gang auf der Empore bleibt keiner stehen: %s" % ort)
 	await Zonenlauf.weg(z, lauf)
 
 

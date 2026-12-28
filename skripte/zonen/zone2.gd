@@ -15,9 +15,9 @@ const SITZE := [[Vector3(19.6, 0, -6.2), 0.0, [-0.55, 0.55], 0.0, 0.48, 1.0, "ho
 const SITZEN_SCHON := 6
 ## Diese Stehplätze bleiben am Anfang frei. Die beiden vor der Wand, 29 und 30, sind gleich besetzt.
 const NOCH_FREI := [2, 3, 4, 9, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26]
-## Hier bleibt niemand stehen, um zu reden: Eingang, Spielecke, Klos, Klo zur Gasse, Hoftür, Backstage-Tür, Hallentreppe, Leergut, Gasse zum Hof, Außentreppe, Stahltür
+## Hier bleibt niemand stehen, um zu reden: Eingang, Spielecke, Klos, Klo zur Gasse, Hoftür, Backstage-Tür, Hallentreppe, Leergut, Gasse zum Hof, Außentreppe, Stahltür, Gang auf der Empore
 const GASSEN: Array[Rect2] = [Rect2(-13.4, 9.2, 2.8, 3), Rect2(-8, 11.2, 6, 1.6), Rect2(2.9, 10.8, 2.2, 2.6), Rect2(7.9, 15.9, 2.2, 1.8), Rect2(13.8, -1.3, 2.6, 2.6), Rect2(9.6, -12, 2.8, 2.8),
-	Rect2(0.4, 7, 1.8, 2), Rect2(-16, 3.6, 2.4, 2), Rect2(15.4, 11, 2.8, 2.2), Rect2(15.1, 0.4, 1.9, 1.9), Rect2(13.8, 9.2, 2.4, 1.8)]
+	Rect2(0.4, 7, 1.8, 2), Rect2(-16, 3.6, 2.4, 2), Rect2(15.4, 11, 2.8, 2.2), Rect2(15.1, 0.4, 1.9, 1.9), Rect2(13.8, 9.2, 2.4, 1.8), Rect2(-14.1, -10, 1.1, 19)]
 ## Klos, Gasse und drei Ecken im Hof: [Ort, Blick]
 const KOTZORTE := [[Vector3(0.0, 0, 17.6), Vector3(-1, 0, 17.6)], [Vector3(16.9, 0, 19.0), Vector3(17.8, 0, 19.8)], [Vector3(28.1, 0, -5.8), Vector3(28.9, 0, -6.6)], [Vector3(28.2, 0, 9.0), Vector3(29, 0, 9.0)],
 	[Vector3(18.7, 0, 11.1), Vector3(18.7, 0, 12)]]
@@ -297,7 +297,7 @@ func _stelle_gaeste() -> void:
 			[17.2, -4.0, 18, -4.4], [18.9, -4.3, 18, -4.4], [26.6, 4.9, 27.4, 4.6], [27.8, 3.8, 27.4, 4.6], [20.1, 10.3, 19.2, 9.9], [26.8, -2.0, 26.2, -2.6],
 			[6.4, 7.6, 9, 6], [8.6, 7.4, 9, 6], [11.0, 6.6, 12, 8], [1.6, 10.2, 0, 0], [-2.0, 10.8, -4, 10], [-2.4, 14.4, -5, 16]]:
 		plaetze.append(platz(p[0], p[1], p[2], p[3]))
-	for p: Array in [[-12.75, -5.6, 0, -3], [-12.75, 1.4, 0, -3], [2.4, 9.35, 0, -3], [8.65, 10.95, 8, 10.4], [7.45, 11.05, 8, 10.4]]:
+	for p: Array in [[-12.75, -6.7, 0, -3], [-12.75, 1.4, 0, -3], [2.4, 9.35, 0, -3], [8.65, 10.95, 8, 10.4], [7.45, 11.05, 8, 10.4]]:
 		plaetze.append(platz_oben(p[0], p[1], p[2], p[3]))
 	# Mit dem Rücken zur Wand: unter der Empore und an der Hofmauer
 	plaetze.append_array([platz(8.6, 11.4, 8.2, 6), platz(28.4, -1.6, 24, -1)])

@@ -312,8 +312,8 @@ func _fuehre_kotzer(delta: float) -> void:
 	kotzer = null
 	bis_kotzen -= delta
 	if bis_kotzen <= 0.0:
-		# Kann gerade niemand, wird bald wieder gefragt
-		bis_kotzen = Gastleben._spanne("kotzen") if schicke_kotzen() else 5.0
+		# Kann gerade niemand, wird gleich wieder gefragt: Die Momente, in denen einer kann, dauern oft nur Sekunden
+		bis_kotzen = Gastleben._spanne("kotzen") if schicke_kotzen() else 2.0
 
 
 ## Wer der nächsten Stelle am nächsten steht und trinkt, muss hin
