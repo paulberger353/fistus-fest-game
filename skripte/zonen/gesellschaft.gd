@@ -29,6 +29,9 @@ var kracht_weite := 0.0
 ## Was die Umstehenden dazu sagen
 const ZURUFE := {"anfeuern": "gast.feuert_an", "filmen": "gast.filmt", "abruecken": "gast.rueckt_ab"}
 
+## Handlung -> wann sie zuletzt jemand getan hat
+var _zuletzt := {}
+var _uhr := 0.0
 var _takt := 0.0
 var _satzpause := 6.0
 
@@ -48,6 +51,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if Spiel.szene != null or Spiel.fistus == null:
 		return
+	_uhr += delta
 	_satzpause -= delta
 	_verfolge_krach(delta)
 	for r in runden.duplicate():
@@ -93,6 +97,15 @@ func kracht_bei(g: Gast) -> bool:
 
 func _bereite() -> Array:
 	return get_tree().get_nodes_in_group("figuren").filter(func(k: Node) -> bool: return k is Gast and k.treiben != null and k.treiben.bereit() and (sicht == INF or k.abstand(Spiel.fistus) < sicht))
+
+
+## Lange nicht gesehen: Dann tut es der Nächste, der kann. Dem Zufall allein überlassen, bliebe manches den ganzen Abend aus.
+func faellig(was: String) -> bool:
+	return _uhr - float(_zuletzt.get(was, -INF)) > Werte.zahl("figuren", "treiben.spaetestens")
+
+
+func merke(was: String) -> void:
+	_zuletzt[was] = _uhr
 
 
 func stoff_bei(ort: Vector3) -> String:

@@ -148,11 +148,16 @@ func _treibe(delta: float) -> void:
 ## Was zu dem passt, was er in der Hand hat
 func _waehle() -> String:
 	var wahl: Array[String] = []
+	var alle: Gesellschaft = Spiel.zone.gesellschaft
+	if alle and alle.faellig("anlehnen") and runde.is_empty() and not sitzt and not gast.platz.has("haltung"):
+		_wand = _wand_dahinter()
+		if not _wand.is_empty():
+			return "anlehnen"
 	if gast.sache and gast.sache.art in ["joint", "zigarette"]:
 		return "rauchen"
-	if gast.sache == null and runde.is_empty() and Spiel.zone.gesellschaft and wuerfel.randf() < Werte.zahl("figuren", "treiben.anderes"):
-		var stoff := Spiel.zone.gesellschaft.stoff_bei(gast.global_position)
-		if not stoff.is_empty():
+	if gast.sache == null and runde.is_empty() and alle:
+		var stoff := alle.stoff_bei(gast.global_position)
+		if not stoff.is_empty() and (alle.faellig(stoff) or wuerfel.randf() < Werte.zahl("figuren", "treiben.anderes")):
 			return stoff
 	if gast.sache and gast.sache.ist_getraenk():
 		wahl.assign(["trinken", "trinken", "trinken", "trinken"])
@@ -171,6 +176,8 @@ func beginne(was: String) -> void:
 	if was.is_empty():
 		return
 	tut = was
+	if Spiel.zone.gesellschaft:
+		Spiel.zone.gesellschaft.merke(was)
 	var f := gast.figur
 	match was:
 		"trinken":

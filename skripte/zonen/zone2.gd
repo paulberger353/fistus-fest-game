@@ -13,8 +13,8 @@ const SITZE := [[Vector3(19.6, 0, -6.2), 0.0, [-0.55, 0.55], 0.0, 0.48, 1.0, "ho
 	[Vector3(22.2, 0, -6.2), 0.0, [-0.55, 0.55], 0.0, 0.48, 1.0, "hofbank_2"], [Vector3(-14.5, ClubAnbauten.OBEN, -3.6), 90.0, [-1.7, 1.7], 0.0, 0.54, 1.0, ""]]
 ## So viele der Sitze sind von Anfang an besetzt
 const SITZEN_SCHON := 6
-## Diese Stehplätze bleiben am Anfang frei
-const NOCH_FREI := [3, 4, 9, 16, 17, 20, 21, 22, 23, 24, 25, 26, 29, 30]
+## Diese Stehplätze bleiben am Anfang frei. Die beiden vor der Wand, 29 und 30, sind gleich besetzt.
+const NOCH_FREI := [2, 3, 4, 9, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26]
 ## Hier bleibt niemand stehen, um zu reden: Eingang, Spielecke, Klos, Klo zur Gasse, Hoftür, Backstage-Tür, Hallentreppe, Leergut, Gasse zum Hof, Außentreppe, Stahltür
 const GASSEN: Array[Rect2] = [Rect2(-13.4, 9.2, 2.8, 3), Rect2(-8, 11.2, 6, 1.6), Rect2(2.9, 10.8, 2.2, 2.6), Rect2(7.9, 15.9, 2.2, 1.8), Rect2(13.8, -1.3, 2.6, 2.6), Rect2(9.6, -12, 2.8, 2.8),
 	Rect2(0.4, 7, 1.8, 2), Rect2(-16, 3.6, 2.4, 2), Rect2(15.4, 11, 2.8, 2.2), Rect2(15.1, 0.4, 1.9, 1.9), Rect2(13.8, 9.2, 2.4, 1.8)]
