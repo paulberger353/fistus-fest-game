@@ -29,8 +29,14 @@ func _ready() -> void:
 	var zylinder := CylinderShape3D.new()
 	zylinder.radius = 0.05
 	zylinder.height = 0.2
+	if sache.ist_waffe():
+		var g := Waffen.netz(sache.art).get_aabb()
+		zylinder.height = g.size.y
+		zylinder.radius = minf(g.size.x, g.size.z) / 2.0
+		form.position.y = g.get_center().y
+	else:
+		form.position.y = 0.1
 	form.shape = zylinder
-	form.position.y = 0.1
 	add_child(form)
 	add_child(sache.netz())
 	if flug > 0.0:
@@ -65,6 +71,7 @@ func _physics_process(delta: float) -> void:
 				Ton.spiele("becher_faellt", global_position, "einrichtung")
 			"dose": Ton.spiele("dose_faellt", global_position, "einrichtung")
 			"flasche": Ton.spiele("flasche_faellt", global_position, "einrichtung")
+			"waffe": Ton.spiele(Waffen.ARTEN[sache.art].klang, global_position, "einrichtung")
 
 
 func hinweis(_fistus: Node3D) -> String:
@@ -86,4 +93,4 @@ func _nimm(f: Node3D) -> void:
 
 
 func griffpunkt() -> Vector3:
-	return global_position + Vector3.UP * 0.1
+	return global_transform * Vector3(0, 0.3, 0) if sache.ist_waffe() else global_position + Vector3.UP * 0.1

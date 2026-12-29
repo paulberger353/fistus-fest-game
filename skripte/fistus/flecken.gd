@@ -45,10 +45,17 @@ static func bereite(figur: Figur, nur_koerper := false) -> void:
 			continue
 		if not hand and not m.has_meta("roh"):
 			m.set_meta("roh", m.mesh)
-		if not _netze.has(m.mesh):
-			_netze[m.mesh] = _mit_orten(m.mesh, m.skin, hand)
+		baue(m.mesh, m.skin)
 		m.mesh = _netze[m.mesh]
 		Materialien.anwenden(m)
+
+
+## Wahr, wenn es noch nicht da war
+static func baue(netz: Mesh, haut: Skin) -> bool:
+	if _netze.has(netz):
+		return false
+	_netze[netz] = _mit_orten(netz, haut, haut == null)
+	return true
 
 
 static func _mit_orten(netz: Mesh, haut: Skin, hand: bool) -> ArrayMesh:

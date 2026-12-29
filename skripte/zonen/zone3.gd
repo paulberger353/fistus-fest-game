@@ -112,6 +112,8 @@ func schritt_bei(ort: Vector3) -> String:
 
 func _bevoelkere() -> void:
 	Fundessen.verteile(self)
+	Waffenplatz.stelle_auf(self)
+	Revier.stelle_auf(self)
 	holger = Holger.neuer()
 	holger.position = Vector3(19.0, 0, -0.5)
 	holger.rotation.y = PI / 2.0

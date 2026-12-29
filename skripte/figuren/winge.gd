@@ -1,7 +1,7 @@
 class_name Winge
 extends Node3D
 ## Der Wirt im Imbisswagen, nur fürs Auge: wendet Würste, trinkt Bier und schwankt dabei.
-## Er ruft von selbst und lässt sich beleidigen, treffen kann man ihn nicht.
+## Er ruft von selbst und lässt sich beleidigen. Wer ihn über die Theke trifft, bringt ihn nur ins Schwanken.
 
 ## Sekunden am Grill und an der Klappe
 const GRILLT := 7.0
@@ -29,6 +29,7 @@ func _ready() -> void:
 	figur = Figur.spielfigur("winge")
 	figur.rotation.y = _ziel()
 	add_child(figur)
+	Einstecker.an(self, figur, Einstecker.Art.SITZT, "winge.geschlagen")
 	figur.in_hand(Sache.hole_netz("flasche_braun"), "Left", 0.08)
 	# Eigene Würste auf dem Rost, damit sich beim Wenden etwas bewegt
 	for i in 3:

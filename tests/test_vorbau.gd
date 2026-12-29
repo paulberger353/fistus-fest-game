@@ -19,6 +19,10 @@ func test_alle_shader() -> void:
 ## Alles Trinkbare und Essbare wird gebaut, und was es braucht, bleibt danach liegen
 func test_baut_alles() -> void:
 	for art: String in Sache.ARTEN:
+		if art in Waffen.ARTEN:
+			# Schlagwaffen isst keiner, sie brauchen nur ihr Netz
+			lauf.pruefe(Sache.hole_netz(art) != null, "%s hat ein Netz" % art)
+			continue
 		var ding := "becher" if art == "rest" else art
 		lauf.pruefe(ding in Schauding.ALLE, "%s hat ein Schaustück" % art)
 	var a := await Arena.neu(lauf)

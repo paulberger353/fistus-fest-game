@@ -11,6 +11,8 @@ const FORMEN: Array[String] = ["lid_zu", "braue_zorn", "mund_auf", "mund_laechel
 var stimme := "riesenkopf"
 var blasenfarbe := Color("#fdce64")
 var gespuckt := 0
+## Udo ist am Ende, es fliegen keine Platten mehr
+var verstummt := false
 
 var _netz: MeshInstance3D
 var _winkel := PI
@@ -134,7 +136,8 @@ func _physics_process(delta: float) -> void:
 		_lacht_in -= delta
 		if _lacht_in <= 0.0:
 			Ton.stimme(self, "lachen")
-	_platte_in -= delta
+	if not verstummt:
+		_platte_in -= delta
 	if _platte_in <= 0.0:
 		_platte_in = Werte.zahl("bosse", "trip.platte_alle")
 		_spucke()

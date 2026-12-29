@@ -46,6 +46,11 @@ const A16 := {
 	"ei_punktlandung": ["Punktlandung", 500],
 	"konfetti": ["Zugabe vorgezogen", 100],
 	"peruecken": ["Zwölf Perücken entehrt", 60],
+	"hydrant": ["Eröffnung eines Freibads", 100],
+	"popcorn": ["Verpuffung mit Butter", 100],
+	"windmaschine": ["Sturmwarnung ignoriert", 100],
+	"schaumkanone": ["Schaumparty ohne Antrag", 100],
+	"kater": ["Kater gestreichelt", 50],
 }
 
 

@@ -1,13 +1,18 @@
 class_name ClubFest
 extends Node3D
 ## Schlussparty: Auch neben der Tanzfläche wird gefeiert, an Bar, Bierpong, Buffet, Chill-Ecke, auf der Empore, auf den
-## Klos und im Raucherhof. Die Feiernden sind Kulisse: Sie stehen im Weg, aber man kann ihnen nichts tun.
+## Klos und im Raucherhof. Wer getroffen wird, fliegt um, steht lachend wieder auf
+## und feiert weiter. Schaden nimmt niemand.
 
 ## Modelle, die in der dichten Menge nicht vorkommen
 const LEUTE := ["gast_02", "gast_04", "gast_07", "gast_10", "gast_11", "gast_12", "gast_13", "gast_14", "gast_18", "gast_20", "gast_21", "gast_24"]
 ## Zweite, kleinere Menge: Westhalle, Südhalle mit Bar-Ende, Osthalle. Die Rechtecke lassen die Wege an den Wänden frei.
 const RAND: Array[Rect2] = [Rect2(-8.4, -8.6, 1.3, 5.4), Rect2(1.4, 6.0, 5.4, 2.4), Rect2(7.6, -8.6, 1.7, 5.0)]
 const RANDLEUTE := 30
+## Sie klebt noch immer. Ort, Blick und wo die linke Hand festsitzt, wie in Zone 2
+const GRETA := [Vector3(-10.16, 0, 1.4), Vector3(-4, 0, 2.6), Vector3(-10.6, 1.13, 1.12)]
+## Der Bärtige und der Bananenmann haben vom Ende nichts mitbekommen
+const SCHLAEFER := {"baertiger": Vector3(13.55, 0, 8.85), "banane": Vector3(13.55, 0, 8.0)}
 ## So nah an Fistus weicht die Menge aus, in Metern
 const PLATZ := 0.85
 ## Weiter weg bewegt sich niemand, das sieht keiner
@@ -33,8 +38,13 @@ var raum: ClubRaum
 ## Gruppenname -> Figuren
 var leute := {}
 var rand: Menge
+var polonaise: Polonaise
+var greta: Figur
+var schlaefer: Array[Figur] = []
 var _alle: Array[Figur] = []
 var _in_hand := {}
+## Figur -> ihre treffbare Hülle
+var _huellen := {}
 var _bis := 1.0
 var _z := RandomNumberGenerator.new()
 
@@ -52,6 +62,12 @@ func _ready() -> void:
 	rand = Menge.neu(RANDLEUTE, RAND, Vector3(0, 0, -5), zone.menge)
 	rand.verdeckt = ClubAnbauten.hinter_wand
 	add_child(rand)
+	add_child(Mengenschlag.neu([rand, zone.menge] as Array[Menge]))
+	_deckt_tische()
+	polonaise = Polonaise.neu()
+	add_child(polonaise)
+	_stelle_greta()
+	_lege_schlafen()
 	for g: String in GRUPPEN:
 		leute[g] = []
 		for p: Array in GRUPPEN[g]:
@@ -59,6 +75,54 @@ func _ready() -> void:
 			var modell: String = p[0] if fest else _wer_passt(p[0])
 			var hemd: Color = Color.WHITE if fest else Gast.HEMDEN[(_alle.size() * 5 + _alle.size() / LEUTE.size()) % Gast.HEMDEN.size()]
 			leute[g].append(_stelle(modell, hemd, p.slice(1) if fest else p))
+
+
+## Getränke, Essen und Joints rund um die Tanzfläche. Heute klaut hier keiner, es ist alles umsonst.
+func _deckt_tische() -> void:
+	for o: Vector3 in [Vector3(-1.9, 0, -4.6), Vector3(-1.9, 0, -1.2), Vector3(-9.0, 0, -7.6)]:
+		zone.bierkasten(o, "party", 4)
+	var tisch := Vector3(1.8, 0, -4.6)
+	zone.bau.stehtisch("partytisch", tisch)
+	var v := Vorrat.neu("party", tisch + Vector3.UP * 1.1, false)
+	v.platz(["pizza", "doener"], Vector3(-0.17, 0, 0.1)).platz(["joint"], Vector3(0.16, 0, 0.12)).platz(["schnaps"], Vector3(0.12, 0, -0.14)).platz(["bratwurst", "pommes"], Vector3(-0.1, 0, -0.17))
+	add_child(v)
+
+
+func _stelle_greta() -> void:
+	greta = Figur.spielfigur("greta")
+	var tot: bool = "runa" in Spiel.stand.tot
+	var weg: Vector3 = GRETA[1] - GRETA[0]
+	greta.position = GRETA[0]
+	greta.rotation.y = atan2(-weg.x, -weg.z)
+	greta.scale = Vector3.ONE * float(Gast.EIGENE.runa[1]) / 1.8
+	greta.grundhaltung = "kleben_haengen" if tot else "kleben_feiern"
+	add_child(greta)
+	var arm := Klebearm.new()
+	arm.ziele["Left"] = GRETA[2]
+	arm.finger["Left"] = Vector3(-0.8, -0.15, -0.6)
+	greta.skelett.add_child(arm)
+	if tot:
+		greta.mimik.ruhe = "weg"
+		Aussehen.haenge_an_kopf(greta, "partyhut")
+	else:
+		if "runa" in Spiel.stand.verletzt:
+			Aussehen.haenge_an_kopf(greta, "verband")
+		greta.in_hand(Greta.baue_megafon())
+	# Umfallen kann sie nicht, dafür klebt sie zu gut
+	Einstecker.mit_mund(greta, "runa", "", Einstecker.Art.SCHLAFF if tot else Einstecker.Art.SITZT)
+
+
+func _lege_schlafen() -> void:
+	for m: String in SCHLAEFER:
+		var f := Figur.spielfigur(m)
+		f.position = SCHLAEFER[m]
+		f.rotation.y = PI / 2.0
+		f.grundhaltung = "sitzen"
+		f.mimik.ruhe = "weg"
+		add_child(f)
+		(f.get_child(0) as Node3D).position += Baertiger.VOR
+		Einstecker.mit_mund(f, "mann_hell", "statist.geschlagen_schlaf", Einstecker.Art.SITZT)
+		schlaefer.append(f)
 
 
 ## Das Modell, dessen nächster Doppelgänger am weitesten weg steht
@@ -93,6 +157,10 @@ func _stelle(modell: String, hemd: Color, p: Array) -> Figur:
 	var k := Bau.koerper(Vector3(0.45, 1.8, 0.45))
 	k.position = ort
 	add_child(k)
+	var sitzt := "sitzen" in f.grundhaltung
+	var e := Einstecker.mit_mund(f, Gast.MODELLE[modell][1] if Gast.MODELLE.has(modell) else "mann_tief", "party.getroffen", Einstecker.Art.SITZT if sitzt else Einstecker.Art.FEIERT)
+	e.fest = k
+	_huellen[f] = e
 	_alle.append(f)
 	return f
 
@@ -104,6 +172,9 @@ func _process(delta: float) -> void:
 	var auge := sicht.global_position
 	raum.anbauten.blende(auge)
 	for f in _alle:
+		if f.global_position.distance_to(auge) < SICHT and not _huellen[f].beschaeftigt():
+			f.laufe(0.0)
+	for f: Figur in schlaefer + ([greta] as Array[Figur]):
 		if f.global_position.distance_to(auge) < SICHT:
 			f.laufe(0.0)
 	if Spiel.fistus:
@@ -116,7 +187,7 @@ func _process(delta: float) -> void:
 
 
 func _unternimm_etwas(auge: Vector3) -> void:
-	var nah := _alle.filter(func(f: Figur) -> bool: return f.global_position.distance_to(auge) < SICHT and not "sitzen" in f.grundhaltung)
+	var nah := _alle.filter(func(f: Figur) -> bool: return f.global_position.distance_to(auge) < SICHT and not "sitzen" in f.grundhaltung and not _huellen[f].beschaeftigt())
 	if nah.is_empty():
 		return
 	var f: Figur = nah[_z.randi() % nah.size()]

@@ -110,7 +110,7 @@ func _setze_zustand() -> void:
 		Spiel.stand.dauerhaft.wahnsinn = 0.0 if stufe == 1 else Werte.zahl("fistus", "wahnsinn.stufe_%d" % stufe)
 	var h := Aufruf.wert("hand")
 	if h.is_empty():
-		h = HAND.get(Aufruf.wert("moment"), "")
+		h = HAND.get(Aufruf.wert("moment"), Aufruf.wert("moment") if Waffen.ist(Aufruf.wert("moment")) else "")
 	if not h.is_empty() and h != "leer":
 		var s := Sache.aus_netzname(h)
 		if s == null:

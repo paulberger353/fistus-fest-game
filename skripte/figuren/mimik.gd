@@ -14,6 +14,8 @@ const GESICHTER := {
 	"fassungslos": {"braue_hoch": 1.2, "lid_zu": -0.3, "mund_auf": 0.75, "mund_laecheln": -0.4},
 	"froh": {"mund_laecheln": 1.0, "braue_hoch": 0.35, "mund_auf": 0.2},
 	"kuss": {"lid_zu": 1.0, "braue_hoch": 0.3, "mund_auf": 0.22},
+	"weggetreten": {"lid_zu": -0.35, "braue_hoch": 0.5, "mund_auf": 0.4, "mund_laecheln": -0.25},
+	"zuckt": {"lid_zu": 0.95, "braue_hoch": 0.2, "mund_auf": 0.3, "mund_laecheln": -0.4},
 	"weg": {"lid_zu": 1.0, "mund_auf": 0.35, "mund_laecheln": -0.3},
 }
 ## Weiter weg sieht man kein Gesicht mehr
@@ -27,6 +29,8 @@ const NICKT := 24.0
 var ruhe := "neutral"
 var ausdruck := "neutral"
 var redet := false
+## Er starrt mit offenen Augen vor sich hin
+var starrt := false
 ## Wohin er schaut, unendlich heißt geradeaus
 var ziel := Vector3.INF
 var werte := {}
@@ -104,7 +108,8 @@ func _nach_lage(k: Kaempfer) -> String:
 
 func _bewege(delta: float, name_: String) -> void:
 	var soll: Dictionary = GESICHTER.get(name_, {})
-	_blinzelt_in -= delta
+	if not starrt:
+		_blinzelt_in -= delta
 	if _blinzelt_in <= 0.0:
 		_blinzelt = 0.0
 		_blinzelt_in = randf_range(1.6, 5.5) if randf() > 0.15 else 0.28

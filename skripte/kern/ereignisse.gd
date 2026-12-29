@@ -20,6 +20,8 @@ signal fistus_verliert
 signal zerstoert(kennung: String, ort: Vector3)
 
 ## Fund abseits des Wegs: Name aus den Texten, wie viele er in dieser Zone hat und wie viele es gibt
+## Eine Schlagwaffe ist in seiner Hand kaputtgegangen
+signal waffe_hin(art: String)
 signal entdeckt(name_: String, zahl: int, alle: int)
 
 ## Anzeigen

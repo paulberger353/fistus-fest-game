@@ -1,4 +1,5 @@
-"""Kleidung, die man Leuten abnimmt: Hut, Basecap, Fahrradhelm, Headset, Sonnenbrille, Blumenkette, Pulli, Armbinde, Bändchen.
+"""Kleidung, die man Leuten abnimmt: Hut, Basecap, Fahrradhelm, Headset, Sonnenbrille, Blumenkette, Pulli, Armbinde, Bändchen,
+dazu Partyhütchen und Verband für das Ende.
 Maße wie an der stehenden Figur. Armbinde und Bändchen liegen um den Ursprung, der Arm läuft entlang x.
 Aufruf: blender -b --python-exit-code 1 -P kleidung.py -- ZIELDATEI"""
 import sys, os, math, random
@@ -161,9 +162,56 @@ def baendchen():
     b.objekt('baendchen')
 
 
+def partyhut():
+    """Pappkegel mit Gummiband, sitzt schief über der Stirn."""
+    b = Bau()
+    rosa, gelb = '#ff3fae', '#fdce64'
+    fuss, spitze = Vector((.012, -.018, 1.868)), Vector((.052, -.040, 2.108))
+    achse = (spitze - fuss).normalized()
+    u = achse.orthogonal().normalized()
+    v = achse.cross(u)
+    b.loft([(fuss, .088, .088, None), (fuss + achse * .004, .090, .090, None), (spitze, .007, .007, None)], rosa, u, v, n=14)
+    b.loft([(fuss - achse * .002, .093, .093, None), (fuss + achse * .012, .091, .091, None)], gelb, u, v, n=14)
+    for i in range(16):
+        z = .14 + .66 * (i % 4) / 3
+        w = math.tau * (i * .25 + (i // 4) * .07 + (i % 4) * .13)
+        weg = u * math.cos(w) + v * math.sin(w)
+        m = fuss.lerp(spitze, z) + weg * (.0895 * (1 - z) + .007 * z)
+        b.kugel(m, .0105 * (1.15 - .5 * z), gelb, None, 6, 4)
+    # Puschel an der Spitze
+    for i in range(9):
+        w = math.tau * i / 9
+        b.kasten(spitze + (u * math.cos(w) + v * math.sin(w)) * .014 + achse * .006 * (i % 3), (.030, .007, .007), (gelb, '#f2efe8', '#2fb8b0')[i % 3], rot=rot('z', math.degrees(w), 'y', -30 + 25 * (i % 3)))
+    # Gummi unter dem Kinn
+    for s in (-1, 1):
+        b.loft([((s * .086, -.012, 1.868), .0022, .0022, None), ((s * .094, -.018, 1.760), .0022, .0022, None), ((s * .052, -.060, 1.655), .0022, .0022, None), ((0, -.070, 1.640), .0022, .0022, None)], '#e8e0d0', n=4)
+    b.objekt('partyhut')
+
+
+def verband():
+    """Mull um die Stirn, schief gewickelt, mit Blutfleck und losem Ende."""
+    b = Bau()
+    mull, dunkel, blut = '#efe6da', '#d3c7b6', '#a3191e'
+    for i, (h, k, g) in enumerate(((1.772, 5, 1.0), (1.792, -4, 1.012), (1.812, 7, 1.004))):
+        R = rot('y', k, 'x', -4 + 3 * i)
+        u, v = R @ X, R @ Y
+        n = R @ Z
+        m = Vector((0, .010, h))
+        b.loft([(m - n * .017, .1235 * g, .1255 * g, None, .3), (m - n * .013, .1275 * g, .1295 * g, None, .3), (m + n * .013, .1270 * g, .1290 * g, None, .3), (m + n * .017, .1230 * g, .1250 * g, None, .3)], mull if i != 1 else '#e6dccd', u, v, n=18)
+        b.loft([(m - n * .0182, .1272 * g, .1292 * g, None, .3), (m - n * .0165, .1276 * g, .1296 * g, None, .3)], dunkel, u, v, n=18)
+    # Quer über den Kopf, damit es hält
+    b.loft([((-.122, .012, 1.800), .004, .018, None), ((-.100, .012, 1.878), .004, .018, None), ((-.050, .012, 1.928), .018, .018, None), ((.010, .012, 1.940), .018, .018, None), ((.070, .012, 1.914), .010, .018, None), ((.110, .012, 1.860), .004, .018, None), ((.124, .012, 1.800), .004, .018, None)], mull, n=6)
+    # Fleck über der rechten Augenbraue, drei Tropfen drumherum
+    for x, z, r in ((-.050, 1.800, .024), (-.030, 1.812, .013), (-.066, 1.782, .011), (-.046, 1.770, .008)):
+        y = -math.sqrt(max(.1305 ** 2 - x * x, 0)) + .009
+        b.kugel((x, y, z), r, blut, None, 8, 5, skal=(1, .22, 1))
+    b.kasten((.128, .060, 1.752), (.004, .026, .075), mull, rot=rot('x', 14, 'y', -12))
+    b.objekt('verband')
+
+
 if __name__ == '__main__':
     leeren()
-    for teil in (hut, basecap, fahrradhelm, headset, sonnenbrille, blumenkette, pulli, armbinde, baendchen):
+    for teil in (hut, basecap, fahrradhelm, headset, sonnenbrille, blumenkette, pulli, armbinde, baendchen, partyhut, verband):
         teil()
     exportieren(ZIEL)
     print('KLEIDUNG', len(bpy.data.objects))

@@ -21,7 +21,7 @@ static func von(n: Node3D) -> String:
 
 
 static func von_sache(s: Sache) -> String:
-	if s.schlaege > 0:
+	if s.schlaege > 0 and not s.ist_waffe():
 		return _text("scherbe")
 	if not s.voll() and s.ist_getraenk():
 		return _text("leer")

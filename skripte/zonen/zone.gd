@@ -84,6 +84,7 @@ func _ready() -> void:
 	if not ab.is_empty():
 		_ab_zwischenspeicher(ab)
 	add_child(Unruhe.neu(self))
+	add_child(Fotograf.new())
 	if umwelt:
 		wende_grafik_an()
 		Einstellungen.geaendert.connect(wende_grafik_an)

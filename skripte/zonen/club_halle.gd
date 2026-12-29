@@ -17,7 +17,7 @@ static func stelle_auf(bau: Bau) -> void:
 	bulle.mit(Einrichtung.hole("bulle", 11, _bulle))
 	bau.tafel(Texte.text("schild.bulle"), Vector3(14.76, 3.35, 3.2), -90, 0.17, Color("#ffe0a0"), Color("#5a2430"))
 	bau.licht(Vector3(11.0, 3.0, 2.2), Color("#ffc890"), 2.4, 5.0)
-	var wagen := bau.ding("putzwagen", PUTZWAGEN, Vector3(0.6, 0.95, 1.0), 2, "blech")
+	var wagen := bau.ding("putzwagen", PUTZWAGEN, Vector3(0.6, 0.95, 1.0), 2, "metall_kippt")
 	wagen.mit(Einrichtung.hole("putzwagen", 12, _putzwagen))
 	bau.ding("kabeltrommel", TROMMEL, Vector3(0.9, 0.7, 0.9), 2, "tisch_kippt").mit(Einrichtung.hole("kabeltrommel_club", 13, _trommel))
 	for x: float in GITTER:

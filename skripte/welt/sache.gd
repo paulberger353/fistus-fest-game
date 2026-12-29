@@ -31,6 +31,16 @@ const ARTEN := {
 	"kippentorte": {"klasse": "anderes", "substanz": "kippentorte"},
 	"shake": {"klasse": "anderes", "substanz": "shake"},
 	"zigarette": {"klasse": "anderes", "substanz": "zigarette"},
+	"huetchen": {"klasse": "waffe", "substanz": "waffe"},
+	"zwerg": {"klasse": "waffe", "substanz": "waffe"},
+	"klappstuhl": {"klasse": "waffe", "substanz": "waffe"},
+	"barhocker": {"klasse": "waffe", "substanz": "waffe"},
+	"loescher": {"klasse": "waffe", "substanz": "waffe"},
+	"fisch": {"klasse": "waffe", "substanz": "waffe"},
+	"pfanne": {"klasse": "waffe", "substanz": "waffe"},
+	"mopp": {"klasse": "waffe", "substanz": "waffe"},
+	"staender": {"klasse": "waffe", "substanz": "waffe"},
+	"gitarre": {"klasse": "waffe", "substanz": "waffe"},
 }
 
 static var _netze := {}
@@ -52,7 +62,10 @@ static func neu(art_: String, voll := true) -> Sache:
 	if not ARTEN.has(art_):
 		push_error("Unbekannte Sache: " + art_)
 		s.art = "flasche_gruen"
-	# Die Zigarette wandert in den Mund und wirkt nicht
+	# Die Zigarette wandert in den Mund und wirkt nicht. Beim Feuerlöscher sind es die Stöße Schaum.
+	if s.klasse() == "waffe":
+		s.portionen = int(Werte.zahl("kampf", "loescher.schaum")) if art_ == "loescher" else 0
+		return s
 	s.portionen = int(Werte.zahl("substanzen", s.substanz() + ".portionen")) if voll and art_ != "zigarette" else 0
 	if art_ == "rest":
 		s.kippe = Spiel.zufall.randf() < 0.5
@@ -80,7 +93,11 @@ func substanz() -> String:
 
 
 func voll() -> bool:
-	return portionen > 0 and schlaege == 0
+	return portionen > 0 and (schlaege == 0 or ist_waffe())
+
+
+func ist_waffe() -> bool:
+	return klasse() == "waffe"
 
 
 func ist_getraenk() -> bool:
@@ -125,8 +142,8 @@ static func hole_netz(name_: String) -> Node3D:
 					_netze[String(k.name)] = k.mesh
 			szene.free()
 	var m := MeshInstance3D.new()
-	if Gerichte.ist(name_):
-		m.mesh = Gerichte.netz(name_)
+	if Gerichte.ist(name_) or Waffen.ist(name_):
+		m.mesh = Gerichte.netz(name_) if Gerichte.ist(name_) else Waffen.netz(name_)
 		m.material_override = Materialien.hole("Kulisse")
 		return m
 	if not _netze.has(name_):

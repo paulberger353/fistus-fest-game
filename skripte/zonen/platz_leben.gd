@@ -66,6 +66,7 @@ func _kleid(teil: String, ort: Vector3, knoten: Node3D, danach := Callable()) ->
 			if is_instance_valid(knoten):
 				knoten.queue_free()
 			var alt := Aussehen.ziehe_an(teil)
+			Spiel.stand.zaehle("klamotten")
 			if not alt.is_empty() and alt != teil:
 				zone.add_child(Hosenflug.teil(alt, Spiel.fistus))
 			Aussehen.wende_an(Spiel.fistus.figur, -1, Spiel.stand.kleidung, true)
@@ -130,7 +131,7 @@ func _nenne(ort: Vector3, hoehe: float, wort: String, tat: Callable) -> Benutzba
 func _falschlieferung() -> void:
 	for i in 3:
 		var x := -30.7 + i * 0.75
-		var kiste := bau.ding("lieferkiste_%d" % (i + 1), Vector3(x, RAMPE, -1.75), Vector3(0.62, 0.9, 0.44), 1, "kisten")
+		var kiste := bau.ding("lieferkiste_%d" % (i + 1), Vector3(x, RAMPE, -1.75), Vector3(0.62, 0.9, 0.44), 1, "kisten_rutschen")
 		kiste.mit(Einrichtung.hole("alkoholfrei_%d" % i, 20 + i, _male_alkoholfrei))
 		kiste.fallrichtung = Vector3.BACK
 	_nenne(Vector3(-29.95, RAMPE, -1.75), 0.7, "wort.nehmen", func(f: Node3D) -> void:
@@ -585,7 +586,7 @@ class Leergutautomat extends Zerstoerbar:
 		_still -= delta
 
 	func nimm_treffer(t: Treffer) -> bool:
-		if not t.angriff in ["tritt", "schwer", "kopfnuss", "raserei"] or _still > 0.0:
+		if not (t.angriff in ["tritt", "schwer", "kopfnuss", "raserei"] or Waffen.ist(t.angriff)) or _still > 0.0:
 			return false
 		_still = 0.6
 		Ton.spiele("glas_splittert", global_position)

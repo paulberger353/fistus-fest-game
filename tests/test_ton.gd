@@ -2,7 +2,7 @@ extends RefCounted
 ## Prüft Geräusche und Stimmen: alle Fassungen da, nicht stumm, Schleifen ohne Knacken an der Naht.
 ## Gelesen wird die WAV-Datei selbst. Nach dem Import sind die Daten gepackt (QOA) und keine Klangwerte mehr.
 
-const STIMMEN := 359
+const STIMMEN := 351
 const SCHLEIFEN := {
 	"kabeltrommel_rollt": 2.0, "zapfhahn": 2.0, "schaum_laeuft": 2.0, "pinkeln_boden": 2.0, "pinkeln_metall": 2.0,
 	"pinkeln_wasser": 2.0, "pinkeln_figur": 2.0, "wut_kessel": 1.0, "box_knistert": 2.0, "feuer_lodert": 3.0,
@@ -40,6 +40,15 @@ func test_stimmen_klingen() -> void:
 			if laut < 0.5:
 				lauf.pruefe(false, "%s ist zu leise (%.2f)" % [d, laut])
 	lauf.pruefe(zahl == STIMMEN, "%d Stimmdateien" % zahl)
+
+
+func test_zerstoerbares_klingt() -> void:
+	for nummer in range(1, 5):
+		var z := await Zonenlauf.neu(lauf, nummer)
+		for d: Node in lauf.get_nodes_in_group("zerstoerbar"):
+			if d is Zerstoerbar:
+				lauf.pruefe(Ton._fassungen.has(d.klang) or Ton._dateien.has(d.klang), "Zone %d, %s: Geräusch „%s“ gibt es" % [nummer, d.kennung, d.klang])
+		await Zonenlauf.weg(z, lauf)
 
 
 func test_schleifen() -> void:

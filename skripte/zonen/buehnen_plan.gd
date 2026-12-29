@@ -35,7 +35,7 @@ const UDO_RAND := 7.5
 ## Feste Möbel: Mitte am Boden, Größe, Drehung in Grad. Die Bilder dazu stehen in BuehnenKulisse.
 const MOEBEL := [
 	["Kiste hinten Ost", Vector3(6.9, BODEN, -31.2), Vector3(0.95, 1.2, 0.7), 0], ["Kiste hinten West", Vector3(-7.2, BODEN, -31.2), Vector3(0.8, 1.3, 0.7), 0],
-	["Kiste neben dem Pult Ost", Vector3(3.6, BODEN, -31.25), Vector3(0.9, 0.8, 0.6), 0], ["Kiste neben dem Pult West", Vector3(-3.2, BODEN, -31.25), Vector3(0.8, 1.0, 0.6), 0],
+	["Kiste neben dem Pult Ost", Vector3(5.5, BODEN, -31.25), Vector3(0.9, 0.8, 0.6), 0], ["Kiste neben dem Pult West", Vector3(-5.5, BODEN, -31.25), Vector3(0.8, 1.0, 0.6), 0],
 	["Roter Stoff Ost", Vector3(7.7, BODEN, -15.9), Vector3(0.3, 3.0, 4.0), 0], ["Roter Stoff Ost hinten", Vector3(7.7, BODEN, -26.35), Vector3(0.3, 3.0, 10.5), 0],
 	["Roter Stoff West", Vector3(-7.7, BODEN, -15.9), Vector3(0.3, 3.0, 4.0), 0], ["Roter Stoff West hinten", Vector3(-7.7, BODEN, -26.35), Vector3(0.3, 3.0, 10.5), 0],
 	["Handtuchständer", Vector3(6.1, BODEN, -30.6), Vector3(0.6, 1.5, 0.36), -18],

@@ -163,7 +163,7 @@ func test_keine_leere_flaeche() -> void:
 func test_karte() -> void:
 	var z := await _zone()
 	var riss := z.bau.riss
-	lauf.pruefe(riss.raeume.size() == 15 and riss.entdeckungen.size() == 7, "%d Räume, %d Entdeckungen" % [riss.raeume.size(), riss.entdeckungen.size()])
+	lauf.pruefe(riss.raeume.size() == 15 and riss.entdeckungen.size() == 9, "%d Räume, %d Entdeckungen" % [riss.raeume.size(), riss.entdeckungen.size()])
 	for e in riss.raeume + riss.entdeckungen:
 		lauf.pruefe(Texte.gibt_es(e.name), "Text zu %s" % e.name)
 	for p: Array in [[Vector3(-23, 3.4, -1), "raum.dach"], [Vector3(-31, 1.2, -2), "raum.laderampe"], [Vector3(28, 0.6, -4), "raum.pavillon"], [Vector3(28, 0, 6), "raum.park"], [Vector3(6, 0, -10), "raum.eingang"]]:

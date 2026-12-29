@@ -52,7 +52,7 @@ func zeige_haupt() -> void:
 	l.add_child(_kopf())
 	l.punkt(Texte.text("menue.weiter"), schliesse)
 	var party: Party = Spiel.zone.get("party") if Spiel.laeuft() else null
-	if party and Spiel.gesehen(Party.KENNUNG):
+	if party and party.rest > 0.0 and Spiel.szene == null and Spiel.gesehen(Party.KENNUNG):
 		l.punkt(Texte.text("menue.ueberspringen"), func() -> void:
 			schliesse()
 			party.rest = 0.0)

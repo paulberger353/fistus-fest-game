@@ -173,6 +173,8 @@ func schritt_bei(ort: Vector3) -> String:
 
 func _bevoelkere() -> void:
 	Fundessen.verteile(self)
+	Waffenplatz.stelle_auf(self)
+	Revier.stelle_auf(self)
 	Spiel.fistus.collision_mask |= ClubAnbauten.EBENE_FISTUS_SPERRE
 	menge = Menge.neu(int(Werte.zahl("zonen", "zone2.menge")), [TANZ], Vector3(0, 0, -16))
 	menge.verdeckt = ClubAnbauten.hinter_wand
@@ -255,6 +257,7 @@ func _stelle_personal() -> void:
 	ingo_figur.rotation.y = PI
 	ingo_figur.grundhaltung = "tanzen_1"
 	ingo.add_child(ingo_figur)
+	Einstecker.an(ingo, ingo_figur, Einstecker.Art.SITZT, "udo.geschlagen")
 	sprecher["Udo"] = ingo
 	for p in _posten():
 		neue_wache(p, p.ort)

@@ -251,11 +251,6 @@ def laut(wer, was, nr):
         n = len(stimme)
         schwall = rauschen(3, 300, 2600)[:n] * np.interp(np.arange(n) / SR, [0, .3, .45, 1.7, 2.3, 3], [0, 0, 1, .8, .1, 0]) * .8
         return stimme + schwall + gluck(3, 45, 200, 900)[:n] * .6 * np.interp(np.arange(n) / SR, [0, .4, 2.6, 3], [0, 1, .6, 0])
-    if was == 'groelen':
-        f, v, d = [(213, 'ö', .91), (240, 'ö', .91), (213, 'ö', .23), (240, 'ö', .23), (213, 'a', .9), (240, 'a', .9), (213, 'e', .45), (240, 'e', .45)][nr]
-        p.f0 = f
-        k = .035
-        return np.concatenate([ab(rauschen(k, 300, 3000), 90) * .25, p.ton(d - k, 1, 1, v, 'i' if v == 'e' else v, 1, .75).klang(.45, .006)])
     if was == 'schmatzen':
         return mische(1, *[(t + z(0, .05), rund(ab(rauschen(.05, 700, 5200), 70)) + ab(ton.gleiten(.05, 700, 1500), 60) * .5, z(.5, 1)) for t in (.05, .3, .52, .8)])
     if was == 'spucken':
@@ -313,9 +308,9 @@ def menge(was, nr):
             q = Mund(w)
             q.f0 = m.rng.choice([213, 240]) * (2 if w == 'frau' else 1) * 2 ** (zufall(-70, 70) / 1200) / (2 if w == 'mann_tief' else 1)
             if nr == 0:
-                return q.ton(.9, 1, 1, 'ö', None, 1, .7).klang(.3)
+                return q.ton(.9, 1.05, 1, 'a', 'e', .9, .7).klang(.3)
             if nr == 1:
-                return q.ton(.22, 1, 1, 'ö').stille(.05).ton(.3, 1.12, 1.1, 'ö', None, 1, .6).klang(.3)
+                return q.ton(.3, 1, 1.35, 'u').ton(.45, 1.35, 1.2, 'u', None, 1, .6).klang(.3)
             if nr == 2:
                 return q.ton(.9, 1.1, 1, 'a', None, 1, .6).klang(.3)
             return q.ton(.22, 1.1, 1.2, 'e', 'i').stille(.2).ton(.3, 1.1, 1.2, 'e', 'i', 1, .6).klang(.3)
@@ -338,7 +333,7 @@ def menge(was, nr):
 
 # Gebrabbel und die übrigen Ausrufe kommen aus sprache.py
 DATEIEN = {
-    'fistus': 'grunzen 4 ruelpsen 5 ruelpsbombe 1 hicksen 3 wuergen 3 kotzen 3 husten 3 kichern 3 groelen 8 schnaufen 2 luftholen 1 schnarchen 1',
+    'fistus': 'grunzen 4 ruelpsen 5 ruelpsbombe 1 hicksen 3 wuergen 3 kotzen 3 husten 3 kichern 3 schnaufen 2 luftholen 1 schnarchen 1',
     'mann_tief': 'schnarchen 1 kotzen 2',
     'mann_hell': 'schnarchen 1 kotzen 2',
     'frau': 'kotzen 2',

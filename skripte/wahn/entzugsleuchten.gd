@@ -55,8 +55,8 @@ func _suche() -> Dictionary:
 			if n.netz:
 				wurzel = n.netz
 		elif n is Vorrat.Stueck or n is LoseSache:
-			was = n.sache.substanz() if n.sache.voll() else ""
-		elif n is Kaempfer and n.sache and n.figur and n.sache.voll() and not (n.liegt and n.durchsucht):
+			was = n.sache.substanz() if n.sache.voll() and not n.sache.ist_waffe() else ""
+		elif n is Kaempfer and n.sache and n.figur and n.sache.voll() and not n.sache.ist_waffe() and not (n.liegt and n.durchsucht):
 			was = n.sache.substanz()
 			wurzel = n.figur.sache_in_hand(n.sache_seite)
 		if was.is_empty() or was == "zigarette" or wurzel == null:

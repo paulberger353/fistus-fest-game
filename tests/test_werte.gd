@@ -52,7 +52,31 @@ func test_alle_texte_da() -> void:
 	lauf.pruefe(anzahl > 10, "Es wurden Texte gefunden: %d" % anzahl)
 
 
-## Alles in Anführungszeichen aus Anhang A und Kapitel 22 steht wörtlich in der Textdatei.
+## L-ALLG-05: kein Controller, keine zweite Sprache, kein Schwierigkeitsgrad, kein Endlosmodus, kein Inventar
+func test_nicht_in_version_1() -> void:
+	for aktion in InputMap.get_actions():
+		if aktion.begins_with("ui_"):
+			continue
+		for e in InputMap.action_get_events(aktion):
+			lauf.pruefe(e is InputEventKey or e is InputEventMouseButton, "%s liegt auf Tastatur oder Maus" % aktion)
+	lauf.pruefe(TranslationServer.get_loaded_locales().is_empty(), "Es gibt nur Deutsch")
+	for schluessel: String in Einstellungen.STANDARD:
+		for wort: String in ["schwierig", "sprache", "flacker", "wackel", "gamepad"]:
+			lauf.pruefe(not wort in schluessel, "Einstellung %s gehört in Version 1" % schluessel)
+	var menue := "\n".join(_menuetexte())
+	for wort: String in ["Mehrspieler", "Endlos", "Schwierigkeit", "Bestenliste", "Inventar", "Erfolge", "Neues Spiel Plus"]:
+		lauf.pruefe(not wort in menue, "Kein Menüpunkt %s" % wort)
+
+
+func _menuetexte() -> Array[String]:
+	var liste: Array[String] = []
+	for a: String in Texte._abschnitte:
+		if a.begins_with("menue"):
+			liste.append_array(Texte._abschnitte[a])
+	return liste
+
+
+## Alles in Anführungszeichen aus Anhang A und Kapitel 22 steht wörtlich in der Textdatei (L-HUMOR-04).
 func test_texte_vollstaendig() -> void:
 	var lasten := FileAccess.get_file_as_string("res://docs/LASTENHEFT.md")
 	var pflichten := FileAccess.get_file_as_string("res://docs/PFLICHTENHEFT.md")

@@ -105,7 +105,7 @@ func _plane_toene() -> void:
 		[b.call("trip") + 0.6, st.call("fistus_kichern")],
 		[b.call("trip") + 3.0, st.call("frau_lachen")],
 		[b.call("feier"), func() -> void: Ton.musikfilter(_wert("radio_hoehen"))],
-		[b.call("feier") + 0.2, st.call("fistus_groelen")],
+		[b.call("feier") + 0.2, func() -> void: Ton.erzaehle("fistus", Texte.text("szene.maria_feier"))],
 		[b.call("feier") + 1.4, st.call("frau_lachen")],
 		[b.call("kippt") + 0.5, st.call("fistus_seufzen")],
 		[b.call("schwarz") + 0.1, _radio_aus],

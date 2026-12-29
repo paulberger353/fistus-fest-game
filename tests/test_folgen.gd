@@ -36,7 +36,7 @@ func test_leuchten() -> void:
 	lauf.pruefe(ueber.call(z.zapfhahn) != null and z.raum.fass.material_overlay != null and ueber.call(z.bong) != null and ueber.call(z.bierpong) != null, "Zapfhahn, Fass, Bong und Bierpong auch")
 	var vergessen := []
 	for s: Node3D in lauf.get_nodes_in_group("benutzbar"):
-		if s is Vorrat.Stueck and s.sache.voll() and s.global_position.distance_to(Spiel.fistus.global_position) < 24.0 and ueber.call(s) == null:
+		if s is Vorrat.Stueck and s.sache.voll() and not s.sache.ist_waffe() and s.global_position.distance_to(Spiel.fistus.global_position) < 24.0 and ueber.call(s) == null:
 			vergessen.append(s.sache.art)
 		if s is Gast and s.sache and s.sache.voll() and s.abstand(Spiel.fistus) < 24.0 and s.figur.sache_in_hand(s.sache_seite).material_overlay == null:
 			vergessen.append("Hand: " + s.sache.art)

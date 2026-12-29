@@ -124,7 +124,8 @@ func test_schild_abwerfen() -> void:
 func test_winge() -> void:
 	var z := await _neu(1)
 	var w: Winge = z.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Winge)[0]
-	lauf.pruefe(w.figur != null and not w.is_in_group("figuren") and w.find_children("*", "CollisionObject3D", true, false).is_empty(), "Winge steht nur zum Anschauen da")
+	var koerper := w.find_children("*", "CollisionObject3D", true, false)
+	lauf.pruefe(w.figur != null and not w.is_in_group("figuren") and koerper.size() == 1 and koerper[0] is Einstecker and koerper[0].collision_layer == Einstecker.EBENE, "Winge kämpft nicht und steht niemandem im Weg, einstecken kann er")
 	for t in Texte.alle("winge"):
 		lauf.pruefe("alleweil!" in t.to_lower(), "Winge: " + t)
 	var saetze := []

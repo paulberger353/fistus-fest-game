@@ -82,7 +82,7 @@ static func haupt(k: Kulisse) -> void:
 		k.kabel(a, a + Vector3(s * k.zufall.randf_range(-0.3, 0.4), 0, k.zufall.randf_range(-2.4, 2.4)), 0.0, [DUNKEL, Color("#8a3a2a"), Color("#2f4a7a")][i % 3], 0.014)
 	k.muell(Rect2(-7, -31, 14, 18), 110, B + 0.012, [BuehnenPlan.KAMPF, Rect2(-2.6, -31, 5.2, 2)] as Array[Rect2])
 	# Hinten: Kisten und Verstärker
-	for p: Array in [[Vector3(6.9, B, -31.2), Vector3(0.95, 1.2, 0.7)], [Vector3(-7.2, B, -31.2), Vector3(0.8, 1.3, 0.7)], [Vector3(3.6, B, -31.25), Vector3(0.9, 0.8, 0.6)], [Vector3(-3.2, B, -31.25), Vector3(0.8, 1.0, 0.6)]]:
+	for p: Array in [[Vector3(6.9, B, -31.2), Vector3(0.95, 1.2, 0.7)], [Vector3(-7.2, B, -31.2), Vector3(0.8, 1.3, 0.7)], [Vector3(5.5, B, -31.25), Vector3(0.9, 0.8, 0.6)], [Vector3(-5.5, B, -31.25), Vector3(0.8, 1.0, 0.6)]]:
 		BackstageRaum._case(k, p[0], p[1], true)
 	# Ständer mit Udos Handtuch
 	k.stelle(Vector3(6.1, B, -30.6), -18)

@@ -19,6 +19,8 @@ static var _stoehnende: Array = []
 ## Wer in diesem Rechenschritt steht, nach Feldern von 1 m, siehe _nachbarn
 static var _felder := {}
 static var _felder_schritt := -1
+## Die Werte zum Abstand, einmal je Schritt geholt statt einmal je Figur
+static var _abstand := {}
 
 ## Nur Figuren mit Namen haben eine Kennung, sie steht im Spielstand
 var kennung := ""
@@ -75,6 +77,9 @@ var _betaeubungsschutz := 0.0
 var _flug := Vector3.ZERO
 ## Geschwindigkeit ohne Wegsuche für Sturmläufe, gilt nur für diesen Schritt
 var direkt := Vector3.ZERO
+## Hier hat ihn zuletzt der Boden gehalten
+var _stand_bei := Vector3.INF
+var _takt := randi() % 6
 var _hakt := 0.0
 var _hakt_bei := Vector3.ZERO
 var _heraus := 0.0
@@ -311,7 +316,13 @@ func _bewege(delta: float) -> void:
 	_schub = _schub.move_toward(Vector3.ZERO, delta * maxf(_schub.length() * 5.0, 2.0))
 	if is_on_floor() and velocity.y < 0.0:
 		velocity.y = -0.5
-	move_and_slide()
+	# Wer einfach dasteht, prüft den Boden nur jedes sechste Mal: Die Hälfte aller Leute steht fast immer
+	var ruht := v == Vector3.ZERO and velocity.x == 0.0 and velocity.z == 0.0 and is_on_floor() and global_position == _stand_bei
+	if not ruht or (Engine.get_physics_frames() + _takt) % 6 == 0:
+		move_and_slide()
+		_stand_bei = global_position
+	else:
+		velocity = Vector3.ZERO
 	if figur and kann_handeln():
 		figur.laufe(Vector2(v.x, v.z).length())
 
@@ -354,6 +365,8 @@ func _nachbarn() -> Array:
 	if schritt != _felder_schritt:
 		_felder_schritt = schritt
 		_felder.clear()
+		for n: String in ["weite", "eng", "geduld", "druck", "tempo"]:
+			_abstand[n] = Werte.zahl("figuren", "abstand." + n)
 		for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
 			var feld := Vector2i(floori(k.global_position.x), floori(k.global_position.z))
 			if not _felder.has(feld):
@@ -371,12 +384,11 @@ func _nachbarn() -> Array:
 func _halte_abstand(v: Vector3, delta: float) -> Vector3:
 	if not braucht_platz() or bleibt_stehen():
 		return v
-	var weite := Werte.zahl("figuren", "abstand.weite")
-	var eng := Werte.zahl("figuren", "abstand.eng")
+	var alle := _nachbarn()
 	var druck := Vector3.ZERO
 	var gebremst := false
 	var selbst_da := false
-	for k: Variant in _nachbarn():
+	for k: Variant in alle:
 		if not is_instance_valid(k):
 			continue
 		if k == self:
@@ -387,13 +399,13 @@ func _halte_abstand(v: Vector3, delta: float) -> Vector3:
 			continue
 		weg.y = 0
 		var weit := weg.length()
-		if weit >= weite:
+		if weit >= _abstand.weite:
 			continue
 		# Genau aufeinander: Wer in der Liste vorn steht, geht zur einen Seite, der andere zur anderen
 		var richtung := weg / weit if weit > 0.01 else (Vector3.RIGHT if selbst_da else Vector3.LEFT)
-		druck += richtung * (weite - weit) / weite
+		druck += richtung * (_abstand.weite - weit) / _abstand.weite
 		var hin := -v.dot(richtung)
-		if hin <= 0.0 or weit > eng or _klemmt > Werte.zahl("figuren", "abstand.geduld"):
+		if hin <= 0.0 or weit > _abstand.eng or _klemmt > _abstand.geduld:
 			continue
 		gebremst = true
 		v += richtung * hin
@@ -401,11 +413,11 @@ func _halte_abstand(v: Vector3, delta: float) -> Vector3:
 		if v.length() < hin * 0.5:
 			v += richtung.cross(Vector3.UP) * hin * 0.7
 	# Kommt er zu lange nicht vorbei, drängelt er sich kurz durch
-	if _klemmt > Werte.zahl("figuren", "abstand.geduld"):
-		_klemmt = _klemmt + delta if _klemmt < Werte.zahl("figuren", "abstand.geduld") + 0.5 else 0.0
+	if _klemmt > _abstand.geduld:
+		_klemmt = _klemmt + delta if _klemmt < _abstand.geduld + 0.5 else 0.0
 	else:
 		_klemmt = _klemmt + delta if gebremst else maxf(_klemmt - delta, 0.0)
-	return v + (druck * Werte.zahl("figuren", "abstand.druck")).limit_length(Werte.zahl("figuren", "abstand.tempo"))
+	return v + (druck * _abstand.druck).limit_length(_abstand.tempo)
 
 
 ## Cannabis bremst alle Gegner
@@ -697,6 +709,7 @@ func _gib_kleidung_her() -> void:
 	for teil in kleider:
 		Aussehen.nimm_ab(figur, teil)
 		var alt := Aussehen.ziehe_an(teil)
+		Spiel.stand.zaehle("klamotten")
 		if not alt.is_empty() and alt != teil:
 			Spiel.zone.add_child(Hosenflug.teil(alt, Spiel.fistus))
 	kleider.clear()

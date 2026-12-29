@@ -20,6 +20,10 @@ var _lenkrad: Basis
 var _uhr := 0.0
 var _hin := 0.0
 var _naechstes_blinzeln := 2.0
+## So lange starrt sie noch auf den, der gegen ihren Wagen haut
+var _schreck := 0.0
+var stimme := "maria"
+var _stoss: Tween
 
 
 static func neu(zone_: Zone, ort: Vector3, dreh: float) -> MariaAuto:
@@ -90,7 +94,8 @@ func _ready() -> void:
 	licht.light_energy = 0.9
 	licht.omni_range = 1.5
 	add_child(licht)
-	var fest := StaticBody3D.new()
+	var fest := Blech.new()
+	fest.auto = self
 	var form := CollisionShape3D.new()
 	var kasten := BoxShape3D.new()
 	kasten.size = Vector3(1.86, 1.55, 4.36)
@@ -185,10 +190,36 @@ func _bewege(delta: float) -> void:
 	maria.lider = 1.0 if _naechstes_blinzeln < 0.12 else 0.12
 	if _naechstes_blinzeln <= 0.0:
 		_naechstes_blinzeln = 2.4 + 1.8 * absf(sin(_uhr * 3.1))
-	maria.miene("laecheln", 0.45 + 0.4 * clampf(absf(_hin) / 50.0, 0.0, 1.0))
+	_schreck = maxf(_schreck - delta, 0.0)
+	if _schreck > 0.0:
+		maria.lider = -0.5
+		maria.nicken.z += 9.0 * sin(_schreck * 26.0) * minf(_schreck, 0.6)
+		maria.brust.x -= 7.0 * minf(_schreck, 1.0)
+	maria.miene("laecheln", 0.0 if _schreck > 0.0 else 0.45 + 0.4 * clampf(absf(_hin) / 50.0, 0.0, 1.0))
 	halte_lenkrad(maria, "rechts", -52.0)
 	halte_lenkrad(maria, "links", 58.0)
 	maria.richte_aus()
+
+
+func kopf() -> Vector3:
+	return to_global(maria.augenort()) + Vector3.UP * 0.35
+
+
+## Der Wagen federt, Maria fährt zusammen, hupt und schimpft
+func haut_drauf(t: Treffer) -> void:
+	var seite := signf(to_local(t.taeter.global_position).x) if t.taeter else 1.0
+	Ton.spiele("autotuer", global_position)
+	Ereignisse.wucht.emit(0.0, Werte.zahl("kampf", "wucht.wackeln_leicht"))
+	if _stoss:
+		_stoss.kill()
+	_stoss = create_tween()
+	_stoss.tween_property(self, "rotation:z", 0.05 * seite, 0.07)
+	_stoss.tween_property(self, "rotation:z", 0.0, 1.0).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	if _schreck > 0.4:
+		return
+	_schreck = 2.2
+	Ton.spiele("bus_hupt", global_position, "einrichtung")
+	Ereignisse.sprechblase.emit(self, Texte.zufall("maria.geschlagen"), 0.0)
 
 
 ## Beliebig oft, nicht in Prüfung, Kampf oder einer anderen Szene
@@ -203,6 +234,23 @@ func _steige_ein() -> void:
 	if not darf_einsteigen():
 		return
 	Mariafahrt.new().starte(zone)
+
+
+## Karosserie: Schläge gehen an Maria weiter
+class Blech extends StaticBody3D:
+	var auto: MariaAuto
+	var _pause := 0.0
+
+	func _physics_process(delta: float) -> void:
+		_pause -= delta
+
+	func nimm_treffer(t: Treffer) -> bool:
+		if _pause > 0.0 or t.taeter != Spiel.fistus:
+			return false
+		_pause = 0.3
+		auto.haut_drauf(t)
+		# Zählt nicht als Treffer, sonst ginge die Flasche in der Hand kaputt
+		return false
 
 
 class Tuergriff extends Benutzbar:

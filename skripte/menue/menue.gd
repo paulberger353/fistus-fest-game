@@ -3,10 +3,14 @@ extends Control
 ## Hauptmenü als Liste vor dem Titelraum, davor beim Programmstart der Warnhinweis.
 
 const WARNZEIT := 3.0
+## So lange steht das Titelbild, danach blendet es ins Menü über
+const TITELZEIT := 1.8
 
 static var _gewarnt := false
 
 var seite: Control
+## Wohin Esc führt, leer heißt nirgends
+var _zurueck: Callable
 var _schatten: TextureRect
 
 
@@ -45,9 +49,16 @@ func _wechsle(neu: Control, haupt := false) -> void:
 	if seite and is_instance_valid(seite):
 		seite.queue_free()
 	seite = neu
+	_zurueck = Callable()
 	_schatten.self_modulate.a = 1.0
 	(_schatten.texture as GradientTexture2D).gradient.set_color(1, Color("#0c0616", 0.0 if haupt else 0.84))
 	add_child(neu)
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("ui_cancel") and _zurueck.is_valid():
+		get_viewport().set_input_as_handled()
+		_zurueck.call()
 
 
 ## Beim ersten Mal mit Knopf, danach geht er von allein weg.
@@ -59,13 +70,37 @@ func zeige_warnung() -> void:
 	if Spiel.gesehen("warnung"):
 		_wechsle(l.mitte())
 		await get_tree().create_timer(WARNZEIT).timeout
-		zeige_haupt()
+		zeige_titelbild()
 		return
 	l.punkt(Texte.text("menue.verstanden"), func() -> void:
 		Spiel.merke_gesehen("warnung")
-		zeige_haupt())
+		zeige_titelbild())
 	_wechsle(l.mitte())
 	l.waehle()
+
+
+## Das Menü liegt schon fertig darunter, das Bild verdeckt es nur
+func zeige_titelbild() -> void:
+	zeige_haupt()
+	var b := TextureRect.new()
+	b.texture = load("res://bilder/titelbild.png")
+	b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	b.mouse_filter = Control.MOUSE_FILTER_STOP
+	b.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(b)
+	# Solange es steht, löst auch die Tastatur nichts aus
+	var wahl := get_viewport().gui_get_focus_owner()
+	if wahl:
+		wahl.release_focus()
+	var t := b.create_tween()
+	t.tween_interval(TITELZEIT)
+	t.tween_callback(func() -> void:
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if is_instance_valid(wahl):
+			wahl.grab_focus())
+	t.tween_property(b, "modulate:a", 0.0, 0.5)
+	t.tween_callback(b.queue_free)
 
 
 func zeige_haupt() -> void:
@@ -86,6 +121,8 @@ func zeige_haupt() -> void:
 	if da:
 		l.punkt(Texte.text("menue.weiter"), func() -> void: Spiel.lade_stand())
 	l.punkt(Texte.text("menue.neu"), _frage_neu if da else Spiel.neues_spiel)
+	if Spiel.durchgespielt():
+		l.punkt(Texte.text("menue.zonen"), _zeige_zonen)
 	l.punkt(Texte.text("menue.einstellungen"), _zeige_einstellungen)
 	l.punkt(Texte.text("menue.beenden"), func() -> void: get_tree().quit())
 	for k: Control in l.get_children():
@@ -102,6 +139,52 @@ func zeige_haupt() -> void:
 
 func _frage_neu() -> void:
 	_wechsle(Liste.frage(Texte.text("menue.frage_neu"), Spiel.neues_spiel, zeige_haupt))
+	_zurueck = zeige_haupt
+
+
+## Vier Bilder nebeneinander, eins je Zone. Ein vorhandener Spielstand geht dabei verloren, deshalb die Rückfrage.
+func _zeige_zonen() -> void:
+	var s := Control.new()
+	s.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var oben := Flaechen.text(Texte.text("menue.zonen_frage"), 52, "titel", Flaechen.GELB)
+	Flaechen.setze(oben, Flaechen.Anker.MITTE, 160, 150, 1600, 90)
+	s.add_child(oben)
+	var erster: Button
+	for i in 4:
+		var nummer := i + 1
+		var x := 130 + i * 420
+		var b := Liste.knopf(Texte.text("zone.%d" % nummer), func() -> void:
+			if Spiel.lies_stand():
+				_wechsle(Liste.frage(Texte.text("menue.frage_neu"), Spiel.starte_zone.bind(nummer), _zeige_zonen))
+				_zurueck = _zeige_zonen
+			else:
+				Spiel.starte_zone(nummer), 400, 74)
+		Flaechen.setze(b, Flaechen.Anker.MITTE, x, 620, 400, 74)
+		var bild := TextureRect.new()
+		bild.texture = load("res://bilder/laden_%d.jpg" % nummer)
+		bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bild.mouse_filter = Control.MOUSE_FILTER_STOP
+		bild.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		Flaechen.setze(bild, Flaechen.Anker.MITTE, x, 330, 400, 280)
+		bild.mouse_entered.connect(b.grab_focus)
+		bild.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				b.pressed.emit())
+		# Nur die gewählte Zone leuchtet
+		bild.modulate = Color(0.5, 0.45, 0.55)
+		b.focus_entered.connect(func() -> void: bild.modulate = Color.WHITE)
+		b.focus_exited.connect(func() -> void: bild.modulate = Color(0.5, 0.45, 0.55))
+		s.add_child(bild)
+		s.add_child(b)
+		if erster == null:
+			erster = b
+	var zurueck := Liste.knopf(Texte.text("menue.zurueck"), zeige_haupt, 400)
+	Flaechen.setze(zurueck, Flaechen.Anker.MITTE, 760, 800, 400, 66)
+	s.add_child(zurueck)
+	_wechsle(s)
+	_zurueck = zeige_haupt
+	erster.grab_focus()
 
 
 func _zeige_einstellungen() -> void:

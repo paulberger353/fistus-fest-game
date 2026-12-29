@@ -1,7 +1,8 @@
 class_name Schmierschrift
 extends Node3D
 ## „Fistus  fest" aus viel Ketchup und etwas Senf quer über die leere Wand (L-ENDE-04). Bewusst klein, krumm und verkleckert.
-## Jeder Buchstabe ist ein eigenes Netz aus wackligen Strichen, damit einer nach dem anderen erscheint. Vorn ist +z.
+## Jeder Buchstabe ist ein eigenes Netz aus wackligen Strichen und wächst Strich für Strich an der Flasche entlang,
+## danach laufen die Nasen herunter. Vorn ist +z.
 
 const KETCHUP := Color("#c41f14")
 const SENF := Color("#dba51c")
@@ -16,8 +17,31 @@ const ZEICHEN := {
 	"e": [0.5, [[Vector2(0.04, 0.3), Vector2(0.42, 0.38), Vector2(0.32, 0.62), Vector2(0.1, 0.54), Vector2(0.02, 0.22), Vector2(0.2, -0.02), Vector2(0.46, 0.1)]]],
 }
 
+## Zeigt jede Ecke erst, wenn der Buchstabe so weit ist: bis 1 die Striche, bis 2 die Nasen
+const SHADER := """shader_type spatial;
+render_mode cull_disabled;
+uniform vec4 ton : source_color;
+uniform float fertig = 0.0;
+varying float dran;
+void vertex() { dran = UV.x; }
+void fragment() {
+	if (dran > fertig) { discard; }
+	ALBEDO = ton.rgb;
+	EMISSION = ton.rgb * 0.35;
+	ROUGHNESS = 0.22;
+	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
+}"""
+
+static var _shader: Shader
+
 var _zufall := RandomNumberGenerator.new()
 var _punkte := PackedVector3Array()
+## Zu jeder Ecke, wann sie erscheint
+var _wann := PackedFloat32Array()
+var _dran := 0.0
+## Je Buchstabe der Weg der Flasche: Stellen und wann sie dort ist
+var _wege: Array[Dictionary] = []
+var _weg_jetzt := {}
 ## Drehung des Buchstabens, damit die Nasen trotzdem senkrecht laufen
 var _dreh := 0.0
 
@@ -48,23 +72,63 @@ func buchstaben() -> int:
 
 func zeige(wie_viele: int) -> void:
 	for i in get_child_count():
-		get_child(i).visible = i < wie_viele
+		_setze(i, 2.0 if i < wie_viele else 0.0)
+
+
+## So viele Buchstaben sind geschrieben, der letzte vielleicht erst halb. Die Nasen laufen hinterher.
+func stelle(geschrieben: float) -> void:
+	for i in get_child_count():
+		var weit := geschrieben - i
+		_setze(i, clampf(weit, 0.0, 1.0) + clampf((weit - 1.0) * 0.45, 0.0, 1.0))
+
+
+func _setze(i: int, fertig: float) -> void:
+	var m: MeshInstance3D = get_child(i)
+	m.visible = fertig > 0.0
+	m.material_override.set_shader_parameter("fertig", fertig)
+	var dazu: MeshInstance3D = m.get_child(0)
+	dazu.visible = fertig > 1.0
+	dazu.material_override.set_shader_parameter("fertig", fertig)
+
+
+## Ort der Flaschenspitze in der Welt, wenn so viel geschrieben ist
+func stift(geschrieben: float) -> Vector3:
+	var i := clampi(int(geschrieben), 0, get_child_count() - 1)
+	var w: Dictionary = _wege[i]
+	var zeit := clampf(geschrieben - i, 0.0, 1.0)
+	var orte: PackedVector2Array = w.orte
+	var wann: PackedFloat32Array = w.wann
+	var k := wann.bsearch(zeit)
+	k = clampi(k, 1, orte.size() - 1)
+	var s := clampf(inverse_lerp(wann[k - 1], wann[k], zeit), 0.0, 1.0) if wann[k] > wann[k - 1] else 1.0
+	var o := orte[k - 1].lerp(orte[k], s)
+	return (get_child(i) as Node3D).to_global(Vector3(o.x, o.y, 0))
 
 
 func _buchstabe(zeichen: String, x: float, senf: bool) -> void:
-	_punkte.clear()
+	_leere()
 	_dreh = _zufall.randf_range(-0.2, 0.2)
+	_weg_jetzt = {"orte": PackedVector2Array(), "wann": PackedFloat32Array()}
 	for zug: Array in ZEICHEN[zeichen][1]:
 		_strich(zug)
 		# Nicht getroffen, noch mal drüber
 		if _zufall.randf() < 0.45:
 			_strich(zug.map(func(p: Vector2) -> Vector2: return p + Vector2(_zufall.randf_range(-0.07, 0.07), _zufall.randf_range(-0.07, 0.07))))
+	# Bis hier gezählt wurden Meter, daraus wird der Anteil am Buchstaben
+	var ganz := maxf(_dran, 0.01)
+	for i in _wann.size():
+		_wann[i] /= ganz
+	for i in _weg_jetzt.wann.size():
+		_weg_jetzt.wann[i] /= ganz
+	_wege.append(_weg_jetzt)
+	_weg_jetzt = {}
 	# Es läuft herunter, mal kurz, mal bis über die Leuchtwand
 	for i in _zufall.randi_range(3, 6):
 		var zug: Array = ZEICHEN[zeichen][1][_zufall.randi() % ZEICHEN[zeichen][1].size()]
 		_nase(zug[_zufall.randi() % zug.size()], _zufall.randf_range(0.15, 0.7) if i > 1 else _zufall.randf_range(0.8, 1.7))
 	# Und daneben geht auch was
 	for i in _zufall.randi_range(6, 12):
+		_dran = _zufall.randf()
 		_klecks(_daneben(), _zufall.randf_range(0.01, 0.05))
 	var m := _netz(SENF if senf else KETCHUP)
 	# Jeder steht anders: hoch, tief, schief, mal größer
@@ -73,7 +137,8 @@ func _buchstabe(zeichen: String, x: float, senf: bool) -> void:
 	m.scale = Vector3.ONE * _zufall.randf_range(0.82, 1.18)
 	add_child(m)
 	# Dazu ein fetter Batzen Ketchup, ab und zu ein Spritzer Senf quer darüber
-	_punkte.clear()
+	_leere()
+	_dran = 1.0
 	if _zufall.randf() < 0.35 and not senf:
 		var ab := _daneben()
 		_strich([ab, ab + Vector2(_zufall.randf_range(0.15, 0.4), _zufall.randf_range(-0.2, 0.2))])
@@ -102,20 +167,29 @@ func _netz(ton: Color) -> MeshInstance3D:
 	felder.resize(Mesh.ARRAY_MAX)
 	felder[Mesh.ARRAY_VERTEX] = _punkte.duplicate()
 	felder[Mesh.ARRAY_NORMAL] = normalen
+	var wann := PackedVector2Array()
+	for w in _wann:
+		wann.append(Vector2(w, 0))
+	felder[Mesh.ARRAY_TEX_UV] = wann
 	var netz := ArrayMesh.new()
 	netz.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, felder)
-	var stoff := StandardMaterial3D.new()
-	stoff.albedo_color = ton
-	stoff.emission_enabled = true
-	stoff.emission = ton
-	stoff.emission_energy_multiplier = 0.35
-	stoff.roughness = 0.25
-	stoff.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if _shader == null:
+		_shader = Shader.new()
+		_shader.code = SHADER
+	var stoff := ShaderMaterial.new()
+	stoff.shader = _shader
+	stoff.set_shader_parameter("ton", ton)
 	var m := MeshInstance3D.new()
 	m.mesh = netz
 	m.material_override = stoff
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
+
+
+func _leere() -> void:
+	_punkte.clear()
+	_wann.clear()
+	_dran = 0.0
 
 
 ## Zug durch alle Punkte, weich gebogen, mal dick, mal dünn, mit zittriger Hand
@@ -136,18 +210,27 @@ func _strich(zug: Array) -> void:
 		dick = clampf(dick + _zufall.randf_range(-0.022, 0.022), 0.014, 0.095)
 		var kante := PackedVector2Array([weg[i] + quer, weg[i] - quer])
 		if i > 0:
+			_dran += weg[i].distance_to(weg[i - 1])
 			_viereck(vorher[0], vorher[1], kante[1], kante[0])
 		vorher = kante
+		if not _weg_jetzt.is_empty():
+			# Beim Absetzen springt die Flasche zum nächsten Strich, das dauert auch
+			if i == 0 and not _weg_jetzt.orte.is_empty():
+				_dran += 0.08
+			_weg_jetzt.orte.append(weg[i])
+			_weg_jetzt.wann.append(_dran)
 	_klecks(weg[0], 0.06)
 	_klecks(weg[-1], 0.075)
 
 
 func _nase(ab: Vector2, lang: float) -> void:
+	var beginn := _zufall.randf_range(1.0, 1.25)
 	var dick := _zufall.randf_range(0.014, 0.036)
 	var oben := ab
 	for i in 4:
 		# Schlingert ein wenig und wird nach unten dünner
 		var unten := ab + Vector2(_zufall.randf_range(-0.018, 0.018), -lang * (i + 1) / 4.0).rotated(-_dreh)
+		_dran = beginn + 0.72 * (i + 1) / 4.0 * clampf(lang, 0.3, 1.0)
 		var a := dick * (1.0 - i * 0.18)
 		var b := dick * (1.0 - (i + 1) * 0.18)
 		_viereck(oben + Vector2(-a, 0), oben + Vector2(a, 0), unten + Vector2(b, 0), unten + Vector2(-b, 0))
@@ -171,3 +254,4 @@ func _viereck(a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> void:
 func _dreieck(a: Vector2, b: Vector2, c: Vector2) -> void:
 	for p: Vector2 in [a, b, c]:
 		_punkte.append(Vector3(p.x, p.y, 0))
+		_wann.append(_dran)

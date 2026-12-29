@@ -189,6 +189,9 @@ func konsumiere() -> void:
 	var s := Spiel.hand
 	if s == null or not s.voll():
 		return
+	if s.art == "loescher":
+		_spruehe(s)
+		return
 	_oeffne(s)
 	_schlucke(s.substanz(), func() -> void:
 		if Spiel.hand != s:
@@ -204,6 +207,23 @@ func konsumiere() -> void:
 				# Der Stummel bleibt im Mund, bis er ihn wegschnippt
 				fistus.glut._steck_ein("joint")
 		s.pflicht = false)
+
+
+func _spruehe(s: Sache) -> void:
+	if not fistus.ist_frei():
+		return
+	var dauer := Werte.zahl("kampf", "loescher.schaum_dauer")
+	fistus.figur.spiele("werfen_links", dauer, "oben")
+	Ton.spiele("loescher_zischt", fistus.global_position)
+	fistus.beginne("spruehen", dauer, 0.35, func() -> void:
+		if Spiel.hand != s:
+			return
+		s.portionen -= 1
+		var vorn := fistus.blick()
+		for i in 3:
+			Blut._wolke(fistus.augen() + vorn * (0.6 + i * 0.7) + Vector3.DOWN * 0.25, vorn * 2.0, 22, Color("#f2f6fa"), 0.09)
+		if Waffen.spruehe(fistus) > 0:
+			fistus.sagt(Texte.zufall("waffe.schaum")), 0.5)
 
 
 ## Beim ersten Schluck zischt, ploppt oder klickt es, je nach Gefäß
@@ -283,9 +303,12 @@ func wirf() -> void:
 		if Spiel.hand != s:
 			return
 		Spiel.hand = null
-		var t := Treffer.neu(fistus, "wurf", Werte.zahl("kampf", "wurf." + s.klasse()) * Spiel.koerper.staerke())
+		var t := Treffer.neu(fistus, "wurf", Werte.zahl("kampf", "wurf." + ("anderes" if s.ist_waffe() else s.klasse())) * Spiel.koerper.staerke())
 		t.taumeln = Werte.zahl("kampf", "wurf.taumeln")
 		t.blut = 14 if s.klasse() == "flasche" else 0
+		if s.ist_waffe():
+			t.schaden = Werte.zahl("kampf", s.art + ".wurf") * Spiel.koerper.staerke()
+			t.rueckstoss = 1.5
 		var richtung := fistus.blick()
 		var g := Geschoss.neu(t, s.netz(), fistus.augen() + richtung * 0.4 + Vector3.DOWN * 0.1, richtung * Werte.zahl("kampf", "wurf.tempo") + Vector3.UP * 1.2)
 		g.sache = s
@@ -297,6 +320,11 @@ func wirf() -> void:
 func hat_getroffen(angriff: String) -> void:
 	var s := Spiel.hand
 	if s == null:
+		return
+	if s.ist_waffe():
+		# Ein Tritt oder das Messer nutzt sie nicht ab
+		if angriff == s.art:
+			_nutze_ab(s)
 		return
 	match angriff:
 		"flasche", "splitter":
@@ -310,6 +338,21 @@ func hat_getroffen(angriff: String) -> void:
 		"becher":
 			Spiel.hand = null
 			Ton.spiele("becher_klatscht", fistus.global_position)
+
+
+## Jede Waffe hält nur ein paar Treffer aus, am Ende geht sie mit Getöse kaputt
+func _nutze_ab(s: Sache) -> void:
+	s.schlaege += 1
+	if s.schlaege < int(Werte.zahl("kampf", s.art + ".haelt")):
+		if Spiel.zufall.randf() < Werte.zahl("fistus", "sprueche.waffe"):
+			fistus.sagt(Texte.zufall("waffe." + s.art))
+		return
+	Spiel.hand = null
+	Ton.spiele(Waffen.ARTEN[s.art].ende, fistus.global_position)
+	Ereignisse.waffe_hin.emit(s.art)
+	if s.art != "huetchen":
+		Blut._wolke(fistus.augen() + fistus.blick() * 0.9, fistus.blick(), 18, Waffen.SPLITTER[s.art], 0.05)
+	fistus.sagt(Texte.zufall("waffe.hin" if s.art != "huetchen" else "waffe.huetchen"))
 
 
 func _zeige() -> void:
@@ -326,5 +369,8 @@ func _zeige() -> void:
 		fistus.figur.fasse(schauding, "Left", Konsum.griff_an(schauding, "Left"))
 		return
 	# Kaputte Flaschen hält er am Hals, der Bruch zeigt nach oben
+	if s and s.ist_waffe():
+		fistus.figur.in_hand(s.netz(), "Left", Waffen.ARTEN[s.art].griff)
+		return
 	var kaputt := s != null and s.schlaege > 0
 	fistus.figur.in_hand(s.netz() if s else null, "Left", 0.21 if kaputt else 0.05, kaputt)

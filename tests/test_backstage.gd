@@ -162,8 +162,14 @@ func test_paerchen() -> void:
 	var nr := p.umgestellt
 	await Arena.warte(lauf, 2.0)
 	lauf.pruefe(p.umgestellt == nr and p.sieht_er(p.global_position), "Unter seinen Augen bleiben sie stehen")
-	# Schläge prallen ab
-	lauf.pruefe(not p.nimm_treffer(_treffer("tritt", 999.0)) and is_instance_valid(p) and not p.is_in_group("figuren"), "Kein Schaden, nicht zu packen")
+	# Schläge kommen an: Sie kippen um und rappeln sich wieder auf, Schaden nehmen sie nie
+	lauf.pruefe(p.nimm_treffer(_treffer("tritt", 999.0)) and is_instance_valid(p) and not p.is_in_group("figuren"), "Der Tritt sitzt, kein Schaden, nicht zu packen")
+	lauf.pruefe(p.liegt(), "Beide kippen um")
+	lauf.pruefe(not p.nimm_treffer(_treffer("tritt", 999.0)), "Im Liegen haben sie ihre Ruhe")
+	await Arena.warte(lauf, 5.0)
+	lauf.pruefe(not p.liegt() and is_instance_valid(p), "Danach stehen sie wieder und knutschen weiter")
+	lauf.pruefe(p.nimm_treffer(_treffer("leicht", 5.0)) and not p.liegt(), "Ein leichter Schlag dreht sie nur")
+	await Arena.warte(lauf, 1.0)
 	# Eine Kabeltrommel auch: Dahinter ist er sicher
 	var ort := p.global_position
 	var von := ort + Vector3(3.0, 0.6, 0)
@@ -298,7 +304,7 @@ func test_entdeckungen() -> void:
 	var taten := []
 	var c := func(art: String, _o: Vector3, _w: Node) -> void: taten.append(art)
 	Ereignisse.schandtat.connect(c)
-	lauf.pruefe(z.bau.riss.entdeckungen.size() == 7, "Sieben Entdeckungen auf der Karte")
+	lauf.pruefe(z.bau.riss.entdeckungen.size() == 9, "Sieben Entdeckungen, Windmaschine und Kater auf der Karte")
 	for e: Dictionary in z.bau.riss.entdeckungen:
 		lauf.pruefe(Texte.gibt_es(e.name), e.name + " hat einen Text")
 	# Automat

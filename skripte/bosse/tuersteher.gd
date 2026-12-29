@@ -26,7 +26,7 @@ func _aufbauen(modell: String, farbe: Color, groesse_: float) -> void:
 
 func nimm_treffer(t: Treffer) -> bool:
 	if not kampf_laeuft:
-		if t.taeter != Spiel.fistus or not t.angriff in ["leicht", "schwer", "kopfnuss", "tritt", "messer", "flasche", "splitter", "dose", "becher", "wurf"]:
+		if t.taeter != Spiel.fistus or not t.angriff in ["leicht", "schwer", "kopfnuss", "tritt", "messer", "flasche", "splitter", "dose", "becher", "wurf"] and not Waffen.ist(t.angriff):
 			return false
 		Spiel.zone.beginne_kampf()
 	leben = partner.leben

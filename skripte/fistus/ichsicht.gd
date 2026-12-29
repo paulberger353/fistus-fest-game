@@ -47,6 +47,12 @@ const BAHNEN := {
 		"andere": [[0.0], [0.26, Vector3(0.14, -0.10, -0.44), Vector3(30, 5, -20)], [0.4, Vector3(0.28, -0.32, -0.26), Vector3(20, 15, -55)], [1.0]],
 		"kamera": [[0.0], [0.26, Vector3(3, -4, 2), Vector3(0, 0, 0.04)], [0.4, Vector3(-4, 4, -2), Vector3(0, 0, -0.07), 2.0], [1.0]],
 	},
+	# Langes und Sperriges holt weit aus und fegt quer durchs Bild, die andere Hand führt mit
+	"schwung": {
+		"hand": [[0.0], [0.26, Vector3(0.42, -0.10, -0.20), Vector3(34, 38, -78)], [0.4, Vector3(0.04, -0.16, -0.48), Vector3(-34, 34, -52), 2.4], [0.56, Vector3(-0.20, -0.20, -0.38), Vector3(-46, 86, -40)], [1.0]],
+		"andere": [[0.0], [0.26, Vector3(-0.10, -0.22, -0.34), Vector3(20, 30, -60)], [0.4, Vector3(0.10, -0.22, -0.42), Vector3(10, 10, -60), 2.0], [0.56, Vector3(0.24, -0.26, -0.32), Vector3(12, -10, -60)], [1.0]],
+		"kamera": [[0.0], [0.26, Vector3(1, 7, 3), Vector3(-0.02, 0, 0.05)], [0.4, Vector3(-2, -5, -3), Vector3(0.03, -0.01, -0.09), 2.0], [0.56, Vector3(-2, -9, -4), Vector3(0.04, -0.02, -0.07)], [1.0]],
+	},
 	"kopfnuss": {
 		"hand": [[0.0], [0.28, Vector3(0.17, -0.20, -0.50), Vector3(8, -12, -88)], [0.4, Vector3(0.18, -0.25, -0.22), Vector3(20, -10, -88), 2.0], [0.55, Vector3(0.18, -0.26, -0.24), Vector3(20, -10, -88)], [1.0]],
 		"kamera": [[0.0], [0.28, Vector3(11, 0, 0), Vector3(0, 0.02, 0.09)], [0.4, Vector3(-17, 0, 0), Vector3(0, -0.07, -0.28), 2.4], [0.52, Vector3(-13, 0, 2), Vector3(0, -0.06, -0.22)], [1.0]],
@@ -71,7 +77,8 @@ const BAHNEN := {
 
 ## Angriff -> Bahn. Fehlt einer, bleibt es bei der Haltung.
 const BAHN_ZU := {"leicht": "schlag", "schwer": "haken", "flasche": "hieb", "dose": "hieb", "becher": "hieb", "splitter": "stich", "messer": "stich",
-	"wurf": "wurf", "kopfnuss": "kopfnuss", "tritt": "tritt", "schnippen": "schnippen"}
+	"wurf": "wurf", "kopfnuss": "kopfnuss", "tritt": "tritt", "schnippen": "schnippen",
+	"huetchen": "hieb", "zwerg": "hieb", "loescher": "hieb", "fisch": "hieb", "pfanne": "hieb", "klappstuhl": "schwung", "barhocker": "schwung", "mopp": "schwung", "staender": "schwung", "gitarre": "schwung"}
 
 var fistus: Fistus
 ## Zuschlag für die Kamera, holt Fistus in jedem Bild ab
@@ -138,7 +145,7 @@ func _anteil(h: Dictionary) -> float:
 
 
 func _schlagseite(name_: String, h: Dictionary) -> String:
-	if name_ in ["flasche", "splitter", "dose", "becher", "wurf"]:
+	if name_ in ["flasche", "splitter", "dose", "becher", "wurf"] or Waffen.ist(name_):
 		return "Left"
 	return "Left" if h.get("links", false) else "Right"
 

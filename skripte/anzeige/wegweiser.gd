@@ -59,7 +59,7 @@ func _suche(f: Fistus) -> Array[Dictionary]:
 			var art := ""
 			if hungrig and Hervorhebung.art(n) == "heilt":
 				art = "heilt"
-			elif unbewaffnet and "sache" in n and n.sache is Sache and n.sache.ist_getraenk():
+			elif unbewaffnet and "sache" in n and n.sache is Sache and (n.sache.ist_getraenk() or n.sache.ist_waffe()):
 				art = "waffe"
 			if not art.is_empty() and _frei(f, n.global_position + Vector3.UP * 0.3):
 				sachen += 1

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Rechenzeit der Spiellogik je Bild, ohne Grafikkarte. Kein Test, nur zum Vergleichen vor und nach Änderungen.
-## Aufruf: godot --headless --fixed-fps 60 --path . -s tests/rechenzeit.gd -- 2 kampf
+## Aufruf: godot --headless --fixed-fps 60 --path . -s tests/rechenzeit.gd -- 2 kampf   oder   -- 4 party
 
 const BILDER := 500
 
@@ -12,12 +12,15 @@ func _initialize() -> void:
 func _miss() -> void:
 	var a := OS.get_cmdline_user_args()
 	# Ohne Typ: Beim Laden dieses Skripts gibt es die Autoloads noch nicht
-	var z: Node3D = await load("res://tests/zonenlauf.gd").neu(self, int(a[0]) if a.size() > 0 else 2)
+	var lauf: GDScript = load("res://tests/zonenlauf.gd")
+	var z: Node3D = await lauf.neu(self, int(a[0]) if a.size() > 0 else 2)
 	for i in 120:
 		await process_frame
 	if a.size() > 1 and a[1] == "kampf":
 		z.beginne_pruegelei()
-		await Zonenlauf.einmarsch_vorbei(self)
+		await lauf.einmarsch_vorbei(self)
+	elif a.size() > 1:
+		z.springe_zu(a[1])
 	for i in 60:
 		await process_frame
 	var zeiten := PackedFloat32Array()

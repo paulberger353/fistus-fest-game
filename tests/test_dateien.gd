@@ -12,6 +12,7 @@ const SCHLEIFEN := "stehen gehen laufen rennen sitzen torkeln tragen jubeln lieg
 var lauf: SceneTree
 
 
+## L-TECH-05, die Namen im Abspann prüft test_ende.gd
 func test_herkunft_jeder_datei() -> void:
 	var eigene := {}
 	for zeile in FileAccess.get_file_as_string("res://quellen/erzeugt.txt").split("\n", false):

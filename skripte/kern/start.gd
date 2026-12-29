@@ -19,6 +19,9 @@ func _los() -> void:
 		t.beginne()
 		return
 	if not Aufruf.wert("bogen").is_empty():
+		if Aufruf.wert("bogen") == "anzeigen" and not Aufruf.wert("foto").is_empty():
+			get_tree().root.add_child(Anzeigenbogen.new())
+			return
 		if not Kontaktbogen.gibt_es(Aufruf.wert("bogen")) or Aufruf.wert("foto").is_empty():
 			_unbekannt("bogen")
 			return

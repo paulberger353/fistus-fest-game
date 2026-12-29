@@ -29,7 +29,8 @@ func _init() -> void:
 	if ziele.size() > 1:
 		var kurz: Array[String] = []
 		for z in fremd:
-			var zeile := "%s (%s)" % [z[1], z[3]]
+			# Von einem Paket reicht der Name, nicht jede Datei daraus
+			var zeile := "%s (%s)" % [z[1].get_slice("/", 0).trim_suffix(", Einzelliste unten"), z[3]]
 			if zeile not in kurz:
 				kurz.append(zeile)
 		kurz.append("Godot Engine (MIT)")

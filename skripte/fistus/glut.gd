@@ -134,17 +134,18 @@ func _process(delta: float) -> void:
 
 ## Ein kantiges, halb durchsichtiges Band, das von der Glut aufsteigt
 func _baue_rauch() -> void:
-	var netz: ArrayMesh = _rauch.mesh
-	netz.clear_surfaces()
 	_rauch.global_transform = Transform3D.IDENTITY
-	var von := glutort()
-	var quer := fistus.kamera.global_basis.x
+	rauchband(_rauch.mesh, glutort(), fistus.kamera.global_basis.x, fistus.vorn(), _uhr)
+
+
+static func rauchband(netz: ArrayMesh, von: Vector3, quer: Vector3, vorn: Vector3, uhr: float, gross := 1.0) -> void:
+	netz.clear_surfaces()
 	var ecken := PackedVector3Array()
 	var farben := PackedColorArray()
 	for i in BAND:
 		var t := float(i) / (BAND - 1)
-		var weg := Vector3.UP * t * 0.32 + quer * (sin(_uhr * 2.3 - i * 1.1) * 0.022 + sin(_uhr * 3.7 - i * 2.0) * 0.010) * t * 1.6 + fistus.vorn() * t * 0.06
-		var breit := 0.0025 + t * 0.013 * (1.0 + 0.35 * (1 if i % 2 else -1))
+		var weg := (Vector3.UP * t * 0.32 + quer * (sin(uhr * 2.3 - i * 1.1) * 0.022 + sin(uhr * 3.7 - i * 2.0) * 0.010) * t * 1.6 + vorn * t * 0.06) * gross
+		var breit := 0.0025 + t * 0.013 * (1.0 + 0.35 * (1 if i % 2 else -1)) * gross
 		var c := Color(0.82, 0.80, 0.88, 0.34 * (1.0 - t))
 		ecken.append_array([von + weg - quer * breit, von + weg + quer * breit])
 		farben.append_array([c, c])

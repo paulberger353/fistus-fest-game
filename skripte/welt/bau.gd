@@ -80,8 +80,10 @@ static func klotz(ort: Vector3, groesse: Vector3, ton: Color, leuchten := 0.0, r
 	return m
 
 
-static func koerper(groesse: Vector3) -> StaticBody3D:
-	var b := StaticBody3D.new()
+## b: eigener Körper statt eines namenlosen, etwa ein Möbelstück
+static func koerper(groesse: Vector3, b: StaticBody3D = null) -> StaticBody3D:
+	if b == null:
+		b = StaticBody3D.new()
 	b.collision_layer = Kaempfer.EBENE_WELT
 	b.collision_mask = 0
 	var f := CollisionShape3D.new()
@@ -214,9 +216,11 @@ func netz(name_: String, ort: Vector3, dreh := 0.0, gross := 1.0) -> Node3D:
 
 
 ## Requisite mit Kollision in der Größe des Modells
-func moebel(name_: String, ort: Vector3, dreh := 0.0, gross := 1.0) -> StaticBody3D:
+func moebel(name_: String, ort: Vector3, dreh := 0.0, gross := 1.0) -> Moebelstueck:
 	var n: MeshInstance3D = Sache.hole_netz(name_)
-	var b := koerper(n.mesh.get_aabb().size * gross)
+	var b := Moebelstueck.new()
+	koerper(n.mesh.get_aabb().size * gross, b)
+	b.art = name_
 	b.position = ort
 	b.rotation_degrees.y = dreh
 	n.scale = Vector3.ONE * gross

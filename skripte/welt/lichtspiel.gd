@@ -170,14 +170,20 @@ func _setze_punkte() -> void:
 		var d := dreh * _richtung[i]
 		var t := 99.0
 		var n := Vector3.UP
-		for w: Array in [[0, 1, 0.045, Vector3.UP], [0, -1, 6.85, Vector3.DOWN], [1, 1, -14.6, Vector3.RIGHT], [1, -1, 14.6, Vector3.LEFT], [2, 1, -11.7, Vector3.BACK], [2, -1, 11.6, Vector3.FORWARD]]:
-			var achse := 1 if w[0] == 0 else (0 if w[0] == 1 else 2)
-			if d[achse] * w[1] >= -0.001:
-				continue
-			var hier: float = (w[2] - KUGEL[achse]) / d[achse]
+		# Boden oder Decke, dann die Seiten, dann vorn oder hinten: Die nächste Fläche in dieser Richtung zählt
+		if absf(d.y) > 0.001:
+			t = ((0.045 if d.y < 0.0 else 6.85) - KUGEL.y) / d.y
+			n = Vector3.UP if d.y < 0.0 else Vector3.DOWN
+		if absf(d.x) > 0.001:
+			var hier := (14.6 * signf(d.x) - KUGEL.x) / d.x
 			if hier < t:
 				t = hier
-				n = w[3]
+				n = Vector3.RIGHT if d.x < 0.0 else Vector3.LEFT
+		if absf(d.z) > 0.001:
+			var hier := ((-11.7 if d.z < 0.0 else 11.6) - KUGEL.z) / d.z
+			if hier < t:
+				t = hier
+				n = Vector3.BACK if d.z < 0.0 else Vector3.FORWARD
 		var oben := _bis_empore(KUGEL, d)
 		if oben < t:
 			t = oben

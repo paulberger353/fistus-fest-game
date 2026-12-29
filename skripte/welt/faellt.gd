@@ -131,7 +131,7 @@ class Trittziel extends StaticBody3D:
 		return global_position + Vector3.UP * groesse.y / 2.0
 
 	func nimm_treffer(t: Treffer) -> bool:
-		if fertig or not t.angriff in art:
+		if fertig or not (t.angriff in art or Waffen.ist(t.angriff) and "schwer" in art):
 			return false
 		_zahl += 1
 		Ton.spiele(klang, global_position)

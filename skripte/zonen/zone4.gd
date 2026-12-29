@@ -47,7 +47,9 @@ func _baue() -> void:
 	_sperre = bau.sperre(Vector3(0, BODEN, -11.9), Vector3(16, 7.0, 0.25))
 	bau.netz("djpult", PULT, 0, 1.3)
 	bau.sperre(PULT, Vector3(4.4, 1.6, 1.0))
-	raum.ingo_schild = bau.schild(Texte.alle("schild.buehne")[0], Vector3(0, 5.6, -31.7), 0, 1.8, Color("#ff3fae"), true)
+	raum.ingo_schild = Neonschild.neu(Texte.alle("schild.buehne")[0])
+	raum.ingo_schild.position = Vector3(0, 5.6, -31.3)
+	add_child(raum.ingo_schild)
 	# Wie im Club, nur tiefer: Hier hängen die Boxen davor
 	for x: float in [-1, 1]:
 		bau.schild(Texte.alle("schild.buehne")[1 if x < 0 else 2], Vector3(x * 6.7, 2.5, -11.6), 0, 0.22, Color("#ffe08a"), true)
@@ -101,6 +103,12 @@ func _schlagzeug() -> void:
 	f.grundhaltung = "sitzen_reden"
 	add_child(f)
 	_trommler = f
+	var mund := Node3D.new()
+	mund.set_script(load("res://skripte/figuren/stimme.gd"))
+	mund.stimme = "mann_tief"
+	mund.position = f.position
+	add_child(mund)
+	Einstecker.an(mund, f, Einstecker.Art.SITZT, "trommler.geschlagen", 1.5)
 
 
 ## Goldener Stoff hinter dem Pult, die Falten in einem Zeichenaufruf
@@ -120,6 +128,8 @@ func _baue_vorhang() -> void:
 
 func _bevoelkere() -> void:
 	Fundessen.verteile(self)
+	Waffenplatz.stelle_auf(self)
+	Revier.stelle_auf(self)
 	# Die Rohre an der Brücke und das Geländer der Empore halten nur ihn auf
 	Spiel.fistus.collision_mask |= ClubAnbauten.EBENE_FISTUS_SPERRE
 	menge = Menge.neu(int(Werte.zahl("zonen", "zone4.menge")), [MENGE_VORN], Vector3(0, 0, -16))
@@ -314,10 +324,29 @@ func _ende() -> void:
 	await Schnitt.neu(ingo, _aufsteller).starte(self)
 	if is_queued_for_deletion() or not is_inside_tree() or not Spiel.laeuft():
 		return
+	_lege_auf()
+
+
+func _lege_auf() -> void:
 	var a := Auflegen.new()
 	a.schild = raum.ingo_schild
 	a.pult = PULT
 	await a.starte(self)
+
+
+## Für Bilder und Tests: gleich ans Ende
+func springe_zu(szene: String) -> void:
+	set_physics_process(false)
+	ingo.liegt = true
+	match szene:
+		"schnitt": _ende()
+		"auflegen": _lege_auf()
+		"party":
+			Auflegen.endbild(self, raum.ingo_schild)
+			beginne_party()
+		"schlussgag": _schlussgag()
+		"abrechnung": _abrechnung()
+	set_physics_process(true)
 
 
 ## Fistus auf die Tanzfläche, die Menge macht in der Mitte Platz
@@ -326,16 +355,29 @@ func beginne_party() -> void:
 	var f := Spiel.fistus
 	f.global_position = Vector3(0, 0.02, -3)
 	f.rotation = Vector3.ZERO
-	menge.weiche([Rect2(-7, -10, 14, 4), Rect2(-7, 0.5, 14, 2), Rect2(-7, -6, 4, 6.5), Rect2(3, -6, 4, 6.5)], 1.0)
+	# In der Mitte bleibt Platz für ihn und die Polonaise
+	menge.weiche([Rect2(-7, -10, 14, 3.6), Rect2(-7, 0.7, 14, 1.9), Rect2(-7, -6.4, 3.6, 7.1), Rect2(3.4, -6.4, 3.6, 7.1)], 1.0)
+	# Udo liegt nicht mehr herum, er läuft mit
+	ingo.visible = false
+	ingo.collision_layer = 0
 	fest = ClubFest.neu(self, raum)
 	add_child(fest)
 	party = Party.new()
-	party.vorbei.connect(_abrechnung)
+	party.vorbei.connect(_schlussgag)
 	add_child(party)
+
+
+func _schlussgag() -> void:
+	await Schlussgag.new().starte(self)
+	if is_queued_for_deletion() or not is_inside_tree() or not Spiel.laeuft():
+		return
+	_abrechnung()
 
 
 func _abrechnung() -> void:
 	await Endabrechnung.new().starte(self)
+	if is_queued_for_deletion() or not is_inside_tree():
+		return
 	Spiel.loesche_stand()
 	Spiel.ins_menue()
 

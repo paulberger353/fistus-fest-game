@@ -1,5 +1,5 @@
-"""Spricht die Sätze der Figuren ein (Pflichtenheft, Kapitel 20). Braucht PyTorch, qwen-tts, soundfile, NumPy und ffmpeg.
-Modell: Qwen3-TTS 0.6B Base, Apache-2.0. Es spricht jeden Satz mit der Stimme einer Vorlage nach.
+"""Spricht die Sätze der Figuren ein (Pflichtenheft, Kapitel 20). Womit, steht in docs/ASSETS.md, dazu NumPy, soundfile und ffmpeg.
+Jeder Satz wird mit der Stimme einer Vorlage nachgesprochen.
 Aufruf: python3 quellen/sprecher.py MODELLORDNER VORLAGEN SAETZE.json ton/sprache [Stimme ...]
 VORLAGEN enthält je Stimme <Stimme>.ogg und <Stimme>.txt, SAETZE.json schreibt quellen/saetze.gd.
 Schon vorhandene Dateien bleiben. Alle Vorlagen sind frei erfundene Stimmen, keine gehört einer echten Person."""
@@ -9,7 +9,8 @@ import numpy as np
 # Was die Aussprache sonst verdirbt
 AUSSPRACHE = [('AUSSER', 'außer'), ('WEISS', 'weiß'), ('NPC', 'En Pe Ce'), ('GG', 'Dschi Dschi'), ('CO2', 'Ce O zwei'), ('DJ', 'Di Dschäi'), ("'nen ", 'nen '), ("'ne ", 'ne '), ("'n ", 'n '), ("in' ", 'in '), ('Sheesh', 'Schiesch'), ('lost', 'lohst'), ('cringe', 'krindsch'), ('easy', 'iesi')]
 # Diese Stimmen werden beim Schreien zu hoch, in Halbtönen nach unten
-TIEFER = {'holger': 4, 'kai': 2}
+TIEFER = {'holger': 4}
+RUNDEN = 3
 SILBEN = re.compile(r'\*[^*]+\*')
 
 
@@ -63,8 +64,35 @@ def einzeln(m, vorlauf):
     m.model.speech_tokenizer.decode = neu
 
 
-def sprich(m, wer, stimme, saetze, runde=0):
-    """Mehrere Sätze einer Stimme zugleich. Passt eine Länge nicht zum Text, kommt der Satz noch bis zu zweimal dran."""
+class Stimmprobe:
+    """Vergleicht den Klang einer Aufnahme mit allen Vorlagen. 1 ist gleich, um 0 fremd."""
+    def __init__(self, m, vorlagen):
+        self.m, namen = m, sorted(d[:-4] for d in os.listdir(vorlagen) if d.endswith('.ogg'))
+        klang = np.stack([self.klang(ton(f'{vorlagen}/{n}.ogg')) for n in namen])
+        self.mitte = klang.mean(0)
+        klang -= self.mitte
+        self.klaenge = dict(zip(namen, klang / np.linalg.norm(klang, axis=1, keepdims=True)))
+
+    def klang(self, x):
+        x = np.tile(x, int(np.ceil(24000 / len(x)))) if len(x) < 24000 else x
+        with torch.no_grad():
+            v = self.m.model.extract_speaker_embedding((x * .1 / np.sqrt((x ** 2).mean())).astype(np.float32), 24000).float().numpy()
+        return v / np.linalg.norm(v)
+
+    def gleicht(self, wer, x):
+        v = self.klang(x) - self.mitte
+        noten = {n: float(k @ v / np.linalg.norm(v)) for n, k in self.klaenge.items()}
+        return noten[wer], noten[wer] >= max(noten.values())
+
+
+def ton(datei):
+    return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', datei, '-ac', '1', '-ar', '24000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32)
+
+
+def sprich(m, wer, stimme, saetze, probe, runde=0, beste=None):
+    """Mehrere Sätze einer Stimme zugleich. Passt eine Länge nicht zum Text oder klingt es nach jemand anderem, kommt der Satz
+    noch bis zu dreimal dran, die ähnlichste Aufnahme bleibt."""
+    beste = {} if beste is None else beste
     texte = [sprechtext(t) for _, t in saetze]
     torch.manual_seed(zlib.crc32(f'{wer}{texte}{runde}'.encode()))
     einzeln(m, len(stimme[0].ref_code))
@@ -72,16 +100,22 @@ def sprich(m, wer, stimme, saetze, runde=0):
     nochmal = []
     for (datei, t), s, w in zip(saetze, texte, toene):
         x = schneide(w.astype(float), sr)
-        if not passt(len(x) / sr, s) and runde < 2:
+        note, erster = probe.gleicht(wer, x)
+        gut = passt(len(x) / sr, s) and (erster and note > .3 or len(x) < .6 * sr)
+        note -= 0 if passt(len(x) / sr, s) else 2
+        if datei not in beste or note > beste[datei][0]:
+            beste[datei] = note, x
+        if not gut and runde < RUNDEN:
             nochmal.append((datei, t))
             continue
+        x = beste[datei][1]
         sf.write(f'{datei}.wav', x, sr)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{datei}.wav', '-af', f'rubberband=pitch={2 ** (-TIEFER.get(wer, 0) / 12)}:formant=preserved:pitchq=quality' if wer in TIEFER else 'anull', '-f', 'ogg', '-c:a', 'libvorbis', '-q:a', '3', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags', '+bitexact', f'{datei}.neu'], check=True)
         os.remove(f'{datei}.wav')
         os.replace(f'{datei}.neu', datei)
         print(wer, runde + 1, round(len(x) / sr, 1), 's Ton,', round(time.time() - start), 's |', s, flush=True)
     if nochmal:
-        sprich(m, wer, stimme, nochmal, runde + 1)
+        sprich(m, wer, stimme, nochmal, probe, runde + 1, beste)
 
 
 if __name__ == '__main__':
@@ -107,12 +141,13 @@ if __name__ == '__main__':
             da.sort(key=lambda x: len(x[1]))  # ähnlich lange Sätze zusammen, der längste bestimmt die Dauer
             stapel += [(wer, da[i:i + groesse]) for i in range(0, len(da), groesse)]
     print(sum(len(x) for _, x in stapel), 'Sätze offen, geladen nach', round(time.time() - start), 's', flush=True)
+    probe = Stimmprobe(m, vorlagen)
     kinder, zahl = [], int(os.environ.get('ARBEITER', 3))
     for nr in range(zahl):
         kind = os.fork()  # die Kopien teilen sich den Speicher des Modells
         if kind == 0:
             for wer, teil in stapel[nr::zahl]:
-                sprich(m, wer, stimmen[wer], teil)
+                sprich(m, wer, stimmen[wer], teil, probe, int(os.environ.get('RUNDE', 0)))
             os._exit(0)
         kinder.append(kind)
     sys.exit(max(os.waitstatus_to_exitcode(os.waitpid(k, 0)[1]) for k in kinder))

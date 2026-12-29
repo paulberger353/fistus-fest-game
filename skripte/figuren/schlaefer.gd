@@ -27,6 +27,10 @@ func _ready() -> void:
 	figur.position -= Vector3(becken.x, 0, becken.z)
 
 
+func _mach_schlagbar() -> void:
+	Einstecker.an(self, figur, Einstecker.Art.LIEGT, "statist.geschlagen_schlaf", 0.6, 0.9)
+
+
 func _physics_process(delta: float) -> void:
 	super(delta)
 	_schnarcht -= delta

@@ -83,6 +83,17 @@ func _strahle(delta: float) -> void:
 				Ereignisse.schandtat.emit("anpinkeln", k.global_position, k)
 				Ton.spiele("pinkeln_figur", k.global_position, "koerper")
 				k.angepinkelt()
+	for e: Einstecker in get_tree().get_nodes_in_group("einstecker"):
+		# Schlafende Kämpfer waren oben schon dran
+		if not (e.liegt or e.wer is Kaempfer) and _trifft(e.global_position, weite) and absf(e.global_position.y - fistus.global_position.y) < 1.5 and not _figur_pause.has(e):
+			_auf_figur[e] = _auf_figur.get(e, 0.0) + delta
+			if _auf_figur[e] >= Werte.zahl("fistus", "drang.treffen"):
+				_figur_getroffen = true
+				_figur_pause[e] = Werte.zahl("fistus", "drang.figur_pause")
+				_auf_figur.erase(e)
+				Ereignisse.schandtat.emit("anpinkeln", e.global_position, e)
+				Ton.spiele("pinkeln_figur", e.global_position, "koerper")
+				e.angepinkelt()
 	for z: Zerstoerbar in get_tree().get_nodes_in_group("zerstoerbar"):
 		if z.anpinkelbar and _trifft(z.global_position, weite + 0.8, 40.0):
 			z.pinkel_an(delta)
@@ -177,8 +188,10 @@ func beleidige() -> void:
 	fistus.sagt(fistus.anquatschen.beleidigung(z))
 	fistus.figur.spiele("beleidigen", Werte.zahl("welt", "beleidigen.dauer"), "oben")
 	_beleidigen_pause = Werte.zahl("welt", "beleidigen.dauer") + Werte.zahl("welt", "beleidigen.pause")
+	var wen: WeakRef = weakref(z)
 	fistus.beginne("beleidigen", Werte.zahl("welt", "beleidigen.dauer"), 1.0, func() -> void:
-		if z == null or not is_instance_valid(z) or z is Kaempfer and z.liegt:
+		var er: Node3D = wen.get_ref()
+		if er == null or er is Kaempfer and er.liegt:
 			return
-		Ereignisse.schandtat.emit("beleidigen", z.global_position, z)
-		z.beleidigt(), 0.8)
+		Ereignisse.schandtat.emit("beleidigen", er.global_position, er)
+		er.beleidigt(), 0.8)

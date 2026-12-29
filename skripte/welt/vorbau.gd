@@ -4,7 +4,7 @@ extends Node3D
 ## Schimmern, Qualm, Krümel, Blut und Strahl. Die Grafikkarte baut ihre Programme dann hier und nicht mitten im ersten Schluck.
 
 ## Alle Shader aus dem Spiel. Sie bleiben geladen, sonst baut die Grafikkarte sie bei jedem Schluck neu.
-const SHADER: Array[String] = ["bild", "entzug", "farbe", "flecken", "gebissen", "gebraucht", "hervorheben", "leuchten", "lichtkegel", "menge", "pfuetze",
+const SHADER: Array[String] = ["bild", "entzug", "farbe", "flecken", "gebissen", "gebraucht", "handyfoto", "hervorheben", "leuchten", "lichtkegel", "menge", "pfuetze",
 	"portraet", "qualm", "schaufluessig", "schauglas", "schimmer", "schwaden", "spiegel", "trip_himmel", "trip_kopf", "trip_riese", "umriss", "wabern"]
 ## So viele Bilder lang hängt alles da
 const BILDER := 6
@@ -32,13 +32,19 @@ static func lade_shader() -> void:
 ## Vor der fertig geladenen Zone, noch hinter dem Ladebildschirm
 static func zeige() -> void:
 	lade_shader()
-	if DisplayServer.get_name() == "headless" or not Spiel.laeuft() or Spiel.fistus == null:
+	if not Spiel.laeuft() or Spiel.fistus == null:
+		return
+	await Aussehen.baue_vor(Spiel.fistus.figur)
+	if DisplayServer.get_name() == "headless":
 		return
 	var v := Vorbau.new()
 	v.process_mode = Node.PROCESS_MODE_ALWAYS
 	Spiel.zone.add_child(v)
 	v.global_transform = Spiel.fistus.kamera.global_transform.orthonormalized()
 	v.baue()
+	var fotograf: Fotograf = Spiel.zone.get_node_or_null("Fotograf")
+	if fotograf:
+		fotograf.waerme_auf()
 	for i in BILDER:
 		await v.get_tree().process_frame
 	v._behalte()
@@ -59,6 +65,10 @@ func baue() -> void:
 		if ding:
 			_haenge(ding)
 			_beleuchte(ding, schimmern)
+	for art: String in Waffen.ARTEN:
+		var waffe := Sache.hole_netz(art)
+		_haenge(waffe)
+		_beleuchte(waffe, schimmern)
 	for name_: String in ["zahn", "scherbe", "handy"]:
 		_haenge(Sache.hole_netz(name_))
 	for faellt: bool in [true, false]:

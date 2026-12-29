@@ -117,7 +117,7 @@ Das Gebrabbel in `ton/stimme/` erzeugt `quellen/sprache.py` mit dem Programm Pip
 
 ### Gesprochene Sätze
 
-Die Sätze in `ton/sprache/` erzeugt `quellen/sprecher.py` mit Qwen3-TTS (1.7B VoiceDesign für die Vorlagen in `quellen/stimmen/`, 0.6B Base für die Sätze, Apache-2.0, https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base und https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign, 23.12.2026). Programm und Modelle liegen nicht im Repository und nicht im Spiel, nur die fertigen Töne. Jede Stimme entstand aus einer Beschreibung in Worten, keine ist einer echten Person nachgebildet.
+Die Sätze in `ton/sprache/` erzeugt `quellen/sprecher.py` mit Qwen3-TTS (1.7B VoiceDesign für die Vorlagen in `quellen/stimmen/`, 0.6B Base für die Sätze, Apache-2.0, https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base und https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign, 28.12.2026). Programm und Modelle liegen nicht im Repository und nicht im Spiel, nur die fertigen Töne. Jede Stimme entstand aus einer Beschreibung in Worten, keine ist einer echten Person nachgebildet.
 
 ## Quellen von `modelle/strasse.glb`
 

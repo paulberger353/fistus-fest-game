@@ -109,17 +109,17 @@ Du redest seit fünf Minuten mit einem Pappaufsteller.
 Hahahaha. Nein.
 
 [fistus.lied]
-Kennste das Lied? Das geht so: DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!
-Whitegirl Music, Mann! DÖDÖDÖDÖ DÖÖÖ! Das kennt doch jeder!
+Kennste das Lied, wo alle die Beine hochschmeißen? Das will ich hören!
+Whitegirl Music, Mann! Das Lied mit den Beinen! Das kennt doch jeder!
 Ich weiß nich, wie's heißt. Ich weiß nur, dass es geil is.
 
 [gast.lied]
 Brauchst du einen Arzt?
-HAHAHA! Leute, kommt mal her, der macht's nochmal!
-Das ist kein Lied, das ist ein Hilferuf.
+HAHAHA! Leute, kommt mal her, der fragt das ernsthaft!
+Das ist kein Musikwunsch, das ist ein Hilferuf.
 
 [gast.lied_kennt]
-WARTE. DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ? ALTER! ICH LIEBE DAS!
+WARTE. Das mit den BEINEN? ALTER! ICH LIEBE DAS!
 
 [fistus.unschuldig]
 Der is so hingefallen. Dreimal.
@@ -390,6 +390,25 @@ Nicht aufhören. Da kotzt nur einer.
 
 [trommler]
 Ich werd nach Stunden bezahlt.
+
+[party.getroffen]
+HAHA! Der saß!
+Nochmal! Nochmal!
+Ich hab Sterne gesehen. Die tanzen auch!
+Schönste Schelle meines Lebens!
+Hahaha! Jetzt du mich! Nee, lass.
+
+[party.beleidigt]
+Hahaha! Stimmt!
+Ich dich auch, du Pfeife!
+Das steht morgen auf meinem Shirt!
+
+[party.angepinkelt]
+Hahaha! Is das warm!
+Einer für alle!
+
+[szene.rauswurf]
+So, Kleiner. Einmal frische Luft.
 
 [party.zugabe]
 ZUGABE!
@@ -729,7 +748,7 @@ Süß. Du hast meinen Shake. ... DU HAST MEINEN SHAKE.
 So. Raus. Wie letztes Mal. Und das Mal davor.
 
 [ingo.eroeffnung]
-Leute, der Typ hier will sich ein LIED wünschen! Bei UDO! Udo spielt keine Lieder. Udo spielt KUNST.
+Leute, der Typ hier will sich ein LIED wünschen! Bei UDO! Sieht Udo aus wie ein Radio? Raus mit dem!
 
 [ingo.durchsage]
 Udo sieht euch. Udo fühlt euch. Udo verkauft auch T-Shirts.
@@ -1162,6 +1181,22 @@ Nüchterne Minuten
 [statistik.spielzeit]
 Spielzeit
 
+[urkunde.titel]
+URKUNDE
+
+[urkunde.text]
+Hiermit wird amtlich bestätigt:
+Fistus darf sich ab sofort nennen
+
+[abspann.von]
+Ein Spiel von Paul
+
+[abspann.lied]
+Das Lied: nach dem Galop infernal von Jacques Offenbach (1858)
+
+[abspann.lizenz]
+Alle Lizenztexte stehen in LIZENZEN.txt
+
 [foto.kommentar]
 Wer hat den eingeladen??
 Das war mein Bruder 😭
@@ -1414,15 +1449,168 @@ Gewonnen.
 [fistus.filmriss]
 Wo bin ich, und wem gehört das?
 
-[fistus.umarmung]
-Komm her, du Arsch!
-Ich hab dich lieb, du Pfeife!
-
 [fistus.anstellen]
 Ich stell mich an. ICH. Stell mich AN.
 
 [fistus.bestanden]
 Wasser. Haha. WASSER.
+
+[fistus.hydrant]
+Freibad ist eröffnet, ihr Penner!
+Endlich mal Wasser. Pfui Teufel.
+
+[fistus.popcorn]
+Das Popcorn ist fertig, glaub ich.
+Volle Deckung, Snacks!
+
+[fistus.windmaschine]
+Haltet eure Perücken fest!
+Hier zieht's wie Hechtsuppe!
+
+[fistus.schaumkanone]
+Badetag, ihr Dreckspatzen!
+Schaum drüber, fertig!
+
+[fistus.kater]
+Na, du alter Penner.
+Kater kenn ich. Aber keinen, der schnurrt.
+Du bist der Einzige hier, der mich versteht.
+
+[fistus.kater_alle]
+Vier Kartons, ein Kater. Du verfolgst mich, oder?
+
+[gesperrt.geraet]
+Das muss erst wieder Luft holen
+
+[wort.aufdrehen]
+Aufdrehen
+
+[wort.anwerfen]
+Anwerfen
+
+[wort.abfeuern]
+Abfeuern
+
+[wort.streicheln]
+Streicheln
+
+[schandtat.hydrant]
+Eröffnung eines Freibads
+
+[schandtat.popcorn]
+Verpuffung mit Butter
+
+[schandtat.windmaschine]
+Sturmwarnung ignoriert
+
+[schandtat.schaumkanone]
+Schaumparty ohne Antrag
+
+[schandtat.kater]
+Kater gestreichelt
+
+[entdeckung.hydrant]
+Hydrant, tritt sich gut
+
+[entdeckung.popcorn]
+Popcorn seit gestern
+
+[entdeckung.windmaschine]
+Die Windmaschine
+
+[entdeckung.schaumkanone]
+Die Schaumkanone
+
+[entdeckung.kater_1]
+Herr Schnurres vor dem Club
+
+[entdeckung.kater_2]
+Herr Schnurres im Club
+
+[entdeckung.kater_3]
+Herr Schnurres im Backstage
+
+[entdeckung.kater_4]
+Herr Schnurres unter der Bühne
+
+[waffe.schaum]
+Wäsche mit Vorwäsche, macht vier Euro.
+Winter ist da, ihr Lappen!
+
+[waffe.hin]
+Hält auch nix mehr heutzutage.
+Garantie? Kannste vergessen.
+Dann halt wieder von Hand.
+
+[waffe.huetchen]
+Steht dir. Bleib so!
+Zack, abgesperrt!
+
+[waffe.zwerg]
+Der Kleine hat 'nen harten Kopf.
+Grüße aus dem Vorgarten!
+
+[waffe.klappstuhl]
+Nimm Platz!
+Setzen, sechs!
+
+[waffe.barhocker]
+Die Runde geht auf dich!
+Letzte Bestellung!
+
+[waffe.loescher]
+Brandschutz ist wichtig, Digga.
+Ich lösch dich!
+
+[waffe.fisch]
+Fangfrisch ins Gesicht!
+Riecht wie bei Mutti.
+
+[waffe.pfanne]
+Essen ist fertig!
+Einmal Rührei, bitte.
+
+[waffe.mopp]
+Hier wird jetzt durchgewischt!
+Vorsicht, frisch gefeudelt!
+
+[waffe.staender]
+Eins, zwei, Test!
+Zugabe!
+
+[waffe.gitarre]
+Das war ein A-Moll!
+Rock 'n' Roll, ihr Spießer!
+
+[ding.huetchen]
+Verkehrshütchen
+
+[ding.zwerg]
+Gartenzwerg
+
+[ding.klappstuhl]
+Klappstuhl
+
+[ding.barhocker]
+Barhocker
+
+[ding.loescher]
+Feuerlöscher
+
+[ding.fisch]
+Tiefkühlfisch
+
+[ding.pfanne]
+Bratpfanne
+
+[ding.mopp]
+Wischmopp
+
+[ding.staender]
+Mikrofonständer
+
+[ding.gitarre]
+E-Gitarre
 
 [wort.thron]
 Thronen
@@ -1608,6 +1796,9 @@ Reinziehen
 [steuerung.schwingen]
 Schwingen
 
+[steuerung.spruehen]
+Schaum sprühen
+
 [steuerung.loslassen]
 Loslassen
 
@@ -1750,7 +1941,7 @@ einen Tisch umtreten ({taste:treten})
 jemanden umhauen ({taste:schlagen})
 
 [aufgabe.tat_lied]
-unser Lied grölen ({taste:lied})
+sich unser Lied wünschen ({taste:lied})
 
 [aufgabe.tat_schnorren]
 jemanden anschnorren ({taste:schnorren})
@@ -2022,6 +2213,12 @@ Weitersaufen
 [menue.neu]
 Neu anfangen
 
+[menue.zonen]
+Zone aussuchen
+
+[menue.zonen_frage]
+Wo willst du heute untergehen?
+
 [menue.einstellungen]
 Einstellungen
 
@@ -2143,8 +2340,11 @@ Hoch
 [szene.udopia]
 UDOPIA
 
-[szene.doedoe]
-DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!
+[szene.wunsch]
+EY UDO! Mach mal Whitegirl Music an!
+
+[szene.maria_feier]
+MARIA! Mach lauter! Die Karre tanzt!
 
 [zone.1]
 DRAUSSEN
@@ -2639,6 +2839,51 @@ Sag das noch mal. Aber langsam, ich schreib mit.
 Das hat meine Mutter auch gesagt. Netter.
 Ich bin hier nur Deko, du Pfosten!
 Komm wieder, wenn du geradeaus gucken kannst.
+
+[karaoke.silben]
+LA LA LA!
+HEY HEY!
+OLÉ, OLÉ!
+JAWOLL!
+AAAH!
+NOCH MAL!
+PROST!
+*rülps*
+
+[statist.geschlagen]
+AUA! Ich steh hier nur!
+Sag mal, hast du 'nen Schlag weg? Ach nee, ich hab den jetzt.
+Das gibt 'nen blauen Fleck. Der passt zum Hemd.
+Nochmal, und ich falle um. Ach, bin ich ja schon.
+
+[statist.geschlagen_schlaf]
+Noch fünf Minuten, Mutti ...
+Zimmerservice? Später.
+Hmm. Links auch noch, bitte.
+
+[udo.geschlagen]
+Nicht den Udo! Und schon gar nicht ins Gesicht!
+Weißt du eigentlich, was Udo pro Stunde kostet?
+Finger weg! Dieses Hemd ist signiert. Von Udo!
+
+[trommler.geschlagen]
+Ey! Ich verlier den Takt!
+Das war die Eins. Jetzt noch die Zwei.
+
+[paar.geschlagen]
+Hm? War da was?
+Hast du das auch gespürt, Schatz?
+Die Erde hat gebebt!
+
+[maria.geschlagen]
+EY! Der Lack ist älter als du!
+Hau noch mal drauf, dann springt er vielleicht an.
+Fistus! Das ist ein Auto, kein Türsteher!
+
+[winge.geschlagen]
+Alleweil! Die Fliege war eh lästig.
+Oha! Jetzt schwankt der Wagen wirklich!
+Zuschlagen kostet nix. Zuschauen kostet zwei Euro.
 
 [winge.beleidigt]
 Das kostet extra. Mit Senf.

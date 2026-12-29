@@ -45,8 +45,8 @@ func _balken() -> ColorRect:
 func _ablauf() -> Array:
 	return [
 		[1.0, func() -> void:
-			_text.text = Texte.text("szene.doedoe")
-			Ton.spiele("fistus_groelen", null, "stimmen", "Stimmen")],
+			_text.text = Texte.text("szene.wunsch")
+			Ton.erzaehle("fistus", _text.text)],
 		[4.0, func() -> void:
 			Ton.musik("")
 			Ton.spiele("mikro_knackt")

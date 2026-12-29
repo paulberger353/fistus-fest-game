@@ -10,6 +10,9 @@ var kombi_rest := 0.0
 ## Was die letzte Tat wirklich brachte, für die Einblendung
 var letzte_punkte := 0
 
+## Auf der Schlussparty zählt nichts mehr
+var ruht := false
+
 var _letzte_art := ""
 var _hintereinander := 0
 
@@ -48,6 +51,9 @@ func schandtat(art: String) -> int:
 	if not Schandtaten.LISTE.has(art):
 		push_error("Unbekannte Schandtat: " + art)
 		return 0
+	if ruht:
+		letzte_punkte = 0
+		return 0
 	var mehr := _mit_kombi(art)
 	letzte_punkte = mehr
 	stand.punkte += mehr
@@ -61,6 +67,10 @@ func schandtat(art: String) -> int:
 	match art:
 		"anpinkeln":
 			stand.zaehle("bepinkelt")
+		"feuer":
+			stand.zaehle("braende")
+		"ausziehen":
+			stand.zaehle("klamotten")
 		"boss":
 			koerper.erhoehe_wahnsinn(Werte.zahl("fistus", "wahnsinn.boss"))
 	return mehr
@@ -68,11 +78,15 @@ func schandtat(art: String) -> int:
 
 ## K. o. oder Tod durch Fistus, zusätzlich zur Schandtat
 func opfer(tot: bool) -> void:
+	if ruht:
+		return
 	stand.zaehle("tot" if tot else "ko")
 	koerper.erhoehe_wahnsinn(Werte.zahl("fistus", "wahnsinn.tot" if tot else "wahnsinn.ko"))
 
 
 func konsum(was: String) -> void:
+	if ruht:
+		return
 	match was:
 		"bier", "pflichtbier", "zapfhahn", "radler", "hugo", "alkoholfrei":
 			stand.zaehle("liter", 0.33)

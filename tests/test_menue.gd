@@ -102,6 +102,85 @@ func test_hauptmenue() -> void:
 	await _weg(m)
 
 
+## Zonenauswahl: erst nach dem Durchspielen, mit Rückfrage, Esc geht zurück, danach steht der passende Stand
+## Kapitel 19: Nach dem Warnhinweis steht das Titelbild mindestens 1,5 s über dem ganzen Bild, so lange löst nichts aus
+func test_titelbild() -> void:
+	var m := await _menue()
+	m.zeige_titelbild()
+	await lauf.process_frame
+	await lauf.process_frame
+	var b: TextureRect = m.get_child(m.get_child_count() - 1)
+	lauf.pruefe(b.texture.resource_path.ends_with("titelbild.png") and b.get_global_rect().is_equal_approx(m.get_global_rect()), "Das Titelbild füllt das Bild")
+	lauf.pruefe(lauf.root.gui_get_focus_owner() == null, "Kein Knopf ist gewählt, solange es steht")
+	await Arena.warte(lauf, 1.5)
+	lauf.pruefe(b.modulate.a == 1.0 and b.mouse_filter == Control.MOUSE_FILTER_STOP, "Nach 1,5 s steht es noch")
+	await Arena.warte(lauf, 1.2)
+	lauf.pruefe(not is_instance_valid(b), "Danach ist es weg")
+	lauf.pruefe(lauf.root.gui_get_focus_owner() is Button, "Ein Knopf ist gewählt")
+	await _weg(m)
+
+
+func test_zonenauswahl() -> void:
+	Spiel.schreibt = true
+	Spiel.loesche_stand()
+	Spiel._gesehen.erase("abrechnung")
+	var m := await _menue()
+	lauf.pruefe(not Texte.text("menue.zonen") in _beschriftungen(m), "Vor dem Ende gibt es keine Auswahl")
+	Spiel.merke_gesehen("abrechnung")
+	m.zeige_haupt()
+	await lauf.process_frame
+	await lauf.process_frame
+	lauf.pruefe(Texte.text("menue.zonen") in _beschriftungen(m), "Nach dem Durchspielen schon")
+	await _druecke(m, "menue.zonen")
+	for i in 4:
+		lauf.pruefe(Texte.text("zone.%d" % (i + 1)) in _beschriftungen(m), "Zone %d steht da" % (i + 1))
+	await _taste(KEY_ESCAPE)
+	await _taste(KEY_ESCAPE, false)
+	lauf.pruefe(Texte.text("menue.beenden") in _beschriftungen(m), "Esc führt zurück ins Hauptmenü")
+	Spiel.setze_uebungsstand(2)
+	Spiel.speichere()
+	await _druecke(m, "menue.zonen")
+	await _druecke(m, "zone.3")
+	lauf.pruefe(_beschriftungen(m) == [Texte.text("menue.ja"), Texte.text("menue.nein")], "Mit Spielstand fragt sie nach")
+	await _druecke(m, "menue.nein")
+	lauf.pruefe(Texte.text("zone.3") in _beschriftungen(m) and Spiel.lies_stand(), "Nein führt zurück zur Auswahl")
+	Spiel.loesche_stand()
+	Spiel._gesehen.erase("abrechnung")
+	await _weg(m)
+
+
+## Der Stand aus der Auswahl: alles gelernt, passend irre, und er lässt sich laden
+func test_zone_starten() -> void:
+	Spiel.schreibt = true
+	for nummer: int in [1, 2, 3, 4]:
+		Spiel.bereite_zone(nummer)
+		lauf.pruefe(Spiel.stand.zone == nummer and Spiel.koerper.zone == nummer and Spiel.kann("packen") and Spiel.kann("flasche") and Spiel.kann("kopfnuss"), "Zone %d mit allen Griffen" % nummer)
+		lauf.pruefe(Spiel.stand.dauerhaft.messer == (nummer > 2), "Zone %d: das Messer gibt es seit dem Club" % nummer)
+		lauf.pruefe(maxi(Spiel.koerper.stufe(), 1) == nummer, "Zone %d beginnt in Stufe %d, ist: %d" % [nummer, nummer, Spiel.koerper.stufe()])
+		lauf.pruefe(nummer == 1 or Spiel.stand.dauerhaft.pflichtbier and Spiel.koerper.pegel >= 40.0, "Zone %d: Bier ist drin" % nummer)
+	Spiel.setze_uebungsstand(1)
+
+
+## L-MENU-02: Er liegt da, alle 16 bis 24 s regt er sich
+func test_titelraum() -> void:
+	var t := Titelraum.new()
+	lauf.root.add_child(t)
+	await lauf.process_frame
+	var f: Figur = t._fistus
+	lauf.pruefe(f.grundhaltung == "liegen_sofa" and f.global_basis.y.y < 0.1 and f.mimik.starrt, "Fistus liegt mit offenen Augen")
+	var vorher := t.regungen
+	for i in 60 * 60:
+		t._bewege(1.0 / 60.0)
+	lauf.pruefe(t.regungen - vorher >= 2 and t.regungen - vorher <= 4, "In 60 s regt er sich zwei- bis viermal: %d" % (t.regungen - vorher))
+	var auge := t._kamera.position
+	var weit := 0.0
+	for i in 1200:
+		t._bewege(1.0 / 60.0)
+		weit = maxf(weit, auge.distance_to(t._kamera.position))
+	lauf.pruefe(weit < 0.05, "Die Kamera wiegt sich nur leicht: %.3f" % weit)
+	await _weg(t)
+
+
 ## L-MENU-05: Jeder Punkt wirkt sofort und gilt nach dem Schließen weiter.
 func test_einstellungen() -> void:
 	Einstellungen.werte = Einstellungen.STANDARD.duplicate()
@@ -293,7 +372,7 @@ func test_eroeffnung() -> void:
 			gesehen.append(e._text.text)
 		await lauf.process_frame
 		bilder += 1
-	lauf.pruefe(gesehen == ["", Texte.text("szene.doedoe"), Texte.text("ingo.eroeffnung")], "Texte in dieser Reihenfolge: %s" % [gesehen])
+	lauf.pruefe(gesehen == ["", Texte.text("szene.wunsch"), Texte.text("ingo.eroeffnung")], "Texte in dieser Reihenfolge: %s" % [gesehen])
 	lauf.pruefe(absf(zeit - 26.0) < 0.2 and not lauf.paused, "Dauert 26 s: %.1f" % zeit)
 	lauf.pruefe(schnitte == [0, 1, 2, 3, 4, 5, 6], "Pult, Udo, Gelächter, Gesicht, Hinaustragen, Container, Spalt: %s" % [schnitte])
 	lauf.pruefe(Ton.musikstueck == "", "Danach übernimmt die Zone die Musik")
@@ -390,11 +469,75 @@ func test_fokus_weg() -> void:
 		lauf.pruefe(Spiel.ist_pause() and lauf.paused and Spiel.maus_soll() == Input.MOUSE_MODE_VISIBLE, "Das Pausenmenü ist zu sehen, das Spiel steht")
 		lauf.root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 		await lauf.process_frame
+		lauf.pruefe(Spiel.ist_pause() and Spiel.maus_soll() == Input.MOUSE_MODE_VISIBLE, "Zurück im Fenster wartet das Menü noch")
 		await _taste(KEY_ESCAPE)
 		await _taste(KEY_ESCAPE, false)
 		lauf.pruefe(Spiel.pause == null and not lauf.paused and Spiel.maus_soll() == Input.MOUSE_MODE_CAPTURED, "Esc spielt weiter, die Maus gehört wieder der Kamera")
 	Spiel.pausiert_im_test = false
 	await Zonenlauf.weg(z, lauf)
+
+
+## Auch ohne Pausenmenü, etwa beim Laden, gibt ein Fensterwechsel die Maus frei. In Filmen hält er den Film an.
+func test_fokus_weg_ueberall() -> void:
+	var z := await Zonenlauf.neu(lauf, 1)
+	Spiel.pausiert_im_test = true
+	Spiel.laedt = true
+	lauf.root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await lauf.process_frame
+	await lauf.process_frame
+	lauf.pruefe(not Spiel.ist_pause() and Spiel.maus_soll() == Input.MOUSE_MODE_VISIBLE, "Beim Laden ist die Maus trotzdem frei")
+	lauf.root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	Spiel.laedt = false
+	await lauf.process_frame
+	lauf.pruefe(not Spiel.ist_pause() and Spiel.maus_soll() == Input.MOUSE_MODE_CAPTURED, "Wer rechtzeitig zurück ist, spielt gleich weiter")
+	var film := Zwischenszene.new()
+	film.starte(z)
+	await lauf.process_frame
+	lauf.root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await lauf.process_frame
+	await lauf.process_frame
+	var stand: float = film.zeit
+	for i in 5:
+		await lauf.process_frame
+	lauf.pruefe(Spiel.ist_pause() and is_equal_approx(film.zeit, stand), "Der Film wartet")
+	lauf.root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	await _taste(KEY_ESCAPE)
+	await _taste(KEY_ESCAPE, false)
+	for i in 5:
+		await lauf.process_frame
+	lauf.pruefe(not Spiel.ist_pause() and film.zeit > stand and Spiel.maus_soll() == Input.MOUSE_MODE_CAPTURED, "Und läuft danach weiter")
+	Spiel.pausiert_im_test = false
+	film.ende()
+	await Zonenlauf.weg(z, lauf)
+
+
+## Der Klick, der das Fenster nach vorn holt, zählt im Spiel nicht
+func test_klick_ins_fenster() -> void:
+	var horcher := Horcher.new()
+	lauf.root.add_child(horcher)
+	lauf.root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	for erwartet: int in [0, 1]:
+		var k := InputEventMouseButton.new()
+		k.button_index = MOUSE_BUTTON_LEFT
+		k.pressed = true
+		Input.parse_input_event(k)
+		Input.flush_buffered_events()
+		k = k.duplicate()
+		k.pressed = false
+		Input.parse_input_event(k)
+		Input.flush_buffered_events()
+		lauf.pruefe(horcher.klicks == erwartet, "%d Klicks kommen an, soll %d" % [horcher.klicks, erwartet])
+		while Time.get_ticks_msec() < Spiel._klick_frei:
+			await lauf.process_frame
+	horcher.free()
+
+
+class Horcher extends Node:
+	var klicks := 0
+
+	func _unhandled_input(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed:
+			klicks += 1
 
 
 ## Hängt aus irgendeinem Grund ein Pausenmenü, das niemand sieht, wirft das Spiel es weg und Esc geht wieder.

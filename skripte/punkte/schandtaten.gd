@@ -29,6 +29,11 @@ const LISTE := {
 	"torte": "randale",
 	"konfetti": "randale",
 	"peruecken": "randale",
+	"hydrant": "randale",
+	"popcorn": "randale",
+	"windmaschine": "randale",
+	"schaumkanone": "randale",
+	"kater": "",
 	"thron": "wildpinkeln",
 	"kunde_vier": "wildpinkeln",
 	"handy": "randale",
@@ -48,7 +53,7 @@ const LISTE := {
 }
 
 ## Zählen nicht als „verschiedene Schandtaten" und ändern keine Kombi
-const KEINE_ART := ["auslacher", "blackout", "wunsch", "boss", "klo", "maurice", "maurice_liegt", "ei_schild", "ei_stille", "ei_punktlandung"]
+const KEINE_ART := ["auslacher", "blackout", "wunsch", "boss", "klo", "kater", "maurice", "maurice_liegt", "ei_schild", "ei_stille", "ei_punktlandung"]
 
 
 static func ist_art(kuerzel: String) -> bool:

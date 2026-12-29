@@ -108,13 +108,15 @@ func schnorre() -> void:
 	var z := _zuhoerer(Werte.zahl("welt", "anquatschen.reichweite"))
 	if z and versuch(z, "schnorren") == 0:
 		z = null
+	var wen: WeakRef = weakref(z)
 	_rede("schnorren", satz, func() -> void:
-		if not _hoert_zu(z):
+		var er: Node3D = wen.get_ref()
+		if not _hoert_zu(er):
 			return
 		if anmache:
-			mache_an(z)
+			mache_an(er)
 		else:
-			bettle(z, satz))
+			bettle(er, satz))
 
 
 ## Klappt nie
@@ -185,10 +187,11 @@ func frage_nach_lied() -> void:
 	var z := _zuhoerer(Werte.zahl("welt", "anquatschen.reichweite"))
 	if z and versuch(z, "lied") == 0:
 		z = null
-	Ton.stimme(fistus, "groelen")
+	var wen: WeakRef = weakref(z)
 	_rede("lied", Texte.zufall("fistus.lied"), func() -> void:
-		if _hoert_zu(z):
-			spiele_vor(z))
+		var er: Node3D = wen.get_ref()
+		if _hoert_zu(er):
+			spiele_vor(er))
 
 
 ## Gibt zurück, ob er lacht. Fast alle lachen, höchstens einer je Zone kennt es.

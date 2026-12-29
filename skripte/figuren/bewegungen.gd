@@ -2,7 +2,7 @@ class_name Bewegungen
 ## Gemeinsame Bibliothek aller Bewegungen. Jeder Clip kann in Teilen laufen: Der eine
 ## AnimationPlayer bewegt die Beine, der andere Arme oder Oberkörper, sie teilen sich nie einen Knochen.
 
-const DATEIEN := ["bewegung_1", "bewegung_2", "bewegung_3", "bewegung_4", "bewegung_unfug", "bewegung_leute", "bewegung_platz", "bewegung_backstage", "bewegung_schlaegerei", "bewegung_buehne"]
+const DATEIEN := ["bewegung_1", "bewegung_2", "bewegung_3", "bewegung_4", "bewegung_unfug", "bewegung_leute", "bewegung_platz", "bewegung_backstage", "bewegung_schlaegerei", "bewegung_buehne", "bewegung_party"]
 const ARME := ["LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand"]
 const LINKS := ["LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand"]
 const RUMPF := ["Spine", "Chest", "UpperChest", "Neck", "Head"]

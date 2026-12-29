@@ -47,6 +47,8 @@ var wehrlos_zeit := 0.0
 var ausweich_zeit := 0.0
 var ausweich_pause := 0.0
 var neigung := 0.0
+## Schlussparty: Wer tanzt, dreht mit der Maus nur die Kamera
+var umleitung := Callable()
 ## Türprüfung und Trip kippen die Kamera zusätzlich, in Grad
 var kippen_extra := 0.0
 ## Der Letzte, der ihn getroffen hat, für den roten Bogen
@@ -257,7 +259,9 @@ func _handle(delta: float) -> void:
 	h.zeit += delta
 	if not h.getan and h.zeit >= h.moment:
 		h.getan = true
-		h.tat.call()
+		# Was er greifen wollte, kann inzwischen weg sein
+		if h.tat.is_valid():
+			h.tat.call()
 	if h.zeit >= h.dauer and handlung == h:
 		handlung = {}
 
@@ -276,6 +280,9 @@ func drehe(waagerecht: float, senkrecht: float) -> void:
 	if in_pruefung:
 		if Spiel.zone:
 			Spiel.zone.maus_bewegt(waagerecht)
+		return
+	if umleitung.is_valid():
+		umleitung.call(waagerecht, senkrecht)
 		return
 	if raserei_zeit > 0.0:
 		_lenkung += waagerecht

@@ -1,6 +1,8 @@
 class_name Ausloeser
 ## Löst für Bilder und Tests sofort aus, was sonst der Zufall bringt. Angaben im Pflichtenheft, Kapitel 2.
 
+## Alles nach dem Sieg über Udo, jeweils ab dort bis zum Schluss
+const ENDE := ["schnitt", "auflegen", "party", "schlussgag", "abrechnung"]
 const MISCHUNGEN := ["rakete", "ruelpsbombe", "stammtisch", "wackelkontakt"]
 
 
@@ -8,6 +10,8 @@ const MISCHUNGEN := ["rakete", "ruelpsbombe", "stammtisch", "wackelkontakt"]
 static func zone_fuer(szene: String) -> int:
 	if szene in ["kotzen", "filmriss", "maria"]:
 		return 1
+	if szene in ENDE:
+		return 4
 	for z: int in Aufwachort.ORTE:
 		if szene.trim_prefix("filmriss_") in Aufwachort.ORTE[z]:
 			return z
@@ -20,6 +24,8 @@ static func starte_szene(szene: String) -> void:
 		Spiel.fistus.rausch.beginne_kotzen(false)
 	elif szene == "maria":
 		Mariafahrt.new().starte(Spiel.zone)
+	elif szene in ENDE:
+		Spiel.zone.springe_zu(szene)
 	elif szene.begins_with("filmriss"):
 		var f := Filmriss.new()
 		f.ort = szene.trim_prefix("filmriss").trim_prefix("_")

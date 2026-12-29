@@ -8,6 +8,21 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
 
+**Neu in 0.2.10:** Das Spiel hat jetzt ein richtiges Ende:
+
+- **Udopia:** Ist Udos Leiste leer, taucht keiner mehr auf. Wer nicht selbst ausrastet, bei dem erledigt Fistus das nach 12 Sekunden allein.
+- **Das Schild:** Seile und Stromkabel reißen einzeln, es pendelt, stürzt und zerbricht. Danach siehst du Fistus beim Schmieren zu.
+- **Schlussparty:** Eine Minute lang darfst du alles: schlagen, treten, trinken, essen, pinkeln, beleidigen, tanzen und mitgrölen. Keiner wird mehr sauer. Dahinter kommen ein letzter Gag, deine Partyfotos, Urkunde, Statistik und Abspann.
+- **Zehn Schlagwaffen:** Pylon, Gartenzwerg, Klappstuhl, Barhocker, Feuerlöscher, Fisch, Bratpfanne, Mopp, Mikrofonständer und E-Gitarre liegen herum. Jede schlägt sich anders und geht irgendwann kaputt.
+- **Mehr zu entdecken, überall gleich viel:** In jeder Zone stehen ein großes Gerät zum Auslösen und ein Kater im Karton, dazu Tauben oder Ratten.
+- **Hauptmenü und Zonentitel:** Fistus liegt auf dem Sofa, jede Zone meldet sich mit großem Schriftzug. Wer das Ende gesehen hat, darf sich eine Zone aussuchen.
+- **Balance:** Udo macht 10 % weniger Schaden, draußen hauen sie dafür 10 % fester zu.
+- **Alle lassen sich schlagen:** Auch das Pärchen, die Schläfer, Winge, Maria und Udo am Pult. Autos hupen, der Hydrant spritzt, die Laterne flackert.
+- **Kein „DÖÖÖ" mehr:** Fistus wünscht sich sein Lied in ganzen Sätzen, und Udo hat einen neuen Spruch zum Rauswurf.
+- **Neue Stimmen:** Alle Figuren sind neu eingesprochen, jede mit eigener Herkunft und eigenem Wesen.
+- **Flüssiger:** Der Aufstieg im Wahnsinn hing bisher kurz, das lädt jetzt vorher. Die Kämpfe brauchen weniger Rechenzeit.
+- **Mauszeiger:** Alt+Tab gibt ihn überall sofort frei, auch beim Laden. Der Klick zurück ins Fenster schlägt niemanden mehr.
+
 **Neu in 0.2.9:** Aus dem letzten Testspiel:
 
 - **Start und Fenster:** Doppelklick öffnet das Spiel nur noch einmal. Vollbild, maximiert mit Taskleiste oder Fenster, F11 schaltet um.
@@ -92,13 +107,13 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bitte testen:**
 
-1. Zweimal schnell doppelklicken, dann alle drei Bildarten und F11 ausprobieren: Startet nur ein Spiel, stimmt das Bild, bleibt die Einstellung?
-2. Mauszeiger: Im Spiel mit Alt+Tab und der Windows-Taste heraus und zurück, auch in Filmszenen und beim Laden. Bleibt er irgendwo stehen?
-3. Hänger: Mit F3 die Bildrate einblenden, dann aufheben, trinken, essen, kämpfen. Ruckelt noch etwas beim ersten Mal, wo, und wie viele Bilder schafft jede Zone?
-4. Essen und Überdosis: Findest du die Gerichte ohne Suchen? Reicht das Heilen? Verstehst du bei der Überdosis sofort, was zu tun ist?
-5. Club: Wirkt die Runde am Bierfass, sitzt der Sturz? Ist Albrecht jetzt schaffbar? Endet die große Prügelei sauber?
-6. Backstage: Findest du den Bühneneingang sofort, passt die Bewegung hinein? Sollen die sieben Leute mit Bändchen dort bleiben?
-7. Bühne und Udopia: Hilft die Deckung, reicht der Vorrat? Schaffst du den Trip, ohne dass er zu leicht ist? Verstehst du Udos „BUHT, LEUTE!" und „UDO IST BASS"?
-8. Leute in allen Zonen: Sitzen, reden, trinken und kotzen sie glaubwürdig, steht irgendwo jemand im Weg?
-9. Einmal ganz durchspielen bis zum Kassenbon. Danach Meilenstein 1 (alles spielbar) und Meilenstein 2 (Grafik der Figuren) freigeben oder sagen, was fehlt.
-10. Musik und Stimmen: Klingt etwas falsch, schrill oder unverständlich? Erinnert der Refrain oder die Melodie beim Messer an ein bekanntes Lied?
+1. Ende von Udopia: Einmal V drücken, einmal nur warten. Kommt noch ein Udo nach, löst es von selbst aus?
+2. Schild und Schmieren: Sieht man, dass Seile und Kabel reißen? Wirkt Fistus an der Wand?
+3. Schlussparty: Schlagen, trinken, essen, pinkeln, beleidigen, tanzen (Leertaste halten). Geht alles, bleibt jeder gut gelaunt, ist eine Minute lang genug?
+4. Schlussgag, Fotos, Urkunde, Statistik, Abspann: Sitzt der Witz? Passen die Kommentare zu den Bildern?
+5. Jede Schlagwaffe einmal, dazu Hydrant, Popcornmaschine, Windmaschine und Schaumkanone. Verdeckt etwas zu viel vom Bild, fühlt sich der Schwung richtig an?
+6. Nach dem Ende im Hauptmenü eine Zone aussuchen, auch mit vorhandenem Spielstand.
+7. Hau jeden, der dir begegnet, und ein paar Sachen dazu. Reagiert irgendwo jemand gar nicht?
+8. Stimmen: Passt jede zur Figur, klingt eine falsch oder künstlich? Zwei Sätze könnten undeutlich sein: Vivis „Boah, nimm und geh weg." und Udos „Da ist der mit dem Lied. BUHT, LEUTE!"
+9. Hänger und Maus: Mit F3 die Bildrate einblenden, wo ruckelt es? Bringt die Stufe Niedrig ein Drittel mehr als Mittel? Mit Alt+Tab heraus und zurück, auch in Filmszenen.
+10. Einmal ganz durchspielen bis ins Hauptmenü und auf die Uhr schauen. Ist Udo jetzt fairer, draußen schwerer?

@@ -86,6 +86,8 @@ func _moegliche() -> Array:
 	var alle := get_tree().get_nodes_in_group("figuren").filter(func(k: Kaempfer) -> bool: return not k.liegt and not k.fliegt and not k.gepackt)
 	if Spiel.fistus and treffer.taeter != Spiel.fistus:
 		alle.append(Spiel.fistus)
+	elif treffer.taeter:
+		alle.append_array(get_tree().get_nodes_in_group("einstecker"))
 	return alle
 
 

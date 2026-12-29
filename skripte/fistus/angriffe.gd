@@ -65,7 +65,7 @@ func _schlagtaste(delta: float) -> void:
 		gehalten += delta
 		if gehalten > 0.12 and not _holt_aus and fistus.ist_frei() and gepackter == null:
 			_holt_aus = true
-			var clip: String = CLIPS[_schwerer()[0]]
+			var clip := clip_zu(_schwerer()[0])
 			var bis := Figur.treffermoment(clip) - Werte.zahl("kampf", "allgemein.vorlauf")
 			fistus.figur.spiele(clip, Bewegungen.laenge(clip) * 20.0, "oben", bis)
 		return
@@ -90,7 +90,7 @@ func _schlagtaste(delta: float) -> void:
 ## Zeigt der Punkt auf eine Sache und steht niemand davor, greift er mit der Schlagtaste zu.
 func _nimmt_statt_schlag() -> bool:
 	var z := fistus.haende.ziel
-	if not is_instance_valid(z) or z is Kaempfer or z is Holztor or gepackter or fistus.in_pruefung or Spiel.kampf.laeuft() or not fistus.ist_frei():
+	if not is_instance_valid(z) or z is Kaempfer or z is Holztor or z is Statist or gepackter or fistus.in_pruefung or Spiel.kampf.laeuft() or not fistus.ist_frei():
 		return false
 	return _figuren(2.4).all(func(k: Kaempfer) -> bool: return rad_to_deg(fistus.vorn().angle_to(k.global_position - fistus.global_position)) > 35.0)
 
@@ -114,11 +114,17 @@ func brich_ausholen_ab() -> void:
 ## Angriff mit der Sache in der Hand, sonst mit der Faust
 func leichter() -> String:
 	var s := Spiel.hand
+	if s and s.ist_waffe():
+		return s.art
 	if s == null or not Spiel.kann("flasche") or not s.ist_getraenk():
 		return "leicht"
 	if s.klasse() == "flasche":
 		return "splitter" if s.schlaege > 0 else "flasche"
 	return s.klasse()
+
+
+static func clip_zu(angriff: String) -> String:
+	return Waffen.ARTEN[angriff].clip if Waffen.ist(angriff) else CLIPS[angriff]
 
 
 ## Schwerer Angriff und sein Schadensfaktor
@@ -130,7 +136,7 @@ func _schwerer() -> Array:
 
 
 func schlage(angriff: String, faktor := 1.0) -> void:
-	var clip: String = CLIPS[angriff]
+	var clip := clip_zu(angriff)
 	if angriff == "leicht" and Spiel.hand == null:
 		_links = not _links
 		clip = "schlag_links" if _links else "schlag_rechts"
@@ -175,7 +181,7 @@ func baue_treffer(angriff: String, faktor := 1.0) -> Treffer:
 	t.rueckstoss = Werte.zahl("kampf", angriff + ".rueckstoss")
 	t.betaeubt = Werte.zahl("kampf", angriff + ".betaeubt")
 	t.blut = int(Werte.zahl("kampf", angriff + ".blut"))
-	t.schwer = angriff in ["schwer", "kopfnuss", "tritt", "flasche", "schwingen", "gepackten_werfen"]
+	t.schwer = angriff in ["schwer", "kopfnuss", "tritt", "flasche", "schwingen", "gepackten_werfen"] or Waffen.ist(angriff)
 	t.toetet = angriff in ["messer", "splitter"]
 	match angriff:
 		"leicht": t.ort = "links" if not _links else "rechts"
@@ -183,6 +189,7 @@ func baue_treffer(angriff: String, faktor := 1.0) -> Treffer:
 		"kopfnuss": t.ort = "kopf"
 		"tritt", "messer": t.ort = "bauch"
 		"schwingen": t.ort = "brust"
+		"huetchen", "zwerg", "loescher", "fisch", "pfanne": t.ort = "kopf"
 	fistus.rausch.verstaerke(t)
 	return t
 
@@ -201,8 +208,9 @@ func _triff(angriff: String, faktor: float) -> void:
 	var riesig := Spiel.koerper.hat_pille("faeuste") and angriff in ["leicht", "schwer"]
 	if riesig:
 		weite += Werte.zahl("substanzen", "pille_faeuste.reichweite")
-	var ziele := suche(weite, 180.0 if angriff == "schwingen" else (120.0 if riesig else 0.0))
-	var hoechstens := 99 if angriff == "schwingen" or riesig else (2 if angriff == "schwer" else 1)
+	var breit := Werte.zahl("kampf", angriff + ".winkel") if Waffen.ist(angriff) else 0.0
+	var ziele := suche(weite, 180.0 if angriff == "schwingen" else (120.0 if riesig else breit))
+	var hoechstens := 99 if angriff == "schwingen" or riesig or breit > 0.0 else (2 if angriff == "schwer" else 1)
 	var getroffen := 0
 	for z: Node3D in ziele:
 		if getroffen >= hoechstens:
@@ -217,7 +225,12 @@ func _triff(angriff: String, faktor: float) -> void:
 			var t := baue_treffer("schwingen")
 			t.schaden = 999.0
 			k.nimm_treffer(t.ziele(k))
-	elif getroffen > 0:
+	elif getroffen == 0:
+		for m: Mengenschlag in get_tree().get_nodes_in_group("mengenschlag"):
+			if m.schlag(baue_treffer(angriff, faktor), weite):
+				getroffen = 1
+				break
+	if getroffen > 0 and angriff != "schwingen":
 		fistus.haende.hat_getroffen(angriff)
 
 
@@ -228,6 +241,8 @@ func treffe(z: Node3D, angriff: String, faktor := 1.0) -> bool:
 		var getroffen := treffe_mit(z, t)
 		if getroffen and angriff == "becher" and Spiel.hand and Spiel.hand.voll():
 			z.blind_zeit = Werte.zahl("kampf", "becher.blind")
+		elif getroffen and Waffen.ist(angriff):
+			Waffen.wirke(angriff, z, t)
 		return getroffen
 	return z.nimm_treffer(t)
 
@@ -265,6 +280,8 @@ func _wucht(t: Treffer, z: Kaempfer) -> void:
 		"tritt": klang = "tritt"
 		"flasche": klang = "glas_splittert"
 		"splitter", "messer": klang = "stich"
+	if Waffen.ist(t.angriff):
+		klang = Waffen.ARTEN[t.angriff].klang
 	Ton.spiele(klang, z.global_position)
 
 
@@ -274,7 +291,7 @@ func suche(weite: float, winkel := 0.0) -> Array:
 	var raum := fistus.get_world_3d().direct_space_state
 	var frage := PhysicsShapeQueryParameters3D.new()
 	var r := Werte.zahl("kampf", "allgemein.radius") + (0.3 if Spiel.koerper.hat_pille("koepfe") else 0.0)
-	frage.collision_mask = Kaempfer.EBENE_FIGUREN | Kaempfer.EBENE_WELT
+	frage.collision_mask = Kaempfer.EBENE_FIGUREN | Kaempfer.EBENE_WELT | Einstecker.EBENE
 	frage.exclude = [fistus.get_rid()]
 	if winkel > 0.0:
 		var kugel := SphereShape3D.new()
@@ -304,19 +321,28 @@ func suche(weite: float, winkel := 0.0) -> Array:
 			var weg: Vector3 = z.global_position - fistus.global_position
 			if rad_to_deg(fistus.vorn().angle_to(Vector3(weg.x, 0, weg.z))) > winkel / 2.0:
 				continue
-		if z is Kaempfer and _verdeckt(raum, z):
+		if (z is Kaempfer or z is Einstecker) and _verdeckt(raum, z):
 			continue
 		gefunden.append(z)
 	var ort := fistus.global_position
 	# Figuren zuerst, sonst fängt der Stehtisch neben dem Gast den Schlag
 	gefunden.sort_custom(func(a: Node3D, b: Node3D) -> bool:
-		if (a is Kaempfer) != (b is Kaempfer):
-			return a is Kaempfer
+		var mensch_a := a is Kaempfer or a is Einstecker or a is Paerchen
+		var mensch_b := b is Kaempfer or b is Einstecker or b is Paerchen
+		if mensch_a != mensch_b:
+			return mensch_a
 		return a.global_position.distance_squared_to(ort) < b.global_position.distance_squared_to(ort))
 	return gefunden
 
 
-func _verdeckt(raum: PhysicsDirectSpaceState3D, z: Kaempfer) -> bool:
+## Vor Sitzenden und Liegenden zählt nur, was höher ist als der Tisch, an dem sie sitzen
+func _verdeckt(raum: PhysicsDirectSpaceState3D, z: Node3D) -> bool:
+	if z is Einstecker:
+		var oben: Vector3 = z.mitte()
+		oben.y = maxf(oben.y, fistus.global_position.y + 1.45)
+		var ohne: Array[RID] = [fistus.get_rid()]
+		var da := raum.intersect_ray(PhysicsRayQueryParameters3D.create(fistus.global_position + Vector3.UP * 1.45, oben, Kaempfer.EBENE_WELT, ohne))
+		return not da.is_empty() and Vector2(da.position.x - oben.x, da.position.z - oben.z).length() > 0.6
 	return not raum.intersect_ray(PhysicsRayQueryParameters3D.create(fistus.mitte(), z.mitte(), Kaempfer.EBENE_WELT)).is_empty()
 
 

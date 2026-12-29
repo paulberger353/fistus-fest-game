@@ -1,7 +1,8 @@
 class_name Paerchen
 extends StaticBody3D
-## Das Pärchen knutscht in jedem Raum, den Fistus betritt, und immer steht es schon da. Nichts stört die beiden:
-## Schläge und Kabeltrommeln prallen ab, also taugen sie als Deckung. Umgestellt wird nur, wenn er nicht hinsieht.
+## Das Pärchen knutscht in jedem Raum, den Fistus betritt, und immer steht es schon da. Nichts trennt die beiden:
+## Kabeltrommeln prallen ab, also taugen sie als Deckung. Von Fistus' Schlägen drehen sie sich im Kreis, von schweren
+## kippen sie um, knutschen im Liegen weiter und rollen wieder hoch. Umgestellt wird nur, wenn er nicht hinsieht.
 
 const ABSTAND := 0.30
 const HOCH := 1.8
@@ -19,6 +20,13 @@ var _takt := 0.0
 var _pause := 4.0
 var _satz := 0.0
 var _figuren: Array[Figur] = []
+## Beide hängen daran und kippen zusammen
+var _halter := Node3D.new()
+var _liegt := 0.0
+var stimme := "paar"
+var _treffer := 0
+var _schutz := 0.0
+var _dreh: Tween
 
 
 static func neu(plaetze_: Dictionary, raum_von_: Callable, tueren_: Dictionary) -> Paerchen:
@@ -40,13 +48,14 @@ func _ready() -> void:
 	form.shape = z
 	form.position.y = HOCH / 2.0
 	add_child(form)
+	add_child(_halter)
 	for i in 2:
 		var f := Figur.spielfigur("paar_%d" % (i + 1))
 		f.scale = Vector3.ONE * ([1.80, 1.68][i] / 1.8)
 		f.position = Vector3(0, 0, ABSTAND * (0.5 - i))
 		f.rotation.y = PI * i
 		f.grundhaltung = "knutschen_%d" % (i + 1)
-		add_child(f)
+		_halter.add_child(f)
 		if f.mimik:
 			f.mimik.ruhe = "kuss"
 		_figuren.append(f)
@@ -67,6 +76,11 @@ func _process(delta: float) -> void:
 		f.laufe(0.0)
 	_satz -= delta
 	_pause -= delta
+	_schutz -= delta
+	if _liegt > 0.0:
+		_liegt -= delta
+		if _liegt <= 0.0:
+			_roll_hoch()
 	var f := Spiel.fistus
 	if f == null or Spiel.szene != null:
 		return
@@ -110,6 +124,8 @@ func _wunsch() -> String:
 
 
 func pruefe() -> void:
+	if _liegt > 0.0 or _dreh and _dreh.is_running():
+		return
 	var w := _wunsch()
 	if w == hier or not plaetze.has(w) or sieht_er(global_position) or sieht_er(plaetze[w][0]) or not _frei(plaetze[w][0]):
 		return
@@ -151,9 +167,66 @@ func sieht_er(ort: Vector3) -> bool:
 	return false
 
 
-## Schläge und Geworfenes prallen ab. Sie merken es nicht einmal.
-func nimm_treffer(_t: Treffer) -> bool:
-	Ton.spiele("schlag_leicht", global_position)
-	if _pause > 1.0:
-		_pause = 0.4
-	return false
+## Geworfenes prallt ab. Fistus' Schläge kommen an, verletzen sie aber nicht, und die Lippen bleiben zusammen.
+func nimm_treffer(t: Treffer) -> bool:
+	if t.taeter != Spiel.fistus or Spiel.fistus == null:
+		Ton.spiele("schlag_leicht", global_position)
+		return false
+	if _liegt > 0.0 or _schutz > 0.0:
+		return false
+	_schutz = 0.2
+	_treffer += 1
+	var schwer := t.schwer or t.toetet
+	var wie := "schwer" if schwer else "leicht"
+	Ton.spiele("tritt" if t.angriff == "tritt" else "schlag_" + wie, global_position)
+	Ereignisse.wucht.emit(Werte.zahl("kampf", "wucht.stopp_" + wie), Werte.zahl("kampf", "wucht.wackeln_" + wie))
+	if schwer or _treffer % 4 == 0:
+		_kippt_um(t.richtung)
+	else:
+		_dreht_sich()
+	if _satz <= 0.0:
+		_satz = 3.0
+		Ereignisse.sprechblase.emit(self, Texte.zufall("paar.geschlagen"), 0.0)
+	return true
+
+
+## Ein leichter Schlag, und sie drehen eine Pirouette
+func _dreht_sich() -> void:
+	if _dreh:
+		_dreh.kill()
+	# Trifft er sie noch beim Aufstehen, sind sie trotzdem wieder fest
+	collision_layer = Kaempfer.EBENE_WELT
+	_halter.transform = Transform3D.IDENTITY
+	_dreh = create_tween()
+	_dreh.tween_property(_halter, "rotation:y", TAU * (1.0 if randf() < 0.5 else -1.0), 0.75).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_dreh.tween_callback(func() -> void: _halter.rotation = Vector3.ZERO)
+
+
+## Beide fallen als ein Stück vom Schlag weg und knutschen im Liegen weiter
+func liegt() -> bool:
+	return _liegt > 0.0
+
+
+func _kippt_um(richtung: Vector3) -> void:
+	_liegt = 4.5
+	collision_layer = 0
+	if _dreh:
+		_dreh.kill()
+	_halter.transform = Transform3D.IDENTITY
+	var weg := (global_basis.inverse() * richtung).slide(Vector3.UP).normalized()
+	var achse := Vector3.UP.cross(weg if weg.length() > 0.5 else Vector3.FORWARD).normalized()
+	var lage := func(w: float) -> void:
+		_halter.transform = Transform3D(Basis(achse, w), Vector3.UP * 0.2 * sin(minf(w, PI / 2.0)))
+	_dreh = create_tween()
+	_dreh.tween_method(lage, 0.0, PI / 2.0, 0.6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	_dreh.parallel().tween_callback(Ton.spiele.bind("koerper_faellt", global_position)).set_delay(0.22)
+	set_meta("lage", lage)
+
+
+func _roll_hoch() -> void:
+	_liegt = 0.0
+	_dreh = create_tween()
+	_dreh.tween_method(get_meta("lage"), PI / 2.0, 0.0, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_dreh.tween_callback(func() -> void:
+		_halter.transform = Transform3D.IDENTITY
+		collision_layer = Kaempfer.EBENE_WELT)

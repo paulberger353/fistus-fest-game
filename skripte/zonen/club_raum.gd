@@ -20,7 +20,7 @@ const TISCHHOCH := 0.76
 
 var fass: Node3D
 var fasstisch: StaticBody3D
-var ingo_schild: Label3D
+var ingo_schild: Neonschild
 var lichtspiel: Lichtspiel
 var anbauten: ClubAnbauten
 ## Wandspiegel über den Waschbecken, nur in Zone 2
@@ -102,7 +102,9 @@ func _buehne() -> void:
 	bau.wand(Vector2(8, -20), Vector2(8, -12), 8.0, Color("#241820"))
 	zone.add_child(Bau.klotz(Vector3(0, 8, -16), Vector3(16.3, 0.2, 8.3), Color("#171216")))
 	bau.netz("djpult", Vector3(0, 1.0, -17.2), 0, 1.3)
-	ingo_schild = bau.schild(Texte.alle("schild.buehne")[0], Vector3(0, 5.6, -19.7), 0, 1.8, Color("#ff3fae"), true)
+	ingo_schild = Neonschild.neu(Texte.alle("schild.buehne")[0])
+	ingo_schild.position = Vector3(0, 5.6, -19.3)
+	zone.add_child(ingo_schild)
 	for x: float in [-1, 1]:
 		bau.schild(Texte.alle("schild.buehne")[1 if x < 0 else 2], Vector3(x * 6.7, 3.4, -12.05), 0, 0.22, Color("#ffe08a"), true)
 	bau.strahler(Vector3(0, 7.0, -12.5), Vector3(0, 1, -16.6), Color("#ffc67a"), 14.0, 26.0, 14.0, true).add_to_group("hauptlicht")

@@ -30,6 +30,7 @@ var vorrat: Vorrat:
 
 var _treffer := 0
 var _nass := 0.0
+var _schwankt: Tween
 var _modell: Node3D
 ## Schon beim Betreten der Zone kaputt, so steht es im Spielstand
 var _lag_schon := false
@@ -89,7 +90,11 @@ func mitte() -> Vector3:
 
 
 func nimm_treffer(t: Treffer) -> bool:
-	if kaputt or not t.angriff in ["tritt", "schwer", "kopfnuss", "raserei", "gepackten_werfen"]:
+	if kaputt:
+		return false
+	_wackle(t)
+	if not t.angriff in ["tritt", "schwer", "kopfnuss", "raserei", "gepackten_werfen"] and not Waffen.ist(t.angriff):
+		Ton.spiele("schlag_leicht", global_position)
 		return false
 	_treffer += 1
 	Ereignisse.wucht.emit(Werte.zahl("kampf", "wucht.stopp_leicht"), Werte.zahl("kampf", "wucht.wackeln_schwer"))
@@ -98,6 +103,23 @@ func nimm_treffer(t: Treffer) -> bool:
 	if _treffer >= tritte:
 		zerstoere(t.taeter == Spiel.fistus)
 	return true
+
+
+## Jeder Schlag bringt es ins Wanken, auch wenn es stehen bleibt
+func _wackle(t: Treffer) -> void:
+	if _modell == null or _schwankt and _schwankt.is_running():
+		return
+	var weg := (global_basis.orthonormalized().inverse() * t.richtung).slide(Vector3.UP)
+	var achse := Vector3.UP.cross(weg.normalized()) if weg.length() > 0.1 else Vector3.RIGHT
+	var ruhe := _modell.quaternion
+	# Hohes schwankt weniger, sonst stünde es oben im Nachbarn
+	var stark := clampf(0.09 / maxf(groesse.y, 0.6), 0.03, 0.14) * (1.7 if t.schwer else 1.0)
+	var zeige := func(w: float) -> void:
+		if not kaputt:
+			_modell.quaternion = Quaternion(achse, w) * ruhe
+	_schwankt = create_tween()
+	_schwankt.tween_method(zeige, 0.0, stark, 0.05)
+	_schwankt.tween_method(zeige, stark, 0.0, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 func _bei_tritt(_anzahl: int) -> void:
@@ -130,6 +152,8 @@ func pinkel_an(delta: float) -> void:
 func _kippe() -> void:
 	kaputt = true
 	collision_layer = 0
+	if _schwankt:
+		_schwankt.kill()
 	if vorrat:
 		vorrat.zerstoere()
 	if _modell == null or _lag_schon:

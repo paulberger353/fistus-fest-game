@@ -33,6 +33,7 @@ func _ready() -> void:
 	super()
 	figur.grundhaltung = "sitzen"
 	figur.mimik.ruhe = "weg"
+	Einstecker.an(self, figur, Einstecker.Art.SITZT, "statist.geschlagen_schlaf", 1.3, 0.7)
 
 
 ## Er sitzt tief.

@@ -11,7 +11,7 @@ const GAST := ["gast.anmachen", "gast.schnorren_nein", "gast.schnorren_ja", "gas
 ## Stimme der Figur (Eigenschaft „stimme") -> Sprecherstimme
 const FUER := {"fistus": "fistus", "spitzer": "spitzer", "kante": "jannik", "strich": "kai", "broesel": "albrecht", "winge": "winge",
 	"ingo": "udo", "riesenkopf": "udo", "runa": "greta", "malte": "bernd", "vivi": "vivi", "holger": "holger", "raucher": "raucher", "kabine": "mann_3",
-	"mann_tief": "mann_1", "mann_hell": "mann_4", "frau": "frau_1"}
+	"mann_tief": "mann_1", "mann_hell": "mann_4", "frau": "frau_1", "maria": "maria", "paar": "frau_2"}
 ## Figuren, die sich ihre Stimme sonst mit anderen teilen: Kennung -> Sprecherstimme
 const KENNUNG := {"konstantin": "leopold", "bjoern": "till", "hawaii": "mann_1", "maurice": "mann_4", "kopfstand": "mann_4", "garderobier": "mann_3"}
 ## Sprecherstimmen der Gäste je Art: Männer, Frauen
@@ -19,21 +19,24 @@ const GAESTE := {"meckerer": [["mann_1", "mann_4"], ["frau_1", "frau_4"]], "schl
 ## Welche Abschnitte aus texte/deutsch.txt eine Sprecherstimme eingesprochen hat
 const SAETZE := {
 	"fistus": ["beleidigung.jeder", "beleidigung.kampf", "beleidigung.outfit", "beleidigung.tanz", "beleidigung.mund", "beleidigung.bier",
-		"beleidigung.musik", "beleidigung.koerper", "fistus.schnorren", "fistus.schnorren_absage", "fistus.anmachen", "fistus.lied",
+		"beleidigung.musik", "beleidigung.koerper", "fistus.schnorren", "fistus.schnorren_absage", "fistus.anmachen", "fistus.lied", "szene.wunsch", "szene.maria_feier", "karaoke.silben",
 		"fistus.unschuldig", "fistus.unschuldig_messer", "fistus.unschuldig_feuer", "fistus.unschuldig_pinkeln", "fistus.bier", "fistus.kippe",
 		"fistus.entzug", "automat.zahn", "spiegel.1", "spiegel.2", "spiegel.3", "spiegel.4", "fistus.pinkeln", "fistus.kotzen", "fistus.philosoph", "fistus.container", "fistus.klauen", "fistus.nichts",
 		"fistus.ausziehen", "fistus.essen", "fistus.shake", "fistus.bierpong", "fistus.filmriss", "fistus.anstellen", "fistus.bestanden",
 		"fistus.alkoholfrei", "fistus.zwei_euro", "fistus.gully", "fistus.peruecken", "fistus.stulle", "fistus.blondie", "fistus.blondie_getroffen", "fistus.blondie_blutig",
 		"tuer.antwort_1", "tuer.antwort_2", "tuer.antwort_3", "tuer.antwort_4", "tuer.antwort_5",
-		"niederlage"],
+		"niederlage",
+		"fistus.hydrant", "fistus.popcorn", "fistus.windmaschine", "fistus.schaumkanone", "fistus.kater", "fistus.kater_alle",
+		"waffe.schaum", "waffe.hin", "waffe.huetchen", "waffe.zwerg", "waffe.klappstuhl", "waffe.barhocker", "waffe.loescher", "waffe.fisch", "waffe.pfanne", "waffe.mopp", "waffe.staender", "waffe.gitarre"],
 	"spitzer": ["ralle.meckert", "ralle.grantelt", "ralle.erwischt", "ralle.lappen", "ralle.boden"] + ANGEQUATSCHT,
 	"jannik": ["tuer.frage_1", "tuer.frage_3", "tuer.frage_5", "tuer.frage_2", "tuer.frage_4", "tuersteher.schandtat", "tuersteher.petzen", "tuersteher.kante", "tuersteher.hemd_rein"],
 	"kai": ["tuer.frage_1", "tuer.frage_2", "tuer.frage_3", "tuer.frage_4", "tuer.frage_5", "tuersteher.schandtat", "tuersteher.petzen", "tuersteher.laestern", "huckepack.links", "tuersteher.pulli_raus"],
-	"albrecht": ["broesel.brav", "broesel.phase_1", "broesel.phase_2", "broesel.shake_weg", "broesel.phase_3", "broesel.boden", "broesel.shake_vorher"],
-	"winge": ["winge", "winge.beleidigt"],
+	"albrecht": ["broesel.brav", "broesel.phase_1", "broesel.phase_2", "broesel.shake_weg", "broesel.phase_3", "broesel.boden", "broesel.shake_vorher", "szene.rauswurf"],
+	"winge": ["winge", "winge.beleidigt", "winge.geschlagen"],
+	"maria": ["maria.geschlagen"],
 	"udo": ["ingo.eroeffnung", "ingo.durchsage", "ingo.beworfen", "ingo.platte", "ingo.phase_2", "ingo.boden", "ingo.ansage", "ingo.pose", "ingo.selbst_getroffen",
 		"ingo.lichtpult", "ingo.merch_weg", "ingo.merch_nass", "ingo.merch_platt", "ingo.kokain", "ingo.schnaps", "ingo.pilze", "ingo.pult_leer", "ingo.turm", "ingo.trip", "ingo.nebel", "ingo.pyro", "ingo.pult_brennt", "ingo.vorhang_brennt", "ingo.pilze_redet", "ingo.riesenkopf",
-		"ingo.jubelband", "ingo.konfetti", "fernglas.udo"],
+		"ingo.jubelband", "ingo.konfetti", "fernglas.udo", "udo.geschlagen"],
 	"blondie": [],
 	"greta": ["runa.parole", "runa.boden", "runa.kampf", "runa.megafon"] + ANGEQUATSCHT,
 	"bernd": ["malte.vortrag", "malte.lastenrad", "malte.kampf", "malte.schlag", "malte.gewalt", "malte.boden"] + ANGEQUATSCHT,
@@ -45,12 +48,12 @@ const SAETZE := {
 	"security_frau": ["security.meckern", "security.rauswurf", "security.schlagstock", "security.loeschen", "security.abgehaengt", "security.einmarsch"],
 	"roadie": ["roadie.trommel", "roadie.pause", "roadie.kampf", "roadie.piept"],
 	"raucher": ["harry", "harry.joint_weg", "harry.getroffen"] + ANGEQUATSCHT,
-	"mann_1": ["gast.meckerer", "gast.filmt", "uwe.schlaeft", "uwe.klingel", "busfahrer", "radio.baugrube", "leergut.flucht", "eisbeutel", "sitzt.tonne", "statist.beleidigt"] + GAST,
-	"mann_4": ["gast.meckerer", "kopfstand.redet", "kopfstand.faellt", "gast.filmt", "musiker", "musiker.hut", "banane.schlaeft", "statist.beleidigt"] + GAST,
-	"frau_1": ["gast.meckerer", "gast.filmt", "fahrer.spiel", "fahrer.schluessel", "sitzt.park", "statist.beleidigt"] + GAST,
+	"mann_1": ["gast.meckerer", "party.getroffen", "party.beleidigt", "party.angepinkelt", "gast.filmt", "uwe.schlaeft", "uwe.klingel", "busfahrer", "radio.baugrube", "leergut.flucht", "eisbeutel", "sitzt.tonne", "statist.beleidigt", "statist.geschlagen", "statist.geschlagen_schlaf", "trommler.geschlagen"] + GAST,
+	"mann_4": ["gast.meckerer", "party.getroffen", "party.beleidigt", "party.angepinkelt", "kopfstand.redet", "kopfstand.faellt", "gast.filmt", "musiker", "musiker.hut", "banane.schlaeft", "statist.beleidigt", "statist.geschlagen", "statist.geschlagen_schlaf"] + GAST,
+	"frau_1": ["gast.meckerer", "party.getroffen", "party.beleidigt", "party.angepinkelt", "gast.filmt", "fahrer.spiel", "fahrer.schluessel", "sitzt.park", "statist.beleidigt", "statist.geschlagen"] + GAST,
 	"frau_4": ["gast.meckerer", "gast.filmt"] + GAST,
-	"mann_2": ["gast.schlaeger", "gast.feuert_an"] + GAST,
-	"frau_2": ["gast.schlaeger", "gast.feuert_an"] + GAST,
+	"mann_2": ["gast.schlaeger", "party.muede", "gast.feuert_an"] + GAST,
+	"frau_2": ["gast.schlaeger", "gast.feuert_an", "paar", "paar.geschlagen"] + GAST,
 	"mann_3": ["garderobier.ruft", "garderobier.dank", "garderobier.wieder", "gast.aengstlich", "dixi.mann", "dixi.liegt", "gast.rueckt_ab"] + GAST,
 	"frau_3": ["gast.aengstlich", "gast.rueckt_ab"] + GAST,
 }

@@ -20,6 +20,8 @@ var _tafel: Zieltafel
 var _wegweiser: Wegweiser
 var _status: Statusanzeige
 var rueckmeldung: Rueckmeldung
+## Schlussparty: nur Tafel am Ding und Tasten zur Hand
+var nur_noetig := false
 
 
 func _ready() -> void:
@@ -72,6 +74,9 @@ func zeige(f: Fistus) -> void:
 	_zeige_uebersicht(f)
 	var text := Spiel.zone.aufgabe() if Spiel.zone else ""
 	_aufgabe.schreibe(text)
+	if nur_noetig:
+		for c: Control in [_punkt, _wegweiser, _status, _uebersicht, _aufgabe, rueckmeldung, _ziel]:
+			c.visible = false
 	rueckmeldung.aufgabe_ende = _aufgabe.get_rect().end.y if _aufgabe.visible else 30.0
 
 
@@ -124,8 +129,8 @@ func _lage(f: Fistus, frei: bool) -> Array:
 		liste = [["schlagen", Texte.text("steuerung.schwingen"), Flaechen.HELL], ["werfen", Texte.text("steuerung.werfen"), Flaechen.HELL], ["packen", Texte.text("steuerung.loslassen"), Flaechen.HELL]]
 	elif s:
 		if s.voll():
-			var art := Werte.wort("substanzen", s.substanz() + ".art")
-			liste.append(["konsumieren", Texte.text("steuerung.essen" if art == "essen" else ("steuerung.trinken" if art == "alkohol" else "steuerung.nehmen")), Flaechen.GELB if s.pflicht else Flaechen.HELL])
+			var art := "waffe" if s.ist_waffe() else Werte.wort("substanzen", s.substanz() + ".art")
+			liste.append(["konsumieren", Texte.text({"essen": "steuerung.essen", "alkohol": "steuerung.trinken", "waffe": "steuerung.spruehen"}.get(art, "steuerung.nehmen")), Flaechen.GELB if s.pflicht else Flaechen.HELL])
 		if not s.pflicht:
 			liste.append(["werfen", Texte.text("steuerung.werfen"), Flaechen.HELL])
 	if not f.angriffe.gepackter and not Spiel.mund.is_empty():

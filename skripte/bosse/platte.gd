@@ -23,7 +23,8 @@ static func wirf(von_wem: Kaempfer, t: Treffer, von: Vector3, nach: Vector3) -> 
 
 func _physics_process(delta: float) -> void:
 	var f := Spiel.fistus
-	if not kommt_zurueck and f and f.handlung.get("name", "") in ["leicht", "flasche", "splitter", "dose", "becher"]:
+	var schlag: String = f.handlung.get("name", "") if f else ""
+	if not kommt_zurueck and (schlag in ["leicht", "flasche", "splitter", "dose", "becher"] or Waffen.ist(schlag)):
 		var weg := global_position - f.mitte()
 		if Vector2(weg.x, weg.z).length() < Werte.zahl("bosse", "ingo_platte.zurueck") and f.vorn().dot(weg.normalized()) > 0.2:
 			_haue_zurueck()

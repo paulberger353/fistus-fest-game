@@ -168,7 +168,7 @@ build/        Exporte, nicht in Git
 | `--eingaben=<datei>` | spielt Eingaben ab. Je Zeile Sekunde, Aktion aus Kapitel 7 und `an` oder `aus`, etwa `1.5 schlagen an`. Die Maus dreht um Grad nach rechts und nach unten, verteilt auf eine Dauer in Sekunden: `2.0 maus 30 -5 0.4`. Zufall und Bildfolge sind dabei fest, derselbe Film entsteht also immer gleich |
 | `--steam=<bild>` | Titelszene in der Fassung für den Shop mit dem Ausschnitt aus `tests/steam.cfg` (Kapitel 5) |
 | `--ohne_musik` | Geräusche und Stimmen ja, Musik nein, für Filmaufnahmen |
-| `--bogen=<name>` | Kontaktbogen mit `--foto=PFAD`, alles nebeneinander in gleichem Licht und beschriftet (`skripte/werkzeug/kontaktbogen.gd`). Gibt es schon: `fistus` (vier Stufen, dazu je Stufe der Kopf ohne Hintergrund als `PFAD_stufe_1.png` bis `_4.png`) und jedes Modell mit seinem Dateinamen, etwa `raucher` (vier Seiten, Kopf, Füße). Mit `--clip=<bewegung>` und `--zeit=<sekunden>` steht es in dieser Haltung. Später: `krawatte`, `gaeste`, `figuren`, `kleidung`, `schilder`, `anzeigen` (15 Zustände aus Kapitel 19) |
+| `--bogen=<name>` | Kontaktbogen mit `--foto=PFAD`, alles nebeneinander in gleichem Licht und beschriftet (`skripte/werkzeug/kontaktbogen.gd`). Gibt es schon: `fistus` (vier Stufen, dazu je Stufe der Kopf ohne Hintergrund als `PFAD_stufe_1.png` bis `_4.png`) und jedes Modell mit seinem Dateinamen, etwa `raucher` (vier Seiten, Kopf, Füße). Mit `--clip=<bewegung>` und `--zeit=<sekunden>` steht es in dieser Haltung. Dazu `anzeigen` mit den 15 Zuständen aus Kapitel 19 als Bogen und einzeln (`skripte/werkzeug/anzeigenbogen.gd`), mit `--nur=voll,boss` nur diese. Später: `krawatte`, `gaeste`, `figuren`, `kleidung`, `schilder` |
 | `--ansicht=ego`, `--ansicht=titel` | nur Probeszene, gibt es schon |
 | `--stufe=<name>` | Grafikstufe, gibt es schon |
 | `--messen` | misst 20 s lang die Bildrate, gibt es schon |
@@ -198,7 +198,7 @@ Alle Angaben lassen sich verbinden, unbekannte Namen beenden das Spiel mit Code 
 
 **Ziel:** 60 Bilder pro Sekunde in 1920 × 1080 bei mittleren Einstellungen auf einer GTX 1060 (L-TECH-03). Spielspaß und einfache Entwicklung gehen vor Feinschliff.
 
-**Keine Hänger (L-TECH-03):** Alles, was Fistus in die Hand nehmen, werfen, essen oder zerschlagen kann, zeichnet `vorbau.gd` schon im Ladebildschirm einmal und behält die Stoffe. Sonst übersetzt die Grafikkarte sie erst beim ersten Griff, und das Spiel hängt.
+**Keine Hänger (L-TECH-03):** Fistus' Körper aller vier Stufen des Wahnsinns, auch mit Udos Shirt, wird im Ladebildschirm ausgerechnet (`Aussehen.baue_vor`). Bis 0.2.9 geschah das beim Aufstieg, und das Spiel stand dabei auf dem Testrechner 0,2 bis 0,3 s still. Alles, was Fistus in die Hand nehmen, werfen, essen oder zerschlagen kann, zeichnet `vorbau.gd` schon im Ladebildschirm einmal und behält die Stoffe. Sonst übersetzt die Grafikkarte sie erst beim ersten Griff, und das Spiel hängt.
 
 **Nur ein Spiel:** Ein zweiter Start holt das laufende Fenster nach vorn und beendet sich (`einzeln.gd`). Das Fenster öffnet gleich so, wie es zuletzt eingestellt war.
 
@@ -212,6 +212,15 @@ Ohne Grafikkarte gelten Ersatzwerte. Es sind geschätzte Richtwerte, die mit Mes
 | Figuren in der Menge (MultiMesh) | 110 | 300 |
 | Figuren mit bewegtem Skelett | 6 | 25 |
 | Lichter mit Schatten im Bild | 4 | 6 |
+
+**Gemessen in 0.2.10**, Stufe Mittel, je Zone 30 zufällige Stellen in Augenhöhe in sechs Richtungen:
+
+| Zone | Primitive, höchstens | Zeichenaufrufe, höchstens | Spiellogik je Bild, Schnitt |
+|---|---|---|---|
+| 1 | 629.801 | 767 | 4,2 ms |
+| 2 | 378.048 | 524 | 5,4 ms, Prügelei 6,7 ms |
+| 3 | 294.911 | 328 | 3,0 ms |
+| 4 | 436.342 | 537 | 1,6 ms |
 
 **Schatten verteilen:** Nur im Hauptlicht einer Zone werfen alle Figuren Schatten. In den übrigen Lichtern tun es Fistus, Bosse und Einrichtung: `Light3D.shadow_caster_mask` lässt dort die Ebene der Gäste aus. Mit 46 zusätzlichen Figuren gemessen: 362 statt 522 Zeichenaufrufe und 385.000 statt 841.000 Primitive.
 
@@ -237,6 +246,8 @@ Die Werte stehen in `skripte/grafik/grafikstufe.gd`.
 | Mittel | an | an | alle | voll | 100 % | 2× | aus | ½ |
 | Hoch | an, feinerer Nebel | an | alle | voll | 100 % | 4× | an | ½ |
 | Test, nur ohne Grafikkarte | aus | aus | keine | ein Drittel | 40 % | aus | aus | ¼ |
+
+Ohne Grafikkarte gerechnet (1280 × 720, Zone 1 und 2, je dreimal im Wechsel) dauert ein Bild in Mittel 500 ms und in Niedrig 350 ms. Niedrig bringt damit 41 bis 43 % mehr Bilder. Auf einer echten Karte kann das Verhältnis anders sein.
 
 SSR sind Spiegelungen auf nassem Boden (`ssr_enabled`). Beim Wandspiegel steht seine Auflösung im Verhältnis zum Bild (Kapitel 13). Beide Spalten kommen mit den Dingen, die sie brauchen.
 
@@ -842,6 +853,23 @@ Die linke Hand hält die Sache, die rechte ist Faust und Messerhand. Der Schaden
 - **Treffererkennung:** Kugelabtastung mit 0,35 m Radius entlang der Blickrichtung, trifft den Nächsten. Der schwere Schlag trifft bis zu zwei Figuren, Schwung und Raserei alle. Fistus dreht sich beim Schlag bis zu 15° zum nächsten Ziel.
 - **Packen:** Reichweite 1,8 m, geht bei allen Figuren außer den Bossen, dem Pärchen, Greta, Vivi, dem Trommler und den Schlafenden. Die Sache in der Hand fällt vorher herunter. Tempo ×0,7, nach 6 s reißt sich der Gepackte los.
 
+### Schlagwaffen (L-KAMPF-15)
+
+Lehnen, hängen und liegen herum, je Zone an fünf Plätzen (`waffenplatz.gd`). 75 s nachdem eine weg ist, steht ungesehen eine neue da. Mit E nehmen, linke Maustaste schlägt zu, G wirft. Nur Treffer nutzen ab. Zahlen in `kampf.cfg`, Aussehen und Wirkung in `waffen.gd`.
+
+| Waffe | Zone | Schaden | Reichweite | Trifft im Bogen | Dauer | Hält | Wurf | Besonderes |
+|---|---|---|---|---|---|---|---|---|
+| Pylon | 1 | 10 | 1,6 m | nur den Vordersten | 0,5 s | 1 Treffer | 8 | sitzt danach 4 s über den Augen: Er sieht nichts und schlägt daneben |
+| Gartenzwerg | 1 | 34 | 1,6 m | nur den Vordersten | 0,6 s | 2 Treffer | 30 | zerspringt |
+| Klappstuhl | 1, 2, 4 | 18 | 1,9 m | 110° | 0,7 s | 5 Treffer | 14 | trifft zwei nebeneinander |
+| Barhocker | 2, 3 | 24 | 2 m | 130° | 0,85 s | 4 Treffer | 22 | weiter Schwung |
+| Feuerlöscher | 2, 3, 4 | 28 | 1,7 m | nur den Vordersten | 0,7 s | 6 Treffer | 26 | Trinken-Taste sprüht Schaum: 4,5 m weit, blendet 3 s und löscht Feuer |
+| Fisch | 2 | 12 | 1,7 m | nur den Vordersten | 0,36 s | 8 Treffer | 8 | Ohrfeige mit Nachklatscher |
+| Bratpfanne | 3 | 20 | 1,6 m | nur den Vordersten | 0,55 s | 7 Treffer | 16 | betäubt, dazu ein Gong |
+| Mopp | 3 | 12 | 2,3 m | 90° | 0,65 s | 6 Treffer | 6 | 40 % rutschen aus und liegen 2,5 s |
+| Mikrofonständer | 3, 4 | 20 | 2,6 m | 120° | 0,75 s | 6 Treffer | 16 | die längste Reichweite |
+| E-Gitarre | 4 | 32 | 1,9 m | 100° | 0,8 s | 4 Treffer | 24 | kracht mit Funken |
+
 ### Freischaltungen (L-KAMPF-02, L-KAMPF-04, L-KAMPF-12)
 
 | Angriff | Einblendung | Bedingungen, alle nötig |
@@ -1084,7 +1112,7 @@ Leben 70, mit Schlagstock 80. Schaden 8, mit Schlagstock 11. Zwei stehen immer d
 | Seine drei Freunde (`fassfreund.gd`) | um den Tisch | wie Gäste | hüpfen, jubeln, tanzen und trinken |
 | Leopold von Schnöselburg (L-GAST-03) | Stehtisch neben der Chill-Ecke | 25 | prahlt, sobald Fistus unter 5 m ist. E nimmt ihm den Gin. Beim ersten Treffer lässt er Gin und Tütchen fallen, droht mit dem Anwalt und rennt heulend in den Raucherhof. Danach droht er bei jedem Treffer wieder |
 | Vivi Vibes (L-GAST-04) | Podest | 25 | filmt Fistus, sobald er unter 10 m ist, kommentiert jede Schandtat. Unter 6 m blendet das Ringlicht: Schaut Fistus hin, wird das Bild alle 6 s für 0,8 s zu 60 % weiß. Geht nur K. o. und kommentiert auch im Liegen fröhlich weiter |
-| Pärchen (L-GAST-06) | Backstage | – | unverwundbar, steht in dem Raum im Weg, den Fistus als Nächstes betritt: Alle Raumtüren sind anfangs zu, beim Öffnen mit E steht es schon dahinter. Umgestellt wird nur, wenn er nicht hinsieht, und 1 m Durchgang bleibt immer frei |
+| Pärchen (L-GAST-06) | Backstage | – | lässt sich umhauen, steht aber nach ein paar Sekunden wieder auf und knutscht weiter, stirbt nie. Steht in dem Raum im Weg, den Fistus als Nächstes betritt: Alle Raumtüren sind anfangs zu, beim Öffnen mit E steht es schon dahinter. Umgestellt wird nur, wenn er nicht hinsieht, und 1 m Durchgang bleibt immer frei |
 | Till (L-GAST-05) | Sofa im VIP-Raum | 60 | redet ohne Pause, bemerkt keinen Diebstahl und wehrt sich nie. Auch K. o. redet er weiter, nur tot ist er still |
 
 **Kennungen:** Im Code, in Wertedateien, Spielständen und Dateinamen behalten die Figuren ihre ersten Kennungen: `kante` Jannik, `strich` Kai, `broesel` Albrecht, `ingo` DJ Udo, `malte` Bio-Bernd, `runa` Greta Grün, `ralle` Spitzer, `konstantin` Leopold von Schnöselburg, `bjoern` Till. Die Anzeigenamen stehen in `texte/deutsch.txt`. Neue Modelle tragen den Anzeigenamen.
@@ -1229,6 +1257,22 @@ Koordinaten in Metern: x nach Osten, z nach Süden, Ursprung in der Mitte. In de
 | 4 Bühne | `szenen/zone4_buehne.tscn`, nutzt den Club-Raum | OBEN | 5–8 min bis zum Ende der Schlussparty | Udo, Trommler, 200 in der dichten Menge |
 
 **Betreten einer Zone (L-ALLG-04, L-ZONE-09, L-ZONE-13):** Abblende 0,5 s, Ladebildschirm mindestens 1,5 s, speichern, Aufblende, Titel für 2,5 s. Der Weg zurück ist zu.
+
+### Großgeräte, Kleinvieh und Kater (L-ZONE-15)
+
+Jede Zone bekommt gleich viel davon (`revier.gd`), dazu gleich viele Schlagwaffen (Kapitel 10).
+
+| Zone | Großgerät | Wirkung | Kleinvieh | Kater |
+|---|---|---|---|---|
+| 1 | Hydrant auf dem Gehweg | 9 s Fontäne, wirft ringsum bis 2,8 m um, löscht Feuer | zweimal Tauben | hinter dem geparkten Wagen |
+| 2 | Popcornmaschine im Eingang | 5 s Knallen, wirft bis 2,6 m um, 15 Leben für Fistus | Ratten im Kühlraum und im Raucherhof | auf der Empore |
+| 3 | Windmaschine an der Südwand der Kreuzung | 7 s Sturm, bis 9 m in Blasrichtung | Ratten auf beiden Ebenen | im Technikgang |
+| 4 | Schaumkanone auf der Hauptbühne | 5 s Schaum, bis 8 m, blendet 3 s, löscht Feuer | Ratten unter der Bühne, Tauben auf der Lichtbrücke | auf der Unterbühne |
+
+- **Auslösen** mit E, einem Tritt, einem schweren Schlag oder einer Schlagwaffe. Danach braucht das Gerät 30 s Pause. Bosse schiebt es nur weg, sie nehmen keinen Schaden und fallen nicht.
+- **Tauben** picken, bis Fistus auf etwa 2,5 m heran ist, beim Rennen früher. Dann fliegen alle auf. **Ratten** flitzen in ein Loch in der nächsten Wand. Nach 14 s sind sie wieder da, wenn er weg ist.
+- **Herr Schnurres** sitzt in jeder Zone in einem Karton und schaut Fistus nach. Streicheln gibt 5 Leben, danach heilt derselbe Kater 60 s nicht mehr. Beim ersten Mal je Zone 50 Punkte. Wer alle vier findet, bekommt Konfetti und einen Satz. Gemerkt wird das unter `dauerhaft.kater`, nach einer Niederlage gilt wie bei den Punkten der gespeicherte Stand.
+- Geräte und Kater stehen als Entdeckungen auf der Karte.
 
 ### Zone 1: Vorplatz (L-DRAUSSEN-01 bis 18)
 
@@ -1838,17 +1882,17 @@ Ein Zeichen sind etwa 1 m in x und 1 m in z, Norden oben, unten steht das Publik
 
 | Boss | Leben | Tempo | Härtester Treffer |
 |---|---|---|---|
-| Jannik und Kai | 500 gemeinsam | 1,7 und 5,0 m/s | 28 |
-| Huckepack | 600 | 3,0 m/s | 25 |
+| Jannik und Kai | 500 gemeinsam | 1,7 und 5,0 m/s | 30,8 |
+| Huckepack | 600 | 3,0 m/s | 27,5 |
 | Albrecht | 1.080, Phasen bei 720 und 360 | 2,6 m/s, mit Shake 3,9 | 18 |
-| Udo | Phase 1: 900, Phase 2: 1.100, Phase 3: seine Leiste läuft ab 50 % leer | 3,2 m/s | 12, im Trip 8, Pyrotechnik 25 |
+| Udo | Phase 1: 900, Phase 2: 1.100, Phase 3: seine Leiste läuft ab 50 % leer | 3,2 m/s | 10,8, im Trip 7,2, Pyrotechnik 25 |
 
 ### Jannik und Kai (L-DRAUSSEN-05, 08, 16)
 
 | Aktion | Ansage | Wirkung |
 |---|---|---|
-| Jannik: Schwinger | 1,2 s, holt weit aus und brummt | 2,2 m Reichweite, 100° breit, 28 Schaden, Fistus fliegt 3 m. Danach 2,5–3,5 s Pause |
-| Kai: Tritt | 0,45 s | 1,6 m Reichweite, 5 Schaden gegen das Schienbein, alle 1,2 s, dazwischen umkreist er Fistus und lästert. Er entfernt sich nie weiter als 5 m von Jannik |
+| Jannik: Schwinger | 1,2 s, holt weit aus und brummt | 2,2 m Reichweite, 100° breit, 30,8 Schaden, Fistus fliegt 3 m. Danach 2,5–3,5 s Pause |
+| Kai: Tritt | 0,45 s | 1,6 m Reichweite, 5,5 Schaden gegen das Schienbein, alle 1,2 s, dazwischen umkreist er Fistus und lästert. Er entfernt sich nie weiter als 5 m von Jannik |
 | Kai: Klammern | sobald Jannik ausholt | ist er höchstens 3 m entfernt, springt er Fistus ans Bein. Fistus kommt nur noch ×0,3 voran |
 
 - **Der Trick:** Weicht Fistus in den letzten 0,45 s des Ausholens aus, reißt er sich los, und Jannik trifft Kai. Zu frühes Ausweichen rutscht am festgehaltenen Bein ab. Je Ausholen zählt nur der erste Versuch, Dauerdrücken hilft also nicht. In dieser Zeit leuchtet Janniks Faust kurz auf.
@@ -1862,9 +1906,9 @@ Ein Zeichen sind etwa 1 m in x und 1 m in z, Norden oben, unten steht das Publik
 
 | Aktion | Ansage | Wirkung |
 |---|---|---|
-| Doppelschlag | 0,5 s | 2,2 m Reichweite, zweimal 12 Schaden im Abstand von 0,5 s |
-| Kai wirft von oben | 0,5 s | Becher, 4 Schaden, alle 4 s |
-| Sturmlauf, alle 8–12 s | 0,9 s, Kai brüllt „LINKS!" | 8 m weit mit 8 m/s, 25 Schaden, Fistus liegt |
+| Doppelschlag | 0,5 s | 2,2 m Reichweite, zweimal 13,2 Schaden im Abstand von 0,5 s |
+| Kai wirft von oben | 0,5 s | Becher, 4,4 Schaden, alle 4 s |
+| Sturmlauf, alle 8–12 s | 0,9 s, Kai brüllt „LINKS!" | 8 m weit mit 8 m/s, 27,5 Schaden, Fistus liegt |
 
 - **Der Trick:** Weicht Fistus aus, wenn sie näher als 2,5 m sind, hält Kai Jannik aus Versehen die Augen zu. Jannik rennt blind weiter, bis er gegen Einrichtung oder Wand kracht (höchstens 2 s): 60 Leben weg, 4 s offen, Treffer ×2. Was im Weg stand, ist kaputt.
 - Bei der Hälfte des Lebens kommt die Messer-Szene, falls sie noch nicht lief.
@@ -1891,9 +1935,9 @@ Jederzeit verwundbar, kein Trick. 18 Gäste bilden einen Halbkreis und schauen z
 
 | Aktion | Ansage | Wirkung |
 |---|---|---|
-| Mikrofonständer | 0,55 s | 2,4 m Reichweite, 12 Schaden |
+| Mikrofonständer | 0,55 s | 2,4 m Reichweite, 10,8 Schaden |
 | Pose | nach jedem dritten Schlag | 2,5 s zum Publikum gedreht, offen |
-| Schallplatte, ab 5 m Abstand | 0,5 s | alle 1,6 s eine, 9 m/s, 6 Schaden |
+| Schallplatte, ab 5 m Abstand | 0,5 s | alle 1,6 s eine, 9 m/s, 5,4 Schaden |
 
 Ein leichter Schlag, wenn die Platte näher als 1,8 m ist, haut sie zurück: 25 Schaden, Udo taumelt 1 s. Platten bleiben am Boden liegen. Den Kampf eröffnet er immer mit einer Platte, egal wie nah Fistus steht. So liegt am Ende sicher eine da (L-ENDE-05).
 
@@ -1919,7 +1963,7 @@ Ein leichter Schlag, wenn die Platte näher als 1,8 m ist, haut sie zurück: 25 
 
 1. **Übergang, 6 s:** Udo robbt zur Nebelmaschine und kippt seinen geheimen Vorrat hinein, auch wenn sie umgetreten ist. Bunter Nebel, beide atmen tief ein. Der Wahnsinn steigt auf mindestens 85. Ist die Raserei noch nicht gelernt, folgt jetzt ihr Moment.
 2. **Verwandlung:** Die Bühnenwände fliegen davon, der Boden schwebt in Farbwirbeln, ringsum treiben riesige Joints, Pillen und Tütchen, es regnet Pillen, am Himmel hängt Udos Kopf (12 m hoch), die Menge hat Fistus' Gesicht, die Musik leiert. Die Fläche bleibt gleich groß, ihr Rand schubst zurück wie die Menge.
-3. **Drei Udos:** Zwei machen keinen Schaden, zerplatzen beim ersten Treffer zu Konfetti und kommen nach 6 s wieder. Aus jedem hüpfen zwei Stücke Bier oder Essen, die Fistus in der Nähe von selbst zufliegen und sofort heilen (`tripbeute.gd`). Der dritte hält jeden Treffer aus und schlägt mit 0,7 s Ansage und 2 m Reichweite 8 Schaden. Wer genau hinsieht, merkt etwas: Er hüpft steif und dreht Fistus immer die Vorderseite zu.
+3. **Drei Udos:** Zwei machen keinen Schaden, zerplatzen beim ersten Treffer zu Konfetti und kommen nach 6 s wieder. Aus jedem hüpfen zwei Stücke Bier oder Essen, die Fistus in der Nähe von selbst zufliegen und sofort heilen (`tripbeute.gd`). Der dritte hält jeden Treffer aus und schlägt mit 0,7 s Ansage und 2 m Reichweite 7,2 Schaden. Wer genau hinsieht, merkt etwas: Er hüpft steif und dreht Fistus immer die Vorderseite zu.
 4. **Riesenkopf:** lästert und spuckt alle 5 s eine Platte, die nicht wehtut.
 5. **Krawatte und Blondie** reden alle 6–9 s durcheinander (Kapitel 22).
 6. **Udos Leben:** Die Leiste oben zeigt, was von ihm übrig ist. Sie beginnt bei 50 % und sinkt mit der Wut, bei voller Wut ist sie leer. Die Wut startet bei 0. Treffer gegen den dritten +8, gegen falsche +4, dazu 1 je Sekunde, zusammen höchstens 2 je Sekunde. Der Trip dauert so 50 bis 100 s, und die Leiste läuft immer leer. Dann blinkt groß die Raserei-Taste.
@@ -1945,7 +1989,7 @@ Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen E
 | Kotzen, Filmriss | `kotzen`, `filmriss` | 3,5 s, 8 s | 9 |
 | Wurf in den Container, wenn die Türsteher Fistus zum ersten Mal erwischen | `container` | 4 s | 14 |
 | Übergang in den Trip, harter Schnitt | `trip`, `schnitt` | 6 s, 5 s | 15 |
-| Schild, Lied auflegen, Schlussgag | `schild`, `lied`, `schlussgag` | 9 s, 5 s, 16 s | hier |
+| Schild, Schmieren, Lied auflegen, Schlussgag | `schild`, `schmieren`, `lied`, `schlussgag` | 8,4 s, 9,2 s, 5 s, 16 s | hier |
 | Schlussparty, spielbar | `party` | 60 s | hier |
 | Fahrt mit Maria, nur ein Extra | `maria` | etwa 49 s | hier |
 | Endabrechnung und Abspann, von Anfang an mit Tastendruck weiter | `abrechnung` | etwa 75 s | 18 |
@@ -1956,7 +2000,7 @@ Im Trip steht der Pegel still, es gibt keinen Blackout, kein Kotzen und keinen E
 
 | Zeit | Bild | Ton |
 |---|---|---|
-| 0–4 s | Aufblende auf den vollen Club, Kamera schwebt über die Menge zum Pult. Fistus hängt halb darüber | Techno, dann Fistus: „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!" |
+| 0–4 s | Aufblende auf den vollen Club, Kamera schwebt über die Menge zum Pult. Fistus hängt halb darüber | Techno, dann Fistus: „EY UDO! Mach mal Whitegirl Music an!" |
 | 4–11 s | Udo am Mikrofon, von unten gefilmt, dahinter „UDOPIA" | Musik aus. Durchsage aus A.13 |
 | 11–15 s | die ganze Menge lacht, Finger zeigen auf Fistus (Haltung `lachen`, Kapitel 21), sein Gesicht wird lang | Gelächter |
 | 15–20 s | Albrecht klemmt sich Fistus unter den Arm und trägt ihn durch die Menge | Musik setzt wieder ein, wird dumpfer |
@@ -2027,7 +2071,20 @@ Auslöser siehe Kapitel 14. Zeiten ab dem fünften Griff sind fest an die Musik 
 
 ### Das Ende (L-ENDE-01 bis 05, L-STORY-03)
 
-**Schild, 9 s:** Nach Udos Geständnis flackert das Neonschild. Erst reißt eine Seite ab, dann kracht „UDOPIA" ganz herunter und bleibt dunkel auf der Bühne liegen. Fistus steigt auf eine Monitorbox und schmiert im Zeitraffer mit der Ketchup- und der Senfflasche vom vergammelten Buffet „Fistus  fest" an die leere Wand: bewusst klein, mit zwei Leerzeichen, krumm und verkleckert, zehn Buchstaben, acht aus Ketchup, zwei aus Senf, einer nach dem anderen, alles läuft in langen Nasen herunter (`schmierschrift.gd`). Frontale Totale. Stand 0.2.8: Schild, Schrift und Totale sind gebaut, Fistus selbst fehlt beim Schmieren noch.
+**Schild, 8,4 s** (`neonschild.gd`, `seil.gd`, `funkenflug.gd`): Nach Udos Geständnis brummt und flackert das Neonschild. Es ist ein Kasten aus sechs Teilen, gehalten von zwei Stahlseilen und einem Stromkabel.
+
+| Zeit | Was reißt |
+|---|---|
+| 0–1,2 s | Flackern, rechts knacken die Seile, zwei Buchstaben fallen aus |
+| 1,9 s | Das rechte Seil reißt mit Funken. Das Schild schwingt am linken herunter und pendelt aus, die losen Enden peitschen |
+| 2,55–4,5 s | Nahaufnahme des Kabels: Es spannt sich, bei 3,6 s reißt es mit einem Lichtblitz, das Licht geht aus, das Ende sprüht noch zweimal nach |
+| 4,5–5,6 s | Blick an der letzten Halterung hinauf, bei 5,35 s reißt auch sie |
+| 5,6–7,25 s | Totale: Das Schild fällt, bleibt mit einer Ecke hängen, kracht auf die Bühne und zerbricht in sechs Teile mit scharfen Bruchkanten. Staub, Funken, Bildwackeln |
+| 7,25–8,4 s | Das Wrack, ein Buchstabe zuckt noch einmal |
+
+Seile und Kabel sind Ketten aus festen Gliedern, die je Bild gerechnet werden. Gezeichnet wird je Seil ein einziges Netz mehrfach, neue Netze in jedem Bild wären hundertmal so teuer.
+
+**Schmieren, 9,2 s** (`auflegen.gd`, `schmierschrift.gd`): Fistus steht auf einem rollenden Turm aus zwei Flightcases vor der leeren Wand, Ketchup rechts, Senf links. Er klopft auf den Flaschenboden und schreibt „Fistus  fest": klein, zwei Leerzeichen, krumm, zehn Buchstaben, acht aus Ketchup, zwei aus Senf. Die Tülle liegt auf dem Strich, der Strich wächst genau dort, wo sie gerade ist, danach laufen lange Nasen herunter. Die ersten zwei Buchstaben in Echtzeit über seine Schulter, der Rest im Zeitraffer aus der Totale, der Turm rollt mit. Beim letzten Strich ist sein Gesicht zu sehen, dann steht er unten und zeigt stolz auf sein Werk. Übersprungen sieht die Bühne genauso aus.
 
 **Lied auflegen, 5 s:** Fistus bückt sich, hebt irgendeine der geworfenen Platten auf, zuckt mit den Schultern und legt sie auf. Nadel, Knistern, eine Sekunde Stille. Dann setzt der Can-Can ein.
 
@@ -2035,14 +2092,15 @@ Auslöser siehe Kapitel 14. Zeiten ab dem fünften Griff sind fest an die Musik 
 
 - Beginn in der Mitte der Tanzfläche. Die ganze Halle samt Bar und Chill-Ecke ist offen, Klos und Raucherhof auch. Getränke stehen wie beim ersten Betreten von Zone 2 da, soweit die Tische noch stehen.
 - Außenkamera 4 m hinter Fistus, frei drehbar. Er tanzt, solange die Ausweichen-Taste gedrückt ist, mit Can-Can-Beinen im Takt. Gehen, trinken, pinkeln und beleidigen gehen weiter.
-- Jeder Angriff wird zur Umarmung mit der nächsten Figur. Alle lachen über alles.
+- Beim Start fällt alles ab, was vom Kampf noch lähmt.
+- Schläge und Tritte sind echt: Getroffene fliegen um, stehen nach 0,9–1,8 s lachend wieder auf und feiern weiter. Niemand nimmt Schaden, niemand wird sauer, alle lachen über alles.
 - Aus sind: Schaden, Punkte, Entzug, Kotzen, Blackout, Feuer, Ausziehen, Raserei, Harndrang-Zwang, Erscheinungen und die Hetze der Krawatte.
-- **Karaoke-Zeile** unten mit hüpfendem Ball im Takt: Jeder Tastendruck, auch einer mit eigener Wirkung, hängt eine zufällige Silbe an („DÖÖÖ", „DÖ-DÖ", „AAAH", „\*rülps\*", „HEY HEY") und lässt Fistus sie grölen. Gedrückt halten zählt einmal. Die Menge wiederholt jede vierte.
+- **Karaoke-Zeile** unten mit hüpfendem Ball im Takt: Jeder Tastendruck, auch einer mit eigener Wirkung, hängt eine zufällige Silbe an („LA LA LA!", „HEY HEY!", „OLÉ, OLÉ!", „AAAH!", „\*rülps\*", Abschnitt `[karaoke.silben]`) und lässt Fistus sie grölen. Gedrückt halten zählt einmal. Die Menge wiederholt jede vierte.
 - **Wer dabei ist:** alle Figuren mit Namen aus allen Zonen, der Mann im Dixi mit dem Modell `gast_07`. Wer einmal K. o. war, trägt Verband. Tote schlackern mit Partyhütchen in der Polonaise mit, eingehängt zwischen Vorder- und Hintermann, dazu höchstens sechs namenlose. Greta feiert festgeklebt an der Bar. Ist sie tot, hängt sie dort mit Partyhütchen (`kleben_haengen`) und gehört nicht zur Polonaise. Der Bärtige schläft weiter, der Mann im Bananenkostüm schläft neben ihm auf dem Sofa. Beide gehören nicht zur Polonaise.
 - Die Polonaise zieht als Schlange um die Tanzfläche: lebende Figuren mit Namen und Gäste, dazwischen je ein Toter. Sie hat mindestens 14 und höchstens 24 Glieder.
 - Der Club zeigt alle Schäden aus dem Spielstand: umgekippte Tische, Ruß, fehlendes Handy, eingetretene Boxen. Die Musik klingt sauber.
 
-**Schlussgag, 16 s:** Die Menge ruft nach Zugabe. Fistus legt dasselbe Lied noch einmal auf, immer schneller hintereinander geschnitten (4, 3, 2, 1,5 und 1 s), der Jubel wird jedes Mal müder (Haltung `muede`, Kapitel 21). Beim fünften Mal stöhnen alle. Albrecht klemmt sich Fistus unter den Arm wie in der Eröffnung, Wurf in den Müllcontainer, Deckel zu, Schwarz. Weiter mit Kapitel 18.
+**Schlussgag, 16 s:** Die Menge ruft nach Zugabe. Fistus legt dasselbe Lied noch einmal auf, immer schneller hintereinander geschnitten (4, 3, 2, 1,5 und 1 s), der Jubel wird jedes Mal müder (Haltung `muede`, Kapitel 21). Beim fünften Mal stöhnen alle und lassen die Arme hängen. Albrecht sagt „So, Kleiner. Einmal frische Luft.", klemmt sich Fistus unter den Arm wie in der Eröffnung, Wurf kopfüber in den Müllcontainer, Deckel zu, Schwarz (`schlussgag.gd`, `schlussfilm.gd`). Weiter mit Kapitel 18.
 
 ## 17. Sprache
 
@@ -2127,7 +2185,7 @@ Punkte und Texte stehen in A.16. Hier steht, wann eine Tat zählt und zu welchem
 | Aus der Hand reißen | E auf einen stehenden Gast | Langfingerei |
 | Reste trinken, Bierpong austrinken | ausgetrunken | Fremdtrinken |
 | Schnorren, Anmachen | Satz zu Ende gesprochen | Schnorren |
-| Lied vorgrölen | zu Ende gegrölt, mit Zuhörer | Rumschreien |
+| Lied wünschen | zu Ende geredet, mit Zuhörer | Rumschreien |
 | Beleidigen | mit C, mit Zuhörer | Rumpöbeln |
 | Irgendwohin pinkeln, jemanden anpinkeln, in die Hose machen | je Strahl einmal, je Figur einmal alle 30 s, je Unglück einmal | Wildpinkeln |
 | Ins Klo pinkeln | mehr als die Hälfte des Strahls in Klo oder Becken | – (0 Punkte) |
@@ -2139,6 +2197,8 @@ Punkte und Texte stehen in A.16. Hier steht, wann eine Tat zählt und zu welchem
 | Einrichtung zerstören, Buffet, Dixi-Klo, Handy, Warteschlange | je Sache einmal | Randale |
 | Feuer legen | Sache brennt | Brandschutzverstöße |
 | Besondere Mischung | jede Auslösung | Hobbychemie |
+| Hydrant, Popcornmaschine, Windmaschine, Schaumkanone | jede Auslösung | Randale |
+| Kater gestreichelt | je Zone einmal, keine eigene Art | – |
 | Auslacher umhauen, Blackout, Wunsch | Zuschlag, kein eigener Schwerpunkt | – |
 | Boss besiegt | je einmal: Jannik und Kai (draußen oder huckepack), Albrecht, Udo | – |
 
@@ -2181,8 +2241,8 @@ Punkte und Texte stehen in A.16. Hier steht, wann eine Tat zählt und zu welchem
 ### Fotos (L-PUNKT-04)
 
 - Eine unsichtbare zweite Kamera rendert auf Anlass ein einzelnes Bild (960 × 720) in ein `SubViewport` (Rezept in Kapitel 1). Sie steht 2–3,5 m vor Fistus, 1,0–2,2 m hoch, bis 12° verkantet, Sichtfeld 60°. Sie probiert acht Standorte und nimmt den ersten mit freier Sicht. Fistus ist vollständig zu sehen, auch der Kopf.
-- **Anlässe:** jede Art, von der es im aktuellen Spielstand noch kein Foto gibt, außerdem fliegende Gegner, Töten, Kotzen, Ausziehen, Feuer, Rasensprenger, Luftballon, Boss am Boden. Mindestens 6 s Abstand, höchstens acht Kandidaten je Zone. Ist eine Zone voll, ersetzt eine neue Art das letzte Bild der häufigsten. Ausgelöst wird im Bildstopp, damit man das Ruckeln nicht merkt.
-- Danach kommen Blitzlicht, leichte Verwacklung, Rauschen und weißer Handyrahmen dazu. Gespeichert wird als JPG neben dem Spielstand.
+- **Anlässe:** jede Art, von der es im aktuellen Spielstand noch kein Foto gibt, außerdem fliegende Gegner, Töten, Kotzen, Ausziehen, Feuer, Rasensprenger, Luftballon, Boss am Boden. Mindestens 6 s Abstand, höchstens acht Kandidaten je Zone. Ist eine Zone voll, ersetzt eine neue Art das letzte Bild der häufigsten. Das Bild kommt nachgereicht von der Grafikkarte, gepackt und geschrieben wird nebenher, und die Kamera hat im Ladebildschirm schon einmal gemalt: Sonst hinge das Spiel bei jedem Foto (`fotograf.gd`).
+- Gespeichert wird das saubere Bild als JPG im Ordner `fotos` neben dem Spielstand. Blitzlicht, leichte Verwacklung, Rauschen und den weißen Handyrahmen legt erst die Endabrechnung darüber (`handyfoto.gdshader`).
 - **Auswahl für die acht:** seltenste Arten zuerst, höchstens zwei je Art, mindestens eines je gespielter Zone, zeitlich sortiert.
 
 ### Endabrechnung (L-ENDE-03)
@@ -2266,9 +2326,10 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 ### Start und Hauptmenü (L-MENU-01 bis 03)
 
 - **Warnhinweis:** schwarzer Bildschirm mit dem Text aus L-MENU-01. Beim ersten Start mit „Verstanden", danach 3 s.
-- **Titelbild:** Danach steht Bild 1 bildschirmfüllend, bis das Menü geladen ist, mindestens 1,5 s.
-- **Hauptmenü:** die Chill-Ecke als eigene kleine 3D-Szene. Fistus in Stufe 4 liegt regungslos mit offenen Augen auf dem Sofa, der Joint qualmt, überall liegt Zeug, dahinter Party in Unschärfe, darüber das Logo. Alle 16–24 s ein Rülpser oder ein zuckendes Auge, eine Fliege krabbelt über sein Gesicht. Die Kamera wiegt sich um 2 cm.
+- **Titelbild:** Danach steht Bild 1 bildschirmfüllend 1,8 s lang und blendet in 0,5 s ins Menü über, das darunter schon fertig ist.
+- **Hauptmenü:** die Chill-Ecke als eigene kleine 3D-Szene. Fistus in Stufe 4 liegt regungslos mit offenen Augen auf dem Sofa, der Joint qualmt, überall liegt Zeug, dahinter die Party mit bunten Lichtern, darüber das Logo. Alle 16–24 s ein Rülpser oder ein zuckendes Auge, eine Fliege krabbelt über sein Gesicht. Die Kamera wiegt sich um 2 cm.
 - „Weitersaufen" erscheint nur mit Spielstand. „Neu anfangen" fragt dann nach: „Dann ist alles weg. Wie gestern." „Nach Hause gehen" beendet das Spiel.
+- **Zone aussuchen (L-MENU-09):** erscheint nach dem ersten gesehenen Ende. Vier Bilder mit den Namen der Zonen. Fistus startet dort mit allen Angriffen bis zum Packen, ab Zone 3 mit dem Messer, und in der passenden Stufe. Liegt ein Spielstand da, fragt das Menü vorher nach. Esc führt zurück.
 - **Bedienung:** Maus, Pfeiltasten, Eingabe und Esc funktionieren in allen Menüs immer, unabhängig von der Belegung.
 
 ### Übersichtskarte (L-DARST-07)
@@ -2278,12 +2339,12 @@ Rechtecke für 1920 × 1080 als x, y, Breite × Höhe, gemessen von links oben. 
 - **Unbekanntes** bleibt leer. Ein Raum steht auf der Karte, sobald Fistus ihn betreten hat. An Türen zu unbekannten Räumen steht ein rotes Fragezeichen.
 - **Stockwerke:** Das eigene ist ausgemalt, andere sind gestrichelt, hinter dem Namen steht ▲ oder ▼. Dasselbe gilt für das Ziel.
 - **Zeichen:** roter Pfeil „ICH" mit Blickrichtung, rotes Kreuz im Kreis „DA HIN" am Ziel der Zone, auch wenn der Raum unbekannt ist. Namen weichen einander und den Zeichen aus.
-- **Entdeckungen:** Kommt Fistus nah genug, meldet die Anzeige „Entdeckt (2 von 7): …". Auf der Karte steht eine goldene Nummer, die letzten vier Namen stehen darunter.
+- **Entdeckungen:** Kommt Fistus nah genug, meldet die Anzeige „Entdeckt (2 von 9): …". Auf der Karte steht eine goldene Nummer, die letzten vier Namen stehen darunter.
 - **Gespeichert** wird unter `dauerhaft`: `karte` je Haus die Namen der Räume (Bühne und Club sind ein Haus), `entdeckt` die Funde. Beides bleibt nach einer Niederlage. Ein Spielstand ohne diese Felder lädt mit leerer Karte.
 
 ### Pausenmenü (L-MENU-04)
 
-Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert, beim Laden gleich danach. Nur dann ist der Mauszeiger zu sehen. Im laufenden Spiel prüft `Spiel` in jedem Bild, ob die Maus gefangen ist, und fängt sie sonst wieder ein. Hat das Fenster den Fokus verloren, öffnet sich immer das Pausenmenü, nie bleibt ein Zeiger ohne Menü stehen. Lässt das System die Maus los, ohne es zu melden, steht sie nicht mehr in der Fenstermitte: Zweimal hintereinander weit daneben, und sie wird einmal neu gefangen, ebenso nach jedem Wechsel der Bildart. Filme zeigen den Zeiger nie, auch nicht der zur Eröffnung. „Zone neu starten" und „Aufgeben" fragen nach.
+Esc hält das Spiel an, auch wenn das Fenster den Fokus verliert, beim Laden gleich danach. Nur dann ist der Mauszeiger zu sehen. Im laufenden Spiel prüft `Spiel` in jedem Bild, ob die Maus gefangen ist, und fängt sie sonst wieder ein. Hat das Fenster den Fokus verloren, wird die Maus sofort frei, auch auf dem Ladebildschirm, und es öffnet sich immer das Pausenmenü, auch mitten in einem Film. Meldet das System den Wechsel nicht, merkt `Spiel` es nach 0,3 s selbst. Der Klick, der das Fenster wieder nach vorn holt, löst nichts aus (250 ms). Lässt das System die Maus los, ohne es zu melden, steht sie nicht mehr in der Fenstermitte: Zweimal hintereinander weit daneben, und sie wird einmal neu gefangen, ebenso nach jedem Wechsel der Bildart. Filme zeigen den Zeiger nie, auch nicht der zur Eröffnung. „Zone neu starten" und „Aufgeben" fragen nach.
 
 Rechts neben der Liste liegt ein Bierdeckel (`Pausenzettel`) mit Zone, Ziel, Punkten, Arten von Unfug, Stufe des Wahnsinns und allen Angriffen samt Taste. Was Fistus noch nicht kann, steht blass mit einem Hinweis darunter, wie er darauf kommt. Der aktuelle Wunsch der Krawatte kommt mit Meilenstein 7 dazu. Hände, Krawatte und Anzeigen sind so lange unsichtbar.
 
@@ -2485,7 +2546,7 @@ Zwischenteil: D | G D | A7 | D | D  | G D | A7 | D  | D | G D | A7 | D | D  | G 
 | 36–52 s | Hauptthema | zwei Leads in Oktaven, grölende Menge, Party-Rufe |
 | 52–60 s | Schluss | letzte vier Takte wiederholt, Beckenschlag |
 
-**Fistus' Gegröle** vorher folgt nur den geschriebenen Silben: „DÖÖÖ" ist eine Halbe, „DÖ" ein Achtel, alles auf zwei schiefen Tönen. Tempo 132, „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!" dauert damit genau 2,5 s. Die Töne haben 213 und 240 Hz und liegen beide zwischen zwei Klaviertasten. Reihenfolge: tief, hoch, hoch, tief, hoch. „DÖDÖDÖDÖ DÖÖÖ!" sind vier Achtel und eine Halbe, abwechselnd tief und hoch. Zu Sätzen ohne „DÖ" grölt er die erste Folge.
+**Fistus' Liedwunsch** vorher ist immer ein verständlicher, eingesprochener Satz. Sinnlose Silben auf schiefen Tönen gibt es seit 0.2.10 nirgends mehr.
 
 ### Der Refrain der Ballade
 
@@ -2516,33 +2577,38 @@ Jede Suche bekommt eine Zeile in `quellen/melodien.txt`: Datum, Stück, Suche, E
 - Fistus lallt nur in der Blase, die Aufnahme bleibt klar und wird ab 60 % Pegel 6 % langsamer. GROSS geschriebene Sätze sind 4 dB lauter.
 - Fehlt eine Aufnahme, spielt das Spiel das Gebrabbel aus dem nächsten Abschnitt.
 
-| Stimme | Wer | Grundton |
-|---|---|---|
-| `fistus` | Fistus, rau und verlebt | 82 Hz |
-| `spitzer` | Spitzer, tief, grummelig, rau | 98 Hz |
-| `jannik` | Jannik, tief, ruhig | 77 Hz |
-| `kai` | Kai, tief | 102 Hz |
-| `albrecht` | Albrecht, tief, gutmütig | 94 Hz |
-| `security` | Security und Löscher, tief | 102 Hz |
-| `winge` | Winge | 107 Hz |
-| `udo` | DJ Udo | 133 Hz |
-| `holger` | Holger | 133 Hz |
-| `roadie` | Roadies | 97 Hz |
-| `raucher` | Harry, tief, heiser, brüchig, schleppend | 84 Hz |
-| `leopold` | Leopold von Schnöselburg | 108 Hz |
-| `bernd` | Bio-Bernd | 94 Hz |
-| `greta` | Greta Grün | 233 Hz |
-| `vivi` | Vivi | 249 Hz |
-| `mann_1` | Meckerer, Gast im Hawaiihemd | 109 Hz |
-| `mann_4` | Meckerer, Maurice | 133 Hz |
-| `mann_2` | Schläger | 82 Hz |
-| `mann_3` | Ängstliche, Mann im Dixi | 98 Hz |
-| `frau_1` | Meckerinnen | 201 Hz |
-| `frau_4` | Meckerinnen | 205 Hz |
-| `frau_2` | Schlägerinnen | 189 Hz |
-| `frau_3` | Ängstliche Frauen | 255 Hz |
+| Stimme | Wer | Herkunft | Wesen | So klingt es |
+|---|---|---|---|---|
+| `fistus` | Fistus, Ende dreißig | Ruhrgebiet | Schnorrer ohne Scham, hält jeden für seinen besten Kumpel, immer einen Hintergedanken | rau, tief, verraucht, angeschlagen fröhlich, ein dreckiges Kichern unter den Worten, schludrig, aber jedes Wort zu verstehen |
+| `spitzer` | Spitzer, um siebzig | süddeutsch, fast wienerisch | grantelt seit vierzig Jahren hinter derselben Theke, darunter ein warmes Herz | heiser und trocken, knurrt, kurzatmig, rollt das R |
+| `jannik` | Jannik, zwei Meter | Norddeutschland | gutmütig, langsam im Kopf, macht, was auf der Liste steht | sehr tief, eintönig, träge, lange Pausen |
+| `kai` | Kai, Ende zwanzig | Berlin | klein, dürr, riesiges Ego, fühlt sich ständig beleidigt | scharf, nasal, bellt schnell, die Stimme kippt nach oben |
+| `albrecht` | Albrecht, vierziger | Rheinland | Muttersöhnchen im Körper eines Schranks, zärtlich und gerade deshalb unheimlich | sehr tief, breit, langsam, singender Tonfall, hörbarer Atem |
+| `security`, `security_frau` | Security und Löscher | leichter Akzent aus dem Osten / von hier | dienstlich, ohne Humor / unbeeindruckt wie eine Gefängniswärterin | fest, tief, knappe Sätze / tief, trocken, rauchig, spöttisch |
+| `winge` | Winge, Mitte fünfzig | Bayern | gemütlicher Wurstverkäufer, selbst sein bester Kunde | rund, kehlig, leicht angeschickert, gluckst |
+| `udo` | DJ Udo, Mitte vierzig | Mallorca-Schlagerbühne | eitel, redet von sich in der dritten Person, schnell gekränkt | salbungsvoller Radiobariton, zieht die Selbstlaute, hörbares Grinsen |
+| `holger` | Holger, vierziger | hochdeutsch | Tourmanager vor dem Nervenzusammenbruch | dünn, gepresst, atemlos, sehr schnell, überschlägt sich |
+| `roadie` | Roadies | Ruhrgebiet | hat seit acht Jahren Pause verdient, genervt von jedem Kabel | rau, trocken, brummelt, seufzt |
+| `raucher` | Harry, Mitte fünfzig | egal, längst vergessen | freundlich verstrahlt, verliert mitten im Satz den Faden | gebrochen, heiser, fast geflüstert, schleppend |
+| `leopold` | Leopold von Schnöselburg | Hamburger Elbvororte | Sohn von Beruf, schaut auf alle herab, jammert, sobald es ernst wird | glatt, nasal, gelangweilt gedehnt |
+| `bernd` | Bio-Bernd, Ende dreißig | schwäbisch gefärbt | überverständnisvoll wie im Stuhlkreis, passiv-aggressiv | samtig, gehaucht, sehr langsam, der Satz geht hinten hoch |
+| `greta` | Greta Grün, Ende zwanzig | Schweden | kämpft für das Klima und gegen jeden Eiswürfel | fest, laut, empört, schwedische Satzmelodie |
+| `vivi` | Vivi, Ende zwanzig | Internet | aufgedreht, solange die Kamera läuft, danach eiskalt | hell, hoch, schnell, knarrt am Satzende |
+| `till` | Till, Anfang dreißig | Berliner Gründerszene | trägt keine Socken und hält das für eine Vision | samtig, selbstzufrieden, leicht bekifft, Kunstpausen |
+| `maria` | Maria, Ende zwanzig | Rheinland | Fistus' chaotische beste Freundin, durch nichts zu erschüttern | warm, leicht rauchig, lacht beim Reden |
+| `blondie` | Blondie, das Messer | hochdeutsch | einfühlsam wie eine Lebensberaterin, mit Hang zum Zustechen | tief, warm, ruhig, atmet zwischen den Sätzen |
+| `mann_1` | Meckerer, Gast im Hawaiihemd | Hessen | kleinlich, rechnet jedes verschüttete Bier vor | nasal, entrüstet, angeheitert |
+| `mann_2` | Schläger | Ruhrgebiet | sucht Streit und findet ihn | tief, laut, knurrt, dreckiges Lachen |
+| `mann_3` | Ängstliche, Mann im Dixi, Garderobier | hochdeutsch | entschuldigt sich, bevor etwas passiert | hoch, dünn, zittert, schluckt |
+| `mann_4` | Meckerer, Maurice | Sachsen | Besserwisser mit erhobenem Zeigefinger | klar, spitz, belehrend |
+| `frau_1` | Meckerinnen | München | schick, schnell genervt | hell, schnippisch, hörbares Augenrollen |
+| `frau_2` | Schlägerinnen, das Pärchen | Berlin | Motorradfahrerin, fürchtet nichts | tief, rau, laut, frech |
+| `frau_3` | Ängstliche Frauen | hochdeutsch | Anfang zwanzig, den Tränen nah | hoch, weich, zittrig |
+| `frau_4` | Meckerinnen | Schwaben | Nachbarschaftswache | fest, durchdringend, leicht schrill |
 
-Grundton: Mittelwert (Median) der fertigen Aufnahmen. `quellen/sprecher.py` legt Holger um vier und Kai um zwei Halbtöne tiefer.
+Grundton, Mittelwert (Median) der fertigen Aufnahmen: `fistus` 135 Hz, `spitzer` 126 Hz, `jannik` 78 Hz, `kai` 102 Hz, `albrecht` 92 Hz, `security` 90 Hz, `security_frau` 234 Hz, `winge` 118 Hz, `udo` 98 Hz, `holger` 181 Hz, `roadie` 104 Hz, `raucher` 80 Hz, `leopold` 106 Hz, `bernd` 88 Hz, `greta` 320 Hz, `vivi` 299 Hz, `till` 104 Hz, `maria` 184 Hz, `blondie` 220 Hz, `mann_1` 95 Hz, `mann_2` 111 Hz, `mann_3` 139 Hz, `mann_4` 122 Hz, `frau_1` 285 Hz, `frau_2` 208 Hz, `frau_3` 253 Hz, `frau_4` 231 Hz.
+
+`quellen/sprecher.py` legt Holger um vier Halbtöne tiefer. Jeden Satz vergleicht es mit allen Vorlagen und spricht ihn bis zu dreimal, bis er am ehesten nach der eigenen Stimme klingt. Danach hat eine Spracherkennung alle Aufnahmen gegen den Text geprüft, undeutliche wurden neu gesprochen.
 
 **Laute und Gebrabbel**
 
@@ -2575,7 +2641,7 @@ Grundton: Mittelwert (Median) der fertigen Aufnahmen. `quellen/sprecher.py` legt
 
 | Wer | Dateien |
 |---|---|
-| fistus | brabbeln (8), schlag (6), schmerz (4), krampf (2), lachen (2), bruellen (3), jammern (3), seufzen (2), grunzen (4), ruelpsen (5), ruelpsbombe (1), hicksen (3), wuergen (3), kotzen (3), husten (3), kichern (3), groelen (8), schnaufen (2), luftholen (1), schnarchen (1) |
+| fistus | brabbeln (8), schlag (6), schmerz (4), krampf (2), lachen (2), bruellen (3), jammern (3), seufzen (2), grunzen (4), ruelpsen (5), ruelpsbombe (1), hicksen (3), wuergen (3), kotzen (3), husten (3), kichern (3), schnaufen (2), luftholen (1), schnarchen (1) |
 | winge | brabbeln (8) |
 | spitzer | brabbeln (8), schmerz (3), lachen (1), schrei (2), meckern (2), ausholen (2), stoehnen (2) |
 | mann_tief | brabbeln (8), schmerz (3), lachen (2), schrei (2), meckern (2), ausholen (2), stoehnen (2), heulen (2), ekel (1), jubeln (1), schnarchen (1) |
@@ -2617,8 +2683,7 @@ Grundton: Mittelwert (Median) der fertigen Aufnahmen. `quellen/sprecher.py` legt
 | schnaufen | sobald die Raserei endet, und auf dem Pappaufsteller nach dem Trip | 2 s |
 | megafon | Schallstoß, unverständlich, verzerrt | 0,9 s |
 | erschrecken | Bio-Bernd nach dem dritten Lauchschlag | 0,3 s |
-| groelen, Fistus | je tief und hoch: 1, 2 „DÖÖÖ", 3, 4 „DÖ", 5, 6 „AAAH", 7, 8 „HEY" | 0,91 / 0,23 / 0,9 / 0,45 s |
-| groelen, Menge | „DÖÖÖ", „DÖ-DÖ", „AAAH", \*rülps\*, „HEY HEY", die Wiederholung in der Karaoke-Zeile | 0,5–1 s |
+| groelen, Menge | „AAAH", „WUUU", \*rülps\*, „HEY HEY", die Wiederholung in der Karaoke-Zeile | 0,5–1 s |
 | Menge: raunen, buhen, lachen, pruegelei, gemurmel | Warteschlange nach jeder Provokation eine Stufe stärker / Udos Ansage auf der Bühne / Eröffnung, dumpf beim Filmriss / große Prügelei / leise Grundlage draußen und im Club | 2–3 s, lachen 4 s, Schleifen 10 s |
 | jubel_muede, zugabe | Schlussgag: Zugabe-Rufe, Lied 1 mit Jubel, 2 bis 4 mit jubel_muede, 5 mit stoehnen | zugabe 2 s, jubel_muede 3, 2 und 1,5 s |
 | schmatzen, spucken, zischen | Pärchen ohne Pause, bis 8 m zu hören / Riesenkopf vor jeder Platte / Tuscheln | 1 / 0,4 / 3 s |
@@ -2648,7 +2713,7 @@ Dateien `ton/<name>_<nr>`. In Klammern steht die Mindestzahl der Fassungen, bei 
 | `wischen` (3) | Luftzug, 0,25 s | Ausholen, Fehlschlag, Ausweichen |
 | `klatschen_ohrfeige` (3) | hell und trocken, 0,2 s | Greta |
 | `klatschen_lappen` (3) | nasser Klatscher mit Tropfen, 0,35 s | Spitzer |
-| `klatschen_klaps` (2) | leise und flach, 0,15 s | Albrechts Klaps, Schulterklopfen nach der großen Prügelei, Umarmungen |
+| `klatschen_klaps` (2) | leise und flach, 0,15 s | Albrechts Klaps, Schulterklopfen nach der großen Prügelei |
 | `lauch` (3), `lauch_bricht` (1) | hohles Klatschen / knackt faserig, 0,25 s | Bio-Bernd trifft / die Stange wird kürzer |
 | `schlagstock` (2) K, `staender` (2) K | kurz und hart / dünnes Metall | Security / Roadies und Udo |
 | `megafon_pfeifen` (1) | Rückkopplung, 3 s, wird leiser | Megafon getroffen |
@@ -2663,6 +2728,12 @@ Dateien `ton/<name>_<nr>`. In Klammern steht die Mindestzahl der Fassungen, bei 
 | `glatze_blendet` (1) | hohes Klirren, steigt 0,8 s an | Albrecht senkt den Kopf |
 | `stoff_reisst` (2) | langer Riss, 0,6 s | Tanktop, Kopf durchs Porträt |
 | `rasensprenger` (1), `regenschirm` (2), `luftballon` (1) | 5 s, eine Umdrehung je Sekunde / Aufspannen, 0,3 s / Zischen mit Pfeifen, 4 s | L-KAMPF-11 |
+| `huetchen_ploppt` (2), `zwerg_kracht` (2), `zwerg_bricht` (1) | hohler Plopp / Keramik, zuletzt mit Scherben | Pylon, Gartenzwerg |
+| `stuhl_scheppert` (2), `stuhl_bricht` (1) | Blech und Holz / Splittern | Klappstuhl, Barhocker, Ende von Mopp und Ständer |
+| `loescher_dengelt` (2), `loescher_zischt` (1) | tiefes Blech / scharfes Zischen | Feuerlöscher trifft / sprüht |
+| `fisch_klatscht` (2), `mopp_klatscht` (2) | nass und schwer / nass und breit | Fisch, Mopp |
+| `pfanne_gong` (2) | Gong, klingt 1 s nach | Bratpfanne |
+| `gitarre_schlag` (3), `gitarre_bricht` (1) | verstimmter Akkord mit Holz / reißende Saiten | E-Gitarre |
 
 **Trinken und Drogen**
 
@@ -2729,7 +2800,8 @@ Dateien `ton/<name>_<nr>`. In Klammern steht die Mindestzahl der Fassungen, bei 
 | `mikro_knackt` (1) | Ploppen und kurzes Pfeifen, 0,4 s | vor jeder Durchsage |
 | `basstrommel` (1) | sehr laut und nah, 0,6 s | Aufwachen in der Basstrommel |
 | `anschwellen` (1) | alle Töne gleiten nach oben, 4 s, bricht hart ab | Schlussschlag im Trip |
-| `neonbuchstabe_faellt` (3), `quetschflasche` (2) | Glasröhre und Funken, 0,8 s / nasses Quetschen, 0,5 s | „UDOPIA" fällt / Ketchup und Senf |
+| `neonbuchstabe_faellt` (3), `quetschflasche` (2) | Glasröhre und Funken, 0,8 s / nasses Quetschen, 0,5 s | Buchstaben schlagen auf / Ketchup und Senf |
+| `seil_reisst` (2), `kabel_reisst`, `schild_kracht` | Stahlseil schnalzt / Knall und Brutzeln / schwerer Aufschlag mit Blech und Glas | „UDOPIA" fällt |
 | `nadel_knistern` (1) | Aufsetzen, dann Knistern, 3 s | Lied auflegen |
 | `kamera_ausloeser` (1), `stempel` (1) | 0,2 / 0,3 s | Fotos / Urkunde |
 
@@ -2741,6 +2813,9 @@ Dateien `ton/<name>_<nr>`. In Klammern steht die Mindestzahl der Fassungen, bei 
 | `probeton` (1), `bierglas_fuellt` (1) | Anstoßen zweier Gläser, 0,5 s / Einschenken, Schleife 2 s | Lautstärkeregler, auf dem Bus des Reglers / Ladebildschirm |
 | `punkte` (1) | ein Anschlag einer Schreibmaschine, 0,08 s | Einblendung einer Schandtat, zählende Zahlen der Statistik |
 | `fliege` (1) | Summen, Schleife 3 s | Hauptmenü, Buffet bis 2 m |
+| `titel_knallt` (1) | dumpfer Einschlag | Zonentitel |
+| `hydrant_zischt`, `popcorn_knallt`, `wind_heult`, `schaum_blubbert` (je 1) | Druckwasser / Knallerbsen / Sturm / Blubbern | Großgeräte, so lange sie laufen |
+| `tauben_flattern` (2), `ratten_quieken` (2), `kater_schnurrt` (1) | Flügel / Fiepen / Schnurren, 4,5 s | Kleinvieh und Kater |
 | `umgebung_vorplatz`, `umgebung_club`, `umgebung_klo`, `umgebung_backstage` (je 1) | ferner Verkehr und Wind / Gläser und Füße / Lüftung und Tropfen / Lüftung und Netzbrummen | Schleifen von 20 s auf dem Bus Umgebung, auf der Bühne die des Clubs, im Raucherhof die des Vorplatzes. Dazu `menge_gemurmel` draußen leise, im Club laut |
 
 ## 21. Grafik
@@ -3127,7 +3202,7 @@ Unterhosen und Fundstücke dürfen grell sein, sie sollen auffallen. Muster sind
 
 - **Logo:** Buchstaben als eigene Vielecke in einem Python-Skript: eckig, leicht unterschiedlich groß, abgeschrägte Ecken, zwei bis vier kurze Risse je Buchstabe. Fläche #fadeb8, unten ein schmaler Schatten #b98f6b, dahinter ein dicker Rand #24082e, der alle Buchstaben verbindet. Die Zeilen sind um 5° gegen den Uhrzeigersinn gedreht. Buchstabenhöhen in Bild 1, bezogen auf den letzten der Zeile: FISTUS 1,33 · 1,08 · 1,12 · 1,05 · 0,97 · 1, FEST 1,27 · 1,13 · 1,11 · 1. Gebraucht werden A B D E F H I N O R S T U, damit gehen auch die Zonentitel.
 - **Ausgabe:** transparente PNG: `bilder/logo.png` in 2.048 Pixel Breite für Menü und Steam, `titel_draussen`, `titel_drinnen`, `titel_hinten` und `titel_oben` in 1.024 Pixel Breite, `heulen` und `lachen` in 256 × 256. Alle liegen schon in `bilder/`, ebenso `titelbild.png`.
-- **Schrift in der Welt:** Neon, Schilder und Aufdrucke auf Kleidung sind `TextMesh` in Bungee mit Tiefe 0, das kostet 25 bis 35 Dreiecke je Buchstabe. „UDOPIA" fällt am Ende am Stück. Ein eigenes Netz haben bei „Spitzer's Schuppen" ein P in „Schuppen" und das herunterhängende „'s". Aufdrucke hängen am Brustknochen. Lange Texte auf Papier, Tafeln und Kartons sind `Label3D` in Courier Prime mit `shaded = true`, Kritzeleien in Lilita One.
+- **Schrift in der Welt:** Neon, Schilder und Aufdrucke auf Kleidung sind `TextMesh` in Bungee mit Tiefe 0, das kostet 25 bis 35 Dreiecke je Buchstabe. „UDOPIA" besteht am Ende aus sechs Teilen mit eigenen Bruchkanten (`neonschild.gd`). Ein eigenes Netz haben bei „Spitzer's Schuppen" ein P in „Schuppen" und das herunterhängende „'s". Aufdrucke hängen am Brustknochen. Lange Texte auf Papier, Tafeln und Kartons sind `Label3D` in Courier Prime mit `shaded = true`, Kritzeleien in Lilita One.
 
 | Schrift | Wofür |
 |---|---|
@@ -3361,7 +3436,7 @@ Feste Reihenfolge, alle 6–9 s ein Paar, danach schweigen beide. Blondie klein 
 | Shake getrunken | „Schoko-Banane. Ich werd grad gesund. EKELHAFT." |
 | Bierpong leer | „Gewonnen." |
 | Nach dem Filmriss | „Wo bin ich, und wem gehört das?" |
-| Umarmung auf der Schlussparty | „Komm her, du Arsch!" / „Ich hab dich lieb, du Pfeife!" |
+| Getroffene auf der Schlussparty | „HAHA! Der saß!" / „Nochmal! Nochmal!" (`[party.getroffen]`) |
 
 ### Menüs und Hinweise
 
@@ -3608,7 +3683,7 @@ Die drei Dateien liegen schon in `modelle/`. Neu übertragen wird nur, wenn sich
 - **Füße rutschen nicht:** Bis 1,8 m/s läuft `gehen`, bis 4,5 m/s `laufen`, darüber `rennen`. Abspieltempo ist Lauftempo geteilt durch das Tempo des Clips: `gehen` und `stolzieren` 1,0 m/s, `laufen` 5,5, `rennen` 5,8, `torkeln` 0,8, `tragen` 0,6 (an den Füßen gemessen), bei anderer Beinlänge mal `motion_scale`. Fistus' Gehen mit 3,6 m/s ist also `laufen` mit 0,65-fachem Tempo. Rückwärts läuft der Clip rückwärts.
 - **Greta** spielt nur ihre eigenen Clips, damit die linke Hand kleben bleibt. Treffer zeigen bei ihr nur Kopf und rechter Arm.
 
-**Selbst gebaut** in `quellen/figuren.py`, zusammen 115 Clips mit je 1 bis 6 Posen, gesammelt in `modelle/bewegung_4.glb`. Ruhe, Schlag, Umfallen und Drohen aus der Probeszene entfallen mit ihr.
+**Selbst gebaut** in `quellen/figuren.py`, gesammelt in `modelle/bewegung_4.glb`. Was nur das Ende braucht, baut `quellen/party.py` nach `modelle/bewegung_party.glb`. Ruhe, Schlag, Umfallen und Drohen aus der Probeszene entfallen mit ihr.
 
 - **Dauer** in Sekunden, das ist die Länge im normalen Tempo. ↻ ist eine Schleife, in Blender bekommt der Name dafür die Endung `_loop`.
 - **Körper:** „Arme" benutzt den Filter aus Kapitel 7. „oben" nimmt Wirbelsäule, Hals und Kopf dazu. Bei beiden laufen die Beine mit Stehen, Gehen oder Rennen weiter. „ganz" bewegt alles. Angriffsclips aus den Paketen gelten im Stand ganz, im Gehen nur oben.
@@ -3651,9 +3726,9 @@ Die drei Dateien liegen schon in `modelle/`. Neu übertragen wird nur, wenn sich
 | `taschengriff_1` bis `_5` | 1,2, der fünfte 2,0 | ganz | 8 | rechte Hand in die Tasche, Fundstück hochhalten, enttäuscht ansehen, über die Schulter werfen. Beim fünften stockt die Hand und zieht das Messer. Wird später gedrückt, hält das letzte Bild |
 | `messer_halten` | 3,0 ↻ | ganz | 8 | hält das Messer mit beiden Händen vor das Gesicht, Kopf schief |
 | `einatmen` | 1,5 | oben | 10 | Übergang in den Trip, auch Udo: Schultern hoch, Kopf in den Nacken |
-| `schmieren` | 2,0 ↻ | ganz | 11 | steht auf der Monitorbox, Ketchup rechts, Senf links, spritzt große Bögen auf die Platte hinter dem Neonschild |
+| `schmieren` | 1,2 ↻ | ganz | 11 | steht auf dem Kistenturm zur Wand, Gewicht wechselt von Bein zu Bein, den rechten Arm führt der Code an den Strich |
+| `flasche_klopfen`, `stolz` | 1,1 und 1,5 ↻ | ganz | 11 | klopft mit links auf den Boden der Flasche / Brust raus, zeigt mit dem Daumen auf sein Werk |
 | `cancan` | 2,0 ↻ | ganz | 11 | vier Schläge: Knie hoch, Tritt, Knie hoch, Tritt, die Beine wechseln. Läuft im Takt der Musik |
-| `umarmen` | 1,5 | ganz | 11 | beide Figuren spielen denselben Clip, 0,45 m voneinander entfernt |
 | `liegen_sofa` | eine Pose | ganz | 12 | Hauptmenü: völlig still auf dem Rücken, ein Arm hängt herunter |
 | `sofa_ruelpser` | 0,6 | ganz | 12 | Brust und Kopf rucken einmal hoch, danach wieder `liegen_sofa` |
 | `wach_dixi`, `wach_lastenrad` | 3,0 ↻ | ganz | 6 | hängt rücklings aus der aufgeklappten Tür, die Beine klemmen drinnen / zugedeckt auf der Seite, Beine angezogen |
@@ -3701,6 +3776,7 @@ Die drei Dateien liegen schon in `modelle/`. Neu übertragen wird nur, wenn sich
 | `megafon` | 1,6 | ganz | 7 | Greta: hebt es mit rechts zum Mund, 0,8 s Luft holen, 0,8 s brüllen. Auch für ihre Parolen |
 | `kleben_betaeubt` | 1,5 ↻ | ganz | 7 | Greta: wankt, rechte Hand am Ohr |
 | `kleben_haengen` | 1,0 | ganz | 7 | Greta K. o.: Beine sacken weg, sie hängt an der linken Hand. Das letzte Bild bleibt stehen |
+| `muede` | 2,5 ↻ | ganz | 11 | die Menge beim fünften Mal: Schultern und Kopf hängen, Arme baumeln |
 | `kleben_feiern` | 1,0 ↻ | ganz | 11 | Greta hüpft, rechter Arm mit Megafon oben |
 | `filmen` | 3,0 ↻ | oben | 7 | Vivi hält den Stab rechts, spricht hinein, schwenkt auf Fistus |
 | `klemmbrett` | 2,0 ↻ | oben | 9 | Holger hält es mit beiden Händen vor das Gesicht und späht darüber |
@@ -3861,7 +3937,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-STORY-02 | Noten und Akkorde des Can-Can in `quellen/musik.py` stimmen mit Kapitel 20 überein, 120 Schläge pro Minute, 60 s lang, keine fremde Datei in `musik/`. Es klingt nach albernem Party-Pop | T, S | 5 |
 | L-STORY-03 | Der Selbstlauf kommt nach dem Sieg über Udo ohne Eingriff über Schild, Lied und Schlussparty bis zum Hauptmenü | T | 11 |
 | L-STORY-04 | Von 1.000 Gefragten lachen 95 % (±2), im Test ohne die Grenze je Zone, und tragen das Zeichen. Wer es trägt, bringt beim Umhauen 200 Punkte extra. Höchstens ein Kenner je Zone. Ein Bild zeigt das Zeichen aus Kapitel 21 | T, B | 3 |
-| L-STORY-05 | Kein Text nennt „Can-Can", „Galop" oder „Offenbach", außer der Zeile zum Lied im Abspann. „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!" dauert 2,5 s. Alles Vorgrölen benutzt nur zwei Töne, 213 und 240 Hz (±5 %) | T | 5 |
+| L-STORY-05 | Kein Text nennt „Can-Can", „Galop" oder „Offenbach", außer der Zeile zum Lied im Abspann. Nirgends steht oder klingt „DÖÖÖ", jeder Liedwunsch ist ein eingesprochener, verständlicher Satz | T | 5 |
 | L-START-01 | Die Eröffnung läuft in 26 s (±2) nach Kapitel 16 ab. Bilder bei 2, 8, 13, 18 und 22 s zeigen die beschriebenen Einstellungen | T, B | 7 |
 | L-START-02 | Start bei 0 % ohne Entzug, auch nach 60 s Warten. Das Tor geht erst nach dem Pflicht-Bier auf, danach steht der Pegel bei 40 % | T | 1 |
 | L-START-03 | Alle acht Tafeln kommen nacheinander mit der eingestellten Taste, nach dem Bier spricht die Krawatte. Nach einer Niederlage kommt beides nicht noch einmal | T | 1 |
@@ -3887,6 +3963,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-ZONE-11 | Beim Betreten von Zone 3 und 4 stehen vier Bier bereit, auch nach einer Niederlage | T | 1 |
 | L-ZONE-12 | Für jede Szene aus der Liste in Kapitel 16 außer der Endabrechnung gilt: beim ersten Mal nicht überspringbar, ab dem zweiten Mal mit 0,6 s Halten, die Schlussparty über das Pausenmenü, auch nach „Neu anfangen". Ihr Ergebnis tritt trotzdem ein | T | 11 |
 | L-ZONE-13 | Vier Bilder zeigen DRAUSSEN, DRINNEN, HINTEN und OBEN in den Buchstaben des Logos, je 2,5 s | T, B | 12 |
+| L-ZONE-15 | In jeder Zone stehen ein Großgerät, zwei Trupps Kleinvieh und ein Kater. Jedes Gerät wirft um, zählt je Auslösung und braucht danach Pause | T, B | 12 |
 | L-ZONE-14 | Je Zone: Weg vom Start zum Ausgang im Wegenetz, Rundweg (zwei getrennte Wege zwischen zwei Räumen), zwei Höhen über 2 m Unterschied, Kampfplätze mit 8 × 8 m freier Fläche und zwei Ausgängen, mindestens drei Entdeckungen im Grundriss. Dazu je Zone ein Test, der trödelt, alle umhaut und verliert und danach trotzdem weiterkommt. Grundriss und Fotos in Augenhöhe je Raum | T, B | 10 |
 | L-DRAUSSEN-01 | Der Weg Verkleidung funktioniert. Das Hemd bleibt liegen, wenn der Gast aufsteht, er trägt dann ein Unterhemd. Die Neigung wächst bei 100 % Pegel sechsmal so schnell wie bei 0 % | T, S | 6 |
 | L-DRAUSSEN-02 | Ohne Hemd endet jeder Versuch bei jedem Pegel mit einem Schubs, der nicht als erwischt zählt | T | 6 |
@@ -3942,7 +4019,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-GAST-03 | Beim ersten Treffer fallen Gin und Tütchen Kokain, er droht mit dem Anwalt und rennt weg. Aussehen wie in L-GRAFIK-10 | T, B | 7 |
 | L-GAST-04 | Vivi kommentiert Schandtaten im Umkreis von 10 m, ihr Licht blendet unter 6 m. Liegt das Handy, steigt die Zahl weiter. Sie greift nie an und geht nur K. o. | T, B | 7 |
 | L-GAST-05 | Till redet beim Beklauen, bei Treffern und K. o. weiter und wehrt sich nie. Sein Tisch hat den größten Vorrat | T, S | 9 |
-| L-GAST-06 | Dasselbe Pärchen steht in jedem Raum, den Fistus betritt, nimmt nie Schaden und wird nur umgestellt, wenn er nicht hinsieht | T, S | 9 |
+| L-GAST-06 | Dasselbe Pärchen steht in jedem Raum, den Fistus betritt, steht nach jedem Schlag wieder auf, stirbt nie und wird nur umgestellt, wenn er nicht hinsieht | T, S | 9 |
 | L-GAST-07 | Nach zehn umgehauenen Gästen ist die Sollzahl in 100 s wieder erreicht. Figuren mit Namen kommen nicht wieder | T | 3 |
 | L-GAST-08 | Zeugen einer Tötung in 12 m Umkreis rennen weg, Gegner nicht. In der großen Prügelei und in Bosskämpfen bleiben alle. Im Club kommen sofort vier Security-Leute | T | 3 |
 | L-GAST-09 | Beide Schlafenden reagieren auf keinen Treffer und kein Feuer, lassen sich einmal beklauen, der Bärtige ist danach verrußt | T, B | 7 |
@@ -3961,7 +4038,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-BOSS-08 | Der Trip kommt auch bei leerem Pult. Bilder zeigen Riesenkopf, Menge mit Fistus' Gesicht und drei Udos. Zwei zerplatzen zu Bier und Essen und kommen wieder, der dritte hält stand | T, B | 10 |
 | L-BOSS-09 | Die Wut ist ohne Treffer nach 100 s voll, mit Dauertreffern frühestens nach 50 s, Udos Leiste läuft dabei von 50 % auf null. Bis dahin laufen mindestens fünf Wortwechsel zwischen Krawatte und Blondie. Nach der Raserei folgt der harte Schnitt mit Pappaufsteller und liegendem Udo. Im Trip kein Blackout, Kotzen oder Entzug | T, B | 10 |
 | L-BOSS-10 | Albrecht ist jederzeit verwundbar, außer 1 s beim Phasenwechsel, und hält 1,8-mal so viel aus wie das Huckepack-Duo. Es braucht keinen Trick, nur Ausdauer | T, S | 8 |
-| L-ENDE-01 | 60 s Schlussparty von außen: Tanzen, Umarmungen, Karaoke, Greta klebt an der Bar, Besiegte mit Verband, Tote mit Hütchen in der Polonaise, alle Schäden sichtbar, keine Punkte, kein Entzug. Bilder mit `--szene=party --spielstand=tests/stand_ende.json` (Kapitel 2) | T, B, S | 11 |
+| L-ENDE-01 | 60 s Schlussparty von außen: Tanzen, Trinken, Schlagen ohne Folgen, Karaoke, Greta klebt an der Bar, Besiegte mit Verband, Tote mit Hütchen in der Polonaise, alle Schäden sichtbar, keine Punkte, kein Entzug. Bilder mit `--szene=party --spielstand=tests/stand_ende.json` (Kapitel 2) | T, B, S | 11 |
 | L-ENDE-02 | Fünf immer kürzere Wiederholungen, beim fünften Mal Stöhnen, dann Wurf in den Container | T, B | 11 |
 | L-ENDE-03 | Fotos, Titel, Statistik und Abspann laufen in dieser Reihenfolge. Danach zeigt das Menü nur „Neu anfangen" | T, S | 11 |
 | L-ENDE-04 | „UDOPIA" hängt in Zone 2 und 4. Das Schlussbild der Szene zeigt „Fistus  fest" in Ketchup und Senf an der Wand, das Schild liegt unten | B | 11 |
@@ -4020,6 +4097,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-KAMPF-11 | Beide Einlagen kommen vor, spätestens beim sechsten Toten, nie bei Figuren, die nur K. o. gehen. Zeugen fliehen erst danach | T, B | 3 |
 | L-KAMPF-12 | Jeder neue Angriff hält das Bild 2 s an und zeigt Glühbirne, Namen und Taste. Der erste Treffer macht doppelten Schaden. Das Messer hat keine Einblendung. Aufrufe für die Bilder in Kapitel 2 | T, B | 1 |
 | L-KAMPF-13 | Nur mit voller Wut auslösbar, 8 s unverwundbar und nur grob lenkbar, danach 2 s wehrlos | T, S | 1 |
+| L-KAMPF-15 | Alle zehn Schlagwaffen treffen, halten so lange wie in der Tabelle, lassen sich werfen und wirken wie beschrieben. Je Zone fünf erreichbare Plätze | T, B | 12 |
 | L-KAMPF-14 | Mit einer Flasche in der linken Hand sticht die rechte zu, die Flasche bleibt unverändert | T | 1 |
 | L-MESSER-01 | Vor der Szene passiert bei der Taste nichts. Danach ist das Messer immer da, auch nach Niederlage und Laden | T | 8 |
 | L-MESSER-02 | Die Szene wirkt romantisch, bis das Messer den Witz auslöst | S | 8 |
@@ -4077,6 +4155,7 @@ Modelle neu zu bauen braucht Blender, Töne und Musik Python mit NumPy. Wer nur 
 | L-MENU-05 | Jeder Punkt aus der Tabelle in Kapitel 19 wirkt sofort und gilt nach einem Neustart weiter | T | 1 |
 | L-MENU-06 | Nach der dritten Niederlage am selben Boss oder in der Prügelei steht der Kasten mit Zettel da, die Krawatte lästert. Nach dem Sieg zählt es neu | T | 10 |
 | L-MENU-07 | Zu jeder Zeile der Tabelle „Risiko" in Kapitel 19 besteht ein Test | T | 1 |
+| L-MENU-09 | Der Punkt fehlt vor dem ersten Ende. Danach startet jede der vier Zonen, ein Spielstand geht nur nach Rückfrage verloren | T, B | 12 |
 | L-MENU-08 | Das Glas füllt sich mit dem Ladefortschritt, dazu ein Spruch aus Kapitel 22 | T, B | 12 |
 | L-MUSIK-01 | Je 10 s der Summe, aufgenommen mit `AudioEffectRecord`, zu hören sind nur Musik und Kombi: Vor dem Eingang bei (6, −10), 17 m vom Kombi, liegt über 400 Hz mindestens 20 dB weniger als mitten auf der Tanzfläche, beide Male ab Takt 49. Das Scheppern des Kombis ist ab 5 m nicht mehr zu hören. Der Techno läuft mit 132, im Kampf mit 144, in der großen Prügelei und gegen Albrecht mit 150. In Takt 17, 33 und 49 kommt je genau ein Geräusch dazu. Durchsagen alle 60–90 s | T, S | 5 |
 | L-MUSIK-02 | In Zone 3 laufen Jazz und gedämpfter Techno, in Zone 4 „Udo über Udo" mit Applaus nach jeder Wiederholung. Längen, Noten und Akkorde aller Stücke stimmen mit Kapitel 20 überein, `quellen/musik.py --pruefen` meldet keinen Fehler | T, S | 5 |
@@ -4157,7 +4236,7 @@ Vom Müllcontainer bis zur Statistik spielbar, zusammen 20–40 Minuten. Es zäh
 | Zone 2 | zwei Security-Leute stehen da. Wer einen schlägt, hat beide und zwei weitere aus dem Eingang gegen sich, sonst kein Ärger-System. Spitzer verhält sich vollständig nach Kapitel 12. Große Prügelei in beiden Varianten, mit den 20 prügelnden Gästen aus Kapitel 14 als `gast`, die Ränder der dichten Menge prügeln noch nicht. Vorher wirft Albrecht Fistus nur ohne Schaden zurück, danach Kampf mit drei Phasen und Shake, ohne Blenden |
 | Zone 3 | Roadies, Holger mit beiden Fluchten, Tills Tisch |
 | Zone 4 | Udo mit drei Phasen, Pult und Lautsprecherturm. Trip nur mit Farbwechsel und drei Udos |
-| Szenen | Eröffnung kurz, seit 0.2.0 mit zwei Bildern auf der Bühne (`Filmbild`): „DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!", Udos Durchsage aus A.13, dann Scheppern im Dunkeln. Niederlagen als Bild mit Ausrede: Container, Klo oder Kiste. Erstes Erwischtwerden: Bild vom Container mit „Recycling." und „Restmüll, du Idiot!", danach steht Fistus am Container. Beginn der großen Prügelei: 1 s Stille, dann der Satz des Einmarschs als Sprechblase, ohne Kamerafahrt. Messer-Szene einfach: Gesicht, vier Fehlgriffe per Taste, Messer, Texte. Ende: Fistus legt auf, 30 s Tanzfläche mit der Außenkamera und den Abschaltungen der Schlussparty, nur gehen und tanzen, dann Rang, Punkte und Statistik als Kassenbon mit Stempel |
+| Szenen | Eröffnung kurz, seit 0.2.0 mit zwei Bildern auf der Bühne (`Filmbild`): „EY UDO! Mach mal Whitegirl Music an!", Udos Durchsage aus A.13, dann Scheppern im Dunkeln. Niederlagen als Bild mit Ausrede: Container, Klo oder Kiste. Erstes Erwischtwerden: Bild vom Container mit „Recycling." und „Restmüll, du Idiot!", danach steht Fistus am Container. Beginn der großen Prügelei: 1 s Stille, dann der Satz des Einmarschs als Sprechblase, ohne Kamerafahrt. Messer-Szene einfach: Gesicht, vier Fehlgriffe per Taste, Messer, Texte. Ende: Fistus legt auf, 30 s Tanzfläche mit der Außenkamera und den Abschaltungen der Schlussparty, nur gehen und tanzen, dann Rang, Punkte und Statistik als Kassenbon mit Stempel |
 | Krawatte | rote Textblasen, Sätze aus A.6 und Hinweise zu allem, was es schon gibt |
 | Ton | Kenney-Geräusche und alle Musikstücke. Sie liegen schon in `musik/`, hier werden sie nur an ihren Stellen abgespielt, noch ohne Dämpfung je Raum |
 | Menü | Liste mit allen Punkten, Pausenmenü. Seit 0.2.0 sitzt Fistus dahinter auf dem Sofa vor dem tanzenden Club (`Titelraum`), der Ladebildschirm füllt ein Bierglas, die Anzeigen sind Porträt, Leber und Bierglas |
@@ -4223,7 +4302,7 @@ Schild, Lied, Schlussparty mit Polonaise und Karaoke, Schlussgag, Fotos, Titel, 
 
 ### 12: Menüs, Anzeigen, Logo
 
-Hauptmenü auf dem Sofa, Warnhinweis, Anzeigen mit Porträt, Leber und Bierglas, Ladebildschirm, Logo und Zonentitel, Stufe Niedrig. Neue Modelle braucht es nicht, die Fliege gibt es seit Meilenstein 7.
+Hauptmenü auf dem Sofa, Warnhinweis, Titelbild, Zonenauswahl, zehn Schlagwaffen (`waffen.gd`), Großgeräte, Kleinvieh und Kater (`revier.gd`), Anzeigen mit Porträt, Leber und Bierglas, Ladebildschirm, Logo und Zonentitel, Stufe Niedrig. Neue Modelle braucht es nicht, die Fliege gibt es seit Meilenstein 7.
 
 ### 13: Feinschliff
 

@@ -69,23 +69,26 @@ func test_phase_1() -> void:
 
 ## L-BOSS-06: Ein leichter Schlag im richtigen Moment schickt die Platte zurück
 func test_platte() -> void:
-	var z := await _buehne()
-	var i: Ingo = z.ingo
-	var f := Spiel.fistus
-	i.set_physics_process(false)
-	i.global_position = Vector3(-4, 1, -15)
-	f.global_position = Vector3(3, 1.02, -15)
-	f.schaue_an(i.mitte())
-	await Arena.warte(lauf, 0.05)
-	i.triff("ingo_platte")
-	var platte: Platte = z.get_children().filter(func(n: Node) -> bool: return n is Platte)[0]
-	lauf.pruefe(await _bis(func() -> bool: return not is_instance_valid(platte) or platte.global_position.distance_to(f.mitte()) < 2.4, 2.0) and is_instance_valid(platte), "Die Platte fliegt auf Fistus zu")
-	await Arena.tippe(lauf, "schlagen")
-	lauf.pruefe(await _bis(func() -> bool: return i.leben < 2000.0, 2.0), "Zurückgehauen trifft sie Udo")
-	lauf.pruefe(is_equal_approx(2000.0 - i.leben, 25.0), "25 Schaden: %.1f" % (2000.0 - i.leben))
-	i.triff("ingo_platte")
-	lauf.pruefe(await _bis(func() -> bool: return lauf.get_nodes_in_group("platten").size() > 0, 3.0), "Platten bleiben am Boden liegen")
-	await Zonenlauf.weg(z, lauf)
+	# Mit leerer Hand und mit einer Schlagwaffe
+	for hand: String in ["", "gitarre"]:
+		var z := await _buehne()
+		var i: Ingo = z.ingo
+		var f := Spiel.fistus
+		i.set_physics_process(false)
+		i.global_position = Vector3(-4, 1, -15)
+		f.global_position = Vector3(3, 1.02, -15)
+		f.schaue_an(i.mitte())
+		Spiel.hand = null if hand.is_empty() else Sache.neu(hand)
+		await Arena.warte(lauf, 0.05)
+		i.triff("ingo_platte")
+		var platte: Platte = z.get_children().filter(func(n: Node) -> bool: return n is Platte)[0]
+		lauf.pruefe(await _bis(func() -> bool: return not is_instance_valid(platte) or platte.global_position.distance_to(f.mitte()) < 2.4, 2.0) and is_instance_valid(platte), "Die Platte fliegt auf Fistus zu")
+		await Arena.tippe(lauf, "schlagen")
+		lauf.pruefe(await _bis(func() -> bool: return i.leben < 2000.0, 2.0), "Zurückgehauen trifft sie Udo")
+		lauf.pruefe(is_equal_approx(2000.0 - i.leben, 25.0), "25 Schaden: %.1f" % (2000.0 - i.leben))
+		i.triff("ingo_platte")
+		lauf.pruefe(await _bis(func() -> bool: return lauf.get_nodes_in_group("platten").size() > 0, 3.0), "Platten bleiben am Boden liegen")
+		await Zonenlauf.weg(z, lauf)
 
 
 ## Alle 15 s bedient er sich. Ein Treffer unterbricht ihn, Fistus darf ihm alles wegnehmen.
@@ -358,7 +361,15 @@ func test_trip_und_ende() -> void:
 	lauf.pruefe(is_equal_approx(i.anteil(), 0.5 * (1.0 - z.trip.wut / 100.0)), "Die Leiste zeigt Udos Rest, er beginnt bei der Hälfte: %.2f" % i.anteil())
 	z.trip.wut = 99.9
 	lauf.pruefe(await _bis(func() -> bool: return z.trip.teil == Trip.Teil.WARTET, 1.0), "Bei 100 wartet alles auf die Raserei")
-	await Arena.tippe(lauf, "raserei", 0.2)
+	# Länger als ein falscher Udo zum Wiederkommen braucht
+	var wieder := false
+	var platten: int = z.trip.riese.gespuckt
+	for n in 60:
+		await Arena.warte(lauf, 0.15)
+		wieder = wieder or z.trip.ingos.any(func(t: TripIngo) -> bool: return t.visible and not t.echt)
+	lauf.pruefe(not wieder and z.trip.teil == Trip.Teil.WARTET and z.trip.riese.gespuckt == platten, "Danach kommt kein Udo mehr nach, auch nicht nach 9 s")
+	lauf.pruefe(z.trip.echter().angriff.is_empty(), "Der letzte schlägt nicht mehr")
+	lauf.pruefe(await _bis(func() -> bool: return z.trip.teil == Trip.Teil.RASTET_AUS, 6.0), "Ohne Taste rastet er nach 12 s von selbst aus")
 	lauf.pruefe(await _bis(func() -> bool: return i.liegt, 6.0) and z.trip == null, "Nach der Raserei liegt Udo")
 	lauf.pruefe(await _bis(func() -> bool: return Spiel.szene is Schnitt, 1.0), "Harter Schnitt auf die normale Bühne")
 	lauf.pruefe(z.gegner_name() == "", "Der Kampf ist vorbei")
@@ -384,7 +395,9 @@ func test_trip_und_ende() -> void:
 	Spiel.speichere()
 	lauf.pruefe(FileAccess.file_exists(Spiel.ordner + "spielstand.json"), "Noch gibt es einen Spielstand")
 	z.party.rest = 0.0
-	lauf.pruefe(await _bis(func() -> bool: return Spiel.szene is Endabrechnung, 1.0), "Dann kommt die Statistik")
+	lauf.pruefe(await _bis(func() -> bool: return Spiel.szene is Schlussgag, 1.0), "Dann kommt der Schlussgag")
+	Spiel.szene.ende()
+	lauf.pruefe(await _bis(func() -> bool: return Spiel.szene is Endabrechnung, 1.0), "Dann kommt die Endabrechnung")
 	Spiel.loesche_stand()
 	lauf.pruefe(not Spiel.lies_stand() and not Spiel.stand_veraltet(), "Danach gibt es nur noch „Neu anfangen“")
 	# Der echte Ablauf wechselt jetzt ins Menü, das prüfen die Selbstläufe
@@ -567,7 +580,7 @@ func test_drei_udos() -> void:
 	echt.global_position = f.global_position + Vector3(0, 0, -1.2)
 	echt._huepfe(0.1)
 	echt.triff("trip_ingo")
-	lauf.pruefe(is_equal_approx(echt.baue_treffer("trip_ingo").schaden, 8.0) and Spiel.koerper.leben < leben - 2.0, "Der dritte macht 8 Schaden, der Rausch dämpft: %.1f" % (leben - Spiel.koerper.leben))
+	lauf.pruefe(is_equal_approx(echt.baue_treffer("trip_ingo").schaden, 7.2) and Spiel.koerper.leben < leben - 2.0, "Der dritte macht 7,2 Schaden, der Rausch dämpft: %.1f" % (leben - Spiel.koerper.leben))
 	for n in 8:
 		echt.global_position = f.global_position + Vector3.FORWARD.rotated(Vector3.UP, n * TAU / 8.0) * 2.0
 		echt._huepfe(0.05)
@@ -663,8 +676,10 @@ func test_schnitt() -> void:
 		var gesagt := []
 		var hoere := func(wer: Node, satz: String, _d: float) -> void: gesagt.append([wer, satz])
 		Ereignisse.sprechblase.connect(hoere)
+		Tripbeute.streue(Spiel.fistus.global_position + Vector3(4, 1, 0), 3)
 		trip._schnitt()
 		await _bis(func() -> bool: return Spiel.szene is Schnitt, 1.0)
+		lauf.pruefe(lauf.get_nodes_in_group("tripbeute").is_empty(), "Vom Trip bleibt kein Bier in der Luft hängen")
 		var s: Schnitt = Spiel.szene
 		var bilder := 0
 		if springen:

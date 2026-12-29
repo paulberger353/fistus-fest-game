@@ -438,6 +438,15 @@ func zahl_im_weg(auge: Vector3, ziel: Vector3) -> int:
 	return zahl
 
 
+## Wo er gerade steht, auch wenn er für jemanden zur Seite getreten ist
+func steht_bei(i: int) -> Vector3:
+	return (_versatz.get(i, _orte[i]) as Vector3) + Vector3.UP * hoehe
+
+
+func ist_versteckt(i: int) -> bool:
+	return _weg.has(i)
+
+
 func dreh(i: int) -> float:
 	return sin(i * 2.4) * 0.35
 

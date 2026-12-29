@@ -13,6 +13,8 @@ var immer_bier := false
 var gross := 1.0
 ## Wer etwas nimmt, klaut. Am Boden liegt nur Abfall.
 var klauen := true
+## Steht Fistus im Weg, solange es da ist
+var sperrig := false
 var plaetze: Array[Dictionary] = []
 ## Name aus welt.cfg, [nachschub]
 var wo := ""
@@ -28,8 +30,8 @@ static func neu(name_wert: String, ort: Vector3, klauen_ := true) -> Vorrat:
 
 
 ## Platz für ein Stück. Bei mehreren Arten wird jedes Mal neu gewählt, chance unter 1 lässt ihn öfter leer.
-func platz(arten: Array, ort: Vector3, chance := 1.0) -> Vorrat:
-	plaetze.append({"arten": arten, "ort": ort, "chance": chance, "rest": 0.0, "stueck": null})
+func platz(arten: Array, ort: Vector3, chance := 1.0, dreh := Vector3.ZERO) -> Vorrat:
+	plaetze.append({"arten": arten, "ort": ort, "dreh": dreh, "chance": chance, "rest": 0.0, "stueck": null})
 	return self
 
 
@@ -49,9 +51,27 @@ func _fuelle(p: Dictionary) -> void:
 	s.sache = Sache.neu(p.arten[Spiel.zufall.randi() % p.arten.size()])
 	s.vorrat = self
 	s.position = p.ort
+	s.rotation_degrees = p.dreh
 	s.scale = Vector3.ONE * gross
 	p.stueck = s
 	add_child(s)
+	if sperrig:
+		s.add_child(huerde(0.16, 0.9))
+
+
+## Hält nur Fistus auf
+static func huerde(radius: float, hoch: float) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	b.collision_layer = ClubAnbauten.EBENE_FISTUS_SPERRE
+	b.collision_mask = 0
+	var form := CollisionShape3D.new()
+	var rund := CylinderShape3D.new()
+	rund.radius = radius
+	rund.height = hoch
+	form.shape = rund
+	form.position.y = hoch / 2.0
+	b.add_child(form)
+	return b
 
 
 func entnimm(s: Stueck) -> void:
@@ -91,7 +111,7 @@ func _process(delta: float) -> void:
 	for p in plaetze:
 		if p.stueck == null:
 			p.rest -= delta
-			if p.rest <= 0.0 and not gesehen:
+			if p.rest <= 0.0 and not gesehen and not (sperrig and Spiel.fistus.global_position.distance_to(to_global(p.ort)) < 1.5):
 				_fuelle(p)
 
 
@@ -130,4 +150,4 @@ class Stueck extends Node3D:
 				f.haende.melde_diebstahl(global_position))
 
 	func griffpunkt() -> Vector3:
-		return global_position + Vector3.UP * 0.08
+		return global_transform * Vector3(0, 0.3, 0) if sache.ist_waffe() else global_position + Vector3.UP * 0.08

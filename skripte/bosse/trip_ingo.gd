@@ -9,6 +9,8 @@ signal verliert(anzahl: int)
 var echt := false
 ## So lange ist ein falscher noch Konfetti
 var weg := 0.0
+## Udo ist am Ende: Falsche kommen nicht wieder, der echte schlägt nicht mehr
+var fertig := false
 var _uhr := 0.0
 var _eingesteckt := 0
 
@@ -50,6 +52,11 @@ func kampftempo() -> float:
 
 
 func _verhalten(delta: float) -> void:
+	if fertig:
+		stehe()
+		if echt:
+			_wanke(delta)
+		return
 	if weg > 0.0:
 		weg -= delta
 		if weg <= 0.0:
@@ -58,6 +65,27 @@ func _verhalten(delta: float) -> void:
 	super(delta)
 	if echt:
 		_huepfe(delta)
+
+
+## Seine Kraft ist weg. Wer gerade Konfetti ist, bleibt es.
+func gib_auf() -> void:
+	fertig = true
+	_abbrechen()
+	if echt:
+		return
+	if weg <= 0.0:
+		_konfetti()
+	weg = INF
+	visible = false
+	collision_layer = 0
+
+
+## Nur noch ein Windstoß, und er kippt.
+func _wanke(delta: float) -> void:
+	_uhr += delta * 2.2
+	figur.position.y = 0.0
+	figur.rotation.z = sin(_uhr) * 0.2
+	figur.rotation.x = sin(_uhr * 0.7) * 0.1
 
 
 ## Pappe hüpft steif, kippelt dabei und zeigt Fistus immer nur die Vorderseite.
@@ -83,7 +111,8 @@ func nimm_treffer(t: Treffer) -> bool:
 		Ton.spiele("pappe", global_position)
 		figur.spiele("treffer_brust", 0.3)
 		_eingesteckt += 1
-		if _eingesteckt % int(Werte.zahl("bosse", "trip.beute_echt")) == 0:
+		# Ist Udo am Ende, bleibt nichts mehr auf der Bühne liegen
+		if not fertig and _eingesteckt % int(Werte.zahl("bosse", "trip.beute_echt")) == 0:
 			verliert.emit(1)
 		return true
 	weg = Werte.zahl("bosse", "trip.wieder")
@@ -91,7 +120,8 @@ func nimm_treffer(t: Treffer) -> bool:
 	visible = false
 	collision_layer = 0
 	_konfetti()
-	verliert.emit(int(Werte.zahl("bosse", "trip.beute")))
+	if not fertig:
+		verliert.emit(int(Werte.zahl("bosse", "trip.beute")))
 	return true
 
 

@@ -2,6 +2,10 @@ class_name Anzeige
 extends CanvasLayer
 ## Alle Anzeigen im Spiel, Rechtecke nach Kapitel 19. Leben, Pegel und der Rest um das Porträt: Statusanzeige.
 
+## Bilder der Zonentitel, und so viel höher als das Mittelfeld sind sie
+const ZONENTITEL := {1: "draussen", 2: "drinnen", 3: "hinten", 4: "oben"}
+const TITEL_HOEHER := 60.0
+
 var bild: ShaderMaterial
 var blasen: Sprechblasen
 var trip := 0.0
@@ -17,6 +21,7 @@ var _mitte: Control
 var _mitte_oben: Label
 var _mitte_gross: Label
 var _mitte_unten: Label
+var _titel: TextureRect
 var _mitte_liste: Array[Dictionary] = []
 var _mitte_rest := 0.0
 var _tafel: PanelContainer
@@ -89,7 +94,7 @@ func _ready() -> void:
 	_oben.add_child(hilfen)
 	_schaum = Schaum.new()
 	_oben.add_child(_schaum)
-	_fehler = _setze_text("", 20, "maschine", Flaechen.Anker.OBEN_LINKS, 40, 210, 540, 80, HORIZONTAL_ALIGNMENT_LEFT)
+	_fehler = _setze_text("", 20, "maschine", Flaechen.Anker.OBEN_LINKS, 40, 290, 540, 80, HORIZONTAL_ALIGNMENT_LEFT)
 	if OS.is_debug_build() and not Werte.fehler.is_empty():
 		_fehler.text = "\n".join(Werte.fehler.slice(0, 3))
 	Ereignisse.schandtat.connect(_bei_schandtat)
@@ -98,6 +103,10 @@ func _ready() -> void:
 		if b_ == _boss:
 			_boss = null)
 	Ereignisse.mittelfeld.connect(zeige_mitte)
+	# Nach einer Niederlage geht es mittendrin weiter, da betritt er nichts
+	Ereignisse.zone_betreten.connect(func(nummer: int) -> void:
+		if Spiel.stand.merker.speicher.is_empty():
+			zeige_zonentitel(nummer))
 	Ereignisse.tafel.connect(func(t: String) -> void:
 		_tafel.visible = not t.is_empty()
 		_tafel.get_child(0).text = t)
@@ -129,7 +138,22 @@ func _baue_mitte() -> void:
 		p[0].size = Vector2(1100, p[1])
 		y += p[1]
 		_mitte.add_child(p[0])
+	# Der Zonentitel braucht oben etwas mehr Platz als die Schrift
+	_titel = TextureRect.new()
+	_titel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_titel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_titel.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_titel.position = Vector2(0, -TITEL_HOEHER)
+	_titel.size = Vector2(1100, 160 + TITEL_HOEHER)
+	_titel.pivot_offset = _titel.size / 2.0
+	_mitte.add_child(_titel)
 	_mitte.visible = false
+
+
+## DRAUSSEN, DRINNEN, HINTEN oder OBEN in den Buchstaben des Logos. Kommt vor allem anderen, was noch wartet.
+func zeige_zonentitel(nummer: int) -> void:
+	if ZONENTITEL.has(nummer):
+		_mitte_liste.push_front({"oben": "", "gross": "", "unten": "", "dauer": Werte.zahl("szenen", "dauer.titel"), "bild": ZONENTITEL[nummer]})
 
 
 ## Räumt das Bild im selben Moment frei, in dem eine Szene beginnt
@@ -173,6 +197,19 @@ func _bei_boss(b: Kaempfer) -> void:
 			_boss_leiste.kerben.append(k / b.leben_max)
 
 
+## Schlussparty: Es zählt nichts mehr, also bleiben nur Sprechblasen und die Tasten zu dem, was gerade geht.
+func feiere() -> void:
+	hilfen.nur_noetig = true
+	_punkte.visible = false
+	_taten_text.visible = false
+	_bogen.visible = false
+	(get_child(0) as CanvasLayer).visible = false
+	_mitte_liste.clear()
+	for k: Node in _oben.get_children():
+		if k is Kombianzeige:
+			k.visible = false
+
+
 func _process(delta: float) -> void:
 	_uhr += delta
 	var k := Spiel.koerper
@@ -203,7 +240,7 @@ func _halte_frei() -> void:
 	var fest := hilfen.belegt()
 	for c: Control in [_boss_feld, _tafel, _losreissen, _mitte]:
 		if c.visible:
-			fest.append(c.get_rect().grow(12.0))
+			fest.append(c.get_rect().grow(12.0) if c != _mitte or _titel.texture == null else c.get_rect().grow_side(SIDE_TOP, TITEL_HOEHER))
 	if _schaum.visible:
 		fest.append(_schaum._feld.get_rect().grow(12.0))
 	fest.append(Rect2(_punkte.position.x - 100.0, 0, 420, 100))
@@ -226,6 +263,24 @@ func _zeige_mitte(delta: float) -> void:
 		_mitte_gross.text = m.gross
 		_mitte_unten.text = m.unten
 		_mitte_rest = m.dauer
+		_titel.texture = load("res://bilder/titel_%s.png" % m.bild) if m.has("bild") else null
+		if _titel.texture:
+			_schlage_ein()
+
+
+## Der Titel knallt ins Bild, wackelt nach und verschwindet nach oben
+func _schlage_ein() -> void:
+	_titel.scale = Vector2.ONE * 2.2
+	_titel.modulate.a = 0.0
+	_titel.position.y = -TITEL_HOEHER
+	var t := _titel.create_tween()
+	t.tween_property(_titel, "scale", Vector2.ONE * 0.94, 0.16).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.parallel().tween_property(_titel, "modulate:a", 1.0, 0.10)
+	t.tween_callback(func() -> void: Ton.spiele("titel_knallt"))
+	t.tween_property(_titel, "scale", Vector2.ONE, 0.18).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	t.tween_interval(maxf(_mitte_rest - 0.34 - 0.28, 0.1))
+	t.tween_property(_titel, "modulate:a", 0.0, 0.26)
+	t.parallel().tween_property(_titel, "position:y", -TITEL_HOEHER - 40.0, 0.26).set_ease(Tween.EASE_IN)
 
 
 func _bildeffekte(delta: float, k: Koerper, f: Fistus) -> void:

@@ -307,6 +307,8 @@ func _baue_licht() -> void:
 
 func _bevoelkere() -> void:
 	Fundessen.verteile(self)
+	Waffenplatz.stelle_auf(self)
+	Revier.stelle_auf(self)
 	# Zuerst die mit festem Platz, danach verteilen sich die Gesichter der Gäste
 	leben = PlatzLeben.neu(self)
 	add_child(leben)

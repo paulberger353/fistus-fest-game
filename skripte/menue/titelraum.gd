@@ -1,15 +1,24 @@
 class_name Titelraum
 extends Node3D
-## Hinter dem Hauptmenü: Fistus auf dem Sofa in der Ecke, vor ihm der volle Tisch, dahinter tanzt der Club.
+## Hinter dem Hauptmenü: Fistus liegt völlig weggetreten auf dem Sofa, vor ihm der volle Tisch, dahinter tanzt der Club.
+## Er regt sich fast nie, nur der Joint qualmt und eine Fliege krabbelt ihm übers Gesicht.
 ## Eigene kleine Kulisse ohne Kollision, sie braucht keine laufende Zone.
 
-const AUGE := Vector3(-0.25, 1.38, 3.05)
-const ZIEL := Vector3(-0.18, 1.02, 0)
+const AUGE := Vector3(-0.22, 1.50, 2.95)
+## Bahn der Fliege vor der Mitte des Kopfs: Stirn, Nase, Wange, Mund, dazwischen sitzt sie still
+const FLIEGENWEG := [Vector3(0.05, 0.215, -0.128), Vector3(-0.015, 0.205, -0.128), Vector3(0.0, 0.145, -0.150), Vector3(0.012, 0.108, -0.149), Vector3(-0.058, 0.085, -0.108), Vector3(-0.025, 0.062, -0.116), Vector3(0.056, 0.100, -0.116)]
+const ZIEL := Vector3(-0.17, 0.93, 0)
 
+## So oft hat er sich schon geregt
+var regungen := 0
 var _uhr := 0.0
 var _kamera: Camera3D
 var _kugel: Node3D
 var _fistus: Figur
+var _joint: Schauding
+var _rauch: MeshInstance3D
+var _fliege: Node3D
+var _regt_in := 9.0
 var _laser: Array[MeshInstance3D] = []
 var _farben: Array[OmniLight3D] = []
 
@@ -29,11 +38,14 @@ func _ready() -> void:
 	var menge := Menge.neu(46, [Rect2(-8, -9.5, 14.5, 6.2)], Vector3(-1, 0, -14))
 	add_child(menge)
 	_fistus = Figur.spielfigur("fistus")
-	_fistus.position = Vector3(0.9, 0.02, 0.06)
-	_fistus.rotation.y = PI - 0.16
+	# Auf dem Rücken: Kopf links, Füße rechts über der Lehne, die rechte Seite zur Kamera
+	_fistus.transform = Transform3D(Basis(Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, -1, 0)), Vector3(1.86, 0.62, -0.18))
 	add_child(_fistus)
-	Aussehen.wende_an(_fistus, 2, [])
-	_fistus.grundhaltung = "sitzen"
+	Aussehen.wende_an(_fistus, 4, [])
+	_fistus.grundhaltung = "liegen_sofa"
+	_fistus.mimik.ruhe = "weggetreten"
+	_fistus.mimik.starrt = true
+	_baue_kleinkram()
 	for i in 6:
 		var m := MeshInstance3D.new()
 		var z := BoxMesh.new()
@@ -53,6 +65,60 @@ func _ready() -> void:
 	_kamera.current = true
 	add_child(_kamera)
 	_bewege(0.0)
+
+
+## Joint im Mund samt Qualm und die Fliege
+func _baue_kleinkram() -> void:
+	_joint = Schauding.neu("joint")
+	_joint.setze_glut(0.6)
+	_fistus.am_kopf(_joint, Vector3(-0.030, 0.045, -0.100))
+	_joint.basis = _joint.basis * Basis.from_euler(Vector3(deg_to_rad(-72.0), deg_to_rad(16.0), 0))
+	_rauch = MeshInstance3D.new()
+	_rauch.mesh = ArrayMesh.new()
+	_rauch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rauch.material_override = Glut.rauchstoff()
+	add_child(_rauch)
+	_fliege = Node3D.new()
+	_fistus.am_kopf(_fliege, Vector3.ZERO)
+	var f := Node3D.new()
+	_fliege.add_child(f)
+	Kulisse.haenge_an(f, Kulisse.hole("titel_fliege", 1, func(k: Kulisse) -> void:
+		k.quader(Vector3(0, 0, 0), Vector3(0.008, 0.006, 0.014), Color("#16141c"), 0.002)
+		k.kugel(Vector3(0, 0.004, -0.009), 0.0045, Color("#5a1c1c"), 6)
+		for s: float in [-1.0, 1.0]:
+			k.quader(Vector3(s * 0.006, 0.005, 0.005), Vector3(0.007, 0.001, 0.014), Color("#b8c8d8"), 0.0, s * 18.0)
+			for i in 3:
+				k.quader(Vector3(s * 0.007, -0.002, -0.004 + i * 0.004), Vector3(0.007, 0.001, 0.001), Color("#16141c"))))
+
+
+## Alle 16 bis 24 Sekunden ein Lebenszeichen: Er rülpst, oder ein Auge zuckt
+func _regt_sich(delta: float) -> void:
+	_regt_in -= delta
+	if _regt_in > 0.0:
+		return
+	_regt_in = randf_range(16.0, 24.0)
+	regungen += 1
+	if regungen % 2:
+		_fistus.spiele("sofa_ruelpser", 0.6)
+		_fistus.mimik.zeige("fassungslos", 0.45)
+		Ton.spiele("fistus_ruelpsen", null, "stimme", "Geraeusche")
+	else:
+		_fistus.mimik.zeige("zuckt", 0.16)
+		get_tree().create_timer(0.34).timeout.connect(func() -> void: _fistus.mimik.zeige("zuckt", 0.12))
+
+
+## Sie krabbelt ruckweise von einem Punkt zum nächsten und putzt sich dazwischen
+func _krabbelt() -> void:
+	var t := _uhr / 2.6
+	var i := int(t) % FLIEGENWEG.size()
+	var a: Vector3 = FLIEGENWEG[i]
+	var b: Vector3 = FLIEGENWEG[(i + 1) % FLIEGENWEG.size()]
+	var geht := smoothstep(0.45, 1.0, fmod(t, 1.0))
+	var f: Node3D = _fliege.get_child(0)
+	var ort := a.lerp(b, geht)
+	var hoch := Vector3(ort.x, (ort.y - 0.14) * 0.6, -0.10).normalized()
+	var vorn := (b - a).slide(hoch).normalized()
+	f.transform = Transform3D(Basis.looking_at(vorn, hoch), ort + hoch * 0.004 * (1.0 + absf(sin(_uhr * 31.0)) * 0.3 * float(geht > 0.0 and geht < 1.0)))
 
 
 func _umgebung() -> void:
@@ -77,7 +143,7 @@ func _umgebung() -> void:
 	add_child(u)
 	var warm := SpotLight3D.new()
 	warm.light_color = Color("#ffc98a")
-	warm.light_energy = 9.0
+	warm.light_energy = 4.6
 	warm.spot_range = 9.0
 	warm.spot_angle = 38.0
 	warm.shadow_enabled = true
@@ -175,6 +241,17 @@ func _baue_tisch(k: Kulisse) -> void:
 	k.dose(Vector3(1.05, y, 0.24), Color("#2f8a5a"))
 	k.teller(Vector3(-0.42, y, 0.14), 0.16)
 	k.vieleck(PackedVector2Array([Vector2(-0.02, 0.1), Vector2(-0.14, -0.06), Vector2(0.09, -0.09)]), 0.02, Color("#e0a83a"), k.lage * Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(-0.42, y + 0.01, 0.14)))
+	# Pulver, Karte, Pillen, Tütchen und zwei Joints auf Vorrat
+	k.quader(Vector3(0.70, y, -0.06), Vector3(0.24, 0.008, 0.17), Color("#1c1a26"), 0.004, 12.0)
+	for i in 4:
+		k.quader(Vector3(0.63 + i * 0.045, y + 0.008, -0.06), Vector3(0.012, 0.006, 0.11), Color("#f6f4ee"), 0.002, 12.0)
+	k.quader(Vector3(0.78, y + 0.008, 0.03), Vector3(0.085, 0.003, 0.054), Color("#d8a03a"), 0.004, 38.0)
+	for i in 11:
+		k.kugel(Vector3(0.26 + 0.035 * (i % 4) + 0.012 * (i % 3), y + 0.008, -0.10 + 0.03 * (i / 4)), 0.010, [Color("#ff5fae"), Color("#5fd8ff"), Color("#ffe05a")][i % 3], 6)
+	for i in 3:
+		k.quader(Vector3(-0.22 + i * 0.09, y, -0.02 - 0.04 * (i % 2)), Vector3(0.07, 0.012, 0.09), Color("#d8e8e0") if i % 2 else Color("#6a9a4a"), 0.006, 20.0 - i * 25.0)
+	for i in 2:
+		k.rohr(Vector3(0.40, y + 0.008, -0.30 - i * 0.03), Vector3(0.52, y + 0.010, -0.33 - i * 0.02), 0.007, Color("#f0ead8"), 6)
 	# Aschenbecher mit Kippen
 	k.drehteil(Vector3(0.02, y, 0.1), [[0.0, 0.075], [0.034, 0.095], [0.034, 0.075], [0.012, 0.06]], Color("#30303a"), 10)
 	for i in 9:
@@ -208,6 +285,10 @@ func _process(delta: float) -> void:
 func _bewege(delta: float) -> void:
 	_uhr += delta
 	_fistus.laufe(0.0)
+	_krabbelt()
+	if delta > 0.0:
+		_regt_sich(delta)
+	Glut.rauchband(_rauch.mesh, _joint.oben(), _kamera.global_basis.x, Vector3.BACK, _uhr, 1.7)
 	_kugel.rotation.y = _uhr * 0.4
 	for i in _laser.size():
 		var von := Vector3(-0.75 + (i - 2.5) * 0.3, 3.9, -7.2)
@@ -216,4 +297,4 @@ func _bewege(delta: float) -> void:
 	for i in [2, 3]:
 		_farben[i].light_energy = 3.5 + 3.0 * pow(maxf(sin(_uhr * 4.1 + i * PI), 0.0), 3.0)
 	# Ruhige Kamera, die leicht schwankt wie er
-	_kamera.look_at_from_position(AUGE + Vector3(sin(_uhr * 0.31) * 0.09, sin(_uhr * 0.43) * 0.03, 0), ZIEL, Vector3.UP.rotated(Vector3.BACK, sin(_uhr * 0.27) * 0.012))
+	_kamera.look_at_from_position(AUGE + Vector3(sin(_uhr * 0.31) * 0.02, sin(_uhr * 0.43) * 0.012, 0), ZIEL, Vector3.UP.rotated(Vector3.BACK, sin(_uhr * 0.27) * 0.012))

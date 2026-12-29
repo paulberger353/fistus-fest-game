@@ -26,6 +26,8 @@ var _laestern_in := 1.0
 ## Wut aus Treffern, die noch nicht verrechnet ist
 var _offen := 0.0
 var _blinkt := 0.0
+## So lange steht Udo schon am Ende, ohne dass die Taste kommt
+var _wartet := 0.0
 
 
 static func neu(ingo_: Ingo) -> Trip:
@@ -134,10 +136,20 @@ func _sammle(delta: float) -> void:
 	wut = minf(wut + je_zeit + aus_treffern, 100.0)
 	Spiel.koerper.wut = minf(wut, 99.0)
 	if wut >= 100.0:
-		teil = Teil.WARTET
+		_am_ende()
 
 
-## Die Taste blinkt, bis er ausrastet.
+## Udos Leiste ist leer: Die falschen platzen ein letztes Mal und bleiben weg, der echte wankt nur noch.
+func _am_ende() -> void:
+	teil = Teil.WARTET
+	_wartet = 0.0
+	for i in ingos:
+		i.gib_auf()
+	riese.verstummt = true
+	Ton.spiele("anschwellen")
+
+
+## Die Taste blinkt, bis er ausrastet. Drückt niemand, rastet er nach einer Weile von selbst aus.
 func _warte(delta: float) -> void:
 	Spiel.koerper.wut = 100.0
 	# Udo ist fertig. Wer die Taste erst suchen muss, stirbt dabei nicht mehr.
@@ -146,6 +158,9 @@ func _warte(delta: float) -> void:
 	if _blinkt <= 0.0:
 		_blinkt = 1.0
 		Spiel.zone.anzeige.zeige_mitte("", Texte.tastenname_fuer("raserei"), "", 0.65)
+	_wartet += delta
+	if _wartet >= Werte.zahl("bosse", "trip.selbst") and Spiel.fistus.raserei_zeit <= 0.0 and Spiel.szene == null:
+		Spiel.fistus.beginne_raserei()
 	if Spiel.fistus.raserei_zeit > 0.0:
 		teil = Teil.RASTET_AUS
 		Spiel.fistus.raserei_zeit = Werte.zahl("bosse", "trip.ausrasten")

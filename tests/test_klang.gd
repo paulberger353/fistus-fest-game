@@ -159,23 +159,26 @@ func _skripte(ordner: String) -> Array:
 	return alle
 
 
-## L-STORY-05: Kein Text nennt das Vorbild, gegrölt wird nur auf zwei Tönen
-func test_groelen() -> void:
+## L-STORY-05: Kein Text verrät das Vorbild, und niemand grölt sinnlose Silben vor. Fistus beschreibt sein Lied in Worten.
+func test_liedwunsch() -> void:
 	var text := FileAccess.get_file_as_string("res://texte/deutsch.txt").to_lower()
+	# Der Abspann darf den Komponisten nennen, dort ist das Rätsel gelöst
+	var im_abspann := false
 	for w: String in ["can-can", "galop", "offenbach"]:
 		var stellen := 0
 		for zeile in text.split("\n"):
-			if w in zeile and not zeile.begins_with(";") and not "abspann" in zeile and not "jacques" in zeile:
+			if zeile.begins_with("["):
+				im_abspann = zeile.begins_with("[abspann.")
+			if w in zeile and not zeile.begins_with(";") and not im_abspann:
 				stellen += 1
 		lauf.pruefe(stellen == 0, "„%s“ steht in keinem Text" % w)
-	for nr in range(1, 9):
-		var ton := _grundton(AudioStreamWAV.load_from_file(ProjectSettings.globalize_path("res://ton/stimme/fistus_groelen_%d.wav" % nr), {"compress/mode": 0}))
-		var soll := 213.0 if nr % 2 == 1 else 240.0
-		lauf.pruefe(absf(ton / soll - 1.0) < 0.05, "Grölen %d bei %.0f Hz" % [nr, ton])
-	var dauer := 0.0
-	for silbe: Array in [[1], [3], [3], [3], [1]]:
-		dauer += Ton.strom("fistus_groelen_%d" % silbe[0]).get_length()
-	lauf.pruefe(absf(dauer - 2.5) < 0.05, "DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ! dauert %.2f s" % dauer)
+	var doe := RegEx.create_from_string("(*UCP)(?i)\\bd(ö|oe)+h?([- ]?dö)*\\b")
+	lauf.pruefe(doe.search("das heißt döö döö hier") != null and doe.search("dösen, blöd") == null, "Die Suche erkennt es")
+	lauf.pruefe(doe.search(text) == null, "Nirgends steht DÖÖÖ")
+	for d in DirAccess.get_files_at("res://ton/stimme"):
+		lauf.pruefe(not d.begins_with("fistus_groelen"), "Kein Vorgrölen mehr: %s" % d)
+	for satz: String in Texte.alle("szene.wunsch") + Texte.alle("fistus.lied") + Texte.alle("szene.maria_feier"):
+		lauf.pruefe(Sprecher.hole("fistus", satz) != null, "Eingesprochen: „%s“" % satz)
 
 
 ## L-MUSIK-01: Tempo der drei Fassungen und Abstand der Durchsagen

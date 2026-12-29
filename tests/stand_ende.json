@@ -1,0 +1,96 @@
+{
+	"version": 1,
+	"zone": 4,
+	"punkte": 61240,
+	"statistik": {
+		"liter": 7.9,
+		"schnaps": 6.0,
+		"drogen": 5.0,
+		"bepinkelt": 9.0,
+		"ko": 58.0,
+		"tot": 7.0,
+		"kotzen": 2.0,
+		"filmrisse": 1.0,
+		"klamotten": 4.0,
+		"braende": 2.0,
+		"auslacher": 11.0,
+		"geraecht": 8.0,
+		"nuechtern": 3.4,
+		"spielzeit": 71.0
+	},
+	"schwerpunkte": {
+		"langfingerei": 14,
+		"wildpinkeln": 12,
+		"zuhauen": 58,
+		"randale": 9
+	},
+	"wuensche": {
+		"erfuellt": [],
+		"vorgemerkt": [],
+		"nach_lied_gefragt": 0
+	},
+	"kleidung": [
+		"pylon",
+		"blumenkette",
+		"armbinde",
+		"schwimmfluegel",
+		"taucherbrille"
+	],
+	"flecken": {
+		"blut": 0.7,
+		"bier": 0.6,
+		"kotze": 0.4
+	},
+	"verletzt": [
+		"kante",
+		"strich",
+		"broesel",
+		"ingo",
+		"ralle",
+		"holger",
+		"maurice"
+	],
+	"tot": [
+		"malte",
+		"konstantin",
+		"hawaii"
+	],
+	"zerstoert": [
+		"verrusst:sofa",
+		"tanztisch_1",
+		"handy"
+	],
+	"merker": {
+		"geschmuggelt": false,
+		"tuersteher_besiegt": false,
+		"pruegelei_gewonnen": false,
+		"shake_weg": false,
+		"speicher": "",
+		"speicher_wert": 0.0
+	},
+	"fotos": [],
+	"dauerhaft": {
+		"wahnsinn": 80.0,
+		"angriffe": [
+			"flasche",
+			"kopfnuss",
+			"packen",
+			"raserei"
+		],
+		"messer": true,
+		"pflichtbier": true,
+		"pruegelei_ausgeloest": false,
+		"arten": [],
+		"club_arten": [],
+		"niederlagen": {},
+		"hinweise": [],
+		"zeiten": {
+			"1": 18.2,
+			"2": 21.5,
+			"3": 16.1,
+			"4": 15.2
+		},
+		"karte": {},
+		"entdeckt": []
+	}
+}

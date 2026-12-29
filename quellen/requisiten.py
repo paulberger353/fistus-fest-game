@@ -267,5 +267,11 @@ b.kasten((0, 0, .08), (.08, .010, .16), '#17171c')
 b.kasten((0, -.006, .08), (.07, .002, .14), '#7ad0ff', mat='Leuchten')
 b.objekt('handy')
 
+for name, haut, etikett in (('ketchup', '#c41f14', '#f2ead8'), ('senf', '#e0ab20', '#7a2a18')):
+    b = dreh([(0, .030), (.006, .036), (.05, .037), (.085, .031), (.12, .036), (.145, .034), (.160, .016)], haut, 10)
+    dreh([(.158, .020), (.172, .019), (.176, .012), (.215, .004)], '#f4efe4' if name == 'ketchup' else '#b8301c', 8, b=b)
+    b.loft([((0, 0, .022), .0385, .0385, None), ((0, 0, .062), .0385, .0385, None)], etikett, n=10, oben=False, unten=False)
+    b.objekt(name)
+
 exportieren(ZIEL)
 print('REQUISITEN', len(bpy.data.objects))

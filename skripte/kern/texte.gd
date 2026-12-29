@@ -5,6 +5,8 @@ const DATEI := "res://texte/deutsch.txt"
 
 var _abschnitte := {}
 var _zuletzt := {}
+## Die Anzeige fragt jedes Bild nach, deshalb einmal zerlegt
+var _tasten := {}
 
 
 func _enter_tree() -> void:
@@ -85,10 +87,10 @@ func mit_tasten(roh: String) -> String:
 
 ## Übersetzt den Namen, den Godot einer Taste gibt
 func tastenname(name_: String) -> String:
-	for z: String in _abschnitte.get("tasten", []):
-		if z.get_slice("=", 0) == name_:
-			return z.get_slice("=", 1)
-	return name_
+	if _tasten.is_empty():
+		for z: String in _abschnitte.get("tasten", []):
+			_tasten[z.get_slice("=", 0)] = z.get_slice("=", 1)
+	return _tasten.get(name_, name_)
 
 
 ## Angezeigter Name der Taste einer Aktion

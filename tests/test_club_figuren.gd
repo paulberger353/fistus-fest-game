@@ -231,12 +231,14 @@ func test_baertiger() -> void:
 	var z := await _club()
 	var b: Baertiger = z.baertiger
 	var f := Spiel.fistus
+	var platz := b.global_position
 	_schlag(b, 500.0)
 	b.beleidigt()
 	b.angepinkelt()
 	b.erschrickt_vor_feuer(b.global_position)
 	await Arena.warte(lauf, 0.3)
 	lauf.pruefe(not b.liegt and not b.wuetend and b.tut == Gast.Tut.ALLTAG, "Nichts weckt ihn")
+	lauf.pruefe(b.global_position.distance_to(platz) < 0.05, "Er bleibt auf dem Sofa liegen: %.2f m" % b.global_position.distance_to(platz))
 	_stelle(b.global_position + Vector3(-1.2, 0, 0), b.griffpunkt())
 	var taten := []
 	Ereignisse.schandtat.connect(func(a: String, _o: Vector3, _w: Node) -> void: taten.append(a))
@@ -245,6 +247,11 @@ func test_baertiger() -> void:
 	await Arena.warte(lauf, 3.0)
 	lauf.pruefe(Spiel.hand != null and Spiel.hand.art == "joint" and "klauen_heimlich" in taten, "Er hat einen Joint, und keiner merkt es")
 	lauf.pruefe(b.hinweis(f).is_empty(), "Aber nur einmal")
+	Spiel.koerper.drang = 90.0
+	Input.action_press("pinkeln")
+	await Arena.warte(lauf, 2.5)
+	Input.action_release("pinkeln")
+	lauf.pruefe(taten.count("anpinkeln") == 1, "Anpinkeln zählt genau einmal: %d" % taten.count("anpinkeln"))
 	Spiel.stand.zerstoert.append(Brennbar.RUSS + "sofa")
 	await Arena.warte(lauf, 0.1)
 	lauf.pruefe(b.verrusst and not b.liegt, "Nach dem Brand ist er schwarz und schläft weiter")

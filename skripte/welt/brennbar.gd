@@ -124,7 +124,8 @@ func _brenne() -> void:
 func _verletze(delta: float) -> void:
 	var schaden := Werte.zahl("welt", "feuer.schaden")
 	var f := Spiel.fistus
-	if f and Spiel.szene == null and f.koerper.leben > 0.0 and im_feuer(f.global_position):
+	# Auf der Schlussparty tut nichts mehr weh
+	if f and Spiel.szene == null and f.koerper.leben > 0.0 and Spiel.zone.get("party") == null and im_feuer(f.global_position):
 		f.koerper.nimm_schaden(schaden * delta, false)
 	_takt -= delta
 	if _takt > 0.0:

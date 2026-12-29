@@ -167,6 +167,9 @@ func _gleite() -> void:
 	if k == null or not _ort_alt.is_finite():
 		return
 	var weg := _ort_alt - _ort_neu
+	# Wer steht, muss nicht gleiten
+	if weg == Vector3.ZERO and position.x == 0.0 and position.z == 0.0:
+		return
 	if weg.length() > 0.6 or not k.global_position.is_equal_approx(_ort_neu):
 		weg = Vector3.ZERO
 	var versatz := k.global_basis.inverse() * (weg * (1.0 - Engine.get_physics_interpolation_fraction()))
@@ -219,6 +222,12 @@ func laufe(tempo: float) -> void:
 		clip = _halte
 	_spiele_grund(clip)
 	unten.speed_scale = tempo / (CLIPTEMPO.get(clip, 1.0) * skelett.motion_scale) if schnell > 0.15 else 1.0
+
+
+## Schleifen laufen ab hier zusammen, zeit in Sekunden seit einem vollen Takt
+func im_takt(zeit: float) -> void:
+	if unten and unten.is_playing():
+		unten.seek(fposmod(zeit, unten.current_animation_length))
 
 
 func _spiele_grund(clip: String) -> void:
@@ -369,7 +378,9 @@ func am_kopf(netz: Node3D, ort: Vector3) -> void:
 	skelett.add_child(b)
 	var ruhe := skelett.get_bone_global_rest(skelett.find_bone("Head"))
 	b.add_child(netz)
-	netz.transform = ruhe.affine_inverse() * Transform3D(Basis.IDENTITY, ruhe.origin + ort)
+	# Im Skelett schaut das Gesicht nach +z
+	var dreh := Basis(Vector3.UP, PI)
+	netz.transform = ruhe.affine_inverse() * Transform3D(dreh, ruhe.origin + dreh * ort)
 	netz.tree_exited.connect(b.queue_free)
 
 

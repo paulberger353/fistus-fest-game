@@ -3,8 +3,8 @@
 | Nr. | Ergebnis | Anforderungen (L-…) | Status |
 |---|---|---|---|
 | 0 | Grundgerüst mit Probeszene, Tests und Windows-Build, Version 0.0.1 | – | fertig |
-| 1 | Alle vier Zonen von Anfang bis Ende spielbar, Platzhalter-Grafik | ALLG 1, 4 · START 2, 3 · ZONE 1–6, 8–11 · GEGN 4 · KLAU 1–6 · WERT 1–7 · KAMPF 1, 2, 4–9, 12–14 · SUBST 1 · DARST 4 · MENU 5, 7 · TECH 6 | gebaut |
-| 2 | Grafik der Figuren: Fistus, Gäste, Albrecht, Menge, Programmsymbol. **Freigabe der Grafik im Testspiel** | GRAFIK 1, 3 | gebaut |
+| 1 | Alle vier Zonen von Anfang bis Ende spielbar, Platzhalter-Grafik | ALLG 1, 4 · START 2, 3 · ZONE 1–6, 8–11 · GEGN 4 · KLAU 1–6 · WERT 1–7 · KAMPF 1, 2, 4–9, 12–14 · SUBST 1 · DARST 4 · MENU 5, 7 · TECH 6 | abgenommen |
+| 2 | Grafik der Figuren: Fistus, Gäste, Albrecht, Menge, Programmsymbol. **Freigabe der Grafik im Testspiel** | GRAFIK 1, 3 | abgenommen |
 | 3 | Klauen, Gäste, Schandtaten und Punkte vollständig | STORY 4 · CLUB 9 · GAST 1, 7, 8 · GEGN 1, 5 · KLAU 7 · ASO 1, 2, 4, 5, 7–10, 13 · PUNKT 3 · KAMPF 10, 11 · HUMOR 2, 5, 6 | gebaut |
 | 4 | Rausch, Wahnsinn, Krawatte, Lallen | KRAW 1–4 · ASO 3 · SUBST 2–9 · WAHN 1–7 · BLACK 5, 6 · KAMPF 3 · DARST 2, 8 | gebaut |
 | 5 | Musik, Stimmen, Geräusche | STORY 2, 5 · DARST 3 · MUSIK 1, 2 | gebaut |
@@ -13,9 +13,9 @@
 | 8 | Zone 2: große Prügelei, Messer-Szene, Albrecht | DRAUSSEN 6 · CLUB 6, 12, 14 · BOSS 2–4, 10 · MESSER 1–8 | gebaut |
 | 9 | Zone 3 fertig | BACK 1, 2 · GAST 5, 6 · GEGN 2, 3 · BLACK 3 | gebaut |
 | 10 | Zone 4 fertig: Udo und der Trip | ZONE 7, 14 · CLUB 2 · BUEHNE 1–4 · BOSS 1, 5–9 · MESSER 9 · BLACK 4 · MENU 6 · GRAFIK 10 · HUMOR 7 | gebaut |
-| 11 | Schlussparty, Schlussgag, Endabrechnung | STORY 3 · ZONE 12 · ENDE 1–5 · PUNKT 2, 4 · DARST 6 · MUSIK 3 | offen |
-| 12 | Menüs, Anzeigen, Logo, Stufe Niedrig | ZONE 13 · DARST 1, 5 · MENU 1–4, 8 · GRAFIK 8 · TECH 4 | offen |
-| 13 | Feinschliff: Werte, Leistung, Fehler | ALLG 2, 3, 5 · GRAFIK 9 · TECH 1, 3, 5 · HUMOR 3, 4 | offen |
+| 11 | Schlussparty, Schlussgag, Endabrechnung | STORY 3 · ZONE 12 · ENDE 1–5 · PUNKT 2, 4 · DARST 6 · MUSIK 3 | gebaut |
+| 12 | Menüs, Anzeigen, Logo, Stufe Niedrig | ZONE 13, 15 · KAMPF 15 · DARST 1, 5 · MENU 1–4, 8, 9 · GRAFIK 8 · TECH 4 | gebaut. Ohne Grafikkarte gerechnet bringt Niedrig 41 bis 43 % mehr Bilder als Mittel, auf einer echten ist es noch zu messen |
+| 13 | Feinschliff: Werte, Leistung, Fehler | ALLG 2, 3, 5 · GRAFIK 9 · TECH 1, 3, 5 · HUMOR 3, 4 | gebaut. Bildrate auf echter Grafikkarte und Dauer eines ganzen Durchgangs zeigt das Testspiel |
 | 14 | Titelszene nach Bild 1, Steam-Fassung | GRAFIK 2 · TECH 2, 7 | offen |
 
 - Was je Meilenstein gebaut wird, was noch fehlen darf und welche Kapitel dafür zu lesen sind, steht im [Pflichtenheft](PFLICHTENHEFT.md), Kapitel 25, die Abnahme je Anforderung in Kapitel 24.
@@ -41,7 +41,7 @@ Reihe der Versionen, jede ein Commit und ein Release. Die Nummern dürfen tausch
 | 0.2.7 | Große Prügelei, Messer-Szene, Albrecht, Meilenstein 8 | veröffentlicht 26.12.2026 |
 | 0.2.8 | Bühne, Udo und der Trip, Meilenstein 10 | veröffentlicht 26.12.2026 |
 | 0.2.9 | Rückmeldungen zu 0.2.8: Fenster, Mauszeiger, Hänger, Essen, Bühne als Spielfeld, Udopia leichter, Gäste leben überall | veröffentlicht 28.12.2026 |
-| ab 0.2.10 | Detail und Tiefe: Trefferreaktionen, Umfallen und Aufstehen, Hände, Kotzstrahl, Pfützen | offen |
+| 0.2.10 | Rückmeldungen zu 0.2.9: Ende von Udopia, Schild und Schrift als Film, freie Schlussparty, Schlussgag, neue Stimmen, alle lassen sich schlagen, Dinge reagieren, Hänger und Mauszeiger, Schlagwaffen, Zonenauswahl, Großgeräte und Tiere, Meilensteine 11 bis 13 | veröffentlicht 29.12.2026 |
 
 Version 0.2.3 im Einzelnen:
 
@@ -109,6 +109,24 @@ Version 0.2.9 im Einzelnen, alles aus dem Testspiel mit 0.2.8:
 - [x] Udopia leichter: Leiste zeigt Udos Leben ab der Hälfte, Schaden 8 statt 12, falsche Udos lassen Bier und Essen fallen, 10 Leben nach der Szene, Zwischenspeicher direkt davor
 - [x] Gäste leben jetzt auch in Club und Backstage, auf der Bühne lebt weiter nur die Menge davor. L-BACK-02 schloss Gäste im Backstage aus und ist angepasst: sieben Leute mit Bändchen auf festen Plätzen
 
+Version 0.2.10 im Einzelnen, aus dem Testspiel mit 0.2.9. Hinter jedem Punkt steht, woran er gemessen wird:
+
+- [x] A. Ende von Udopia: Ist die Leiste leer, taucht kein Udo mehr auf, und nach 12 s rastet Fistus von selbst aus (Kapitel 15, `trip.gd`, Test: 20 s ohne Taste, kein neuer Udo, Szene kommt)
+- [x] B. Schild als 3D-Film: Halteseile und Stromkabel reißen einzeln mit Funken, das Schild pendelt, stürzt, zerbricht (Kapitel 16, Bilder aus mindestens vier Momenten)
+- [x] C. Fistus schmiert „Fistus  fest" sichtbar selbst, mit Flasche in der Hand, die Schrift wächst an seiner Hand (Kapitel 16, Bilder)
+- [x] D. Schlussparty 60 s: gehen, trinken, essen, rauchen, schlagen, treten, pinkeln, beleidigen, tanzen. Getroffene stehen lachend wieder auf, niemand wird sauer. L-ENDE-01 ist angepasst: echte Schläge statt Umarmungen
+- [x] E. Rest von Meilenstein 11: Besiegte mit Verband, Polonaise, Karaoke-Zeile, Schlussgag mit Albrecht und Container, Partyfotos, Titel, Statistik, Abspann
+- [x] F. Das Vorgrölen („DÖÖÖ") entfällt im ganzen Spiel, Fistus sagt stattdessen verständliche Sätze. Udos Satz in der Eröffnung ist neu (L-STORY-05 angepasst)
+- [x] G. Alle Figuren lassen sich schlagen, auch das Pärchen, Schläfer, Statisten, Winge, Maria und der Trommler, jeder reagiert auf eigene Art. Dinge reagieren sichtbar auf Schläge
+- [x] H. Stimmen: je Figur ein ausformuliertes Profil mit Herkunft und Wesen (Kapitel 20), 27 neue Vorlagen, 1.211 Sätze neu eingesprochen, Klang und Verständlichkeit jedes Satzes gemessen (`test_sprecher.gd`)
+- [x] I. Hänger und Bildrate: teure Stellen gemessen und behoben, Vorbau deckt alles ab, was zum ersten Mal erscheint
+- [x] J. Mauszeiger: Alt+Tab, Windows-Taste, Fensterwechsel in Spiel, Szene und Ladebildschirm
+- [x] K. Zehn Schlagwaffen an zwanzig Plätzen, jede mit eigenem Schwung, eigener Wirkung und Haltbarkeit (L-KAMPF-15, `test_waffen.gd`)
+- [x] L. Zonenauswahl im Hauptmenü nach dem ersten gesehenen Ende (L-MENU-09, `test_menue.gd`)
+- [x] M. Meilenstein 12: Hauptmenü auf dem Sofa, Titelbild, Zonentitel in den Buchstaben des Logos, Prüfbogen für alle 15 Zustände der Anzeigen (`test_anzeigenbogen.gd`)
+- [x] N. Gleich viel Tiefe in allen Zonen: je ein Großgerät, Kleinvieh, ein Kater im Karton (L-ZONE-15, `test_revier.gd`). Udo macht 10 % weniger Schaden, draußen sind die Gegner 10 % stärker
+- [x] O. Meilenstein 13: Texte durchgesehen (Alter, Gruppen, Ton), Obergrenzen an 120 Stellen in alle Richtungen nachgemessen (Kapitel 3), Rechenzeit gemessen, ein Zufallsspieler (`tests/zufallsspieler.gd`) hat jede Zone, die Bosskämpfe, den Trip und die Party mehrfach je 6 bis 10 Minuten bespielt. Seine Funde sind behoben: zwei fehlende Geräusche, Waffen im Entzug, Handlungen an Verschwundenem
+
 ## Offene Punkte
 
 Rückmeldungen aus dem Testspiel vom 25.12.2026, Version 0.2.2. Gefallen haben Spielgefühl, Grundstil, Pausenmenü und die Anzeige von Leben und Bier:
@@ -119,11 +137,11 @@ Rückmeldungen aus dem Testspiel vom 25.12.2026, Version 0.2.2. Gefallen haben S
 - [ ] Neue Map, mehr Oberfläche, Detail und Tiefe, rundes Spielerlebnis (0.2.3 bis 0.2.8)
 - [x] Dreiecke: 5.100 für Figuren mit Namen und 1.800 für die dichte Menge sind bestätigt
 - [x] Die Räume behalten ihre Größe nicht mehr, Grundrisse dürfen sich ganz ändern
-- [ ] Meilenstein 1 und 2 im nächsten Testspiel abnehmen
+- [x] Meilenstein 1 und 2 sind abgenommen (28.12.2026)
 
 Aus der Grafikrunde vom 24.12.2026, Version 0.2.0:
 
-- [ ] Bildrate auf dem Testrechner neu messen, die Grafik ist deutlich dichter. Übersicht des Vorplatzes: 922.000 Primitive, 591 Zeichenaufrufe
+- [ ] Bildrate auf dem Testrechner neu messen, die Grafik ist deutlich dichter. Ohne Grafikkarte gezählt sind es im Spiel höchstens 630.000 Primitive und 770 Zeichenaufrufe (0.2.10)
 - [x] Gäste, Kai und Udo sind sichtbar feiner (0.2.3)
 
 Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.0:

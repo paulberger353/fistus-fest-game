@@ -51,17 +51,11 @@ static func wende_an(figur: Figur, stufe := -1, kleidung: Array = Spiel.stand.kl
 		if k.has_meta("aussehen"):
 			k.free()
 	var koerper: MeshInstance3D = figur.skelett.find_children("*", "MeshInstance3D", false, false)[0]
-	if not _netze.has(0):
-		# Ohne die Vorbereitung für die Flecken, die kommt am Ende wieder dazu
-		_netze[0] = koerper.get_meta("roh", koerper.mesh)
-	if not _netze.has(s):
-		_netze[s] = _koerpernetz(_netze[0], koerper.skin, s, false)
-		_netze[-s] = _koerpernetz(_netze[0], koerper.skin, s, true)
+	_baue(koerper, s)
 	koerper.set_meta("roh", _netze[0])
 	koerper.mesh = _netze[s]
 	if UDOSHIRT in kleidung:
-		if not _netze.has(s + 10):
-			_netze[s + 10] = _faerbe_hemd(_netze[s])
+		_baue(koerper, s + 10)
 		koerper.mesh = _netze[s + 10]
 		_haenge_aufdruck(figur)
 	figur.set_meta("stufe", s)
@@ -77,6 +71,33 @@ static func wende_an(figur: Figur, stufe := -1, kleidung: Array = Spiel.stand.kl
 	_haenge_an(figur, "kopf_stufe_%d" % s, "Head", 1)
 	for teil: String in kleidung:
 		trage(figur, teil, aussen if stelle(teil) == "hals" else 1)
+
+
+## Körpernetz einer Stufe, ab 11 mit Udos Shirt. Die Krawatte liegt unter der negativen Nummer.
+static func _baue(koerper: MeshInstance3D, nr: int) -> void:
+	if _netze.has(nr):
+		return
+	if not _netze.has(0):
+		# Ohne die Vorbereitung für die Flecken, die kommt am Ende wieder dazu
+		_netze[0] = koerper.get_meta("roh", koerper.mesh)
+	if nr > 10:
+		_baue(koerper, nr - 10)
+		_netze[nr] = _faerbe_hemd(_netze[nr - 10])
+	else:
+		_netze[nr] = _koerpernetz(_netze[0], koerper.skin, nr, false)
+		_netze[-nr] = _koerpernetz(_netze[0], koerper.skin, nr, true)
+
+
+## Rechnet alle Stufen schon im Ladebildschirm aus, eine je Bild. Beim Aufstieg stünde das Spiel sonst eine Viertelsekunde still.
+static func baue_vor(figur: Figur) -> void:
+	var koerper: MeshInstance3D = figur.skelett.find_children("*", "MeshInstance3D", false, false)[0]
+	for nr: int in [1, 2, 3, 4, 11, 12, 13, 14]:
+		if not _netze.has(nr):
+			_baue(koerper, nr)
+			await figur.get_tree().process_frame
+		for n: int in [nr, -nr]:
+			if _netze.has(n) and Flecken.baue(_netze[n], koerper.skin):
+				await figur.get_tree().process_frame
 
 
 ## Hängt ein Kleidungsstück an die Figur, egal an welche. Der Arm läuft bei allem Runden entlang x.
@@ -117,6 +138,11 @@ static func joint(figur: Figur, an: bool) -> void:
 			k.free()
 	if an:
 		_haenge_an(figur, "joint_mund", "Head", 1).get_parent().set_meta("joint", true)
+
+
+## Partyhütchen oder Verband, passt auf jeden Kopf
+static func haenge_an_kopf(figur: Figur, teil: String) -> void:
+	_haenge_an(figur, teil, "Head", 1).get_parent().set_meta("teil", teil)
 
 
 ## Tauscht den Kopf einer anderen Figur. Zurück: den Knoten freigeben und figur.kopfgroesse(1.0).

@@ -3,6 +3,8 @@ extends Node
 
 signal zone_fertig(nummer: int)
 
+## Millisekunden nach der Rückkehr ins Fenster
+const KLICK_SPERRE := 250
 const ZONEN := 4
 const SZENEN := {"zone1": "zone1_draussen", "zone2": "zone2_club", "zone3": "zone3_backstage", "zone4": "zone4_buehne"}
 
@@ -33,6 +35,10 @@ var _gesehen := []
 var _dauerhaft_hash := 0
 var _seit_schreiben := 0.0
 var _fokus_weg := false
+## Sekunden ohne Fokus, von denen das System nichts gemeldet hat. Unter null: Es hatte ihn seit der letzten Meldung noch nie.
+var _fokus_fort := -1.0
+## Bis dahin (Millisekunden) gehört ein Mausklick dem Fensterwechsel, nicht dem Spiel
+var _klick_frei := 0
 ## So viele Sekunden hat das Fenster den Fokus schon wieder, ohne dass Windows es gemeldet hat
 var _fokus_da := 0.0
 var _maus_pruefen := 0.0
@@ -116,7 +122,11 @@ func neues_spiel() -> void:
 
 ## Stand, als wäre Fistus bis zu dieser Zone gekommen, für Aufnahmen und den Testspieler
 func setze_uebungsstand(nummer: int) -> void:
-	_setze_stand(Spielstand.new())
+	var datei := Aufruf.wert("spielstand")
+	var fertig: Spielstand = null if datei.is_empty() else Spielstand.aus_daten(Speicher.lies_json(datei))
+	if not datei.is_empty() and fertig == null:
+		printerr("Unbekannte Angabe: --spielstand=" + datei)
+	_setze_stand(fertig if fertig else Spielstand.new())
 	stand.zone = nummer
 	koerper.zone = nummer
 	if nummer > 1:
@@ -124,6 +134,27 @@ func setze_uebungsstand(nummer: int) -> void:
 		koerper.pegel = 40.0
 		for i in mini(nummer - 1, 3):
 			stand.dauerhaft.angriffe.append(["flasche", "kopfnuss", "packen"][i])
+
+
+## Aus der Zonenauswahl: mit allem, was Fistus bis dahin gelernt haben kann, und passend irre
+func starte_zone(nummer: int) -> void:
+	bereite_zone(nummer)
+	betrete(nummer)
+
+
+func bereite_zone(nummer: int) -> void:
+	setze_uebungsstand(nummer)
+	kampf = Kampfleitung.new()
+	stand.dauerhaft.angriffe = ["flasche", "kopfnuss", "packen"]
+	# Das Messer kommt in der Prügelei im Club zu ihm
+	stand.dauerhaft.messer = nummer > 2
+	if nummer > 1:
+		stand.dauerhaft.wahnsinn = Werte.zahl("fistus", "wahnsinn.stufe_%d" % nummer)
+
+
+## Wer die Endabrechnung einmal bis zum Schluss gesehen hat, darf jede Zone einzeln spielen
+func durchgespielt() -> bool:
+	return gesehen("abrechnung")
 
 
 ## Zone zum ersten Mal betreten: speichern, dann laden. Körperwerte und Hand bleiben.
@@ -143,6 +174,8 @@ func lade_stand() -> bool:
 	var daten := _gespeichert.duplicate(true)
 	if stand and laeuft():
 		daten.dauerhaft = stand.dauerhaft.duplicate(true)
+		# Die Punkte für den Kater sind weg, also zählt er noch einmal
+		daten.dauerhaft.kater = _gespeichert.dauerhaft.get("kater", []).duplicate()
 	var neuer := Spielstand.aus_daten(daten)
 	if neuer == null:
 		return false
@@ -205,9 +238,10 @@ func fange_maus(neu := false) -> void:
 	Input.mouse_mode = maus_soll()
 
 
+## Liegt ein anderes Fenster vorn, gehört die Maus dem System, auch auf dem Ladebildschirm.
 ## Nur das Pausenmenü und die Menüs ohne Zone zeigen den Mauszeiger, sonst kann Fistus sich immer umsehen. Filme zeigen ihn nie.
 func maus_soll() -> Input.MouseMode:
-	return Input.MOUSE_MODE_CAPTURED if (laeuft() or szene != null) and not ist_pause() else Input.MOUSE_MODE_VISIBLE
+	return Input.MOUSE_MODE_CAPTURED if (laeuft() or szene != null) and not ist_pause() and not _fokus_weg else Input.MOUSE_MODE_VISIBLE
 
 
 ## Nur ein Pausenmenü, das man auch sieht, zählt
@@ -248,8 +282,16 @@ func _heile(echt: float) -> void:
 		_fokus_weg = false
 		_fokus_da = 0.0
 		_maus_fern = 0
+		_klick_frei = Time.get_ticks_msec() + KLICK_SPERRE
 		if not laedt:
 			fange_maus(true)
+	# Und umgekehrt: Ist der Fokus weg, ohne dass es jemand gemeldet hat, gilt das genauso
+	if da:
+		_fokus_fort = 0.0
+	elif not _fokus_weg and _fokus_fort >= 0.0:
+		_fokus_fort += echt
+		if _fokus_fort > 0.3:
+			_verliere_fokus()
 	# Gefangen kann sie das Fenster nicht verlassen. Ist sie draußen, hat Windows sie heimlich freigegeben.
 	_maus_pruefen -= echt
 	if _maus_pruefen <= 0.0 and da and not _fokus_weg and laeuft() and not laedt and not ist_pause():
@@ -275,14 +317,28 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _notification(was: int) -> void:
 	if was == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_fokus_weg = true
-		_ohne_fokus()
+		_verliere_fokus()
 	elif was == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_fokus_weg = false
+		_klick_frei = Time.get_ticks_msec() + KLICK_SPERRE
 		if not laedt:
 			fange_maus.call_deferred(true)
 	elif was == NOTIFICATION_WM_CLOSE_REQUEST:
 		_sichere_dauerhaft()
+
+
+func _verliere_fokus() -> void:
+	_fokus_weg = true
+	_fokus_fort = -1.0
+	# Sofort loslassen: Beim Laden gibt es kein Pausenmenü, das es täte
+	fange_maus()
+	_ohne_fokus()
+
+
+## Der Klick, der das Fenster nach vorn holt, drückt im Menü nichts und schlägt niemanden
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and Time.get_ticks_msec() < _klick_frei:
+		get_viewport().set_input_as_handled()
 
 
 ## Die Meldung kommt mitten in einem Rundgang durch alle Knoten, solange nimmt der Baum kein neues Kind an.
@@ -339,7 +395,10 @@ func speichere() -> void:
 ## Was dauerhaft gilt, geht auch beim Aufgeben und Beenden nicht verloren.
 func _sichere_dauerhaft() -> void:
 	if laeuft() and not _gespeichert.is_empty():
+		# Ein Kater zählt erst zusammen mit seinen Punkten, also beim nächsten Speicherpunkt
+		var kater: Array = _gespeichert.dauerhaft.get("kater", []).duplicate()
 		_gespeichert.dauerhaft = stand.dauerhaft.duplicate(true)
+		_gespeichert.dauerhaft.kater = kater
 		_schreibe()
 
 
@@ -372,6 +431,7 @@ func loesche_stand() -> void:
 	for endung: String in ["", ".alt"]:
 		if schreibt and FileAccess.file_exists(ordner + "spielstand.json" + endung):
 			DirAccess.remove_absolute(ordner + "spielstand.json" + endung)
+	Fotograf.raeume_auf()
 
 
 func gesehen(name_: String) -> bool:

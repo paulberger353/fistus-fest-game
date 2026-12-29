@@ -25,7 +25,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-STORY-02 | Sein Lied ist der Can-Can von Jacques Offenbach (uraufgeführt 1858, gemeinfrei) als alberner Party-Pop: Electropop im Stil der späten 2000er, etwa 120 Schläge pro Minute, Computerspiel-Sound. Vollständig selbst eingespielt, ohne fremde Aufnahme. Es gibt keinen Liedtext, Fistus schreit und grölt nur zufälliges Zeug dazu. Geschützte Songs, Melodien oder Liedtexte kommen nicht vor, auch nicht abgewandelt | Muss | Kernidee |
 | L-STORY-03 | Ende: Nach dem Sieg über den DJ legt Fistus sein Lied auf, und der ganze Club feiert. Ablauf siehe Abschnitt „Das Ende" | Muss | Kernidee |
 | L-STORY-04 | Fistus kann jeden Gast nach seinem Lied fragen. Fast alle lachen ihn aus und tragen danach ein kleines Lach-Zeichen über dem Kopf. Wer mit diesem Zeichen umgehauen wird, bringt Extra-Punkte. Ganz selten kennt jemand das Lied und feiert kurz mit ihm | Muss | Ergänzung |
-| L-STORY-05 | Fistus kennt den Titel seines Lieds nicht. Er kann es nur vorgrölen („DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!"), deshalb versteht ihn fast niemand. Das Vorgrölen hat den Rhythmus, aber keine erkennbare Melodie. Dass es der Can-Can ist, hört der Spieler erst auf der Schlussparty | Muss | Ergänzung |
+| L-STORY-05 | Fistus kennt den Titel seines Lieds nicht. Er kann es nur beschreiben („Mach mal Whitegirl Music an!", „das Lied, wo alle die Beine hochschmeißen"), deshalb versteht ihn fast niemand. Er grölt keine sinnlosen Silben und summt keine Melodie. Dass es der Can-Can ist, hört der Spieler erst auf der Schlussparty | Muss | Ergänzung |
 
 ### Einstieg
 
@@ -61,6 +61,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-ZONE-11 | In Zone 3 und 4 liegt am Eingang immer Bier bereit, auch nach einer Niederlage | Muss | Ergänzung |
 | L-ZONE-12 | Alle Szenen lassen sich ab dem zweiten Sehen überspringen, auch nach „Neu anfangen" | Muss | Ergänzung |
 | L-ZONE-14 | Jede Zone hat einen klaren Hauptweg, mindestens einen Rundweg, ein Wahrzeichen zur Orientierung, mindestens zwei begehbare Höhen, Kampfplätze mit mindestens 8 × 8 m und zwei Ausgängen und mindestens drei Entdeckungen abseits des Hauptwegs. Man hängt in keinem Schritt fest, auch wenn man trödelt, alle umhaut oder verliert | Muss | Ergänzung |
+| L-ZONE-15 | Alle vier Zonen haben gleich viel zu entdecken. Je Zone gibt es ein großes Gerät zum Auslösen, scheue Tiere und einen Kater im Karton | Muss | Ergänzung |
 | L-ZONE-13 | Beim Betreten einer Zone steht kurz ihr Titel im Stil des Logos im Bild: DRAUSSEN, DRINNEN, HINTEN, OBEN | Muss | Ergänzung |
 
 ### Zone 1: Draußen vor dem Club
@@ -159,7 +160,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-GAST-03 | Poloshirt-Schnösel im Club: BWL-Student mit hochgestelltem Kragen, prahlt mit Papas Geld, trinkt teuren Gin. Er droht bei jedem Schlag mit seinem Anwalt und rennt heulend weg. Er hat besonders gute Beute: Gin und ein Tütchen Kokain | Muss | Ergänzung |
 | L-GAST-04 | Influencerin mit Ringlicht im Club: Sie filmt und kommentiert live alles, was Fistus tut. Ihr Licht blendet. Haut man ihr das Handy weg, läuft der Livestream vom Boden aus weiter, und die eingeblendete Zuschauerzahl steigt. Sie kämpft nie und kommentiert alles fröhlich weiter, auch wenn sie selbst etwas abbekommt | Muss | Ergänzung |
 | L-GAST-05 | VIP im Backstage: Er sitzt im weißen Anzug auf dem Sofa, hält sich für wichtig und redet ohne Pause über sein Start-up. Auf seinem Tisch liegt die größte Menge Stoff im Spiel. Dass er beklaut wird, merkt er nicht. Er redet einfach weiter, sogar während Fistus ihn verprügelt | Muss | Ergänzung |
-| L-GAST-06 | Knutschendes Pärchen im Backstage: Es klebt in jedem Raum im Weg und lässt sich durch nichts stören, weder durch Prügeleien noch durch Kotze. Es ist immer dasselbe Pärchen und unverwundbar | Muss | Ergänzung |
+| L-GAST-06 | Knutschendes Pärchen im Backstage: Es klebt in jedem Raum im Weg und lässt sich durch nichts stören, weder durch Prügeleien noch durch Kotze. Es ist immer dasselbe Pärchen. Umhauen lässt es sich, danach steht es auf und knutscht weiter, sterben kann es nicht | Muss | Ergänzung |
 | L-GAST-07 | Die Party läuft ungerührt weiter: Für umgehauene und tote Gäste kommen ständig neue durch den Eingang und steigen über die Liegenden. Besondere Figuren kommen nicht wieder | Muss | Ergänzung |
 | L-GAST-09 | Zwei Gäste schlafen: der Bärtige auf dem Sofa im Club und ein Mann im Bananenkostüm an der Bushaltestelle. Sie wachen nie auf, auch nicht auf dem brennenden Sofa, danach ist der Bärtige nur verrußt. Beide lassen sich unbemerkt beklauen | Muss | Ergänzung |
 | L-GAST-08 | Wer einen Mord direkt sieht, rennt schreiend weg. Das gilt nur für Gäste, nie für Gegner, und nicht mitten in der großen Prügelei oder einem Bosskampf. Im Club kommt dann sofort die Security mit vier Leuten | Muss | Ergänzung |
@@ -194,7 +195,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | ID | Anforderung | Priorität | Herkunft |
 |---|---|---|---|
 | L-ENDE-05 | Fistus' Lied ist auf einer der Platten, mit denen Udo im Kampf geworfen hat. Fistus hebt zufällig genau diese vom Bühnenboden auf | Muss | Ergänzung |
-| L-ENDE-01 | Fistus legt sein Lied auf. Der Spieler steuert ihn etwa eine Minute frei über die Tanzfläche, mit eigener Tanz-Taste. Diese Minute läuft in Außenansicht: Man sieht seine Can-Can-Beine, alle geklauten Klamotten und den mittanzenden Club. Trinken, Pinkeln und Beleidigen gehen weiter, alle lachen darüber, jeder Angriff wird zur Umarmung. Es gibt keinen Entzug, kein Kotzen, keinen Blackout und keine Punkte mehr. Der Club sieht so verwüstet aus, wie der Spieler ihn hinterlassen hat, die Musik klingt aber wieder sauber. Eine Karaoke-Zeile mit hüpfendem Ball zeigt ernsthaft sein Gegröle an („DÖÖÖ DÖ-DÖ AAAH \*rülps\* HEY HEY"). Jeder Tastendruck lässt ihn etwas anderes brüllen, die Menge grölt mit. Die Besiegten aus allen vier Zonen feiern mit Verbänden mit, die Toten werden mit Partyhütchen in die Polonaise eingebaut | Muss | Ergänzung |
+| L-ENDE-01 | Fistus legt sein Lied auf. Der Spieler steuert ihn etwa eine Minute frei über die Tanzfläche, mit eigener Tanz-Taste. Diese Minute läuft in Außenansicht: Man sieht seine Can-Can-Beine, alle geklauten Klamotten und den mittanzenden Club. Gehen, Trinken, Essen, Rauchen, Pinkeln und Beleidigen gehen weiter, alle lachen darüber. Auch Schlagen und Treten geht: Getroffene fliegen um, stehen lachend wieder auf, keiner wird sauer und keiner nimmt Schaden. Es gibt keinen Entzug, kein Kotzen, keinen Blackout und keine Punkte mehr. Der Club sieht so verwüstet aus, wie der Spieler ihn hinterlassen hat, die Musik klingt aber wieder sauber. Eine Karaoke-Zeile mit hüpfendem Ball zeigt ernsthaft sein Gegröle an („LA LA LA HEY HEY AAAH \*rülps\* OLÉ, OLÉ"). Jeder Tastendruck lässt ihn etwas anderes brüllen, die Menge grölt mit. Die Besiegten aus allen vier Zonen feiern mit Verbänden mit, die Toten werden mit Partyhütchen in die Polonaise eingebaut | Muss | Ergänzung |
 | L-ENDE-04 | Über der Bühne hängt das ganze Spiel über ein Neonschild „UDOPIA". Nach dem Sieg über den DJ, noch vor dem Lied, kracht das ganze Schild herunter, und Fistus schmiert „Fistus  fest" an die leere Wand, mit Ketchup und Senf vom vergammelten Buffet: bewusst klein geschrieben, mit zwei Leerzeichen, vercrackt und unordentlich. So entsteht der Spieltitel erst am Schluss | Muss | Ergänzung |
 | L-ENDE-02 | Schlussgag: Die Menge will mehr, aber Fistus kennt nur ein Lied und spielt es immer wieder, als Zeitraffer. Beim fünften Mal stöhnen alle. Der Security-Chef trägt ihn hinaus und wirft ihn wieder in den Müllcontainer. Der Kreis zum Anfang schließt sich | Muss | Ergänzung |
 | L-ENDE-03 | Danach laufen Partyfotos, Titel, Statistik und ein kurzer Abspann: „Ein Spiel von Paul", dann die verwendeten Lizenzen. Danach ist im Menü nur noch „Neu anfangen" möglich | Muss | Ergänzung |
@@ -264,6 +265,7 @@ Fistus ist der Asoziale auf der Party. Er klaut Alkohol und Drogen, wird immer v
 | L-KAMPF-04 | Angriffe werden in dieser Reihenfolge dauerhaft freigeschaltet: Start Fäuste und Treten, draußen Flasche über den Schädel, Club Kopfnuss und danach Messer, Backstage Gegner packen, werfen und als Keule benutzen, Bühne Raserei mit Schlägen in alle Richtungen. Ein Angriff kommt, sobald seine Zone erreicht **und** der Wahnsinn hoch genug ist. Wer früher irre genug ist, muss auf die Zone warten, wer zu brav ist, bekommt ihn später nach | Muss | Ergänzung |
 | L-KAMPF-05 | Steuerung im Nahkampf: kurzer Klick für den leichten, schnellen Schlag, gedrückt halten zum Ausholen für den schweren Schlag, eigene Taste für den Tritt. Der Schlag nutzt immer, was in der Hand ist: leere Hand gleich Faust, Flasche gleich Schlag über den Schädel. Sobald die Kopfnuss gelernt ist, ersetzt sie den schweren Schlag mit leerer Hand | Muss | Ergänzung |
 | L-KAMPF-14 | Das Messer steckt in der anderen Hand und hat eine eigene Taste zum Zustechen. Fistus kann also gleichzeitig ein Bier halten und stechen | Muss | Ergänzung |
+| L-KAMPF-15 | In jeder Zone liegen Schlagwaffen herum, zehn Arten vom Pylon bis zur E-Gitarre. Jede schlägt sich anders, geht irgendwann kaputt und lässt sich werfen | Muss | Ergänzung |
 | L-KAMPF-06 | Kein Blocken. Fistus weicht aus, indem er zur Seite torkelt | Muss | Ergänzung |
 | L-KAMPF-07 | Treffer fühlen sich wuchtig an: kurzer Bildstopp, Kamerawackeln, dumpfer Schlag, Gegner taumeln oder fliegen | Muss | Ergänzung |
 | L-KAMPF-08 | Die Waffe entscheidet über Leben und Tod. Fäuste, Tritte, Kopfnuss, die heile Flasche, Geworfenes, Mensch als Keule und Raserei hauen nur K. o. Diese Figuren wachen nach einer Weile auf und torkeln davon. Zersplitterte Flasche und Messer töten mit dem letzten Treffer. Tote bleiben regungslos liegen | Muss | Kernidee |
@@ -377,6 +379,7 @@ Bunte Pillen wirken jedes Mal rein zufällig: Superkraft, riesige Fäuste, Monds
 | L-MENU-06 | Ein Schwierigkeitsgrad für alle. Wer dreimal am selben Boss oder in der großen Prügelei verliert, findet vorher mehr Bier: einen Kasten mit dem Zettel „Aus Mitleid". Die Krawatte macht sich darüber lustig | Muss | Ergänzung |
 | L-MENU-07 | Alle Spieltasten lassen sich im Menü ändern. Ein Knopf stellt die Standardbelegung wieder her. Niemand kann sich dabei aussperren: Doppelte oder fehlende Tasten sind nicht möglich, das Menü bleibt immer bedienbar, und kaputte Einstellungen setzen sich von selbst auf Standard zurück | Muss | Ergänzung |
 | L-MENU-08 | Ladebildschirm: Ein Bierglas füllt sich, dazu steht ein zufälliger Spruch | Muss | Ergänzung |
+| L-MENU-09 | Wer das Ende gesehen hat, darf sich im Hauptmenü eine Zone aussuchen | Muss | Ergänzung |
 
 ### Musik
 
@@ -384,7 +387,7 @@ Bunte Pillen wirken jedes Mal rein zufällig: Superkraft, riesige Fäuste, Monds
 |---|---|---|---|
 | L-MUSIK-01 | Draußen dröhnt nur dumpfer Bass durch die Wand. Im Club läuft treibender, eintöniger Techno, den Udo per Durchsage als Kunst lobt (verzerrtes Gebrabbel plus Textblase) und der in Kämpfen schneller wird | Muss | Ergänzung |
 | L-MUSIK-02 | Im Backstage läuft gedämpfte Clubmusik, dazu billiger Fahrstuhl-Jazz. Auf der Bühne läuft Udos bombastisches Eigenlob-Stück | Muss | Ergänzung |
-| L-MUSIK-03 | Der Can-Can am Ende soll dagegen wie eine Erlösung wirken. Er ist vorher nie zu hören, auch nicht als Andeutung. Einzige Ausnahme ist der schiefe Rhythmus in Fistus' Gegröle (L-STORY-05) | Muss | Ergänzung |
+| L-MUSIK-03 | Der Can-Can am Ende soll dagegen wie eine Erlösung wirken. Er ist vorher nie zu hören, auch nicht als Andeutung. | Muss | Ergänzung |
 
 ## 8. Grafikstil
 
@@ -489,9 +492,9 @@ Sie geben nur Punkte, zählen nicht als „verschiedene Schandtaten" und werden 
 - Option zum Reduzieren von Flackern, Verzerrung und Kamerawackeln
 - Andere Sprachen. Die Texte liegen aber gesammelt in einer Datei
 - Steam-Erfolge und Online-Bestenliste
-- Mehrere Enden, Endlosmodus, Neues Spiel Plus, Zonenauswahl im Menü
+- Mehrere Enden, Endlosmodus, Neues Spiel Plus
 - Mehrere Schwierigkeitsgrade
-- Zurückgehen in bereits verlassene Zonen
+- Zurückgehen in bereits verlassene Zonen während eines Durchgangs. Die Zonenauswahl nach dem Ende (L-MENU-09) ist etwas anderes
 
 ## Anhang A: Sprüche und Texte
 
@@ -600,15 +603,15 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 ### A.3 Das Lied
 
 **Wenn Fistus danach fragt**
-- „Kennste das Lied? Das geht so: DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ!"
-- „Whitegirl Music, Mann! DÖDÖDÖDÖ DÖÖÖ! Das kennt doch jeder!"
+- „Kennste das Lied, wo alle die Beine hochschmeißen? Das will ich hören!"
+- „Whitegirl Music, Mann! Das Lied mit den Beinen! Das kennt doch jeder!"
 - „Ich weiß nich, wie's heißt. Ich weiß nur, dass es geil is."
 
 **Antworten**
 - „Brauchst du einen Arzt?"
-- „HAHAHA! Leute, kommt mal her, der macht's nochmal!"
-- „Das ist kein Lied, das ist ein Hilferuf."
-- selten: „WARTE. DÖÖÖ, DÖ-DÖ-DÖ-DÖÖÖ? ALTER! ICH LIEBE DAS!"
+- „HAHAHA! Leute, kommt mal her, der fragt das ernsthaft!"
+- „Das ist kein Musikwunsch, das ist ein Hilferuf."
+- selten: „WARTE. Das mit den BEINEN? ALTER! ICH LIEBE DAS!"
 
 ### A.4 Running Gags
 
@@ -771,7 +774,7 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 
 ### A.13 DJ Udo
 
-- Eröffnung: „Leute, der Typ hier will sich ein LIED wünschen! Bei UDO! Udo spielt keine Lieder. Udo spielt KUNST."
+- Eröffnung: „Leute, der Typ hier will sich ein LIED wünschen! Bei UDO! Sieht Udo aus wie ein Radio? Raus mit dem!"
 - Durchsagen im Club: „Udo sieht euch. Udo fühlt euch. Udo verkauft auch T-Shirts." / „Dieser Übergang hat Udo drei Jahre Therapie gekostet."
 - Etwas fliegt auf die Bühne: „Udo wurde beworfen. Udo nennt das Konfetti."
 - Phase 1: „Das ist Vinyl! Das ist ORIGINAL! *wirft*"
@@ -812,7 +815,7 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 | Reste trinken | Resteverwertung | 75 |
 | Schnorren | Bettelei ohne Gewerbeschein | 50 |
 | Jemandem in der Schlange ein Getränk zustecken | Falsche Zustellung | 75 |
-| Lied vorgrölen | Ruhestörung | 50 |
+| Lied wünschen | Ruhestörung | 50 |
 | Beleidigen | Unsachliche Kritik | 50 |
 | Anmachen | Erfolgloser Annäherungsversuch | 75 |
 | Irgendwohin pinkeln | Öffentliches Urinieren | 100 |
@@ -844,6 +847,11 @@ Die Sprüche kommen zufällig, ohne sich direkt zu wiederholen. Weitere im selbe
 | Die Torte in der Catering-Küche ruinieren | Mord an einem Kuchen | 150 |
 | Auf den Thron im Backstage setzen | Thronbesteigung ohne Genehmigung | 100 |
 | In Tills Karton mit linken Socken pinkeln | Kundenpflege | 60 |
+| Hydrant aufdrehen | Eröffnung eines Freibads | 100 |
+| Popcornmaschine anwerfen | Verpuffung mit Butter | 100 |
+| Windmaschine anwerfen | Sturmwarnung ignoriert | 100 |
+| Schaumkanone abfeuern | Schaumparty ohne Antrag | 100 |
+| Kater streicheln, je Zone einmal | Kater gestreichelt | 50 |
 | Reglos auf der Tanzfläche | Stilles Nichtstun | 300 |
 | Pegel genau auf 100 % | Punktlandung | 500 |
 

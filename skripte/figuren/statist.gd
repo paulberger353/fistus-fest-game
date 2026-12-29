@@ -42,6 +42,7 @@ func _ready() -> void:
 	add_to_group("beschimpfbar")
 	add_child(figur)
 	figur.laufe(0.0)
+	_mach_schlagbar()
 	if not wort.is_empty():
 		add_to_group("benutzbar")
 
@@ -53,6 +54,11 @@ func _physics_process(delta: float) -> void:
 	if _bis_satz <= 0.0 and not saetze.is_empty() and hoert():
 		_bis_satz = Spiel.zufall.randf_range(pause.x, pause.y)
 		sagt(Texte.zufall(saetze))
+
+
+func _mach_schlagbar() -> void:
+	var sitzt := figur.grundhaltung != "stehen"
+	Einstecker.an(self, figur, Einstecker.Art.SITZT if sitzt else Einstecker.Art.STEHT, "statist.geschlagen", 1.4 if sitzt else 1.8)
 
 
 func hoert() -> bool:
