@@ -228,12 +228,14 @@ func test_hosenfleck_form() -> void:
 		for s in netz.get_surface_count():
 			var t := netz.surface_get_arrays(s)
 			var ecken: PackedVector3Array = t[Mesh.ARRAY_VERTEX]
-			for i in range(0, ecken.size(), 3):
+			var reihe := _reihe(t)
+			for d in range(0, reihe.size(), 3):
+				var i := reihe[d]
 				if roundi(t[Mesh.ARRAY_TEX_UV2][i].y) != 1:
 					continue
 				for e in 3:
-					var von := ecken[i + e]
-					var bis := ecken[i + (e + 1) % 3]
+					var von := ecken[reihe[d + e]]
+					var bis := ecken[reihe[d + (e + 1) % 3]]
 					if (von.y - p[0]) * (bis.y - p[0]) >= 0.0:
 						continue
 					var x := lerpf(von.x, bis.x, inverse_lerp(von.y, bis.y, p[0]))
@@ -277,11 +279,18 @@ func _ganze_dreiecke() -> bool:
 		if m.skin == null:
 			continue
 		for s in m.mesh.get_surface_count():
-			var uv: PackedVector2Array = m.mesh.surface_get_arrays(s)[Mesh.ARRAY_TEX_UV2]
-			for i in uv.size():
-				if uv[i].y != uv[i - i % 3].y:
+			var t := m.mesh.surface_get_arrays(s)
+			var uv: PackedVector2Array = t[Mesh.ARRAY_TEX_UV2]
+			var reihe := _reihe(t)
+			for i in reihe.size():
+				if uv[reihe[i]].y != uv[reihe[i - i % 3]].y:
 					return false
 	return true
+
+
+## Ecken der Dreiecke der Reihe nach, auch wenn sich Dreiecke Ecken teilen
+func _reihe(teile: Array) -> PackedInt32Array:
+	return teile[Mesh.ARRAY_INDEX] if teile[Mesh.ARRAY_INDEX] else PackedInt32Array(range(teile[Mesh.ARRAY_VERTEX].size()))
 
 
 ## L-KAMPF-10: Nach einem Wechsel der Wahnsinnsstufe sind die Flecken auf Fistus noch da

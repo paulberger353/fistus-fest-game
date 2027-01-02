@@ -119,11 +119,12 @@ func zeige_haupt() -> void:
 	if veraltet:
 		l.zeile(Texte.text("menue.alt"))
 	if da:
-		l.punkt(Texte.text("menue.weiter"), func() -> void: Spiel.lade_stand())
+		l.punkt(Texte.text("menue.weiterfeiern" if Spiel.stand_ist_frei() else "menue.weiter"), func() -> void: Spiel.lade_stand())
 	l.punkt(Texte.text("menue.neu"), _frage_neu if da else Spiel.neues_spiel)
 	if Spiel.durchgespielt():
 		l.punkt(Texte.text("menue.zonen"), _zeige_zonen)
 	l.punkt(Texte.text("menue.einstellungen"), _zeige_einstellungen)
+	l.punkt(Texte.text("menue.lizenzen"), _zeige_lizenzen)
 	l.punkt(Texte.text("menue.beenden"), func() -> void: get_tree().quit())
 	for k: Control in l.get_children():
 		k.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -138,11 +139,20 @@ func zeige_haupt() -> void:
 
 
 func _frage_neu() -> void:
-	_wechsle(Liste.frage(Texte.text("menue.frage_neu"), Spiel.neues_spiel, zeige_haupt))
+	_wechsle(Liste.frage(Texte.text("menue.frage_neu_frei" if Spiel.stand_ist_frei() else "menue.frage_neu"), Spiel.neues_spiel, zeige_haupt))
+	_zurueck = zeige_haupt
+
+
+## Alle Lizenzen in voller Länge, im Abspann steht nur der Hinweis darauf
+func _zeige_lizenzen() -> void:
+	var l := Lizenzseite.new()
+	l.zu.connect(zeige_haupt)
+	_wechsle(l)
 	_zurueck = zeige_haupt
 
 
 ## Vier Bilder nebeneinander, eins je Zone. Ein vorhandener Spielstand geht dabei verloren, deshalb die Rückfrage.
+## Im freien Spiel ist es nur ein Sprung an diesen Ort, dabei geht nichts verloren.
 func _zeige_zonen() -> void:
 	var s := Control.new()
 	s.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -154,7 +164,9 @@ func _zeige_zonen() -> void:
 		var nummer := i + 1
 		var x := 130 + i * 420
 		var b := Liste.knopf(Texte.text("zone.%d" % nummer), func() -> void:
-			if Spiel.lies_stand():
+			if Spiel.lies_stand() and Spiel.stand_ist_frei():
+				Spiel.springe_frei(nummer)
+			elif Spiel.lies_stand():
 				_wechsle(Liste.frage(Texte.text("menue.frage_neu"), Spiel.starte_zone.bind(nummer), _zeige_zonen))
 				_zurueck = _zeige_zonen
 			else:

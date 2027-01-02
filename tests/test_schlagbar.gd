@@ -20,7 +20,7 @@ func test_jeder_in_jeder_zone() -> void:
 	for nummer: int in [1, 2, 3, 4, 5]:
 		var z := await Zonenlauf.neu(lauf, mini(nummer, 4))
 		if nummer == 5:
-			z.springe_zu("party")
+			await Zonenlauf.party(z, lauf)
 		await Arena.warte(lauf, 0.3)
 		var huellen := lauf.get_nodes_in_group("einstecker").map(func(e: Einstecker) -> Figur: return e.figur)
 		var zahl := 0
@@ -117,7 +117,7 @@ func test_dinge_antworten() -> void:
 ## Wer in der dichten Menge getroffen wird, fliegt um, steht auf und verschwindet wieder in ihr
 func test_menge() -> void:
 	var z := await Zonenlauf.neu(lauf, 4)
-	z.springe_zu("party")
+	await Zonenlauf.party(z, lauf)
 	await Arena.warte(lauf, 0.3)
 	var s: Mengenschlag = lauf.get_first_node_in_group("mengenschlag")
 	var m := s.mengen[0]
@@ -149,9 +149,12 @@ func test_party() -> void:
 	var z := await Zonenlauf.neu(lauf, 4, func() -> void:
 		Spiel.stand.tot = ["kante", "runa"] as Array[String]
 		Spiel.stand.verletzt = ["strich"] as Array[String])
-	z.springe_zu("party")
+	await Zonenlauf.party(z, lauf)
 	await Arena.warte(lauf, 0.4)
 	var p: Party = z.party
+	# Sein Vortanz ist vorbei, ab jetzt spielt der Spieler
+	p._von_selbst = false
+	await Arena.warte(lauf, 0.3)
 	var f := Spiel.fistus
 	var punkte := Spiel.stand.punkte
 	var pol: Polonaise = z.fest.polonaise

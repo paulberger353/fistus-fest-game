@@ -40,9 +40,10 @@ func alle(abschnitt: String) -> Array:
 	if not gibt_es(abschnitt):
 		push_error("Text fehlt: " + abschnitt)
 		return [abschnitt]
-	return _abschnitte[abschnitt].map(mit_tasten)
+	return _abschnitte[abschnitt].duplicate()
 
 
+## Klammern wie {taste:benutzen} bleiben stehen: Tastentext zeichnet dort eine Kappe, mit_tasten schreibt den Namen hin.
 ## Die erste Variante, für Texte, von denen es nur eine gibt
 func text(abschnitt: String) -> String:
 	return alle(abschnitt)[0]
@@ -73,6 +74,7 @@ func dialog(ganzer: String) -> Array[Dictionary]:
 	return teile
 
 
+## Nur für Stellen ohne Bild: Vergleiche, Tests, Sprache
 func mit_tasten(roh: String) -> String:
 	var fertig := roh
 	var ab := fertig.find("{taste:")
@@ -80,7 +82,7 @@ func mit_tasten(roh: String) -> String:
 		var bis := fertig.find("}", ab)
 		if bis < 0:
 			break
-		fertig = fertig.substr(0, ab) + Einstellungen.taste_text(fertig.substr(ab + 7, bis - ab - 7)) + fertig.substr(bis + 1)
+		fertig = fertig.substr(0, ab) + Kappe.wort(fertig.substr(ab + 7, bis - ab - 7).get_slice(":", 0)) + fertig.substr(bis + 1)
 		ab = fertig.find("{taste:")
 	return fertig
 

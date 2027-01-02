@@ -45,7 +45,7 @@ func _ready() -> void:
 	_beginne.call_deferred()
 
 
-## Erst die Szene, dann steigt der Wahnsinn. Fehlt die Raserei noch, kommt jetzt ihr Moment.
+## Erst die Szene, dann steigt der Wahnsinn. Fehlt der Amoklauf noch, kommt jetzt ihr Moment.
 func _beginne() -> void:
 	await Uebergang.neu(ingo).starte(Spiel.zone)
 	if is_inside_tree():
@@ -61,8 +61,12 @@ func rest() -> float:
 func _physics_process(delta: float) -> void:
 	match teil:
 		Teil.UEBERGANG:
-			if _bereit and Spiel.kann("raserei") and Spiel.szene == null:
-				_verwandle()
+			if _bereit and Spiel.szene == null:
+				if Spiel.kann("raserei"):
+					_verwandle()
+				else:
+					# Ohne ihn ginge es hier nie weiter, darum wartet er nicht auf eine ruhige Sekunde
+					Spiel.lerne_sofort("raserei")
 		Teil.KAMPF:
 			_sammle(delta)
 			_rede(delta)
@@ -157,13 +161,13 @@ func _warte(delta: float) -> void:
 	_blinkt -= delta
 	if _blinkt <= 0.0:
 		_blinkt = 1.0
-		Spiel.zone.anzeige.zeige_mitte("", Texte.tastenname_fuer("raserei"), "", 0.65)
+		Spiel.zone.anzeige.zeige_mitte("", "{taste:raserei}", "", 0.65)
 	_wartet += delta
 	if _wartet >= Werte.zahl("bosse", "trip.selbst") and Spiel.fistus.raserei_zeit <= 0.0 and Spiel.szene == null:
 		Spiel.fistus.beginne_raserei()
 	if Spiel.fistus.raserei_zeit > 0.0:
 		teil = Teil.RASTET_AUS
-		Spiel.fistus.raserei_zeit = Werte.zahl("bosse", "trip.ausrasten")
+		Spiel.fistus.amoklauf.nur_noch(Werte.zahl("bosse", "trip.ausrasten"))
 		Ton.spiele("anschwellen")
 
 

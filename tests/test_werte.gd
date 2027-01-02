@@ -87,9 +87,7 @@ func test_texte_vollstaendig() -> void:
 	var alles := ""
 	for a: String in Texte._abschnitte:
 		alles += "\n" + "\n".join(Texte._abschnitte[a])
-	for aktion: String in Belegung.STANDARD:
-		alles = alles.replace("{taste:%s}" % aktion, Einstellungen.taste_text(aktion))
-	alles = _kern(alles)
+	alles = _kern(Texte.mit_tasten(alles))
 	var suche := RegEx.create_from_string("„([^“”\"]+)[“”\"]")
 	var fehlt := []
 	var gefunden := 0

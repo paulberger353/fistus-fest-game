@@ -12,6 +12,12 @@ const NACHBAR := 1.7
 const FERN := 7.5
 ## Näher als FERN stehen auf der Tanzfläche schnell sechzig Leute. Nur die vordersten sind genau, sie verdecken den Rest.
 const FEIN := 30
+## So viel Abstand hält die Mitte einer Person von jeder Kante
+const SCHULTER := 0.24
+## Zwischen diesen Höhen darf dort, wo jemand steht, nichts sein, gemessen an diesen Stellen um die Mitte
+const KNIE := 0.4
+const BRUST := 1.27
+const PROBEN: Array[Vector2] = [Vector2.ZERO, Vector2(0.1, 0), Vector2(-0.1, 0), Vector2(0, 0.1), Vector2(0, -0.1), Vector2(0.2, 0), Vector2(-0.2, 0), Vector2(0, 0.2), Vector2(0, -0.2), Vector2(0.13, 0.13), Vector2(-0.13, 0.13), Vector2(0.13, -0.13), Vector2(-0.13, -0.13)]
 ## So oft sortiert sich die Menge neu nach nah und fern, in Sekunden
 const SORTIERT := 0.2
 ## Dreht sich die Kamera um so viel Grad, wird sofort neu sortiert
@@ -60,6 +66,9 @@ var _z := RandomNumberGenerator.new()
 ## Gerade gegen echte Gäste getauscht, und wer vor Fistus zur Seite tritt: Nummer -> Ort
 var _weg := {}
 var _versatz := {}
+var _moebel: Array = []
+## [Lage umgekehrt, Umriss in der Welt, Dreiecke]
+var _netze_da: Array = []
 var _hemden: Array[int] = []
 var _groessen: Array[float] = []
 var _schon_da: Array[int] = []
@@ -185,8 +194,105 @@ func _platz(_i: int, in_: Array[Rect2]) -> Vector3:
 	return Vector3.ZERO
 
 
+## Alles Feste, in dem niemand stehen kann: [Lage des Kastens umgekehrt, halbe Größe]. Gilt für die Höhe von Knie bis Brust.
+func _sammle_moebel() -> void:
+	_moebel.clear()
+	var wurzel := get_parent()
+	while wurzel and not wurzel is Zone and wurzel.get_parent() is Node3D:
+		wurzel = wurzel.get_parent()
+	if wurzel == null:
+		return
+	for c: CollisionShape3D in wurzel.find_children("*", "CollisionShape3D", true, false):
+		if c.disabled or not c.get_parent() is StaticBody3D or not c.get_parent().collision_layer & 1:
+			continue
+		var halb := Vector3.ZERO
+		if c.shape is BoxShape3D:
+			halb = c.shape.size / 2.0
+		elif c.shape is CylinderShape3D or c.shape is CapsuleShape3D:
+			halb = Vector3(c.shape.radius, c.shape.height / 2.0, c.shape.radius)
+		elif c.shape:
+			var u: AABB = c.shape.get_debug_mesh().get_aabb()
+			halb = u.size / 2.0
+		var lage := c.global_transform.orthonormalized()
+		var hoch := (lage.basis.y.abs() * halb.y + lage.basis.x.abs() * halb.x + lage.basis.z.abs() * halb.z).y
+		if lage.origin.y + hoch > hoehe + KNIE and lage.origin.y - hoch < hoehe + BRUST:
+			_moebel.append([lage.affine_inverse(), halb + Vector3(SCHULTER, 0, SCHULTER)])
+	# Gitter, Kordeln und Kram ohne Kollision: was zu sehen ist, zählt auch
+	_netze_da.clear()
+	for g: MeshInstance3D in wurzel.find_children("*", "MeshInstance3D", true, false):
+		if g.mesh == null or g.has_meta("beweglich") or _ist_figur(g):
+			continue
+		var u := g.global_transform * g.mesh.get_aabb()
+		if u.end.y > hoehe + KNIE and u.position.y < hoehe + BRUST and u.size.y > 0.1:
+			var dreiecke := g.mesh.generate_triangle_mesh()
+			if dreiecke:
+				_netze_da.append([g.global_transform.affine_inverse(), u, dreiecke])
+
+
+static func _ist_figur(n: Node) -> bool:
+	while n:
+		if n is CharacterBody3D or n.is_in_group("menge") or n is Figur or n is Lichtspiel or n is RigidBody3D:
+			return true
+		n = n.get_parent()
+	return false
+
+
+## Stünde jemand hier in einem Möbel?
+func in_moebel(p: Vector3) -> bool:
+	for m: Array in _moebel:
+		var hier: Vector3 = m[0] * Vector3(p.x, hoehe + 0.85, p.z)
+		if absf(hier.x) < m[1].x and absf(hier.z) < m[1].z and absf(hier.y) < m[1].y + 0.42:
+			return true
+	for v: Vector2 in PROBEN:
+		var ab := Vector3(p.x + v.x, hoehe + BRUST, p.z + v.y)
+		for n: Array in _netze_da:
+			var u: AABB = n[1]
+			if ab.x < u.position.x or ab.x > u.end.x or ab.z < u.position.z or ab.z > u.end.z:
+				continue
+			if not (n[2] as TriangleMesh).intersect_segment(n[0] * ab, n[0] * Vector3(ab.x, hoehe + KNIE, ab.z)).is_empty():
+				return true
+	return false
+
+
+## Wer in einem Möbel stünde, bekommt einen anderen Platz in denselben Flächen, möglichst weit weg von den anderen
+func _raeume_moebel(orte: Array[Vector3]) -> void:
+	for i in orte.size():
+		if not in_moebel(orte[i]):
+			continue
+		var bester := orte[i]
+		var weit := -1.0
+		for v in 60:
+			var r: Rect2 = flaechen[_z.randi() % flaechen.size()]
+			var p := Vector3(_z.randf_range(r.position.x, r.end.x), 0, _z.randf_range(r.position.y, r.end.y))
+			if in_moebel(p):
+				continue
+			var nah := 99.0
+			for j in orte.size():
+				if j != i:
+					nah = minf(nah, orte[j].distance_to(p))
+			if nah > weit:
+				weit = nah
+				bester = p
+		orte[i] = bester
+
+
+## Für Tests: alle Plätze neu auslosen
+func lose_neu(saat: int) -> void:
+	_z.seed = saat
+	var anzahl_ := _orte.size()
+	_orte = []
+	for i in anzahl_:
+		_orte.append(_platz(i, flaechen))
+	_raeume_moebel(_orte)
+	_ziele = _orte.duplicate()
+	_versatz.clear()
+
+
 func _ready() -> void:
 	add_to_group("menge")
+	_sammle_moebel()
+	_raeume_moebel(_orte)
+	_ziele = _orte.duplicate()
 	for art in VORBILDER.size():
 		for fern: String in ["", "_fern"]:
 			_neues_netz(art, _hole_netz("menge%d%s" % [art + 1, fern]))
@@ -356,8 +462,14 @@ func raufe(um: Rect2, paare: int) -> void:
 		# Sie stehen quer zur Mitte, so sieht man beide von der Tanzfläche aus.
 		var raus := Vector3(hier.x - mitte.x, 0, hier.z - mitte.y).normalized()
 		var quer := raus.cross(Vector3.UP) * ARMLAENGE / 2.0
-		_ziele[a] = hier + quer
-		_ziele[b] = hier - quer
+		# Steckte dabei einer in einem Gitter oder Tisch, drehen sie sich, bis beide frei stehen
+		for n in 18:
+			var seite := quer.rotated(Vector3.UP, [0.0, 0.5, -0.5, 1.0, -1.0, 1.5][n % 6])
+			var kern := hier - raus * 0.45 * (n / 6)
+			_ziele[a] = kern + seite
+			_ziele[b] = kern - seite
+			if not in_moebel(_ziele[a]) and not in_moebel(_ziele[b]):
+				break
 		_gegenueber[a] = b
 		_gegenueber[b] = a
 		orte.append(hier)
@@ -510,9 +622,22 @@ func mach_platz(orte: Array, platz: float) -> void:
 		for i in _orte.size():
 			var weg := _orte[i] - unten
 			if weg.length_squared() < platz * platz and not neu_.has(i):
-				neu_[i] = unten + (weg.normalized() if weg.length() > 0.05 else Vector3.RIGHT) * platz
+				var hin := weg.normalized() if weg.length() > 0.05 else Vector3.RIGHT
+				# Steht dort ein Möbel, tritt er schräg daran vorbei
+				for dreh_: float in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]:
+					neu_[i] = unten + hin.rotated(Vector3.UP, dreh_) * platz
+					if not in_moebel(neu_[i]):
+						break
 	if not neu_.is_empty() or not _versatz.is_empty():
 		schiebe(neu_)
+
+
+## Nach dem Umräumen: schaut neu nach, wo jetzt etwas steht, und tritt sofort daraus zurück
+func umgeraeumt() -> void:
+	_sammle_moebel()
+	_raeume_moebel(_orte)
+	_ziele = _orte.duplicate()
+	_stelle(1.0)
 
 
 ## Alle laufen in andere Flächen
@@ -528,6 +653,7 @@ func weiche(neue: Array[Rect2], dauer := 1.5) -> void:
 		_orte.append(p)
 		ziele.append(p)
 	_orte = alte
+	_raeume_moebel(ziele)
 	_trenne(ziele)
 	_ziele = ziele
 	_rest = dauer

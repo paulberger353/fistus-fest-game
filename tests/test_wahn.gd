@@ -291,10 +291,22 @@ func test_aussehen() -> void:
 			ecken += netz.surface_get_array_len(f)
 		lauf.pruefe(ecken > flecken, "Stufe %d hat mehr Flecken, %d statt %d Ecken" % [s, ecken, flecken])
 		flecken = ecken
-		var saum: float = Aussehen._haenge_heraus(Vector3(-0.1, 0.9, 0.1), s).y
-		lauf.pruefe(saum < tief or s == 1, "Das Hemd hängt weiter heraus")
+		var saum := _saum(netz)
+		lauf.pruefe(saum < tief - 0.01, "Stufe %d: Das Hemd hängt weiter heraus, bis %.2f m" % [s, saum])
 		tief = saum
 	await Arena.weg(a, lauf)
+
+
+## Tiefste Stelle des Hemds
+func _saum(netz: Mesh) -> float:
+	var tief := 9.0
+	for f in netz.get_surface_count():
+		var a := netz.surface_get_arrays(f)
+		var farben: PackedColorArray = a[Mesh.ARRAY_COLOR]
+		for i in farben.size():
+			if Flecken.gleich(Color(Aussehen.HEMD), farben[i]):
+				tief = minf(tief, a[Mesh.ARRAY_VERTEX][i].y)
+	return tief
 
 
 ## L-WAHN-01: Die Musik leiert vier Sekunden, von 2,5 bis 3,5 s läuft sie rückwärts, danach geht sie normal weiter

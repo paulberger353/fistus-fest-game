@@ -182,6 +182,19 @@ func _abbrechen() -> void:
 		_blind(false)
 
 
+## Kai haut Jannik auf den Kopf, dann schwanken beide gegeneinander. Der zweite Schlag fällt aus, siehe _abbrechen.
+func _bei_konter(_name: String) -> void:
+	# Aufrecht, sonst kippt Kai nach vorn mit
+	konter_haltung = "benommen"
+	_reiter.spiele("hieb", 0.7, "oben")
+	Ton.spiele("klatschen_klaps", global_position)
+	var t := create_tween()
+	for w: float in [0.16, -0.14, 0.09, 0.0]:
+		t.tween_property(figur, "rotation:z", w, gekontert_zeit / 4.0).set_trans(Tween.TRANS_SINE)
+		t.parallel().tween_property(_reiter, "rotation:z", -w * 1.6, gekontert_zeit / 4.0).set_trans(Tween.TRANS_SINE)
+	sagt(Texte.text("boss.konter_huckepack"))
+
+
 func _bei_treffer(t: Treffer) -> void:
 	super(t)
 	if not _haelfte_gemeldet and leben <= Werte.zahl(DATEI, "huckepack.messer_bei") and leben > 0.0:

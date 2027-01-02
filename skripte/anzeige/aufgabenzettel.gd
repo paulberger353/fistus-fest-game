@@ -5,8 +5,8 @@ extends PanelContainer
 
 const BREITE := 420.0
 
-var _ziel: Label
-var _dazu: Label
+var _ziel: Tastentext
+var _dazu: Tastentext
 var _text := ""
 var _neu := 0.0
 var _rand: StyleBoxFlat
@@ -53,7 +53,7 @@ func schreibe(text: String) -> void:
 	if text != _text:
 		var t := teile(text)
 		# Ein Zähler, der weiterzählt, ist kein neues Ziel
-		if t[0] != _ziel.text:
+		if t[0] != _ziel.roh:
 			_neu = 1.0
 		_text = text
 		_passe(_ziel, t[0])
@@ -67,8 +67,9 @@ func schreibe(text: String) -> void:
 		_rand.border_width_left = 7 + roundi(_neu * 9.0)
 
 
-func _passe(l: Label, text: String) -> void:
-	l.text = text
+func _passe(l: Tastentext, text: String) -> void:
+	l.schreibe(text)
+	text = l.text
 	var f := l.get_theme_font("font")
 	var g := l.get_theme_font_size("font_size")
 	var breit := minf(f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 4.0, BREITE - 36.0)

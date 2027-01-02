@@ -5,6 +5,8 @@ extends RefCounted
 const BAND := Vector3(-3.0, BuehnenPlan.UNTEN, -20.8)
 const KANONE := Vector3(0, BuehnenPlan.OBEN, -12.75)
 const REGAL := Vector3(-12.1, BuehnenPlan.BODEN, -21.5)
+## Der einzige leere Kopf im Regal
+const KOPF_7 := Vector3(0.19, 0.88, 0.03)
 const STULLE := Vector3(-12.55, BuehnenPlan.OBEN + 0.45, -12.55)
 
 
@@ -89,6 +91,13 @@ static func _regal(z: Zone) -> void:
 	r.position = REGAL
 	r.zerstoert.connect(func() -> void: Spiel.fistus.sagt(Texte.text("fistus.peruecken")))
 	z.bau.fest.add_child(r)
+	# Nr. 7 kennt ihren Platz
+	var b := Zurueckhaengen.new()
+	b.name = "Kopf7"
+	b.regal = r
+	b.wort = Texte.text("wort.double_zurueck")
+	b.position = REGAL + KOPF_7
+	z.add_child(b)
 
 
 static func _stulle(z: Zone) -> void:
@@ -126,3 +135,26 @@ class Jubelband extends Benutzbar:
 		if not grund.is_empty():
 			aktiv = true
 			grund = ""
+
+
+## Fistus hängt Perücke Nr. 7 auf ihren Kopf zurück, solange das Regal steht. Danach ist er nur noch Fistus.
+class Zurueckhaengen extends Benutzbar:
+	var regal: Zerstoerbar
+
+	func _physics_process(_delta: float) -> void:
+		aktiv = not regal.kaputt and netz == null and Tarnung.traegt("peruecke")
+		if netz and regal.kaputt:
+			netz.visible = false
+
+	func benutze(f: Node3D) -> void:
+		super(f)
+		f.haende.greife(0.9, func() -> void:
+			if not aktiv:
+				return
+			Spiel.zone.tarnung.lege_ab()
+			Spiel.stand.kleidung.erase("peruecke")
+			Aussehen.wende_an(f.figur, -1, Spiel.stand.kleidung, true)
+			Ton.spiele("ausziehen", global_position, "koerper")
+			netz = Sache.hole_netz("peruecke")
+			netz.transform = Transform3D(Basis.from_scale(Vector3(0.74, 0.62, 0.74)), Vector3(0, -1.13, 0.01))
+			add_child(netz))

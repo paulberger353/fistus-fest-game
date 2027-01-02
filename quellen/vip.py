@@ -12,15 +12,10 @@ KURVE = ((.80, (.158, .114, .134)), (.90, (.166, .118, .138)), (.98, (.146, .108
 
 def hosenbeine(b, col, m=1.0, ende=.10, falte=True, haut=None):
     """Schmale Hose, ab ende abwärts frei für Socken oder Schuhe"""
+    _, bein = kerlhose(b, col, m * .92, 1.0, ende)
     for s, v in (('Left', 1), ('Right', -1)):
-        o, u = s + 'UpperLeg', s + 'LowerLeg'
-        x = lambda z, y=0.0: (v * (.098 + .016 * (.93 - z) / .84), y, z)
-        ab = len(b.v)
-        rohr(b, [(x(ende, .012), .058 * m, .066 * m, u, .74), (x(ende + .03, .012), .060 * m, .068 * m, u, 1.05), (x(.230, .013), .060 * m, .070 * m, u, .96), (x(.340, .014), .066 * m, .078 * m, u, 1.02), (x(.440, .004), .064 * m, .074 * m, {o: .2, u: .8}, .88), (x(.505), .068 * m, .078 * m, {o: .55, u: .45}, 1.05),
-                 (x(.600), .078 * m, .090 * m, o), (x(.720), .088 * m, .102 * m, o, 1.03), (x(.830), .092 * m, .110 * m, {o: .8, 'Hips': .2}, .95), (x(.915), .082 * m, .102 * m, {o: .4, 'Hips': .6})], col, X, Y, 8, (1.05, .98, .94, .91, .95, 1.06, 1.09, .98), False)
-        knittern(b, ab, .0055, 22, lambda p: Vector((x(p.z)[0], 0, p.z)))
         if falte:
-            strich(b, [Vector((x(.86)[0], -.108 * m, .86)), Vector((x(.60)[0], -.092 * m, .60)), Vector((x(.50)[0], -.080 * m, .50))], .007, (0, -1, 0), col, {o: .8, u: .2}, 1.16)
+            strich(b, [bein(z, 0, v)[0] - Y * .0015 for z in (.80, .70, .60, .50)], .006, (0, -1, 0), col, lambda q: beingewicht(q.z, q.x, v), 1.16)
 
 
 def sockenfuss(b, v, col, streif):
@@ -29,8 +24,8 @@ def sockenfuss(b, v, col, streif):
     u, g = s + 'LowerLeg', s + 'Foot'
     x = v * .114
     rohr(b, [((x, .012, .055), .040, .046, {u: .4, g: .6}, .85), ((x, .012, .095), .042, .048, u, 1.0), ((x, .012, .150), .046, .054, u, 1.05), ((x, .012, .195), .049, .058, u, .9)], col, X, Y, 8, (1.0, .9), False)
-    for z in (.150, .176):
-        rohr(b, [((x, .012, z - .007), .049, .058, u), ((x, .012, z + .007), .050, .059, u)], streif, X, Y, 8, None, False)
+    for z in (.116, .134, .152, .170, .188):
+        rohr(b, [((x, .012, z - .005), .049, .058, u), ((x, .012, z + .005), .051, .060, u)], streif, X, Y, 10, None, False)
     b.loft([((x, .074, .036), .028, .028, g, .4, streif), ((x, .046, .042), .040, .040, g, .4), ((x, -.010, .044), .041, .042, g, .4), ((x + v * .004, -.070, .034), .046, .031, g, .4), ((x + v * .004, -.118, .026), .046, .023, g, .4, streif), ((x, -.150, .022), .030, .016, g, .4, streif)], col, X, Z)
     b.kasten((x - v * .022, -.146, .030), (.022, .024, .018), b.p['haut'], g, spitz=(.8, .8))
 
@@ -38,13 +33,13 @@ def sockenfuss(b, v, col, streif):
 def till(b, p):
     """Gründer: weißer Anzug, dunkles Hemd zu weit offen, zwei verschiedene Socken, keine Schuhe."""
     haut, anzug, hemd = p['haut'], farbe(p['hemd']), farbe(p['unter'])
-    bund(b, p['hose'], '#6b4a2e', '#d0a648', .945, .002, .036, 18)
+    bund(b, p['hose'], '#6b4a2e', '#d0a648', .945, -.005, .036, 18)
     hosenbeine(b, p['hose'], 1.0, .165)
     sockenfuss(b, 1, '#3f7d5a', '#e8e0c8')
     sockenfuss(b, -1, '#d89c25', '#7a3a5a')
     # Hemd, drei Knöpfe zu weit offen
     brust = lambda z, w: z > 1.30 and abs(w) < (z - 1.30) * 190
-    b.tuch((.965, 1.06, 1.18, 1.30, 1.36, 1.42, 1.51), lambda z, w: None if abs(w) > 60 else farbe(haut) if brust(z, w) else hemd, .002, 18, lambda z, w: 1.12 if round(w / 18) % 2 else .92)
+    b.tuch((.965, 1.01, 1.06, 1.12, 1.18, 1.24, 1.30, 1.33, 1.36, 1.39, 1.42, 1.465, 1.51), lambda z, w: None if abs(w) > 60 else farbe(haut) if brust(z, w) else hemd, lambda z, w: .002 + .003 * dreieckig(z * 11 + w * .02), 30, lambda z, w: 1.12 if round(w / 12) % 2 else .92)
     for i in range(3):
         b.punkt(1.00 + i * .09, 0, .007, farbe('#d8d0c0'), 4, .006)
     for v in (1, -1):
@@ -55,8 +50,8 @@ def till(b, p):
     # Sakko: offen, mit Revers, Taschen und einer Socke als Einstecktuch
     offen = lambda z: weich(z, ((.84, 40), (.98, 25), (1.08, 16), (1.20, 21), (1.32, 33), (1.42, 42), (1.50, 46)))
     dick = lambda z, w: weich(z, ((.84, .040), (.96, .024), (1.08, .018), (1.25, .022), (1.42, .020), (1.5, .016))) + .004 * dreieckig(z * 8 + abs(w) * .02)
-    zs = (.835, .875, .96, 1.05, 1.14, 1.24, 1.34, 1.42, 1.50)
-    b.tuch(zs, lambda z, w: None if abs(w) < offen(z) or z < .95 and abs(w) > 172 else anzug, dick, 18, lambda z, w: (.82 if z < .86 else 1.05 if dreieckig(z * 8 + abs(w) * .02) > 0 else .93), unten=False)
+    zs = (.835, .852, .875, .915, .96, 1.005, 1.05, 1.095, 1.14, 1.19, 1.24, 1.29, 1.34, 1.38, 1.42, 1.46, 1.50)
+    b.tuch(zs, lambda z, w: None if abs(w) < offen(z) or z < .95 and abs(w) > 172 else anzug, lambda z, w: dick(z, w) + .8 * hemdfalten(z, w), 44, lambda z, w: (.82 if z < .86 else 1.05 if dreieckig(z * 8 + abs(w) * .02) > 0 else .93), unten=False)
     for v in (1, -1):
         b.band([(z, v * (offen(z) + 1), dick(z, 20) + .001) for z in (.840, .90, .98, 1.05)], .020, .005, ton(anzug, .90))
         for z0, w0, z1, w1, br in ((1.075, 17, 1.20, 25, .040), (1.20, 25, 1.33, 37, .062), (1.33, 37, 1.415, 42, .070)):
@@ -77,6 +72,9 @@ def till(b, p):
         x0 = .19 * b.sx
         rohr(b, [((v * (x0 + .470), 0, 1.45), .046, .050, s + 'LowerArm'), ((v * (x0 + .505), 0, 1.45), .045, .049, s + 'LowerArm')], hemd, Z, Y, 6, None, False)
         pranke(b, v, v * (x0 + .52), s + 'Hand', haut, 'offen', .94)
+        # Drei Knöpfe am Ärmel
+        for i in range(3):
+            b.kugel((v * (x0 + .405 + i * .020), .044, 1.428), .0065, '#6b4a2e', s + 'LowerArm', 6, 3)
         if v > 0:
             b.ring((x0 + .512, 0, 1.45), rot('y', 90), .044, .008, '#d0a648', s + 'LowerArm', 6)
             b.kasten((x0 + .512, 0, 1.497), (.034, .034, .012), '#26262f', s + 'LowerArm')
@@ -92,10 +90,10 @@ def till(b, p):
         ohr(b, v, (v * .099, .016, 1.725), .070, haut, 'Head', .24)
     c, hell, dunkel = p['haar'], mischen(p['haar'], '#c89a6a', .22), mischen(p['haar'], '#000000', .30)
     b.loft([((0, .054, 1.640), .086, .058, 'Head', .3), ((0, .040, 1.710), .106, .082, 'Head', .3), ((0, .034, 1.780), .110, .090, 'Head', .3), ((0, .024, 1.838), .106, .102, 'Head', .3), ((0, .016, 1.876), .088, .092, 'Head', .3)], mischen(haut, c, .80))
-    for i in (1, 2, 3, 4, 5):
-        x_ = (i - 3) * .036
+    for i in range(9):
+        x_, r = (i - 4) * .0195, abs(i - 4) * .5
         b.t = .94 + .06 * (i % 3)
-        b.loft([((x_, -.094 + abs(i - 3) * .008, 1.852 - abs(i - 3) * .004), .017, .012, 'Head', .3), ((x_ * 1.05, -.066, 1.898 - abs(i - 3) * .006), .018, .016, 'Head', .3), ((x_ * 1.05, .010, 1.912 - abs(i - 3) * .008), .018, .014, 'Head', .3), ((x_ * .95, .085, 1.880 - abs(i - 3) * .006), .017, .013, 'Head', .3), ((x_ * .75, .136, 1.810), .013, .011, 'Head', .3), ((x_ * .8, .152, 1.764 - .010 * (i % 2)), .004, .004, 'Head', .3)], (c, hell, dunkel)[i % 3], X, Vector((0, .3, .95)).normalized())
+        b.loft([((x_, -.094 + r * .008, 1.852 - r * .004), .0105, .012, 'Head', .3), ((x_ * 1.05, -.066, 1.898 - r * .006), .0115, .016, 'Head', .3), ((x_ * 1.05, .010, 1.912 - r * .008), .0115, .014, 'Head', .3), ((x_ * .98, .078, 1.882 - r * .006), .0105, .013, 'Head', .3), ((x_ * .95, .130, 1.822), .009, .011, 'Head', .3), ((x_ * .95, .131, 1.764 - .010 * (i % 2)), .004, .004, 'Head', .3)], (c, hell, dunkel)[i % 3], X, Vector((0, .3, .95)).normalized())
     b.t = 1.0
     # Kopfhörer im Ohr, er telefoniert vielleicht
     b.kasten((-.112, -.004, 1.722), (.014, .016, .018), '#f4f1ea', 'Head')

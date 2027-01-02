@@ -403,25 +403,86 @@ func test_tueren() -> void:
 
 ## Beim Eintreten geht der Vorhang auf, Fistus steigt hinauf und kann nichts mehr tun. Hineinlaufen reicht auch.
 func test_buehneneingang() -> void:
+	await _vorhang_gesperrt()
 	for wie: String in ["benutzen", "laufen"]:
 		var z := await Zonenlauf.neu(lauf, 3)
 		var f := Spiel.fistus
 		z.schritt_nr = z.Schritt.TREPPE
 		var e: Buehneneingang = z.treppe
-		f.global_position = Vector3(41.2, 0.77, 2.5)
-		await Arena.warte(lauf, 0.2)
-		lauf.pruefe(e._geht < 0.0, "Gesperrt lässt er niemanden durch")
 		e.aktiv = true
 		if wie == "benutzen":
 			f.global_position = Vector3(38.8, 0.02, 2.2)
 			await Arena.warte(lauf, 0.2)
 			lauf.pruefe(e._geht < 0.0 and e._zug < Buehneneingang.ZU, "Frei: Der Vorhang geht ein Stück auf")
 			e.benutze(f)
+		else:
+			f.global_position = Vector3(41.7, 0.77, 2.5)
+			await Arena.warte(lauf, 0.3)
+			lauf.pruefe(e._geht < 0.0 and not is_instance_valid(e._sperre), "Frei: Hinter dem Vorhang steht das Gitter offen")
+			f.global_position = Vector3(42.4, 0.77, 2.5)
 		await Arena.warte(lauf, 0.3)
 		lauf.pruefe(e._geht > 0.0 and not f.kann_steuern() and e.hinweis(f) == "", "%s: Er geht hinein" % wie)
 		# Der Szenenwechsel gehört nicht in diesen Test
 		z._verlaesst = true
-		await Arena.warte(lauf, 1.3)
+		await Arena.warte(lauf, 1.6)
 		lauf.pruefe(f.global_position.y > 0.6 and f.global_position.x > 40.8, "%s: Er ist oben: %s" % [wie, f.global_position.snappedf(0.01)])
 		lauf.pruefe(e._zug < 0.3 and e._weiss.color.a > 0.1, "%s: Der Vorhang ist auf, es wird hell" % wie)
 		await Zonenlauf.weg(z, lauf)
+
+
+## Vor der Freigabe: durch den Stoff geht es, am Gitter ist Schluss, und zurück kommt man immer
+func _vorhang_gesperrt() -> void:
+	var z := await Zonenlauf.neu(lauf, 3)
+	var f := Spiel.fistus
+	z.schritt_nr = z.Schritt.LAGER
+	z.holger.lage = Holger.Lage.LAGER
+	for k: Node in lauf.get_nodes_in_group("figuren"):
+		if k != f:
+			k.process_mode = Node.PROCESS_MODE_DISABLED
+	var e: Buehneneingang = z.treppe
+	e.aktiv = false
+	for seite: float in [-0.9, 0.0, 1.0]:
+		f.global_position = Vector3(40.2, 0.77, 2.5 + seite)
+		f.rotation.y = -PI / 2.0
+		f.velocity = Vector3.ZERO
+		await Arena.warte(lauf, 0.3)
+		lauf.pruefe(not e._pfeile.any(func(n: Node3D) -> bool: return n.visible) and not e._schrift.visible and e._licht.light_energy < 0.4, "Gesperrt: keine Pfeile, schwaches Licht")
+		var steckt := 0
+		Input.action_press("vor")
+		for i in 150:
+			await lauf.physics_frame
+			steckt += int(_im_stoff(e, f))
+		lauf.pruefe(e._geht < 0.0 and f.global_position.x > 41.9 and f.global_position.x < 42.9, "Gesperrt: Er kommt durch den Vorhang bis ans Gitter: %s" % f.global_position.snappedf(0.01))
+		lauf.pruefe(e._durchblick != null and e._drin > 0.9, "Dahinter ist die Bühne da, Licht und Musik sind offen")
+		var hand := func() -> Vector3:
+			var udo: Figur = e._durchblick.get_children().filter(func(n: Node) -> bool: return n is Figur)[0]
+			return e._durchblick.to_local(udo.skelett.to_global(udo.skelett.get_bone_global_pose(udo.skelett.find_bone("Hips")).origin))
+		var orte := []
+		for i in 4:
+			orte.append(hand.call())
+			await Arena.warte(lauf, 0.17)
+		lauf.pruefe(range(1, 4).any(func(i: int) -> bool: return orte[i].distance_to(orte[0]) > 0.01), "Udo legt auf und steht nicht starr: %s" % [orte])
+		lauf.pruefe(z._im_raum(z.LAGER) and BackstagePlan.raum_bei(f.global_position) == "lager", "Er zählt noch als im Lager")
+		f.rotation.y = PI / 2.0
+		for i in 170:
+			await lauf.physics_frame
+			steckt += int(_im_stoff(e, f))
+		Input.action_release("vor")
+		lauf.pruefe(f.global_position.x < 40.3, "Zurück in den Raum geht es immer: %s" % f.global_position.snappedf(0.01))
+		lauf.pruefe(steckt == 0, "Nie steckt er im Stoff (Seite %.1f, %d Bilder)" % [seite, steckt])
+	f.global_position = Vector3(30.5, 0.02, 0)
+	await Arena.warte(lauf, 1.5)
+	lauf.pruefe(e._durchblick == null and e._drin < 0.05, "Weit weg ist der Durchblick wieder entladen")
+	await Zonenlauf.weg(z, lauf)
+
+
+## Hängt eine Falte im Gesicht?
+func _im_stoff(e: Buehneneingang, f: Node3D) -> bool:
+	var o := e._lokal(f.global_position)
+	if absf(o.z - Buehneneingang.STOFF) > 0.12:
+		return false
+	# Ohne Grafik merkt sich MultiMesh keine Lagen, deshalb zählt die Liste des Vorhangs
+	for x in e._faltenorte:
+		if absf(x - o.x) < 0.17:
+			return true
+	return false

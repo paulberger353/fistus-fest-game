@@ -9,7 +9,7 @@ const BLASS := Color("#8d7a72")
 const RAND := 56.0
 
 ## Kürzel, Taste, wie man es lernt. Leer heißt: kann er immer.
-const ANGRIFFE := [["schlagen", "schlagen"], ["treten", "treten"], ["flasche", "schlagen"], ["kopfnuss", "schlagen"], ["packen", "packen"], ["messer", "zustechen"], ["raserei", "raserei"]]
+const ANGRIFFE := [["schlagen", "schlagen"], ["treten", "treten"], ["flasche", "schlagen"], ["kopfnuss", "kopfnuss"], ["packen", "packen"], ["messer", "zustechen"], ["raserei", "raserei"]]
 
 var _y := 0.0
 
@@ -20,7 +20,7 @@ func _ready() -> void:
 	_zeile(Texte.text("zone.%d" % Spiel.zone.nummer), 46, "titel", Color("#a8323c"))
 	_y += 6.0
 	_zeile(Texte.text("anzeige.aufgabe"), 18, "titel", BLASS)
-	var t := Aufgabenzettel.teile(Spiel.zone.aufgabe())
+	var t := Aufgabenzettel.teile(Spiel.zone.zettel())
 	_zeile(t[0] if not t[0].is_empty() else Texte.text("pause.kein_ziel"), 28)
 	if not t[1].is_empty():
 		_zeile(t[1], 20, "blase", Color("#5c4650"))
@@ -33,6 +33,9 @@ func _ready() -> void:
 		_y = y
 		_zeile(werte[i][0], 18, "titel", BLASS, RAND + dritt * i, dritt)
 		_zeile(werte[i][1], 34, "maschine", TINTE if i < 2 else Statusanzeige.RAHMEN[stufe - 1].darkened(0.25), RAND + dritt * i, dritt)
+	if not Spiel.stand.dauerhaft.abgaenge.is_empty():
+		_y += 4.0
+		_zeile(Texte.text("pause.abgaenge") % [Spiel.stand.dauerhaft.abgaenge.size(), Abgangsorte.ARTEN], 19, "blase", Color("#5c4650"))
 	_y += 18.0
 	_zeile(Texte.text("pause.angriffe"), 18, "titel", BLASS)
 	_y += 4.0
@@ -49,19 +52,12 @@ static func kann(name_: String) -> bool:
 
 func _angriff(name_: String, aktion: String) -> void:
 	var da := kann(name_)
-	var kappe := Hilfen._taste(aktion) if da else "?"
-	var s := Flaechen.schrift("blase")
-	var b := maxf(s.get_string_size(kappe, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 20.0, 38.0)
-	var k := Panel.new()
-	k.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	k.add_theme_stylebox_override("panel", Flaechen.kasten(TINTE if da else Color(0, 0, 0, 0), TINTE if da else Color(BLASS, 0.7), 7, 2))
-	k.position = Vector2(RAND, _y + 4.0)
-	k.size = Vector2(b, 36)
-	add_child(k)
-	var l := Flaechen.text(kappe, 20, "blase", PAPIER if da else BLASS)
-	l.add_theme_constant_override("outline_size", 0)
-	l.size = k.size
-	k.add_child(l)
+	var l := Flaechen.text("{taste:%s}" % (aktion if da else "=?"), 27, "blase", TINTE)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.modulate.a = 1.0 if da else 0.45
+	l.position = Vector2(RAND, _y + 2.0)
+	l.size = Vector2(130, 42)
+	add_child(l)
 	var x := RAND + 132.0
 	var y := _y
 	_zeile(Texte.text("angriff." + name_) if da else Texte.text("pause.unbekannt"), 21, "titel", TINTE if da else BLASS, x, size.x - x - RAND)
@@ -78,7 +74,7 @@ func _zeile(text: String, gross: int, art := "blase", ton := TINTE, x := RAND, b
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	l.position = Vector2(x, _y)
-	l.size = Vector2(b, Flaechen.schrift(art).get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, b, gross).y + 2.0)
+	l.size = Vector2(b, Tastentext.mass(text, Flaechen.schrift(art), gross, b).y + 2.0)
 	add_child(l)
 	_y += l.size.y
 

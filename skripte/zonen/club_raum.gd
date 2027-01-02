@@ -18,6 +18,12 @@ const FASS := Vector3(-10.85, 0, -10.45)
 const FASSTISCH := Vector3(-9.6, 0, -10.25)
 const TISCHHOCH := 0.76
 
+## Wandstellen für Plakate. Zone 2 und der Club im freien Spiel nutzen dieselben, siehe Zone.ruf_stellen
+const RUF_STELLEN: Array[Dictionary] = [
+	{"ort": Vector3(14.765, 1.85, 2.15), "dreh": -90.0}, {"ort": Vector3(-14.75, 1.65, 2.6), "dreh": 90.0, "wo": "theke"},
+	{"ort": Vector3(-10.25, 2.15, 11.755), "dreh": 180.0, "wo": "eingang"}, {"ort": Vector3(-9.2, 1.95, -11.74), "dreh": 0.0},
+	{"ort": Vector3(0.95, 2.05, 11.755), "dreh": 180.0}, {"ort": Vector3(14.765, 2.05, -3.0), "dreh": -90.0}]
+
 var fass: Node3D
 var fasstisch: StaticBody3D
 var ingo_schild: Neonschild
@@ -36,6 +42,7 @@ func _init(zone_: Zone) -> void:
 
 ## alles: Zone 2 mit jedem Raum. Auf der Bühne reichen Halle und Empore, alle Türen sind zu, bis oeffne() sie zur Party aufmacht.
 func baue(alles := true) -> void:
+	ClubFein.lade()
 	zone.umwelt = bau.umgebung(Color("#0c0a1c"), Color("#94788c"), 1.5, 0.012)
 	zone.umwelt.volumetric_fog_emission = Color("#301420")
 	zone.umwelt.volumetric_fog_emission_energy = 0.2
@@ -65,6 +72,10 @@ func baue(alles := true) -> void:
 	sicht.use_occlusion_culling = true
 	zone.tree_exiting.connect(func() -> void: sicht.use_occlusion_culling = false)
 	ClubKulisse.stelle_auf(zone, alles)
+	ClubFein.stelle_auf(zone, ["halle", "klub"] if alles else ["halle", "fest"])
+	RaumFein.haenge(zone, "halle")
+	if alles:
+		RaumFein.haenge(zone, "haenger_klub")
 	if alles:
 		ClubHalle.stelle_auf(bau)
 	_zerlege()
@@ -83,16 +94,20 @@ func _zerlege() -> void:
 				Netzstufen.teile(m, FELD)
 
 
-## Zur Schlussparty: Klos, Gasse, Raucherhof, Spielecke und die Stahltür der Empore gehen auf.
-func oeffne() -> void:
+## Zur Schlussparty: Klos, Gasse, Raucherhof, Spielecke und die Stahltür der Empore gehen auf. alles: auch Kühlraum und Leergut
+func oeffne(alles := false) -> void:
 	if spiegel:
 		return
 	_klos()
 	ClubKulisse.stelle_klos(zone)
-	anbauten.oeffne()
+	Abgangsorte.oeffne_klos(zone)
+	anbauten.oeffne(alles)
 	_zerlege()
 	_hofmoebel()
-	zone.add_child(Hoerraum.neu(0.0).raum(ClubAnbauten.KLOS, "klos").raum(ClubAnbauten.HOF, "raucherhof").raum(ClubAnbauten.GASSE, "raucherhof").raum(ClubAnbauten.SPIEL, "spielecke"))
+	var hoeren := Hoerraum.neu(0.0).raum(ClubAnbauten.KLOS, "klos").raum(ClubAnbauten.HOF, "raucherhof").raum(ClubAnbauten.GASSE, "raucherhof").raum(ClubAnbauten.SPIEL, "spielecke")
+	if alles:
+		hoeren.raum(ClubAnbauten.KUEHL, "kuehlraum").raum(ClubAnbauten.LEERGUT, "leergut")
+	zone.add_child(hoeren)
 
 
 func _buehne() -> void:
@@ -101,12 +116,12 @@ func _buehne() -> void:
 	bau.wand(Vector2(-8, -20), Vector2(-8, -12), 8.0, Color("#241820"))
 	bau.wand(Vector2(8, -20), Vector2(8, -12), 8.0, Color("#241820"))
 	zone.add_child(Bau.klotz(Vector3(0, 8, -16), Vector3(16.3, 0.2, 8.3), Color("#171216")))
-	bau.netz("djpult", Vector3(0, 1.0, -17.2), 0, 1.3)
+	bau.netz("djpult", Vector3(0, 1.0, -17.2), 0, 1.3).add_child(ClubFein.dazu("pult", 26.0))
 	ingo_schild = Neonschild.neu(Texte.alle("schild.buehne")[0])
 	ingo_schild.position = Vector3(0, 5.6, -19.3)
 	zone.add_child(ingo_schild)
 	for x: float in [-1, 1]:
-		bau.schild(Texte.alle("schild.buehne")[1 if x < 0 else 2], Vector3(x * 6.7, 3.4, -12.05), 0, 0.22, Color("#ffe08a"), true)
+		ClubFein.standschild(bau, Texte.alle("schild.buehne")[1 if x < 0 else 2], Vector3(x * 6.7, 3.2, -12.05), 0.2, Color("#ffe08a"), Color("#3a1030"), 1.02)
 	bau.strahler(Vector3(0, 7.0, -12.5), Vector3(0, 1, -16.6), Color("#ffc67a"), 14.0, 26.0, 14.0, true).add_to_group("hauptlicht")
 
 
@@ -135,6 +150,7 @@ func _tanzflaeche() -> void:
 			var b := bau.ding("box_%d_%d" % [x, z], Vector3(x, 0, z), Vector3(0.7, 1.4, 0.6), int(Werte.zahl("welt", "tritte.box")), "box_tritt")
 			var n := Sache.hole_netz("box_kurz")
 			n.rotation_degrees.y = 180.0 if z > 0.0 else 0.0
+			n.add_child(ClubFein.dazu("box"))
 			b.mit(n)
 			Boxschaden.an(b)
 
@@ -156,7 +172,7 @@ func _theke() -> void:
 	bau.kasten(Vector3(-13.3, 0, 2.1), Vector3(3.9, 1.1, 0.3), Color("#4a2a20"))
 	bau.kasten(Vector3(-14.7, 0, -3), Vector3(0.4, 2.4, 9), Color("#2c1a16"))
 	# Die Preise hängen vorn an der Gläserstange, dahinter verdecken Lampen und Gläser nichts davon
-	var preise := bau.schild(Texte.text("schild.bar"), Vector3(-10.62, 2.66, 0.5), 90, 0.13, Color("#ffe08a"), true)
+	var preise := bau.schild(Texte.text("schild.bar"), Vector3(-10.66, 2.66, 0.5), 90, 0.13, Color("#ffe08a"), true)
 	preise.name = "Preise"
 	preise.outline_size = 0
 	preise.width = 2.7 / preise.pixel_size
@@ -196,7 +212,7 @@ func _klos() -> void:
 	# Auch im Spiegel sollen Wände verdecken, was dahinter liegt
 	spiegel._bild.use_occlusion_culling = true
 	# In einer Zeile zwischen Lampe und Rohr: Tiefer läge es hinter seiner Sprechblase
-	var haende := bau.schild(Texte.alle("schild.klos")[0], Vector3(8.72, 2.40, 14.5), -90, 0.085)
+	var haende := bau.schild(Texte.alle("schild.klos")[0], Vector3(8.815, 2.40, 14.5), -90, 0.085)
 	haende.width = 3.0 / haende.pixel_size
 	bau.schild(Texte.alle("schild.klos")[1], Vector3(-0.8, 1.8, 15.3), 90, 0.1)
 	bau.licht(Vector3(4, 2.6, 16), Color("#d8f0ff"), 1.8, 7.0)
@@ -204,7 +220,7 @@ func _klos() -> void:
 
 func _deko() -> void:
 	# Garderobe: Tresen längs der Westwand, dahinter die Jacken
-	bau.schild(Texte.alle("schild.garderobe")[0], Vector3(-14.7, 2.55, 8.8), 90, 0.16)
+	bau.schild(Texte.alle("schild.garderobe")[0], Vector3(-14.79, 2.55, 8.8), 90, 0.16)
 	bau.kasten(Vector3(-13.4, 0, 8.7), Vector3(0.5, 1.0, 2.6), Color("#4a3040"))
 	var st := bau.ding("jackenstaender", Vector3(-14.4, 0, 8.1), Vector3(0.5, 1.7, 0.5), 1, "metall_kippt")
 	st.mit(Einrichtung.jackenstaender())
@@ -253,12 +269,14 @@ func moebel() -> void:
 	bau.fest.add_child(eimer)
 	var b := bau.ding("buffet", Vector3(-9, 0, 7.0), Vector3(3.0, 0.85, 0.9), 2)
 	b.mit(Einrichtung.buffet(b.groesse))
+	b.mit(RaumFein.dazu("buffet"))
 	b.art = "buffet"
 	b.klang = "buffet_kippt"
 	b.anpinkelbar = true
 	zone.add_child(Vorrat.neu("buffet", Vector3(-7.0, 0.02, 7.6), false).platz(["pizza"], Vector3.ZERO))
 	var pong := bau.ding("bierpong", Vector3(-9, 0, -1.4), Vector3(0.9, 0.78, 2.4), 2)
 	pong.mit(Einrichtung.bierpong(pong.groesse))
+	pong.mit(ClubFein.dazu("pong"))
 	# Als Pappe an der Tischkante: Frei darüber schwebend verdeckte es von hier die Preistafel
 	var turnier := bau.tafel(Texte.alle("schild.spiele")[0], Vector3(-8.5, 0.5, -1.4), 90, 0.13, Color("#2a211c"), Color("#b08a56"), "pappe")
 	turnier.name = "Turnier"
@@ -266,19 +284,22 @@ func moebel() -> void:
 	pong.nimm_mit(turnier)
 	# Chill-Ecke
 	bau.sperre(Vector3(13.6, 0, 8.4), Vector3(0.9, 0.8, 2.2))
-	bau.netz("sofa", Vector3(13.6, 0, 8.4), -90).add_child(Einrichtung.hole("sofa_flicken", 15, ClubHalle.sofa))
+	var couch := bau.netz("sofa", Vector3(13.6, 0, 8.4), -90)
+	couch.add_child(Einrichtung.hole("sofa_flicken", 15, ClubHalle.sofa))
+	couch.add_child(RaumFein.dazu("sofa"))
 	var tisch := bau.ding("chilltisch", Vector3(11.8, 0, 8.4), Vector3(0.8, 0.5, 1.3), 2)
 	tisch.mit(Einrichtung.chilltisch(tisch.groesse))
 	# Pulver liegt nur hier, wo es auch die Tütchen gibt (L-GRAFIK-05)
 	var linien := Einrichtung.hole("pulver", 16, ClubHalle.pulver)
 	linien.position = Vector3(0.02, tisch.groesse.y + 0.004, -0.28)
 	tisch.mit(linien)
+	tisch.mit(ClubFein.dazu("chilltisch"))
 	tisch.vorrat = Vorrat.neu("chill", Vector3(11.8, 0.5, 8.4)).platz(["tuetchen"], Vector3(-0.2, 0, -0.45)).platz(["tuetchen"], Vector3(0.15, 0, -0.5)).platz(["pille"], Vector3(-0.2, 0, 0.0)).platz(["pille"], Vector3(0.2, 0, -0.05)).platz(["joint"], Vector3(-0.1, 0, 0.4)).platz(["pilz"], Vector3(0.2, 0, 0.45), Werte.zahl("welt", "nachschub.chill_pilz"))
 	zone.add_child(tisch.vorrat)
 	bau.netz("lampe", Vector3(14.2, 0, 10.4), 0, 2.2)
 	# Sie leuchtet dem Bärtigen ins Gesicht
 	bau.licht(Vector3(13.3, 1.55, 9.9), Color("#ffc878"), 1.9, 3.6)
-	bau.schild(Texte.text("schild.chill"), Vector3(14.75, 2.0, 8.4), -90, 0.14)
+	bau.schild(Texte.text("schild.chill"), Vector3(14.795, 2.0, 8.4), -90, 0.14)
 	if zone.nummer == 2:
 		_hofmoebel()
 	# Fass
@@ -291,7 +312,7 @@ func moebel() -> void:
 	zone.add_child(platte)
 	bau.stehtisch("prahltisch", Vector3(9, 0, 6))
 	bau.kasten(Vector3(9.2, 0, -2), Vector3(1.6, 0.45, 1.6), Color("#4a4460"))
-	bau.schild(Texte.text("schild.podest"), Vector3(8.35, 0.25, -2), -90, 0.14)
+	bau.schild(Texte.text("schild.podest"), Vector3(8.385, 0.25, -2), -90, 0.14)
 
 
 ## Bohlen auf Böcken, nass vom Bier, mit Bechern am Rand

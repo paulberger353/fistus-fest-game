@@ -1,11 +1,11 @@
 class_name Anzeigenbogen
 extends Node
-## --bogen=anzeigen --foto=PFAD: die 15 Zustände aus Kapitel 19, zusammen 3840 × 2160, vier Bilder je Reihe,
+## --bogen=anzeigen --foto=PFAD: die 16 Zustände aus Kapitel 19, zusammen 3840 × 2160, vier Bilder je Reihe,
 ## dazu jeder einzeln in 1920 × 1080 als PFAD_<name>.png. Der Test stellt dieselben Zustände her.
 
 ## Name: Zone
 const ZUSTAENDE := {"frisch": 1, "voll": 2, "verletzt": 2, "boss": 2, "wut": 4, "krawatte": 2, "tuer": 1, "rauswurf": 2, "tafel": 1,
-	"titel": 1, "mischung": 3, "idee": 4, "trip": 4, "party": 4, "test": 1}
+	"titel": 1, "mischung": 3, "idee": 4, "trip": 4, "party": 4, "test": 1, "tasten": 1}
 const GROSS := Vector2i(1920, 1080)
 
 
@@ -190,13 +190,20 @@ static func _richte_ein(name_: String, z: Zone) -> void:
 			var teile := Texte.dialog(Texte.text("trip.1"))
 			Ereignisse.blondie.emit(teile[0].text, 6.0)
 			Ereignisse.krawatte_schreit.emit(teile[1].text, 6.0)
-			z.anzeige.zeige_mitte("", Texte.tastenname_fuer("raserei"), "", 6.0)
+			z.anzeige.zeige_mitte("", "{taste:raserei}", "", 6.0)
 		"party":
 			z.springe_zu("party")
+			await _warte(0.4)
+			if Spiel.szene:
+				Spiel.szene.ende()
 			await _warte(0.8)
 			for i in 7:
 				z.party.karaoke.groele()
 			await _warte(0.5)
+		"tasten":
+			z.anzeige.visible = false
+			var alle := Tastenprobe.new()
+			z.add_child(alle)
 		"test":
 			Werte.fehler.assign(["werte/kampf.cfg: leicht.schaden gibt es, aber \"acht\" ist keine Zahl", "werte/bosse.cfg: Zeile 12 verstehe ich nicht"])
 			z.anzeige._fehler.text = "\n".join(Werte.fehler)

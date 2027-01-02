@@ -374,6 +374,7 @@ func ding(kennung: String, ort: Vector3, groesse: Vector3, tritte := 1, klang :=
 func stehtisch(kennung: String, ort: Vector3) -> Zerstoerbar:
 	var z := ding(kennung, ort, Vector3(0.7, 1.1, 0.7))
 	z.mit(Einrichtung.stehtisch(hash(kennung) % 97))
+	z.mit(RaumFein.dazu("stehtisch_%d" % (hash(kennung) % 97 % 4)))
 	return z
 
 

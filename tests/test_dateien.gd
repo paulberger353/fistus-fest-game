@@ -17,6 +17,9 @@ func test_herkunft_jeder_datei() -> void:
 	var eigene := {}
 	for zeile in FileAccess.get_file_as_string("res://quellen/erzeugt.txt").split("\n", false):
 		eigene[zeile.get_slice(" ", 0)] = zeile.get_slice(" ", 1)
+	# Geschnittene Aufnahmen stehen mit Quelle und Prüfsumme in einer eigenen Liste
+	for zeile in FileAccess.get_file_as_string("res://quellen/geraeusche.csv").strip_edges().split("\n").slice(1):
+		eigene[zeile.get_slice(";", 0)] = "geraeusche.py"
 	var fremde := {}
 	for zeile in FileAccess.get_file_as_string("res://docs/ASSETS.md").split("\n"):
 		if zeile.begins_with("| `"):

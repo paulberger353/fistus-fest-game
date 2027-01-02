@@ -7,6 +7,8 @@ signal benutzt
 
 var wort := ""
 var aktiv := true
+## Sagt, ob gerade ein anderer darauf sitzt. Leer heißt: nie
+var belegt := Callable()
 ## Warum es gerade nicht geht. Das steht da, wenn Fistus es trotzdem versucht
 var grund := ""
 ## Höhe des Punkts, auf den man schauen muss
@@ -33,7 +35,7 @@ func _ready() -> void:
 
 
 func hinweis(_fistus: Node3D) -> String:
-	return wort if aktiv else ""
+	return wort if aktiv and not (belegt.is_valid() and belegt.call()) else ""
 
 
 func benutze(_fistus: Node3D) -> void:

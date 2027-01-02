@@ -195,7 +195,7 @@ func test_ueberschaeumen() -> void:
 	lauf.root.add_child(s)
 	await lauf.process_frame
 	await lauf.process_frame
-	lauf.pruefe(s.visible and Texte.tastenname_fuer("hals") in s._taste.text and "kotzen" in s._taste.text, "Die Taste steht groß da: %s" % s._taste.text)
+	lauf.pruefe(s.visible and Texte.tastenname_fuer("hals") in s._taste.lesbar() and s._taste.hat_kappen() and "kotzen" in s._taste.lesbar(), "Die Taste steht groß da: %s" % s._taste.lesbar())
 	s.free()
 	k.pegel = 80.0
 	await Arena.warte(lauf, 0.5)

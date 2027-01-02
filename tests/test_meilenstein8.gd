@@ -252,6 +252,69 @@ func test_niederlage_im_club() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
+## Kein Haar, kein Ohr und keine Stirn ragt durch die Schüssel, zu keinem Zeitpunkt und von keiner Seite. Der Kopf steckt bis zum Kinn darin.
+func test_kopf_in_der_schuessel() -> void:
+	var b := Filmbild.neu("klo")
+	lauf.root.add_child(b)
+	await lauf.process_frame
+	var k: Klotaufe = b.find_children("*", "Klotaufe", true, false)[0]
+	var sk := k.fistus.skelett
+	var kopf := sk.find_bone("Head")
+	var schlimm := 0
+	var hoch := 0.0
+	var proben := 0
+	b.set_process(false)
+	k.set_process(false)
+	for i in 100:
+		var zeit := i * 0.05
+		k.setze(zeit)
+		b._bewege(0.05)
+		await lauf.process_frame
+		for netz: MeshInstance3D in k.fistus.find_children("*", "MeshInstance3D", true, false):
+			if not netz.is_visible_in_tree():
+				continue
+			for p: Vector3 in _kopfpunkte(netz, sk, kopf):
+				var o := p - Klotaufe.SCHUESSEL
+				proben += 1
+				hoch = maxf(hoch, o.y)
+				if o.y < 0.1 or o.y < Klotaufe.RAND and Vector2(o.x, o.z).length() > Klotaufe.weite(o.y):
+					schlimm += 1
+	lauf.pruefe(proben > 10000, "Genug Punkte geprüft: %d" % proben)
+	lauf.pruefe(schlimm == 0, "%d von %d Kopfpunkten stecken in der Wand" % [schlimm, proben])
+	lauf.pruefe(hoch < Klotaufe.RAND + 0.03, "Bis zum Kinn darin: höchster Kopfpunkt %.2f, Rand %.2f" % [hoch, Klotaufe.RAND])
+	b.queue_free()
+	await lauf.process_frame
+
+
+## Alles, was am Kopfknochen hängt, in Weltlage
+func _kopfpunkte(netz: MeshInstance3D, sk: Skeleton3D, kopf: int) -> PackedVector3Array:
+	var aus := PackedVector3Array()
+	var am_kopf := netz.get_parent() is BoneAttachment3D and (netz.get_parent() as BoneAttachment3D).bone_idx == kopf
+	if netz.skin == null and not am_kopf:
+		return aus
+	var bind := -1
+	if netz.skin:
+		for i in netz.skin.get_bind_count():
+			if netz.skin.get_bind_bone(i) == kopf or netz.skin.get_bind_name(i) == "Head":
+				bind = i
+	for f in netz.mesh.get_surface_count():
+		var daten := netz.mesh.surface_get_arrays(f)
+		var punkte: PackedVector3Array = daten[Mesh.ARRAY_VERTEX]
+		if am_kopf:
+			for p in punkte:
+				aus.append(netz.global_transform * p)
+			continue
+		var knochen: PackedInt32Array = daten[Mesh.ARRAY_BONES]
+		var gewicht: PackedFloat32Array = daten[Mesh.ARRAY_WEIGHTS]
+		var je := knochen.size() / punkte.size()
+		var lage := sk.global_transform * sk.get_bone_global_pose(kopf) * netz.skin.get_bind_pose(bind)
+		for i in punkte.size():
+			for j in je:
+				if knochen[i * je + j] == bind and gewicht[i * je + j] > 0.9:
+					aus.append(lage * punkte[i])
+	return aus
+
+
 ## Kapitel 16: 4 s Einmarsch. Erst Fistus von außen, dann rennen sie durch den Eingang, dann zurück in seine Augen.
 func test_kai_sitzt_fest() -> void:
 	var z := await Zonenlauf.neu(lauf, 2)

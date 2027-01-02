@@ -15,6 +15,8 @@ var kampf_laeuft := false
 var wechsel_zeit := 0.0
 ## Laufender Sturmlauf: name, richtung, rest in Metern, getroffen
 var sturm := {}
+## So lange lässt er sich nach einem Konter nicht noch einmal kontern
+var konter_sperre := 0.0
 
 
 func _init() -> void:
@@ -52,6 +54,28 @@ func nimm_treffer(t: Treffer) -> bool:
 		return false
 	t.rueckstoss = minf(t.rueckstoss, Werte.zahl(DATEI, "gemeinsam.rueckstoss"))
 	return super(t)
+
+
+func _physics_process(delta: float) -> void:
+	konter_sperre = maxf(konter_sperre - delta, 0.0)
+	super(delta)
+
+
+func darf_gekontert_werden(name_: String) -> bool:
+	return konter_sperre <= 0.0 and super(name_)
+
+
+func konter_grundfenster() -> float:
+	return Konter.wert("fenster_boss")
+
+
+func konter_offen() -> float:
+	return Konter.wert("offen_boss")
+
+
+func werde_gekontert() -> void:
+	konter_sperre = konter_offen() + Konter.wert("boss_sperre")
+	super()
 
 
 ## Angesagte schwere Angriffe laufen weiter, auch wenn Fistus trifft
@@ -159,6 +183,10 @@ func _kampfverhalten(delta: float) -> void:
 func _bei_fall(t: Treffer) -> void:
 	super(t)
 	kampf_laeuft = false
+	_melde_sieg()
+
+
+func _melde_sieg() -> void:
 	Ereignisse.schandtat.emit("boss", global_position, self)
 	Ereignisse.boss_endet.emit(self)
 	besiegt.emit()

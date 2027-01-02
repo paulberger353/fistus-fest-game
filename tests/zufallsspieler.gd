@@ -2,7 +2,8 @@ extends SceneTree
 ## Spielt eine Zone mit zufälligen Tasten und meldet Skriptfehler, Hänger und Stürze durch den Boden. Kein Test, sondern eine
 ## Suche nach Fehlern, an die keiner gedacht hat. Vor jeder Version je Zone mindestens einmal.
 ## Aufruf: godot --headless --fixed-fps 60 --path . -s tests/zufallsspieler.gd -- ZONE STARTWERT MINUTEN [LAGE]
-## LAGE ist eine Methode der Zone (beginne_pruegelei, beginne_party, …) oder boss:NAME:PHASE
+## LAGE ist eine Methode der Zone (beginne_pruegelei, beginne_party, …), boss:NAME:PHASE oder frei für das
+## freie Spiel nach dem Ende. Die Zone darf dann gewechselt werden, die Türen stehen ja offen.
 
 const TREFFER := "res://skripte/figuren/treffer.gd"
 ## So viele Sekunden darf eine Szene dauern, die Steuerung weg sein und ein Menü offen stehen
@@ -63,7 +64,14 @@ func _spiele() -> void:
 	nach_hause = root.get_node("Texte").text("menue.beenden")
 	wuerfel.seed = a[1].to_int()
 	spiel.zufall.seed = wuerfel.seed
-	spiel.starte_zone(a[0].to_int())
+	if a.size() > 3 and a[3] == "frei":
+		spiel.setze_uebungsstand(a[0].to_int())
+		spiel.stand.merker.fest = "danach"
+		spiel.speichere()
+		spiel.lies_stand()
+		spiel.springe_frei(a[0].to_int())
+	else:
+		spiel.starte_zone(a[0].to_int())
 	while spiel.laedt or not spiel.laeuft():
 		await process_frame
 	root.get_node("Ereignisse").fistus_verliert.connect(func() -> void:
@@ -73,7 +81,9 @@ func _spiele() -> void:
 	if a.size() > 3:
 		lage = a[3]
 		await _warte(1.0)
-		if lage.begins_with("boss:"):
+		if lage == "frei":
+			pass
+		elif lage.begins_with("boss:"):
 			spiel.zone.starte_boss(lage.get_slice(":", 1), lage.get_slice(":", 2).to_int())
 		else:
 			spiel.zone.call(lage)

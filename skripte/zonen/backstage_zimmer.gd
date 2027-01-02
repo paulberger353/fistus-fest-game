@@ -31,12 +31,12 @@ static func vip(k: Kulisse) -> void:
 	_bild(k, Vector2(8.3, 2.4), Vector2(0.6, 0.8), Color("#2a3a5a"), -4)
 	seite(k, "vip", "o")
 	_bild(k, Vector2(-9.1, 2.3), Vector2(0.7, 0.9), Color("#5a2a30"), 3)
-	k.plakat(Vector2(-7.8, 2.4), Vector2(0.8, 1.1), Color("#e8dcc0"), Color("#a8245a"), 4, -2)
+	_plakat(k, Vector2(-7.8, 2.4), Vector2(0.8, 1.1), Color("#e8dcc0"), Color("#a8245a"), 4, -2)
 	_bild(k, Vector2(-6.7, 2.3), Vector2(0.55, 0.45), Color("#2a3a5a"), -6)
 	_bild(k, Vector2(-3.4, 2.3), Vector2(0.45, 0.6), Color("#4a2a5a"), 5)
 	_anrichte(k, -4.8)
 	seite(k, "vip", "w")
-	k.plakat(Vector2(4.2, 2.45), Vector2(0.7, 0.95), Color("#2a2036"), GELB, 2, -5)
+	_plakat(k, Vector2(4.2, 2.45), Vector2(0.7, 0.95), Color("#2a2036"), GELB, 2, -5)
 	_bild(k, Vector2(5.4, 2.65), Vector2(0.6, 0.75), Color("#4a2a5a"), 3)
 	_bild(k, Vector2(7.7, 2.65), Vector2(0.75, 0.95), Color("#2a3a5a"), -4)
 	_bild(k, Vector2(8.9, 2.5), Vector2(0.5, 0.6), Color("#5a2a30"), 6)
@@ -179,17 +179,17 @@ static func kueche(k: Kulisse) -> void:
 		k.aus(Kulisse.LACK, func() -> void:
 			anstrich(k, w, 0.0, 1.9, Color("#8f8a74"))
 			for f: Vector2 in w.frei:
-				k.wandfliesen(Vector2(f.x, 0.1), Vector2(f.y, 1.88), kachel, 0.2, 0.02)
+				_kacheln(k, Vector2(f.x, 0.1), Vector2(f.y, 1.88), kachel, 0.2, 0.02)
 			for t: Dictionary in w.tueren:
 				if t.ab > 0.0:
-					k.wandfliesen(Vector2(t.m - t.breite / 2.0, 0.1), Vector2(t.m + t.breite / 2.0, t.ab), kachel, 0.2, 0.02))
+					_kacheln(k, Vector2(t.m - t.breite / 2.0, 0.1), Vector2(t.m + t.breite / 2.0, t.ab), kachel, 0.2, 0.02))
 		for f: Vector2 in w.frei:
 			k.quader(Vector3((f.x + f.y) / 2.0, 1.88, 0.02), Vector3(f.y - f.x, 0.06, 0.04), Color("#3f6a62"), 0.01)
 			for i in int((f.y - f.x) * 1.2):
 				k.schliere(Vector2(k.zufall.randf_range(f.x + 0.1, f.y - 0.1), 3.15), k.zufall.randf_range(0.05, 0.2), k.zufall.randf_range(0.3, 1.0), 0.006, wand.darkened(0.25))
 		zargen(k, w, Color("#6a6e70"))
 	k.stelle(Vector3.ZERO)
-	k.aus(Kulisse.LACK, func() -> void: k.fliesen(Rect2(1.15, 1.65, 9.7, 7.7), 0.012, Color("#a8a28c"), 0.5, Color("#6a7268"), 0.02))
+	k.aus(Kulisse.LACK, func() -> void: _bodenkacheln(k, Rect2(1.15, 1.65, 9.7, 7.7), 0.012, Color("#a8a28c"), 0.5, Color("#6a7268"), 0.02))
 	k.aus(Kulisse.NASS, func() -> void:
 		for p: Array in [[2.3, 5.4, 0.6], [2.6, 6.0, 0.42], [2.2, 4.7, 0.35]]:
 			k.lache(Vector3(p[0], 0.018, p[1]), p[2], Color("#5a6a6a")))
@@ -384,10 +384,10 @@ static func raucher(k: Kulisse) -> void:
 	streiche(k, "raucher", Color("#4c463a"), Color("#6a6250"), 1.2, 1.4)
 	seite(k, "raucher", "o")
 	schreibe(k, _wort("wand.raucher", 1), Vector2(-8.1, 2.1), 0.17, Color("#c4262c"), -3, "titel", 2.1)
-	k.plakat(Vector2(-6.2, 1.8), Vector2(0.7, 1.0), Color("#c8b48a"), Color("#8a2430"), 2, 4)
+	_plakat(k, Vector2(-6.2, 1.8), Vector2(0.7, 1.0), Color("#c8b48a"), Color("#8a2430"), 2, 4)
 	_kritzel(k, Vector2(-9.2, 1.4), Vector2(0.9, 0.25), PAPIER, 10)
 	seite(k, "raucher", "w")
-	k.plakat(Vector2(9.1, 1.8), Vector2(0.6, 0.85), Color("#2a3a5a"), GELB, 5, -4)
+	_plakat(k, Vector2(9.1, 1.8), Vector2(0.6, 0.85), Color("#2a3a5a"), GELB, 5, -4)
 	for i in 4:
 		_zettel(k, Vector2(6.0 + i * 0.42, 1.65 + 0.1 * (i % 2)), Vector2(0.26, 0.36), k.zufall.randf_range(-9, 9))
 	seite(k, "raucher", "n")
@@ -457,7 +457,7 @@ static func instrumente(k: Kulisse) -> void:
 	decke = 3.0
 	streiche(k, "instrumente", Color("#3e342e"), Color("#564a40"), 1.0, 0.5)
 	k.stelle(Vector3.ZERO)
-	k.dielen(Rect2(16.15, -9.85, 4.7, 4.7), 0.012, Color("#4c3a2a"), 0.26, 2.0)
+	_dielen(k, Rect2(16.15, -9.85, 4.7, 4.7), 0.012, Color("#4c3a2a"), 0.26, 2.0)
 	# Links fünf Kontrabässe, rechts drei. Gebraucht wird keiner.
 	for i in 5:
 		_kontrabass(k, Vector3(16.62, 0, -9.55 + i * 0.6), 90 + k.zufall.randf_range(-12, 12), k.schwanke([Color("#8a4a24"), Color("#6a3420"), Color("#a86430")][i % 3], 0.08))
@@ -472,7 +472,7 @@ static func instrumente(k: Kulisse) -> void:
 	for i in 3:
 		_kabelrolle(k, Vector2(-5.5 - i * 0.0, 1.0 + i * 0.6), 0.22, [Color("#22222a"), Color("#c8601c"), Color("#24406a")][i])
 	seite(k, "instrumente", "w")
-	k.plakat(Vector2(6.1, 1.8), Vector2(0.75, 1.05), Color("#e8dcc0"), Color("#2a2036"), 4, 3)
+	_plakat(k, Vector2(6.1, 1.8), Vector2(0.75, 1.05), Color("#e8dcc0"), Color("#2a2036"), 4, 3)
 	# Rückwand: Geigen und Hörner, die auch keiner spielt
 	seite(k, "instrumente", "n")
 	k.quader(Vector3(18.45, 1.3, 0.05), Vector3(2.7, 0.08, 0.1), HOLZ.lightened(0.05), 0.01)
@@ -488,7 +488,7 @@ static func instrumente(k: Kulisse) -> void:
 		_ring(k, Vector3(x, 1.72, 0.1), 0.15, 0.028, GOLD)
 		k.drehteil(Vector3(x + 0.12, 1.6, 0.12), [[0.0, 0.03], [0.12, 0.05], [0.2, 0.13]], GOLD.lightened(0.1), 12, Basis(Vector3.BACK, deg_to_rad(-70)))
 	k.belag = -1
-	k.plakat(Vector2(17.9, 1.95), Vector2(0.8, 1.0), Color("#24304a"), GOLD, 2, -2)
+	_plakat(k, Vector2(17.9, 1.95), Vector2(0.8, 1.0), Color("#24304a"), GOLD, 2, -2)
 	# Notenständer, umgefallen
 	k.stelle(Vector3(19.0, 0, -9.2), 20)
 	k.rohr(Vector3(0, 0, 0), Vector3(0, 1.1, 0), 0.014, STAHL, 6)
@@ -539,14 +539,14 @@ static func klo(k: Kulisse) -> void:
 		k.aus(Kulisse.LACK, func() -> void:
 			anstrich(k, w, 0.0, 1.5, Color("#5a6a68"))
 			for f: Vector2 in w.frei:
-				k.wandfliesen(Vector2(f.x, 0.08), Vector2(f.y, 1.48), kachel, 0.18, 0.05))
+				_kacheln(k, Vector2(f.x, 0.08), Vector2(f.y, 1.48), kachel, 0.18, 0.05))
 		for f: Vector2 in w.frei:
 			k.quader(Vector3((f.x + f.y) / 2.0, 1.48, 0.02), Vector3(f.y - f.x, 0.05, 0.04), Color("#3a5a58"), 0.01)
 			for i in 3:
 				_kritzel(k, Vector2(k.zufall.randf_range(f.x + 0.3, f.y - 0.3), k.zufall.randf_range(1.65, 2.3)), Vector2(0.4, 0.14), [PAPIER, Color("#2fd0c8"), Color("#e85aa0")][i], 6)
 		zargen(k, w)
 	k.stelle(Vector3.ZERO)
-	k.aus(Kulisse.LACK, func() -> void: k.fliesen(Rect2(22.15, 1.65, 5.7, 4.2), 0.012, Color("#8a9492"), 0.4, Color("#5a6664"), 0.03))
+	k.aus(Kulisse.LACK, func() -> void: _bodenkacheln(k, Rect2(22.15, 1.65, 5.7, 4.2), 0.012, Color("#8a9492"), 0.4, Color("#5a6664"), 0.03))
 	k.aus(Kulisse.NASS, func() -> void:
 		for p: Array in [[23.4, 4.2, 0.45], [24.2, 4.3, 0.3], [25.2, 3.2, 0.25]]:
 			k.lache(Vector3(p[0], 0.018, p[1]), p[2], Color("#56665a")))
@@ -606,7 +606,7 @@ static func garderobe(k: Kulisse) -> void:
 		var w := seite(k, "garderobe", s)
 		k.aus(Kulisse.PUTZ, func() -> void: anstrich(k, w, 0.0, w.hoch, wand))
 		for f: Vector2 in w.frei:
-			k.taefelung(f.x, f.y, 0.9, Color("#5a3a2c"), 0.26)
+			_taefelung(k, f.x, f.y, 0.9, Color("#5a3a2c"))
 			var x := f.x + 0.1
 			while x < f.y - 0.12:
 				k.feld(Vector2(x + 0.05, (0.95 + decke) / 2.0), Vector2(0.1, decke - 0.95), 0.007, wand.darkened(0.18))
@@ -632,7 +632,7 @@ static func garderobe(k: Kulisse) -> void:
 	_boa(k, Vector3(-14.9, 3.3, 0.07), Vector3(-13.4, 3.2, 0.07), 0.3, Color("#8a5ae0"))
 	# Boden: Dielen, in der Mitte ein runder Teppich mit seinem Stern
 	k.stelle(Vector3.ZERO)
-	k.dielen(Rect2(11.15, 5.15, 9.7, 9.7), 0.014, Color("#5a4032"), 0.26, 2.2)
+	_dielen(k, Rect2(11.15, 5.15, 9.7, 9.7), 0.014, Color("#5a4032"), 0.26, 2.2)
 	var rund := func(r: float, y: float, ton: Color) -> void: k.walze(Vector3(16, 0, 10), r, y, ton, 28)
 	rund.call(3.3, 0.02, GOLD.darkened(0.3))
 	rund.call(3.15, 0.026, Color("#7a2438"))
@@ -755,7 +755,7 @@ static func plattenkoffer(k: Kulisse) -> void:
 	k.quader(Vector3(0, 0, 0), Vector3(1.0, 0.76, 0.07), c, 0.012)
 	k.lage = k.lage * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 	k.feld(Vector2(0, 0.38), Vector2(0.9, 0.66), 0.038, Color("#4a1830"))
-	k.plakat(Vector2(-0.2, 0.42), Vector2(0.34, 0.46), Color("#2a2036"), Color("#e85aa0"), 0, 4)
+	_plakat(k, Vector2(-0.2, 0.42), Vector2(0.34, 0.46), Color("#2a2036"), Color("#e85aa0"), 0, 4)
 	k.lage = Transform3D.IDENTITY
 	# Zwei Platten sind noch drin, der Rest liegt davor
 	for i in 2:

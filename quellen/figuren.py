@@ -1,5 +1,5 @@
 """Erzeugt alle Figuren mit Skelett und Animationen. Aufruf: blender -b --python-exit-code 1 -P figuren.py -- ZIELORDNER"""
-import sys, os, math, random, json, struct
+import sys, os, math, random, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Vector, Matrix
@@ -234,6 +234,7 @@ class Gastbau(Bau):
     def __init__(self, p):
         super().__init__()
         self.p = p
+        self.knapp = not p.get('name') and p.get('knapp', True)
         self.frau = p['wer'] == 'f'
         self.sx = {'dünn': .90, 'normal': 1.0, 'dick': 1.20}[p['bau']] * (.90 if self.frau else 1.0) * p.get('schultern', 1)
         self.glied = {'dünn': .80, 'normal': 1.0, 'dick': 1.15}[p['bau']] * (.90 if self.frau else 1.0) * p.get('mager', 1)
@@ -243,6 +244,19 @@ class Gastbau(Bau):
         if self.c:
             self.flach = set()
         self.boss = self.c is not None
+
+    def hand(self, v, x0, g, haut, gr, zart):
+        pranke(self, v, x0, g, haut, 'offen', gr, zart=zart, ringe_=self.p.get('ringe', {}).get(v), schmutz=self.p.get('schmutz', False))
+
+    weich = False
+
+    def loft(self, ringe, col, u=X, v=Y, ch=0.35, n=0, mat='Farbe', unten=True, oben=True):
+        """Große runde Teile der Figuren mit Namen werden feine, leicht unruhige Formen, solange weich gesetzt ist."""
+        if self.weich and n == 0 and ch > 0 and len(ringe) > 1 and max(max(r[1], r[2]) for r in ringe) > .040 and all(len(r) < 6 for r in ringe):
+            gross = max(max(r[1], r[2]) for r in ringe)
+            weichform(self, [r[:4] for r in ringe], col, u, v, n=28 if gross > .11 else 20 if gross > .06 else 14, stufen=2, eckig=.86, unten=unten, oben=oben, rau=.0035, nr=self.p.get('nr', 1))
+            return self
+        return super().loft(ringe, col, u, v, ch, n, mat, unten, oben)
 
     def mass(self, z):
         g = 'f' if self.frau else 'm'
@@ -255,20 +269,40 @@ class Gastbau(Bau):
         b, vo, hi = self.mass(z)
         s, c = math.sin(math.radians(w)), math.cos(math.radians(w))
         e = lambda x: math.copysign(abs(x) ** .82, x)
-        ab += self.falte(z, w)
+        ab += self.falte(z, w) + self.koerper(z, w)
         return Vector((e(s) * (b + ab), .004 - e(c) * ((vo if c > 0 else hi) + ab), z))
 
+    def koerper(self, z, w):
+        """Was unter dem Stoff steckt: Brustkorb, Schulterblätter, Rinne am Rücken, Speckrolle, Gesäß."""
+        if hasattr(self, 'profil'):
+            return 0.0  # die Breiten bringen ihr eigenes Relief mit
+        s, v = abs((w + 180) % 360 - 180), self.voll
+        g = glocke_
+        h = .0075 * g(z, 1.345, .050) * g(s, 150, 20) - .0060 * g(s, 180, 12) * sanft_((1.44 - z) / .06)
+        if self.frau:
+            h += .0050 * g(z, 1.300, .045) * g(s, 30, 18) - .0050 * g(z, 1.300, .045) * g(s, 0, 11)
+        else:
+            k = self.p.get('muskel', 1.0)
+            h += (.0070 * k * g(z, 1.355, .042) * g(s, 27, 20) - .0045 * k * g(z, 1.290, .016) * g(s, 27, 26) - .0045 * g(z, 1.350, .055) * g(s, 0, 8)) * (1 - .4 * v)
+        h += v * (.010 * g(z, 1.325, .040) * g(s, 32, 22) - .012 * g(z, 1.258, .016) * g(s, 40, 46) - .008 * g(z, 1.120, .016) * g(s, 122, 34) + .008 * g(z, 1.075, .030) * g(s, 110, 30) - .006 * g(z, 1.040, .024) * g(s, 0, 9))
+        h += .010 * g(z, .895, .040) * g(s, 142, 26)
+        return h
+
     def falte(self, z, w):
-        """Falten im Oberteil: von der Achsel zum Bund, quer über der Hüfte, Mulde am Rückgrat"""
+        """Falten im Oberteil: von der Achsel zum Bund, quer über der Hüfte, Stauchung am Saum, Mulde am Rückgrat"""
         s = abs((w + 180) % 360 - 180)
-        g = lambda x, m, b: math.exp(-((x - m) / b) ** 2)
+        g = glocke_
         t = max(0, min(1, (1.40 - z) / .42))
         k = weich(z, ((.93, 0), (1.0, 1.0), (1.42, 1.0), (1.48, 0))) * (1 - .5 * self.voll)
         h = 0
         for w0, w1, q in ((80, 24, .011), (100, 62, .010), (112, 152, .011)):
             h += q * g(s, w0 + (w1 - w0) * t, 10) * math.sin(math.pi * min(1, t * 1.1 + .12))
-        quer = abs((z * 9 + s * .012 + self.p['nr'] * .37) % 1.0 - .5) * 4 - 1
-        return k * (h + .0065 * quer * g(z, 1.06, .09) - .008 * g(s, 180, 14))
+        nr = self.p['nr']
+        quer = abs((z * 9 + s * .012 + nr * .37) % 1.0 - .5) * 4 - 1
+        # Kleine Stauchfalten in der Taille, links und rechts verschieden
+        klein = math.sin(z * 118 + w * .045 + nr * 1.7) * (.5 + .5 * math.sin(w * .071 + nr * 2.3 + z * 9))
+        zug = g(z, 1.372, .040) * g(s, 78, 16) * math.sin(s * .42 + z * 60) * .0040  # Falten an der Achsel
+        return k * (h + .0065 * quer * g(z, 1.06, .09) - .008 * g(s, 180, 14) + .0042 * klein * g(z, 1.03, .085) + zug)
 
     def lage(self, z, w):
         """Drehung mit z nach außen und y nach oben, senkrecht auf dem Rumpf."""
@@ -289,20 +323,42 @@ class Gastbau(Bau):
         self._flaeche(list(reversed(idx[0])), unten or farben(0, 0), 'Farbe')
         self._flaeche(list(idx[-1]), oben or farben(len(idx) - 2, 0), 'Farbe')
 
+    def saum(self, z, ab, col, breit=.022, faden=None, gew=None, dick=.0040, nr=0):
+        """Umgeschlagener Saum rund um den Rumpf mit Steppnaht darüber. ab: Abstand oder ab(z, w)."""
+        n, a = 24 if self.knapp else 36, ab if callable(ab) else (lambda z, w: ab)
+        g = gew or rumpfgewicht(z)
+        welle = lambda i: .0035 * math.sin(math.tau * i / n * 5 + nr)
+        ringe = [[self._punkt(self.auf(z + dz, i * 360 / n, a(z, i * 360 / n) + d) + Z * welle(i), g) for i in range(n)] for dz, d in ((.004, -.010), (-.001, dick * .6), (.003, dick), (breit * .86, dick), (breit, -.001))]
+        for i in range(4):
+            for j in range(n):
+                k = (j + 1) % n
+                self.t = (.40, .92, 1.03, .86)[i] * (1.02 if j % 2 else .98)
+                self._flaeche([ringe[i][j], ringe[i][k], ringe[i + 1][k], ringe[i + 1][j]], col, 'Farbe')
+        self.t = 1.0
+        if faden is not None:
+            naht(self, [self.auf(z + breit * .70, i * 10, a(z, i * 10) + dick + .0011) + Z * welle(i * n / 36) for i in range(37)], lambda q: Vector((q.x, q.y, 0)), faden, g, .012, .0022, .9)
+
     def rumpf(self, z0, z1, col, ab=0.0, weit=None, unten=None, oben=None):
         """Rumpfstück von z0 bis z1. col(z, w) -> Farbe, weit(z, w) -> Abstand zusätzlich."""
-        hs = [z0] + [h for h in HOEHEN if z0 + .012 < h < z1 - .012] + [z1]
-        wi = [(i + .5) * 360 / ECKEN - 180 for i in range(ECKEN)]
-        idx = [[self._punkt(self.auf(z, w, ab + (weit(z, w) if weit else 0)), rumpfgewicht(z)) for w in wi] for z in hs]
-        far = lambda i, j: col((hs[i] + hs[i + 1]) / 2, (j + 1) * 360 / ECKEN - 180, i, j)
+        grob = [z0] + [h for h in HOEHEN if z0 + .012 < h < z1 - .012] + [z1]
+        # Jedes Feld des Musters ist zwei mal zwei Felder des Netzes groß
+        halb = lambda a, c: c - a > .016 and not (self.knapp and a > 1.16)
+        hs = [q for a, c in zip(grob, grob[1:]) for q in ((a, (a + c) / 2) if halb(a, c) else (a,))] + [z1]
+        feld = [i for i, (a, c) in enumerate(zip(grob, grob[1:])) for _ in range(2 if halb(a, c) else 1)]
+        n = ECKEN * 2
+        wi = [(i + .5) * 360 / n - 180 for i in range(n)]
+        r = lambda z, w: self.auf(z, w, ab + (weit(z, w) if weit else 0))
+        idx = [[self._punkt(r(z, w), rumpfgewicht(z)) for w in wi] for z in hs]
+        far = lambda i, j: col((hs[i] + hs[i + 1]) / 2, (j + 1) * 360 / n - 180, feld[i], (j + 1) // 2 % ECKEN)
         for i in range(len(hs) - 1):
-            for j in range(ECKEN):
-                k, z, w, c = (j + 1) % ECKEN, (hs[i] + hs[i + 1]) / 2, (j + 1) * 360 / ECKEN - 180, far(i, j)
+            for j in range(n):
+                k, z, w, c = (j + 1) % n, (hs[i] + hs[i + 1]) / 2, (j + 1) * 360 / n - 180, far(i, j)
                 q = [idx[i][j], idx[i][k], idx[i + 1][k], idx[i + 1][j]]
                 # Jedes Feld in zwei Dreiecke mit eigenem Ton, die Flanken der Falten dunkler oder heller
-                t = 1 + 7 * (self.falte(z, w + 7) - self.falte(z, w - 7)) * (1 if (w + 180) % 360 > 180 else -1)
-                for n, e in enumerate(((q[0], q[1], q[2]), (q[0], q[2], q[3])) if (i + j) % 2 else ((q[0], q[1], q[3]), (q[1], q[2], q[3]))):
-                    self.t = t * (1.03 if n else .97)
+                fa = self.falte(z, w)
+                t = 1 + 6 * (self.falte(z, w + 6) - self.falte(z, w - 6)) * (1 if (w + 180) % 360 > 180 else -1) + 9 * (fa - (self.falte(z - .014, w) + self.falte(z + .014, w)) / 2)
+                for m, e in enumerate(((q[0], q[1], q[2]), (q[0], q[2], q[3])) if (i + j) % 2 else ((q[0], q[1], q[3]), (q[1], q[2], q[3]))):
+                    self.t = max(.7, min(1.25, t)) * (1.02 if m else .98)
                     self._flaeche(list(e), c, 'Farbe')
         self.t = .5
         self._flaeche(list(reversed(idx[0])), unten or far(0, 0), 'Farbe')
@@ -376,9 +432,10 @@ class Gastbau(Bau):
         self.loft([(q, dick * (.42 - .012 * i), dick * (.36 - .010 * i), g(q[2])) for i, q in enumerate(punkte)] + [(ende, dick * .20, dick * .18, g(ende.z))], ton(c, .8))
         for i, q in enumerate(punkte):
             v = 1 if i % 2 else -1
-            self.kasten(Vector(q) + X * v * .009, (dick * (1 - .045 * i), dick * (.82 - .036 * i), dick * 1.18), hell if i % 2 else c, g(q[2]), rot=rot('y', v * 26), spitz=(.72, .8))
+            self.kugel(Vector(q) + X * v * .009, dick * .56, hell if i % 2 else c, g(q[2]), 8, 5, skal=(1 - .045 * i, .82 - .036 * i, 1.28), rot=rot('y', v * 30))
+            strich(self, [Vector(q) + Vector((v * dick * (.42 - a * .55), -dick * (.44 - .02 * i) * (1.05 - abs(a - .5) * .4) * (-1 if self.p['nr'] == 10 else 1), dick * (.55 - a * 1.0))) for a in (.1, .5, .9)], .004, (0, 1 if self.p['nr'] == 10 else -1, 0), ton(c, .55), g(q[2]))
         self.kasten(ende, (dick * .54, dick * .54, .020), band, g(ende.z))
-        self.kasten(ende - Z * .034, (dick * .60, dick * .46, .052), c, g(ende.z), spitz=(.6, .8))
+        bueschel(self, ende - Z * .008, -Z, .062, dick * .75, dick * .46, c, g(ende.z), (0, .1, 0), 5, X, .5)
 
     def latz(self, reihen, ab, dicke, col, mitte=0, fall=None, gewicht=None):
         """Stoffstück auf dem Rumpf: reihen (z, halber Winkel) von unten nach oben. Unter fall hängt es senkrecht."""
@@ -449,29 +506,54 @@ def gast_oberteil(b):
     col = stoff(b, p.get('muster', 'uni'))
     F = (lambda f: ton(p['fest'], f)) if 'fest' in p else H
     saum = p.get('saum', .925 if b.voll > .6 else .865 if p.get('locker') or p['oberteil'] == 'weit' else .94 if p.get('unterteil', '').startswith('rock') else .90)
+    # In die Hose gesteckt: das Hemd endet unter dem Bund
+    drin = 'saum' not in p and saum == .90 and art not in ('weste', 'pulli', 'pulli_ohne', 'bomber', 'jacke', 'bluse_weit', 'strick', 'pullunder', 'offen')
+    if drin:
+        saum = .932
     rand = F(.5)
     dick = b.voll > .6
+    b.klasse = fein.STOFF
+    faden = F(1.7)
     if art in ('traeger', 'tank', 'unterhemd', 'bauchfrei'):
         # Haut an Brust, Schultern und Bauch, darüber der Stoff mit zwei Trägern
         z1 = {'traeger': 1.375, 'tank': 1.40, 'unterhemd': 1.40, 'bauchfrei': 1.375}[art]
         z0 = 1.16 if art == 'bauchfrei' else .945
+        b.klasse = fein.HAUT
         b.rumpf(z1 - .05, 1.51, lambda *a: farbe(haut))
+        for v in (1, -1):  # Schlüsselbeine
+            q = [b.auf(z, v * w, .0015) for z, w in ((1.468, 12), (1.462, 28), (1.468, 50), (1.480, 74))]
+            glieder(b, q, [.003, .0065, .0060, .003], Z, haut, 'UpperChest', 6, (1.12, 1.06, .9, .8, .9, 1.06))
         if art == 'bauchfrei':
             b.rumpf(.90, 1.20, lambda *a: farbe(haut))
-            b.punkt(1.035, 0, .010, ton(haut, .45), 6)
+            m, L = b.auf(1.035, 0, .0012), b.lage(1.035, 0)
+            b.klasse = fein.HAUT
+            for k, c_ in ((1.0, .80), (.55, .40)):
+                b.plaettchen([m + L @ Vector((math.cos(math.tau * i / 7) * .0072 * k, math.sin(math.tau * i / 7) * .0100 * k, .0009 * (1 - k))) for i in range(7)], L @ Z, ton(haut, c_), rumpfgewicht(1.035))
+            b.klasse = fein.STOFF
+        b.klasse = fein.STOFF
         b.rumpf(z0, z1, col, .010)
+        b.saum(z1 - .016, .0095, F(1.0), .018, faden)
+        if art != 'bauchfrei':
+            b.saum(z0 - .004, .0095, F(1.0), .024, faden, nr=p['nr'])
         br = {'traeger': .030, 'bauchfrei': .040, 'tank': .062, 'unterhemd': .050}[art]
         for v in (1, -1):
             w = 38 if br < .05 else 42
-            b.band([(z1 - .02, v * w, .008), (1.43, v * w, .008), (1.475, v * (w + 14), .008), (1.492, v * 90, .010), (1.475, v * (166 - w), .008), (1.43, v * (180 - w), .008), (z1 - .02, v * (180 - w), .008)], br, .006, F(1.0))
+            b.band([(z1 - .02, v * w, .008), (1.43, v * w, .008), (1.475, v * (w + 14), .008), (1.492, v * 90, .010), (1.475, v * (166 - w), .008), (1.43, v * (180 - w), .008), (z1 - .02, v * (180 - w), .008)], br, .0035, F(1.0))
+            for k in (-1, 1):  # Kantennaht auf dem Träger
+                q = [b.auf(z, v * (w_ + k * br * 105), .0128) for z, w_ in ((z1 + .004, w), (1.41, w), (1.44, w + 1))]
+                naht(b, q, b.lage(1.40, v * w) @ Z, faden, 'UpperChest', .010, .0020)
+            if art == 'traeger':  # Schieber
+                b.klasse = fein.METALL
+                b.kasten(b.auf(1.425, v * w, .0125), (br * 1.25, .013, .004), '#b8b4ac', 'UpperChest', rot=b.lage(1.425, v * w))
+                b.klasse = fein.STOFF
         b.band([(z1 - .012, w, .012) for w in range(-54, 55, 18)], .018, .004, F(2.2 if art == 'tank' else .55))
         if art == 'bauchfrei':
-            b.rumpf(1.15, 1.178, lambda *a: rand, .013)
+            b.saum(1.148, .012, rand, .032, faden, nr=2)
     else:
         weit = None
         if art == 'weste':
-            weit = lambda z, w: .020 + .010 * (round((z - .9) / .045) % 2)  # Steppweste
-            col = lambda z, w, i, j: H(1.0 if i % 2 else .62)
+            weit = lambda z, w: .016 + .017 * abs(math.sin(math.pi * (z - .96) / .045)) ** .7 * (1 if z > .95 else .5)  # Steppweste: Wülste zwischen den Nähten
+            col = lambda z, w, i, j: H(1.0 if i % 2 else .80)
         elif art in ('pulli', 'pulli_ohne'):
             weit = lambda z, w: .012 if z > .95 else .004
         elif p.get('locker'):
@@ -497,26 +579,51 @@ def gast_oberteil(b):
             col = lambda z, w, i, j: hell if z > 1.40 and abs(w) < 30 else stoff_(z, w, i, j)
         b.rumpf(saum, 1.51, col, 0, weit, unten=F(.3))
         if art in ('pulli', 'pulli_ohne', 'strick', 'pullunder'):
-            b.rumpf(saum - .012, saum + .032, lambda z, w, i, j: F(.55 if j % 2 else .75), .010 if dick else .006)
+            # Rippbund
+            for i, z in enumerate((saum - .012, saum + .010)):
+                b.saum(z, (.010 if dick else .006) + (.010 if art != 'strick' and art != 'pullunder' else 0), F(.62 if i else .55), .024, None, nr=p['nr'], dick=.0050)
+        elif drin:
+            pass
+        elif art not in ('bomber', 'jacke', 'weste'):
+            b.saum(saum - .004, (lambda z, w: weit(z, w) if weit else 0), F(.92), .024, faden, nr=p['nr'])
+        else:
+            b.saum(saum - .008, (lambda z, w: weit(z, w)), F(.55), .034, faden, nr=p['nr'], dick=.0060)
     ab = .014 if p.get('locker') else {'weste': .030, 'weit': .034, 'pulli': .012, 'pulli_ohne': .012, 'bluse_weit': .016}.get(art, 0)
     hs = (.945, 1.02, 1.095, 1.17, 1.245, 1.32, 1.395, 1.45)
     # Halsausschnitt
     if p.get('ausschnitt') == 'rund':
-        b.loft([((0, .002, 1.492), .080, .076, 'UpperChest'), ((0, .006, 1.522), .072, .069, 'UpperChest')], rand if p.get('buendchen') else F(.7))
+        kr = rand if p.get('buendchen') else F(.7)
+        n = 26
+        ringe = [[b._punkt((math.sin(w) * ru, .004 - math.cos(w) * rv, z - .012 * max(0, math.cos(w)) ** 2), 'UpperChest') for w in (math.tau * i / n for i in range(n))] for z, ru, rv in ((1.486, .086, .077), (1.494, .0885, .0815), (1.510, .0820, .0765), (1.520, .0755, .0720), (1.514, .0700, .0670))]
+        for i in range(4):
+            for j in range(n):
+                k = (j + 1) % n
+                b.t = (.85, 1.0, 1.08, .55)[i] * (1.07 if j % 2 else .90)
+                b._flaeche([ringe[i][j], ringe[i][k], ringe[i + 1][k], ringe[i + 1][j]], kr, 'Farbe')
+        b.t = 1.0
+        naht(b, [Vector((math.sin(w) * .0920, .004 - math.cos(w) * .0850, 1.4815 - .012 * max(0, math.cos(w)) ** 2)) for w in (math.tau * i / 26 for i in range(27))], lambda q: Vector((q.x, q.y, .06)), faden, 'UpperChest', .010, .0020, .8)
     # Kragen aus zwei Ecken und einem Ring
     if p.get('kragen'):
         k = p['kragen'] if isinstance(p['kragen'], tuple) else F(1.5) if p['kragen'] is True else farbe(p['kragen'])
-        b.loft([((0, .010, 1.484), .084, .078, 'UpperChest'), ((0, .014, 1.535), .074, .070, 'UpperChest')], k)
-        if p.get('offen', True):
-            b.kasten(b.auf(1.440, 0, .002), (.016, .014, .100), ton(haut, .95), 'UpperChest', rot=b.lage(1.45, 0) @ rot('x', -90), spitz=(4.2, 1))
-        for v in (1, -1):
-            b.kasten((v * .042, -.082, 1.497), (.072, .022, .050), k, 'UpperChest', rot=rot('y', v * 32, 'x', -22), spitz=(.9, .7))
+        offen_ = p.get('offen', True)
+        if offen_:  # Ausschnitt, darin die Haut mit Schlüsselbein
+            b.klasse = fein.HAUT
+            oben_ = [Vector((math.sin(math.radians(40 * k / 2)) * .062, .010 - math.cos(math.radians(40 * k / 2)) * .058, 1.514)) for k in (-2, -1, 0, 1, 2)]
+            rand_ = [b.auf(1.509, 19 * k, ab + .0045) + Z * .0035 for k in (-2, -1, 0, 1, 2)]
+            lappen(b, [oben_, rand_] + [[b.auf(z, w * k / 2, ab + .0042) for k in (-2, -1, 0, 1, 2)] for z, w in ((1.496, 32), (1.480, 23), (1.455, 13), (1.430, 7), (1.408, .5))], (0, -1, .5), ton(haut, .97), 'UpperChest', 1, (.80, .86, .92, .97, 1.0, 1.0))
+            b.klasse = fein.STOFF
+        hemdkragen(b, k, (0, .012, 1.484), .086 * (1.08 if dick else 1), .080 * (1.08 if dick else 1), offen=30 if offen_ else 9, innen=ton(k, .7), huelle=lambda z, w: b.auf(z, w, ab + .008), faden=ton(k, .62) if sum(farbe(k)[:3] if isinstance(k, str) else k[:3]) > .5 else ton(k, 2.0))
     if p.get('knopfleiste'):
         oben = 1.40 if p.get('offen', True) else 1.45
-        b.band([(z, 0, ab + .003) for z in ([saum + .006] + [h for h in hs if saum + .03 < h < oben - .02] + [oben])], .034, .005, F(1.45))
+        b.band([(z, 0, ab + .003) for z in ([saum + .006] + [h for h in hs if saum + .03 < h < oben - .02] + [oben])], .034, .005, F(1.30))
+        zs = [saum + .008] + [h for h in hs if saum + .03 < h < oben - .02] + [oben]
+        for v in (1, -1):
+            naht(b, [b.auf(z, 0, ab + .0092) + X * v * .0130 for z in zs], (0, -1, 0), faden if art != 'strick' else F(.6), rumpfgewicht, .011, .0022)
         for i in range(p.get('knoepfe', 6)):
             z = saum + .035 + i * (oben - saum - .05) / (p.get('knoepfe', 6) - 1)
-            b.punkt(z, 0, p.get('knopf_r', .0085), farbe(p.get('knopffarbe', '#d8d0c0')), 6, ab + .009)
+            b.klasse = fein.STANDARD
+            knopf(b, b.auf(z, 0, ab + .0082), b.lage(z, 0), p.get('knopf_r', .0085), p.get('knopffarbe', '#d8d0c0'), rumpfgewicht(z))
+            b.klasse = fein.STOFF
     if p.get('spannt'):
         # Zwischen den Knöpfen klafft das Hemd
         for z in (1.00, 1.09, 1.18):
@@ -525,24 +632,44 @@ def gast_oberteil(b):
                 b.band([(z, v * 7, .002), (z + .012, v * 17, .002), (z + .030, v * 27, .001)], .008, .003, F(.42))
     if p.get('brusttasche'):
         for v in (1, -1) if p['brusttasche'] == 2 else (1,):
-            b.platte(1.325, v * 36, (.070, .072, .008), F(.62), 0, ab + .001)
-            b.platte(1.358, v * 36, (.074, .018, .011), F(.42), 0, ab + .002)
+            tasche(b, b.auf(1.332, v * 35, ab + .001), b.lage(1.332, v * 35), .074, .084, F(.86), 'UpperChest', knopf_='#d8d0c0', faden=faden, dick=.0055)
     if p.get('reissverschluss'):
-        b.band([(z, 0, ab) for z in ([saum + .006] + [h for h in hs if h > saum + .03])], .014, .006, farbe('#b8b4ac'))
+        reissverschluss(b, [b.auf(z, 0, ab + .002) for z in ([1.44] + [h for h in reversed(hs) if saum + .03 < h < 1.42] + [saum + .006])], (0, -1, 0), F(.45), g=lambda q: rumpfgewicht(q.z))
     if p.get('steppkragen'):
-        b.loft([((0, .008, 1.478), .104, .096, 'UpperChest'), ((0, .012, 1.52), .098, .092, 'UpperChest'), ((0, .018, 1.558), .092, .086, 'UpperChest')], H(.8))
+        weichform(b, [((0, .008, 1.466), .100, .090, 'UpperChest'), ((0, .009, 1.486), .111, .103, 'UpperChest'), ((0, .012, 1.506), .099, .092, 'UpperChest'), ((0, .013, 1.524), .106, .100, 'UpperChest'), ((0, .016, 1.543), .093, .087, 'UpperChest'), ((0, .017, 1.556), .097, .091, 'UpperChest'), ((0, .018, 1.566), .088, .082, 'UpperChest'), ((0, .018, 1.556), .078, .072, 'UpperChest')], H(.8), n=26, stufen=2, rau=.004)
     if art in ('pulli', 'pulli_ohne'):
         # Kapuze im Nacken, Bändel, Bauchtasche
-        b.loft([((0, .062, 1.435), .100, .056, 'UpperChest'), ((0, .078, 1.495), .122, .078, 'UpperChest'), ((0, .070, 1.548), .110, .066, 'UpperChest'), ((0, .056, 1.572), .080, .040, 'UpperChest')], H(.72))
-        b.loft([((0, .004, 1.488), .088, .082, 'UpperChest'), ((0, .008, 1.532), .080, .074, 'UpperChest')], H(.72))
+        weichform(b, [((0, .070, 1.415), .070, .046, 'UpperChest'), ((0, .076, 1.440), .112, .066, 'UpperChest'), ((0, .082, 1.485), .130, .086, 'UpperChest'), ((0, .078, 1.530), .122, .082, 'UpperChest'), ((0, .070, 1.560), .108, .068, 'UpperChest'), ((0, .058, 1.572), .084, .046, 'UpperChest'), ((0, .052, 1.552), .066, .030, 'UpperChest')], H(.72), n=24, stufen=3, rau=.012, nr=p['nr'])
+        weichform(b, [((0, .004, 1.480), .092, .086, 'UpperChest'), ((0, .005, 1.500), .098, .092, 'UpperChest'), ((0, .008, 1.526), .088, .083, 'UpperChest'), ((0, .009, 1.534), .078, .073, 'UpperChest'), ((0, .009, 1.518), .072, .067, 'UpperChest')], H(.72), n=26, stufen=2, rau=.005)
         for v in (1, -1):
-            b.band([(1.462, v * 16, .014), (1.40, v * 13, .014), (1.33 - v * .02, v * 12, .014)], .009, .004, farbe('#d8d0c0'))
-            b.punkt(1.32 - v * .02, v * 12, .009, farbe('#8d8478'), 4, .014)
-        b.platte(1.03, 0, (.170, .115, .014), H(.62), 0, ab + .002, (.72, 1))
+            # Kordel mit Öse und Knoten
+            q = [b.auf(z, v * w, a) for z, w, a in ((1.462, 15, .018), (1.430, 14, .020), (1.390, 13, .019), (1.355, 12.5, .020), (1.33 - v * .02, 12, .019))]
+            glieder(b, q, [.0036] * 5, X, '#d8d0c0', rumpfgewicht(1.40), 6, (1.1, 1.0, .8, .7, .8, 1.0))
+            b.kugel(q[-1], .0072, '#d8d0c0', rumpfgewicht(1.32), 6, 4)
+            bueschel(b, q[-1] - Z * .004, (0, -.1, -1), .020, .010, .006, '#d8d0c0', rumpfgewicht(1.32))
+            b.klasse = fein.METALL
+            b.ring(b.auf(1.466, v * 15, .017), b.lage(1.45, v * 15), .0060, .0018, '#8d8478', 'UpperChest', 8)
+            b.klasse = fein.STOFF
+        # Beuteltasche mit schrägen Eingriffen
+        um = ((-24, 1.090), (24, 1.090), (29, 1.070), (36, .985), (0, .985), (-36, .985), (-29, 1.070))
+        vorn_ = [b._punkt(b.auf(z, w, ab + .013), rumpfgewicht(z)) for w, z in um]
+        rand_ = [b._punkt(b.auf(1.035 + (z - 1.035) * 1.06, w * 1.07, ab - .004), rumpfgewicht(z)) for w, z in um]
+        mitte_ = [b._punkt(b.auf(z, w, ab + .017), rumpfgewicht(z)) for w, z in ((-12, 1.040), (12, 1.040))]
+        for i in range(7):
+            k = (i + 1) % 7
+            b.t = .62 if i in (2, 6) else .84
+            b._flaeche([rand_[i], rand_[k], vorn_[k], vorn_[i]], H(.72), 'Farbe')
+        b.t = .97
+        for f_ in ((0, 1, 'b', 'a'), (1, 2, 3, 'b'), (3, 4, 'b'), (4, 'a', 'b'), (4, 5, 'a'), (5, 6, 0, 'a')):
+            b._flaeche([mitte_['ab'.index(q)] if isinstance(q, str) else vorn_[q] for q in f_], H(.72), 'Farbe')
+        b.t = 1.0
+        naht(b, [b.auf(1.035 + (z - 1.035) * .90, w * .92, ab + .0165) for w, z in ((-36, .985), (-29, 1.070), (-24, 1.090), (0, 1.090), (24, 1.090), (29, 1.070), (36, .985))], (0, -1, 0), H(1.5), rumpfgewicht(1.03), .012, .0024)
     if art == 'jacke':
         for v in (1, -1):
             b.band([(z, v * 30, .022) for z in ([saum + .004] + [h for h in hs if h > saum + .03 and h < 1.42] + [1.47])], .030, .008, F(.55))
-            b.platte(1.02, v * 62, (.085, .075, .010), F(.62), 0, .020)
+            naht(b, [b.auf(z, v * 26.5, .0318) for z in ([saum + .02] + [h for h in hs if saum + .03 < h < 1.42])], b.lage(1.2, v * 30) @ Z, faden, rumpfgewicht, .012, .0022)
+            tasche(b, b.auf(1.030, v * 62, .021), b.lage(1.030, v * 62), .094, .090, F(.80), rumpfgewicht(1.03), knopf_='#b8a070', faden=faden, spitz=False)
+            tasche(b, b.auf(1.335, v * 47, .021), b.lage(1.335, v * 47), .068, .074, F(.80), 'UpperChest', knopf_='#b8a070', faden=faden)
     if art == 'pullunder':
         for v in (1, -1):
             b.band([(1.355, v * 2, .008), (1.41, v * 20, .008), (1.478, v * 48, .010), (1.50, v * 110, .012)], .022, .006, F(.45))
@@ -583,6 +710,109 @@ def gast_oberteil(b):
     if p.get('schulterstreifen'):
         for v in (1, -1):
             b.band([(1.43, v * 62, .010), (1.24, v * 74, .010), (1.08, v * 78, .010), (saum + .01, v * 80, .010)], .028, .005, F(2.8))
+    b.klasse = None
+
+
+def armgewicht(s, d):
+    """Gewichte längs des Arms, d: Abstand vom Schultergelenk nach außen"""
+    sch, o, u, h = s + 'Shoulder', s + 'UpperArm', s + 'LowerArm', s + 'Hand'
+    if d < .06:
+        q = sanft_((d + .095) / .150)
+        return {sch: 1 - q, o: q} if q > .01 else {sch: 1.0}
+    if d < .49:
+        q = sanft_((d - .205) / .130)
+        return {o: 1 - q, u: q} if .01 < q < .99 else {(u if q > .5 else o): 1.0}
+    q = sanft_((d - .49) / .06) * .6
+    return {u: 1 - q, h: q} if q > .01 else {u: 1.0}
+
+
+# Nackter Arm je Abstand vom Schultergelenk: nach oben und unten, nach vorn, nach hinten, Höhe der Mitte. Vielfache von r
+ARMFORM = ((-.095, (.50, .72, .82, -.028)), (-.062, (.86, 1.10, 1.16, -.017)), (-.030, (1.05, 1.28, 1.34, -.010)), (0, (1.13, 1.34, 1.40, -.005)), (.035, (1.15, 1.32, 1.36, -.001)), (.080, (1.08, 1.18, 1.24, 0)), (.130, (1.05, 1.16, 1.14, 0)), (.180, (1.00, 1.08, 1.02, 0)), (.230, (.90, .90, .92, 0)), (.270, (.88, .84, .96, 0)), (.300, (.94, .94, .96, 0)), (.345, (.98, 1.06, .98, 0)), (.400, (.88, .98, .90, 0)), (.460, (.68, .82, .78, 0)), (.505, (.56, .70, .70, 0)), (.535, (.55, .69, .69, 0)))
+
+
+def nacktarm(b, s, v, r, haut, von=-.095, bis=.535, muskel=1.0, n=12):
+    """Arm mit Schulter, Bizeps vorn, Trizeps hinten, Ellbogen und zwei Adern"""
+    alt, b.klasse = b.klasse, fein.HAUT
+    n = 10 if b.knapp else n
+    ds = [von] + [d for d in (-.095, -.070, -.045, -.018, .010, .040, .075, .110, .145, .180, .210, .235, .255, .275, .300, .330, .365, .400, .440, .480, .510, .535) if von + .008 < d < bis - .008] + [bis]
+    def ort(d, w):
+        o, vo, hi, z = kurve(d, ARMFORM)
+        si, c = math.sin(w), math.cos(w)
+        mu = 1 + (muskel - 1) * glocke_(d, .10, .12)
+        ell = .12 * glocke_(d, .272, .020) * max(0, si) ** 3 - .05 * glocke_(d, .255, .012) * max(0, -si) ** 2
+        return Vector((v * (.19 * b.sx + d), si * r * ((vo if si < 0 else hi) * mu + ell), 1.45 + z + c * r * o * mu))
+    reihen = [[b._punkt(ort(d, math.tau * (j + .5) / n), armgewicht(s, d)) for j in range(n)] for d in ds]
+    for i in range(len(ds) - 1):
+        for j in range(n):
+            k, w, d = (j + 1) % n, math.tau * (j + 1) / n, (ds[i] + ds[i + 1]) / 2
+            t = 1 + .05 * math.cos(w) - .09 * glocke_(d, .250, .012) * (math.sin(w) < -.2) + .05 * glocke_(d, .12, .05) * (math.sin(w) < -.5) - .07 * glocke_(d, .055, .012) * abs(math.sin(w))
+            viereck(b, [reihen[i][j], reihen[i][k], reihen[i + 1][k], reihen[i + 1][j]], haut, t, .022)
+    b._flaeche(list(reihen[0]), haut, 'Farbe')
+    b._flaeche(list(reihen[-1]), haut, 'Farbe')
+    # Falte in der Armbeuge und Adern am Unterarm
+    for d in (.246, .256):
+        if von < d < bis:
+            q = [ort(d + .003 * abs(k - 2), math.radians(-90 + (k - 2) * 24)) for k in range(5)]
+            strich(b, [x + Vector((0, -.0012, 0)) for x in q], .0036, (0, -1, 0), haut, armgewicht(s, d), .72)
+    if bis > .5 and not b.frau:
+        for zug in (((.330, -38), (.375, -26), (.430, -34), (.485, -16)), ((.370, 12), (.420, 2), (.470, 10), (.505, 4))):
+            q = [ort(d, math.radians(w)) for d, w in zug]
+            strich(b, [x + (x - Vector((x.x, 0, 1.45))).normalized() * .0014 for x in q], .0042, q[1] - Vector((q[1].x, 0, 1.45)), mischen(haut, '#6a5a78', .20) if isinstance(haut, str) else haut, armgewicht(s, .40), 1.03)
+    b.klasse = alt
+    return ort
+
+
+# Ende des Ärmels, Weite je Abstand
+AERMEL = {
+    'kurz': (.165, ((-.095, (.52, .84)), (-.062, (.90, 1.20)), (-.030, (1.10, 1.38)), (0, (1.20, 1.45)), (.040, (1.25, 1.44)), (.100, (1.30, 1.40)), (.165, (1.42, 1.48)))),
+    'halb': (.232, ((-.095, (.52, .84)), (-.062, (.90, 1.20)), (-.030, (1.10, 1.38)), (0, (1.20, 1.45)), (.040, (1.25, 1.42)), (.120, (1.30, 1.38)), (.232, (1.42, 1.46)))),
+    'hoch': (.272, ((-.095, (.52, .84)), (-.062, (.90, 1.20)), (-.030, (1.10, 1.38)), (0, (1.20, 1.45)), (.040, (1.25, 1.40)), (.120, (1.24, 1.32)), (.200, (1.18, 1.24)), (.272, (1.18, 1.24)))),
+    'lang': (.500, ((-.095, (.52, .84)), (-.062, (.90, 1.20)), (-.030, (1.10, 1.38)), (0, (1.20, 1.45)), (.040, (1.24, 1.42)), (.120, (1.24, 1.32)), (.200, (1.16, 1.20)), (.270, (1.16, 1.18)), (.340, (1.18, 1.20)), (.430, (1.06, 1.10)), (.500, (.90, .96)))),
+    'ueberlang': (.660, ((-.095, (.52, .84)), (-.062, (.90, 1.20)), (-.030, (1.10, 1.38)), (0, (1.22, 1.46)), (.060, (1.34, 1.44)), (.200, (1.40, 1.42)), (.270, (1.28, 1.30)), (.350, (1.42, 1.42)), (.480, (1.34, 1.34)), (.560, (1.28, 1.30)), (.660, (1.24, 1.26)))),
+}
+
+
+def aermel(b, s, v, r, art, w, col, ringfarbe=None, n=14, falte=1.0):
+    """Ärmel mit Zug an der Achsel, Stauchfalten in der Armbeuge und am Bündchen. Liefert Mitte, Weiten und Ende."""
+    ende, form = AERMEL[art]
+    alt, b.klasse = b.klasse, fein.STOFF
+    n = 12 if b.knapp else n
+    ds, d = [-.095, -.072, -.046, -.018, .008, .034], .058
+    while d < ende - .010:
+        ds.append(d)
+        d += (.023 if b.knapp else .021) if .195 < d < .335 or d > ende - .09 else .036 if b.knapp else .032
+    ds.append(ende)
+    nr = b.p['nr']
+    hoch = lambda d: weich(d, ((-.095, -.026), (-.062, -.016), (-.030, -.010), (0, -.005), (.03, -.001), (.06, 0)))
+    def h(d, a):
+        k = .0068 * glocke_(d, .268, .062) * math.sin(d * 165 + 1.5 * math.sin(a) + nr) * (1.0 if math.sin(a) < 0 else .55)  # Armbeuge liegt vorn
+        k += .0050 * sanft_((d - ende + .11) / .07) * math.sin(d * 150 + math.cos(a + nr) * 1.6 + v) * (art not in ('kurz', 'halb'))
+        k += .0050 * glocke_(d, .060, .040) * math.sin(a * 3 + d * 55 + nr) + .0036 * math.sin(a * 2 + d * 38 + nr * 1.3 + v) * sanft_((d - .05) / .05)
+        return k * falte
+    def ort(d, a):
+        ru, rv = kurve(d, form)
+        k = 1 + (w - 1) * sanft_((d + .02) / .08)
+        q = h(d, a)
+        return Vector((v * (.19 * b.sx + d + .004 * math.sin(a * 2 + d * 40) * (0 < d < ende)), math.sin(a) * (r * rv * k + q), 1.45 + hoch(d) + math.cos(a) * (r * ru * k + q)))
+    reihen = [[b._punkt(ort(d, math.tau * (j + .5) / n), armgewicht(s, d)) for j in range(n)] for d in ds]
+    for i in range(len(ds) - 1):
+        dm = (ds[i] + ds[i + 1]) / 2
+        c = ringfarbe(dm) if ringfarbe else col
+        for j in range(n):
+            k, a = (j + 1) % n, math.tau * (j + 1) / n
+            t = max(.72, min(1.2, 1 + 16 * h(dm, a))) * (1 + .04 * math.cos(a))
+            viereck(b, [reihen[i][j], reihen[i][k], reihen[i + 1][k], reihen[i + 1][j]], c, t, .022)
+    b._flaeche(list(reihen[0]), col, 'Farbe')
+    b.t = .35
+    b._flaeche(list(reihen[-1]), col, 'Farbe')
+    b.t = 1.0
+    # Ansatznaht rund um die Schulter
+    q = [ort(-.022 + .012 * math.sin(a), a) + (ort(-.022, a) - Vector((v * (.19 * b.sx - .022), 0, 1.44))).normalized() * .0012 for a in (math.tau * j / 16 for j in range(17))]
+    for x, y in zip(q, q[1:]):
+        strich(b, [x, y], .0045, x - Vector((x.x, 0, 1.44)), col, armgewicht(s, -.02), .66, False)
+    b.klasse = alt
+    ru, rv = kurve(ende, form)
+    return ort, ende, r * ru * w, r * rv * w
 
 
 def gast_arme(b):
@@ -594,126 +824,382 @@ def gast_arme(b):
     f2 = ton(k, .7) if k else ton(p['fest'], p.get('saumton', .5)) if 'fest' in p else H(p.get('buendchenton', .5))
     streifen = p.get('muster', '').startswith('quer')
     for s, v in (('Left', 1), ('Right', -1)):
-        sch, o, u, h = s + 'Shoulder', s + 'UpperArm', s + 'LowerArm', s + 'Hand'
+        h = s + 'Hand'
         x = lambda d: (v * (.19 * b.sx + d), 0, 1.45)
-        halb = {o: .5, u: .5}
-        def ansatz(hoch, tief):
-            """Runde Schulter: Ringe von der Brust bis zum Oberarm, der Knochen wechselt allmählich."""
-            return [((v * (.19 * b.sx + d), 0, z), r * a * hoch, r * c * tief, {sch: 1 - q, o: q} if q else sch) for d, z, a, c, q in
-                    ((-.090, 1.424, .52, .80, 0), (-.062, 1.434, .88, 1.14, .15), (-.030, 1.440, 1.06, 1.32, .4), (0, 1.445, 1.14, 1.39, .65), (.030, 1.449, 1.18, 1.40, .88))]
         if ae == 'kein':
-            mu = p.get('muskel', 1.0)
-            b.loft([*ansatz(.98, .92), (x(.055), r * 1.17 * mu, r * 1.24 * mu, o), (x(.13), r * 1.08 * mu, r * 1.12 * mu, o), (x(.27), r * .86, r * .88, halb),
-                    (x(.35), r * .96, r * .96, u), (x(.53), r * .66, r * .70, u)], haut, Z, Y)
+            nacktarm(b, s, v, r, haut, muskel=p.get('muskel', 1.0))
         else:
-            ende = {'kurz': .17, 'halb': .235, 'hoch': .27, 'lang': .505, 'ueberlang': .66}[ae]
-            if ae == 'ueberlang':
-                pass
-            elif ae == 'lang':
-                b.loft([(x(.46), r * .72, r * .74, u), (x(.53), r * .66, r * .70, u)], haut, Z, Y)
-            else:
-                b.loft([(x(ende - .06), r * .96, r * .98, o), (x(.27), r * .86, r * .88, halb), (x(.35), r * .96, r * .96, u), (x(.53), r * .66, r * .70, u)], haut, Z, Y)
-            w = p.get('aermelweite', 1.0)
-            ringe = [*ansatz(.97, 1.0), (x(.06), r * 1.25 * w, r * 1.36 * w, o), (x(.11), r * 1.28 * w, r * 1.36 * w, o)]
-            if ae == 'kurz':
-                ringe += [(x(.17), r * 1.40 * w, r * 1.44 * w, o)]
-            elif ae == 'halb':
-                ringe += [(x(.17), r * 1.34 * w, r * 1.38 * w, o), (x(.235), r * 1.38 * w, r * 1.42 * w, {o: .7, u: .3})]
-            elif ae == 'hoch':
-                ringe += [(x(.20), r * 1.18, r * 1.22, o), (x(.24), r * 1.16, r * 1.20, {o: .7, u: .3})]
-            elif ae == 'ueberlang':
-                ringe += [(x(.19), r * 1.42 * w, r * 1.44 * w, o), (x(.27), r * 1.26 * w, r * 1.30 * w, halb), (x(.35), r * 1.44 * w, r * 1.44 * w, u), (x(.44), r * 1.30 * w, r * 1.32 * w, u), (x(.50), r * 1.46 * w, r * 1.46 * w, u), (x(.56), r * 1.24 * w, r * 1.28 * w, {u: .4, h: .6}), (x(.61), r * 1.34 * w, r * 1.36 * w, h)]
-            else:
-                ringe += [(x(.19), r * 1.20 * w, r * 1.24 * w, o), (x(.27), r * 1.12 * w, r * 1.15 * w, halb), (x(.37), r * 1.12 * w, r * 1.14 * w, u), (x(.47), r * 1.02 * w, r * 1.04 * w, u)]
-            if streifen:
-                art = p['muster']
-                ringe = [(*q, .35, (H(2.6) if art == 'quer' else H(.38)) if i % 2 else H()) for i, q in enumerate(ringe)]
-            if p.get('aermelstreifen'):
-                ringe = [(*q, .35, farbe(p['aermelstreifen'][i % 2])) for i, q in enumerate(ringe)]
-            ab = len(b.v)
-            b.loft(ringe, f1, Z, Y)
-            knittern(b, ab + 16, .0065, 27, lambda q: Vector((q.x, 0, 1.45)))
-            m = {'kurz': (.150, .176, 1.45 * w), 'halb': (.215, .240, 1.44 * w), 'hoch': (.232, .292, 1.36), 'lang': (.462, .508, 1.02), 'ueberlang': (.605, .665, 1.22 * w)}[ae]
+            ende = AERMEL[ae][0]
             if p.get('gerollt'):
-                m = (.125, .180, 1.56)
-            gw = o if m[1] < .2 else halb if m[1] < .4 else u if m[1] < .6 else h
-            b.loft([(x(m[0]), r * m[2], r * m[2] * 1.03, gw), (x((m[0] + m[1]) / 2), r * m[2] * 1.05, r * m[2] * 1.08, gw), (x(m[1]), r * m[2] * .98, r * m[2] * 1.01, gw)], f2, Z, Y)
-        pranke(b, v, v * (.19 * b.sx + .52), h, haut, 'offen', (.80 if b.frau else .98) * (1.06 if p['bau'] == 'dick' else 1))
+                ende = .150
+            if ae != 'ueberlang':
+                nacktarm(b, s, v, r, haut, von=ende - .035)
+            w = p.get('aermelweite', 1.0)
+            ringfarbe = None
+            if streifen:
+                dunkel = H(2.6) if p['muster'] == 'quer' else H(.38)
+                ringfarbe = lambda d: dunkel if int((d + .10) / .046) % 2 else H()
+            if p.get('aermelstreifen'):
+                ringfarbe = lambda d: farbe(p['aermelstreifen'][int((d + .10) / .046) % 2])
+            ort, ende_, ru, rv = aermel(b, s, v, r, ae, w, f1, ringfarbe)
+            gw = armgewicht(s, ende_)
+            rippen = p['oberteil'] in ('pulli', 'strick', 'bomber', 'weit') or p.get('buendchen')
+            if p.get('gerollt') or ae == 'hoch':
+                # Umgeschlagen: drei Wülste übereinander
+                for i in range(3):
+                    d = ende_ - .004 - i * .017
+                    buendchen(b, x(d), Z, Y, X * v, ru * 1.0 + .003 + .003 * i, rv + .003 + .003 * i, .020, f2, armgewicht(s, d), 14, False, .006)
+            elif ae in ('kurz', 'halb'):
+                buendchen(b, x(ende_ - .006), Z, Y, X * v, ru + .001, rv + .001, .022, f2, gw, 16, rippen, .0040)
+                naht(b, [Vector(x(ende_ - .021)) + Vector((0, math.sin(math.tau * i / 14) * (rv + .0045), math.cos(math.tau * i / 14) * (ru + .0045))) for i in range(15)], lambda q: Vector((0, q.y, q.z - 1.45)), f2, gw, .011, .0022, .8)
+            elif p['oberteil'] in ('hemd', 'bluse', 'pullunder', 'bluse_weit') and ae == 'lang':
+                # Manschette mit Knopf und Schlitz
+                buendchen(b, x(ende_ - .010), Z, Y, X * v, ru + .002, rv + .002, .046, f2, gw, 14, False, .0045)
+                m = Vector(x(ende_ - .010)) + Vector((0, rv * .72, -ru * .72 - .003))
+                n_ = Vector((0, .7, -.7)).normalized()
+                knopf(b, m + n_ * .004, n_.to_track_quat('Z', 'X').to_matrix(), .0060, p.get('knopffarbe', '#d8d0c0'), gw)
+            else:
+                buendchen(b, x(ende_ - .012), Z, Y, X * v, ru + .001, rv + .001, .048 if ae != 'ueberlang' else .056, f2, gw, 18, True, .0045)
+        b.hand(v, v * (.19 * b.sx + .52), h, haut, (.80 if b.frau else .98) * (1.06 if p['bau'] == 'dick' else 1), .90 if b.frau else 1.0)
+
+
+def beinachse(v, z, weit=.088):
+    """Mitte des Beins in Höhe z, weit: Abstand der Hüftgelenke von der Mitte"""
+    q = max(0, (.93 - z) / .84)
+    return v * (weit + (.112 - weit) * q)
+
+
+def beingewicht(z, x, v=None):
+    """Hüfte, Oberschenkel, Unterschenkel. In der Mitte teilen sich beide Beine den Schritt, so reißt er in keiner Haltung."""
+    a = sanft_((.965 - z) / .165)
+    mitte = glocke_(x, 0, .030) * sanft_((z - .755) / .035)
+    a *= 1 - .52 * mitte
+    l = 1.0 if v == 1 and z < .77 else 0.0 if v == -1 and z < .77 else min(1, max(0, .5 + x / .070))
+    if z < .60:
+        u = sanft_((.572 - z) / .132)
+        s = 'Left' if v == 1 or v is None and x > 0 else 'Right'
+        return {s + 'UpperLeg': 1 - u, s + 'LowerLeg': u} if 0 < u < 1 else {s + ('LowerLeg' if u else 'UpperLeg'): 1.0}
+    g = {'Hips': 1 - a, 'LeftUpperLeg': a * l, 'RightUpperLeg': a * (1 - l)}
+    return {k: w for k, w in g.items() if w > .004}
+
+
+# Halbe Breite, Tiefe vorn und hinten des Hosenbeins je Höhe, für ein normales Bein
+HOSENBEIN = ((.055, (.060, .066, .070)), (.14, (.056, .062, .066)), (.24, (.059, .062, .076)), (.34, (.062, .064, .084)), (.43, (.064, .070, .076)), (.50, (.066, .078, .068)), (.56, (.069, .080, .074)), (.66, (.078, .090, .086)), (.76, (.085, .100, .098)), (.84, (.088, .106, .110)))
+
+
+def hose(b, col, bund, m=1.0, enden=None, w=1.0, weit=.088, ab=.007, nahtton=.62, saum=True, falten_=1.0, form=HOSENBEIN, glatt=False):
+    """Hose aus einem Stück: vom Bund über Hüfte und Schritt in beide Beine, ohne Fuge. Falten strahlen vom Schritt aus,
+    stauchen sich in der Kniekehle und über dem Schuh. enden: {Seite: Höhe der Unterkante}. m: Dicke, w: Weite der Beine.
+    Die Farbe bleibt überall gleich, Schatten stehen nur im Ton, daran erkennt das Spiel die Hose. glatt: nacktes Bein ohne Nähte."""
+    enden = enden or {1: .065, -1: .065}
+    n, teilung, tief = 20 if b.knapp else 28, .842, .030
+    nr = b.p.get('nr', 1) if hasattr(b, 'p') else 1
+    dick = getattr(b, 'voll', 0) > .6
+    alt = b.klasse
+    b.klasse = fein.HAUT if glatt else fein.STOFF
+    e = lambda x, k: math.copysign(abs(x) ** k, x)
+
+    def bein(z, phi, v):
+        """Punkt auf dem Bein. phi in Grad um die Beinachse: 0 vorn, 90 außen, 180 hinten, -90 innen."""
+        br, vo, hi = kurve(z, form)
+        k = m * (1 + (w - 1) * (1 - sanft_((z - .45) / .35)))
+        s, c = math.sin(math.radians(phi)), math.cos(math.radians(phi))
+        f = falten_
+        # Kniekehle, Knie, Stauchung über dem Schuh, langer Zug am Oberschenkel
+        h = f * glocke_(z, .497, .062) * math.sin(z * 150 + s * 1.4 + nr) * (.0062 if c < 0 else .0030)
+        h += .0045 * glocke_(z, .512, .030) * glocke_(phi, 0, 40)
+        ende = enden[v]
+        h += f * .0062 * sanft_((ende + .20 - z) / .12) * math.sin(z * 128 + 1.5 * math.cos(math.radians(phi + 40)) + nr * 2 + v)
+        h += f * .0042 * math.sin(math.radians(phi * 3) + z * 26 + v + nr) * sanft_((z - .20) / .1) * sanft_((.86 - z) / .1)
+        x = beinachse(v, z, weit) + v * e(s, .94) * (br * k + h)
+        y = .012 * sanft_((.40 - z) / .2) - e(c, .94) * ((vo if c > 0 else hi) * k + h)
+        if x * v < .0035:
+            x = v * .0035
+        return Vector((x, y, z)), h
+
+    def becken(z, wi):
+        """Hüfte: oben der Rumpf, unten die Hülle um beide Beine, dazwischen Gesäß und Züge vom Schritt her"""
+        t = sanft_((bund - .022 - z) / (bund - teilung - .010))
+        s, c = math.sin(math.radians(wi)), math.cos(math.radians(wi))
+        q = b.auf(z, wi, ab)
+        br, vo, hi = kurve(z, form)
+        breit = beinachse(1, z, weit) + br * m
+        u = Vector((e(s, .80) * breit, -e(c, .86) * (vo if c > 0 else hi) * m, z))
+        p = q.lerp(u, t)
+        a = abs(wi)
+        h = .013 * m * glocke_(z, .872, .036) * glocke_(a, 146, 26) - .009 * glocke_(a, 180, 10) * sanft_((.93 - z) / .05)
+        # Strahlen vom Schritt zur Hüfte, vorn stärker als hinten
+        r = math.hypot(p.x, z - .826)
+        th = math.atan2(z - .826, abs(p.x) + .004)
+        h += falten_ * (.0060 if c > 0 else .0036) * math.sin(th * 8.5 + nr * .9 + (1 if wi > 0 else 0)) * glocke_(r, .078, .044)
+        d = Vector((p.x, p.y, 0)).normalized()
+        return p + d * h, h
+
+    hs = [bund] + [z for z in (.936, .917, .899, .881, .861) if z < bund - .010] + [teilung]
+    wi = [j * 360 / n if j <= n / 2 else j * 360 / n - 360 for j in range(n)]
+    ringe, hoehe = [], []
+    for z in hs:
+        ps = [becken(z, x) for x in wi]
+        # der Schritt sitzt tiefer als die Hüfte: die letzte Reihe hängt in der Mitte durch
+        ringe.append([b._punkt(p, beingewicht(p.z, p.x)) for p, _ in ps])
+        hoehe.append([h for _, h in ps])
+    ton_ = lambda h, z: 1.0 if glatt else max(.72, min(1.18, 1 + 17 * h)) * (1 - .10 * glocke_(z, .83, .03))
+    for i in range(len(hs) - 1):
+        for j in range(n):
+            k = (j + 1) % n
+            viereck(b, [ringe[i][k], ringe[i][j], ringe[i + 1][j], ringe[i + 1][k]], col, ton_((hoehe[i][j] + hoehe[i][k] + hoehe[i + 1][j] + hoehe[i + 1][k]) / 4 - .002, (hs[i] + hs[i + 1]) / 2), .022)
+    b.t = .5
+    b._flaeche(list(ringe[0]), col, 'Farbe')
+    b.t = 1.0
+    unten = ringe[-1]
+    vorn, hinten = b.v[unten[0]], b.v[unten[n // 2]]
+    naht_ = []
+    zwischen = 3 if b.knapp else 5
+    for i in range(1, zwischen + 1):
+        t = i / (zwischen + 1)
+        p = vorn.lerp(hinten, t)
+        p.z -= tief * math.sin(math.pi * t) ** .55
+        naht_.append(b._punkt(p, beingewicht(p.z, 0)))
+    for v in (1, -1):
+        aussen = [unten[(j if v > 0 else -j) % n] for j in range(n // 2 + 1)]
+        ring = aussen + naht_[::-1]
+        zahl = len(ring)
+        m0 = beinachse(v, teilung, weit)
+        start = []
+        for i in ring:
+            q = b.v[i]
+            start.append(math.degrees(math.atan2((q.x - m0) * v, -q.y)))
+        for i in range(1, zahl):  # läuft von vorn außen herum nach hinten und innen zurück
+            while start[i] < start[i - 1] - 1e-6:
+                start[i] += 360
+        ziel = [start[0] + (start[0] + 360 - start[0]) * i / zahl for i in range(zahl)]
+        ende = enden[v]
+        zs, z = [], teilung - .030
+        while z > ende + .012:
+            zs.append(z)
+            z -= (.025 if b.knapp else .023) if .425 < z < .58 or z < ende + .15 else .048 if b.knapp else .040
+        zs.append(ende)
+        letzte, lh = ring, [0.0] * zahl
+        for r, z in enumerate(zs):
+            t = sanft_((r + 1) / 5)
+            neu, nh = [], []
+            for i in range(zahl):
+                phi = start[i] + (ziel[i] - start[i]) * t
+                innen = max(0, -math.sin(math.radians(phi))) ** 2
+                zz = z - .022 * innen * (1 - sanft_((r + 1) / 6)) if r < len(zs) - 1 else z
+                p, h = bein(zz, phi, v)
+                neu.append(b._punkt(p, beingewicht(zz, p.x, v)))
+                nh.append(h)
+            for i in range(zahl):
+                k = (i + 1) % zahl
+                q = [letzte[k], letzte[i], neu[i], neu[k]]
+                viereck(b, q if v > 0 else q[::-1], col, ton_((lh[i] + lh[k] + nh[i] + nh[k]) / 4, z), .022)
+            letzte, lh = neu, nh
+        b.t = .35
+        b._flaeche(list(letzte), col, 'Farbe')
+        b.t = 1.0
+        # Umschlag mit Steppnaht, außen die Seitennaht
+        br, vo, hi = kurve(ende, form)
+        k = m * w
+        mitte = Vector((beinachse(v, ende, weit), .012 * sanft_((.40 - ende) / .2) + (hi - vo) * k / 2, ende + .011))
+        g = beingewicht(ende, mitte.x, v)
+        if saum:
+            buendchen(b, mitte, X * v, Y, -Z, br * k + .003, (vo + hi) * k / 2 + .003, .026, col, g, 20, False, .0035)
+            naht(b, [mitte + Vector((math.sin(math.tau * i / 20) * (br * k + .0072), -math.cos(math.tau * i / 20) * ((vo + hi) * k / 2 + .0072), .008)) for i in range(21)], lambda q: Vector((q.x - mitte.x, q.y - mitte.y, 0)), col, g, .012, .0024, .55)
+        if glatt:
+            continue
+        for phi in (92,):
+            pts = [bein(z, phi, v)[0] + X * v * .0010 for z in [q for q in zs if q > ende + .02]]
+            for a_, c_ in zip(pts, pts[1:]):
+                strich(b, [a_, c_], .0050, X * v, col, beingewicht((a_.z + c_.z) / 2, a_.x, v), nahtton, False)
+        pts = [becken(z, v * 90)[0] + X * v * .0010 for z in hs[1:]] + pts[:1]
+        for a_, c_ in zip(pts, pts[1:]):
+            strich(b, [a_, c_], .0050, X * v, col, beingewicht((a_.z + c_.z) / 2, a_.x), nahtton, False)
+    b.klasse = alt
+    return becken, bein
+
+
+def gast_guertel(b, bund, col, dick_=1.0, breit=.036, schnalle_=None, hose_=None, faden=None):
+    """Gürtel mit Kanten und Löchern, Schnalle, Schlaufen aus dem Stoff der Hose."""
+    n, z = 28 if b.knapp else 36, bund - breit / 2 + .002
+    alt, b.klasse = b.klasse, fein.LEDER
+    ab = .013
+    ringe = [[b._punkt(b.auf(z, i * 360 / n, a) + Z * dz * breit, 'Hips') for i in range(n)] for dz, a in ((-.5, -.002), (-.5, ab * .75), (-.40, ab), (.40, ab), (.5, ab * .75), (.5, -.002)) if not b.knapp or abs(dz) < .5 or a == -.002]
+    for i in range(len(ringe) - 1):
+        for j in range(n):
+            k = (j + 1) % n
+            b.t = ((.55, .80, 1.0, 1.25, 1.05) if not b.knapp else (.62, 1.0, 1.2))[i] * (1.03 if j % 2 else .97)
+            b._flaeche([ringe[i][j], ringe[i][k], ringe[i + 1][k], ringe[i + 1][j]], col, 'Farbe')
+    b.t = 1.0
+    if schnalle_:
+        c, gr = schnalle_
+        R = b.lage(z, 0)
+        b.klasse = fein.METALL
+        schnalle(b, b.auf(z, 0, ab), R, .046 * gr, breit * 1.22 * gr, c, 'Hips')
+        b.klasse = fein.LEDER
+        # Lasche und Löcher
+        b.kasten(b.auf(z, 24, ab + .003), (.050, breit * .84, .005), ton(col, 1.15), 'Hips', rot=b.lage(z, 24), spitz=(.98, .95))
+        b.kasten(b.auf(z, 16, ab + .004), (.009, breit * 1.12, .008), ton(col, .75), 'Hips', rot=b.lage(z, 16))
+        for w in (20.5, 24, 27.5):
+            m, L = b.auf(z, w, ab + .0068), b.lage(z, w)
+            b.plaettchen([m + L @ Vector((math.cos(math.tau * i / 6) * .0021, math.sin(math.tau * i / 6) * .0021, 0)) for i in range(6)], L @ Z, '#0e0a0a', 'Hips')
+    b.klasse = fein.STOFF
+    if hose_:
+        for w in (-44, 58, 118, 180, -118, -84):
+            schlaufe(b, b.auf(z, w, ab), b.lage(z, w), .013, breit * 1.42, hose_, 'Hips', .005, faden)
+    b.klasse = alt
+
+
+def nacktbein(b, haut, v, m, oben, weit, unten=.075, hoch=.46):
+    """Bein mit Wade, Kniescheibe und Knöchel, die Ringe liegen waagerecht (daran misst Entkleidung.gd den Ansatz)."""
+    s = 'Left' if v > 0 else 'Right'
+    form = ((.055, (.036, .040, .040, .012)), (.10, (.034, .037, .038, .012)), (.17, (.040, .042, .050, .014)), (.27, (.050, .048, .066, .014)), (.35, (.0535, .052, .070, .014)), (.42, (.050, .053, .060, .008)), (.468, (.0505, .060, .052, .002)), (.505, (.0525, .066, .051, 0)), (.545, (.053, .061, .054, 0)), (.62, (.062, .068, .064, 0)), (.72, (.072, .079, .076, 0)), (.86, (.079, .089, .090, 0)))
+    zs = [z for z in (.075, .11, .15, .195, .24, .285, .33, .375, .415, .445, .468, .488, .505, .522, .545, .58, .625, .67, .715, .76, .81, .86) if unten <= z < oben - .012 and not (b.knapp and z in (.11, .195, .285, .375, .625, .715, .81))] + [oben]
+    n, alt = 16, b.klasse
+    b.klasse = fein.HAUT
+    reihen = []
+    for z in zs:
+        br, vo, hi, y = kurve(z, form)
+        r = []
+        for j in range(n):
+            w = math.tau * (j + .5) / n
+            si, c = math.sin(w), math.cos(w)
+            h = .0050 * glocke_(z, .497, .017) * max(0, c) ** 3 - .0040 * glocke_(z, .465, .010) * max(0, c) ** 2 + .0045 * glocke_(z, .085, .012) * abs(si) ** 6
+            h += .0035 * glocke_(z, .33, .05) * glocke_(math.degrees(w) % 360, 215 if v > 0 else 145, 28)
+            r.append(b._punkt((beinachse(v, z, weit) + v * si * (br * m + h), y - c * ((vo if c > 0 else hi) * m + h), z), beingewicht(z, v * .1, v)))
+        reihen.append(r)
+    for i in range(len(zs) - 1):
+        for j in range(n):
+            k = (j + 1) % n
+            z = (zs[i] + zs[i + 1]) / 2
+            c = math.cos(math.tau * (j + 1) / n)
+            t = 1 - .10 * glocke_(z, .462, .014) * (c > .3) + .06 * glocke_(z, .500, .016) * (c > .5) - .08 * glocke_(z, .500, .02) * (c < -.5)
+            q = [reihen[i][j], reihen[i][k], reihen[i + 1][k], reihen[i + 1][j]]
+            viereck(b, q if v > 0 else q[::-1], haut, t, .022)
+    b._flaeche(list(reihen[0]), haut, 'Farbe')
+    b._flaeche(list(reihen[-1]), haut, 'Farbe')
+    b.klasse = alt
 
 
 def gast_beine(b):
     p, haut = b.p, b.p['haut']
     m = {'dünn': .82, 'normal': 1.0, 'dick': 1.18}[p['bau']] * (.95 if b.frau else 1.0) * (1 + (p.get('mager', 1) - 1) * .6)
     dick = b.voll > .6
-    hose, schuhe = p['hose'], p.get('schuh', '#cfc8bc' if p['nr'] % 2 else ('#4a342a', '#34343e', '#6a4a30')[p['nr'] // 2 % 3])
+    hose_, schuhe = p['hose'], p.get('schuh', '#cfc8bc' if p['nr'] % 2 else ('#4a342a', '#34343e', '#6a4a30')[p['nr'] // 2 % 3])
     sohle = '#eceae4' if p['nr'] % 2 else '#18181e'
     art = p.get('unterteil', 'lang')
     rock = art.startswith('rock')
     bund = .905 if dick else .955
-    gurt = farbe(p.get('guertel', '#2b211c'))
-    # Hüfte mit Bund
+    gurt = p.get('guertel', '#2b211c')
+    weit = .078 if rock else .102 if dick else .088
+    faden = mischen(hose_, '#d8a860', .45)
     if rock:
         ende, breit = {'rock_knie': (.50, 1.30), 'rock_kurz': (.67, 1.24)}[art]
-        hs = [ende, (ende + .74) / 2, .76, .85, bund]
+        n = 40
+        hs = [ende, ende + .012, ende + (.74 - ende) * .33, ende + (.74 - ende) * .66, .75, .79, .83, .875, .92, bund] if bund > .93 else [ende, ende + .012, ende + (.74 - ende) * .33, ende + (.74 - ende) * .66, .75, .79, .83, .87, bund]
         reihen, gew = [], []
-        wi = [(i + .5) * 360 / ECKEN - 180 for i in range(ECKEN)]
+        wi = [(i + .5) * 360 / n - 180 for i in range(n)]
+        kellner = p.get('falten')
         for z in hs:
             t = max(0, (bund - z) / (bund - ende))
             bb, vo, hi = b.mass(min(max(z, .82), .90) if dick else max(z, .86))
-            fa = lambda i: .012 * t * (1 if i % 2 else -1) if p.get('falten') else 0
-            reihen.append([Vector((math.sin(math.radians(w)) * (bb * (1 + (breit - 1) * t) + .006 + fa(i)), -math.cos(math.radians(w)) * ((vo if abs(w) < 90 else hi) * (1 + (breit - .92) * t) + .008 + fa(i)), z)) for i, w in enumerate(wi)])
+            def fa(i):
+                if kellner:  # gelegte Falten: Kante, Rücken, Sprung
+                    return t * (.013, .010, .006, -.006)[i % 4] + .002
+                return t * (.0105 * math.sin(math.radians(wi[i] * 7) + p['nr']) + .005 * math.sin(math.radians(wi[i] * 11) + z * 14))
+            reihen.append([Vector((math.sin(math.radians(w)) * (bb * (1 + (breit - 1) * t) + .006 + fa(i)), -math.cos(math.radians(w)) * ((vo if abs(w) < 90 else hi) * (1 + (breit - .92) * t) + .008 + fa(i)), z + (.006 * math.sin(math.radians(w * 5)) if z == ende else 0))) for i, w in enumerate(wi)])
             def g(i, t=t):
                 l = min(1, max(0, .5 + math.sin(math.radians(wi[i])) * (1.6 if abs(wi[i]) > 90 else .9)))
                 a = min(.96, t * (2.4 if abs(wi[i]) > 90 else 1.9))
                 return {'Hips': 1 - a, 'LeftUpperLeg': a * l, 'RightUpperLeg': a * (1 - l)}
             gew.append(g)
-        b.netz(reihen, gew, lambda i, j: ton(hose, .60 if i == 0 else (1.25 if p.get('falten') and j % 2 else 1.0)), unten=ton(hose, .35))
+        b.klasse = fein.STOFF
+        idx = [[b._punkt(q, g(i)) for i, q in enumerate(r)] for r, g in zip(reihen, gew)]
+        for i in range(len(hs) - 1):
+            for j in range(n):
+                k = (j + 1) % n
+                # links und rechts vom Berg fällt das Licht verschieden
+                t = .62 if i == 0 else (1.16, 1.06, .96, .70)[j % 4] if kellner else 1 + .16 * math.cos(math.radians(wi[j] * 7 + 360 / n * 3.5) + p['nr'])
+                viereck(b, [idx[i][j], idx[i][k], idx[i + 1][k], idx[i + 1][j]], hose_, t, .02)
+        b.t = .35
+        b._flaeche(list(reversed(idx[0])), hose_, 'Farbe')
+        b.t = 1.0
+        b.rumpf(bund - .036, bund + .002, lambda *a: ton(hose_, .7), .012)
+        naht(b, [b.auf(bund - .030, i * 12, .0135) for i in range(31)], lambda q: Vector((q.x, q.y, 0)), faden, 'Hips', .012, .0022)
+        z = bund - .017
+        knopf(b, b.auf(z, 92, .013), b.lage(z, 92), .0085, ton(hose_, 2.0), 'Hips')
+        b.klasse = None
     else:
-        b.rumpf(.80, bund, lambda *a: farbe(hose), .002, unten=ton(hose, .7))
-    b.rumpf(bund - .036, bund + .002, lambda *a: gurt if not rock else ton(hose, .7), .014)
-    if not rock:
-        if p.get('schnalle'):
-            b.ring(b.auf(bund - .017, 0, .016), b.lage(bund - .017, 0), .030, .009, p['schnalle'], 'Hips', 8, (1.25, .85))
-            b.platte(bund - .017, 0, (.012, .040, .012), farbe(p['schnalle']), 0, .016)
-        elif not dick and not p.get('locker') and p['oberteil'] != 'weit':
-            b.platte(bund - .017, 0, (.038, .032, .010), farbe('#9a958a'), 0, .012)
+        enden = {v: p.get('beinenden', {}).get(v, .065 if art == 'lang' else .20) if art in ('lang', 'hochwasser') else .655 for v in (1, -1)}
+        becken, _ = hose(b, hose_, bund, m, enden, p.get('beinweite', 1.0) * (1.10 if art == 'kurz' else 1.0), weit, saum=True)
+        sicht = not p.get('locker') and p['oberteil'] != 'weit'
+        s_ = (p['schnalle'], 1.25) if p.get('schnalle') else ('#9a958a', 1.0) if not dick and sicht else None
+        gast_guertel(b, bund, gurt, schnalle_=s_, hose_=hose_, faden=faden)
+        # Hosenstall, Knopf, Eingriffe, Gesäßtaschen
+        b.klasse = fein.STOFF
+        def an(z, w, ab):
+            q = becken(z, w)[0]
+            return q + Vector((q.x, q.y, 0)).normalized() * ab
+        def lage_(z, w):
+            q, h = an(z, w + 5, 0) - an(z, w - 5, 0), an(z + .012, w, 0) - an(z - .012, w, 0)
+            nn = q.cross(h).normalized()
+            q = h.cross(nn).normalized()
+            return Matrix((q, nn.cross(q), nn)).transposed()
+        o = bund - .040
+        lappen(b, [[an(z, w, .0030) for w in (-1, 5, 10)] for z in (o, .895, .872, .856)], (0, -1, 0), hose_, 'Hips', 1.05)
+        naht(b, [an(o, 10, .0042), an(.892, 10, .0042), an(.868, 8.5, .0042), an(.852, 3, .0042)], (0, -1, 0), faden, 'Hips', .009, .0022)
+        strich(b, [an(o, -1.5, .0034), an(.89, -1.5, .0034), an(.848, 0, .0034)], .0045, (0, -1, 0), hose_, 'Hips', .45)
         for v in (1, -1):
-            b.platte(bund - .075, v * 48, (.012, .075, .008), ton(hose, .55), v * 24, .004)
-            b.platte(bund - .085, v * 145, (.085, .085, .008), ton(hose, .72), 0, .004)
-    if not rock:
-        for w in (-62, 62, 122, -122):
-            b.kasten(b.auf(bund - .017, w, .020), (.014, .050, .008), hose, 'Hips', rot=b.lage(bund - .017, w))
-        strich(b, [b.auf(bund - .040, 3, .008), b.auf(.87, 3, .008), b.auf(.825, 0, .006)], .007, (0, -1, 0), hose, 'Hips', .5)
+            zug = [(o + .004, 24), (.898, 30), (.880, 42), (.870, 58), (.866, 74)]
+            strich(b, [an(z, v * w, .0030) for z, w in zug], .0075, b.lage(.89, v * 48) @ Z, hose_, 'Hips', .42)
+            for d in (.006, .011):
+                naht(b, [an(z - d, v * (w - d * 300), .0026) for z, w in zug], b.lage(.89, v * 48) @ Z, faden, 'Hips', .010, .0020)
+            if sicht or not dick:
+                zz = .872 if bund > .93 else .862
+                tasche(b, an(zz, v * 146, .0015), lage_(zz, v * 146), .082, .078, hose_, beingewicht(zz, an(zz, v * 146, 0).x), klappe=p['nr'] % 3 == 0, knopf_=None if p['nr'] % 3 else '#b8a070', faden=faden, dick=.0050, t=.94)
+                if p['nr'] % 3:
+                    b.klasse = fein.METALL
+                    for dx in (-.036, .036):
+                        q = an(zz, v * 146, .0015) + lage_(zz, v * 146) @ Vector((dx, .034, .0060))
+                        b.kasten(q, (.0045, .0045, .002), '#a8743a', 'Hips', rot=lage_(zz, v * 146))
+                    b.klasse = fein.STOFF
+        b.klasse = None
     for s, v in (('Left', 1), ('Right', -1)):
         o, u, fu = s + 'UpperLeg', s + 'LowerLeg', s + 'Foot'
-        weit = .078 if rock else .102 if dick else .088
-        def x(z, y=0.0):
-            t = (.93 - z) / .84
-            return (v * (weit + (.112 - weit) * t), y, z)
         halb = {o: .5, u: .5}
-        if art == 'lang' or art == 'hochwasser':
-            unten = p.get('beinenden', {}).get(v, .07 if art == 'lang' else .20)
-            w = p.get('beinweite', 1.0)
-            if unten > .10:
+        x = lambda z, y=0.0: (beinachse(v, z, weit), y, z)
+        if art in ('lang', 'hochwasser'):
+            if enden[v] > .10:
                 strumpf = p.get('strumpf', haut if art == 'lang' else '#8f3a34')
-                b.loft([(x(.06, .012), .040 * p.get('mager', 1), .044 * p.get('mager', 1), u), (x(unten + .04, .012), .046 * p.get('mager', 1), .050 * p.get('mager', 1), u)], strumpf)
-            ab = len(b.v)
-            rohr(b, [(x(unten, .012), .060 * m * w, .068 * m * w, u, 1.0, ton(hose, .62)), (x(unten + .030, .012), .060 * m * w, .067 * m * w, u, 1.04), (x(unten + .075, .012), .054 * m * w, .060 * m * w, u, .93), (x(.27, .012), .061 * m * w, .069 * m * w, u, 1.0), (x(.37, .012), .061 * m, .071 * m, u, .96),
-                     (x(.455, .002), .067 * m, .076 * m, {o: .25, u: .75}, 1.06), (x(.51), .064 * m, .072 * m, {o: .55, u: .45}, .91), (x(.57), .072 * m, .081 * m, {o: .9, u: .1}, 1.04), (x(.70), .083 * m, .094 * m, o, 1.0), (x(.83), .089 * m, .104 * m, {o: .75, 'Hips': .25}, .94), (x(.92), .080 * m, .104 * m, {o: .4, 'Hips': .6})],
-                 hose, X, Y, 8, (1.04, 1.0, .95, .91, .95, 1.05, 1.08, .99), False)
-            knittern(b, ab, .0065, 24, lambda q: Vector((x(q.z)[0], 0, q.z)))
-            for a, c in ((.845, .775), (.800, .735)):
-                strich(b, [(x(a)[0] - v * .050 * m, -.098 * m, a), (x(c)[0] + v * .022, -.110 * m, c)], .011, (0, -1, 0), hose, o, .62)
-            strich(b, [(x(.54)[0] - .045 * m, .068 * m, .540), (x(.54)[0], .083 * m, .530), (x(.54)[0] + .045 * m, .068 * m, .544)], .012, (0, 1, 0), hose, halb, .58)
+                nacktbein(b, strumpf, v, p.get('mager', 1) * (.96 if m < 1 else 1.05), enden[v] + .06, weit)
+                if strumpf != haut:
+                    buendchen(b, x(enden[v] - .028, .014), X, Y, Z, .0445 * p.get('mager', 1), .0490 * p.get('mager', 1), .026, strumpf, u, 18)
             if p.get('flicken'):
-                b.kasten(x(.50, -.074 * m), (.075 * m, .014, .085), ton(hose, p['flicken']), halb, spitz=(.8, .8))
+                # Aufgesetzter Flicken mit Heftstichen
+                q, f = Vector(x(.505, -.088 * m)), ton(hose_, p['flicken'])
+                b.klasse = fein.STOFF
+                b.kasten(q, (.070 * m, .010, .086), f, halb, rot=rot('y', v * 6), spitz=(.94, 1.0))
+                R = rot('y', v * 6)
+                ek = [q + R @ Vector((a * .029 * m, -.0062, c * .036)) for a, c in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]
+                naht(b, ek, (0, -1, 0), '#e8dcc0', halb, .013, .0030)
+                b.klasse = None
         else:
-            b.loft([(x(.09, .012), .036 * m, .040 * m, u), (x(.20, .014), .043 * m, .047 * m, u), (x(.34, .016), .054 * m, .060 * m, u), (x(.47, .002), .051 * m, .056 * m, {o: .3, u: .7}),
-                    (x(.54), .055 * m, .060 * m, {o: .8, u: .2}), *(((x(.70 if art == 'rock_kurz' else .62), .068 * m, .074 * m, o), (x(.78 if art == 'rock_kurz' else .68), .050 * m, .050 * m, o)) if rock else ((x(.70), .072 * m, .078 * m, o), (x(.86), .078 * m, .088 * m, o)))], haut)
-            if art == 'kurz':
-                b.loft([(x(.665), .092 * m, .100 * m, o, .35, ton(hose, 1.5)), (x(.69), .092 * m, .100 * m, o), (x(.80), .092 * m, .104 * m, o), (x(.92), .082 * m, .104 * m, {o: .4, 'Hips': .6})], hose)
+            ab_ = len(b.v)
+            nacktbein(b, haut, v, m, {'kurz': .72, 'rock_kurz': .76, 'rock_knie': .66}[art], weit)
+            if rock:  # bleibt auch unter Rock und Strumpf ganz, siehe Entkleidung.gd
+                b.sicher.update(range(ab_, len(b.v)))
             if p.get('socken'):
-                b.loft([(x(.07, .012), .045, .050, u), (x(p.get('sockenhoehe', .17), .014), .053 * m + .002, .058 * m + .002, u)], p['socken'])
+                hoch, c = p.get('sockenhoehe', .17), p['socken']
+                b.klasse = fein.STOFF
+                form = ((.06, (.040, .046, .012)), (.12, (.039, .044, .012)), (.20, (.047, .053, .013)), (.30, (.056, .062, .014)))
+                k = max(m, .9) * 1.04
+                zs = [.065 + (hoch - .065) * i / max(2, round((hoch - .065) / .026)) for i in range(max(2, round((hoch - .065) / .026)) + 1)]
+                stoffrohr(b, [(x(z, kurve(z, form)[2] + .003), kurve(z, form)[0] * k + .002, kurve(z, form)[1] * k + .004, u) for z in zs], c, X, Y, 14, .0016, (1.04, .94))
+                buendchen(b, x(hoch, kurve(hoch, form)[2] + .003), X, Y, Z, kurve(hoch, form)[0] * k + .003, kurve(hoch, form)[1] * k + .005, .030, c, u, 20)
+                if c.startswith('#') and sum(farbe(c)[:3]) > .9:
+                    for d in (.030, .044):
+                        buendchen(b, x(hoch - d, kurve(hoch - d, form)[2] + .003), X, Y, Z, kurve(hoch - d, form)[0] * k + .0025, kurve(hoch - d, form)[1] * k + .0045, .008, p.get('schuhakzent', '#b8402e'), u, 14, False, .002)
+                b.klasse = None
         if p.get('fuesse'):
             p['fuesse'](b, v, fu)
             continue
@@ -742,7 +1228,8 @@ def gastkopf(b):
             b.v[i] = Vector((q.x - math.copysign(tief * k * p['eingefallen'], q.x), q.y + max(0, tief) * k * .5, q.z))
     if dick or p.get('doppelkinn'):
         q = 1.0 if p.get('doppelkinn') else .55
-        b.loft([((0, -.030, 1.528), .058 * (1 + q * .3), .050 + .012 * q, {'Neck': .4, g: .6}, .4), ((0, -.036, 1.560), .074 * (1 + q * .3), .056 + .018 * q, g, .4), ((0, -.030, 1.592), .076 * ki, .066, g, .4)], ton(h, .90))
+        weichform(b, [((0, -.026, 1.520), .048 * (1 + q * .3), .040 + .012 * q, {'Neck': .4, g: .6}), ((0, -.032, 1.534), .064 * (1 + q * .3), .053 + .014 * q, {'Neck': .3, g: .7}), ((0, -.035, 1.552), .074 * (1 + q * .3), .057 + .018 * q, g), ((0, -.034, 1.570), .076 * (1 + q * .22), .058 + .016 * q, g), ((0, -.028, 1.592), .072 * ki, .060, g)],
+                  h, n=18 if b.knapp else 24, stufen=1, eckig=.86, rau=.003, nr=p['nr'], toene=(.92,))
     n = p.get('nase', 1.0)
     if c:
         charakter.gastnase(b, h, c.get('nase', 'gerade'), (.90 if frau else 1.0) * (1 + (n - 1) * .35), p.get('nasenfarbe'), 0 if frau or p['nr'] % 3 else .005)
@@ -760,7 +1247,7 @@ def gastkopf(b):
         zu = je('lid', {'meckerer': .22, 'schlaeger': .40, 'aengstlich': .80}[art])
         neig = je('braue_w', {'meckerer': 4, 'schlaeger': 20, 'aengstlich': -20}[art])
         blickseite(b, h, v, ar, ges.get('augapfel', '#efe8dc'), ges.get('iris', ('#4a3424', '#3f5a4a', '#46607a', '#5a4030')[p['nr'] % 4]), (math.degrees(math.asin(max(-.8, min(.8, bx / ar)))), math.degrees(math.asin(max(-.8, min(.8, bz / ar))))),
-                   math.degrees(math.asin(min(.95, zu))), {'meckerer': -16, 'schlaeger': -22, 'aengstlich': -44}[art], 0, braue, neig, je('braue_z', 0) + (.004 if art == 'aengstlich' else 0), p.get('brauenhoehe', .012 if frau else .018), None, frau, .048)
+                   math.degrees(math.asin(min(.95, zu))), {'meckerer': -16, 'schlaeger': -22, 'aengstlich': -44}[art], 0, braue, neig, je('braue_z', 0) + (.004 if art == 'aengstlich' else 0), p.get('brauenhoehe', .012 if frau else .018), ges.get('sack'), frau, .048, saecke=c.get('saecke', .4) if c else .5)
         oh = p.get('ohren', 1.0)
         if c:
             charakter.gastohr(b, v, (v * .102, .012, 1.722), .068 * (1 + (oh - 1) * .5), h, .22 + (oh - 1) * .45, 1.0 if frau else 1.4)
@@ -769,11 +1256,14 @@ def gastkopf(b):
     ar = ar0
     if p.get('balken'):
         ab_ = len(b.v)
-        b.kasten((0, vorn - .014, 1.752 + ar * 1.35 + .012), (.160, .024, .022), braue, g, spitz=(.96, .8))
+        for i in range(13):
+            x_ = (i - 6) * .0098
+            q = Vector((x_, hautpunkt(b, x_, 1.796).y - .004 - .004 * (abs(x_) < .02), 1.7935 + (.004 if i % 2 else -.002) - abs(x_) * .03))
+            bueschel(b, q, (.9 if x_ >= 0 else -.9, -.35, .55 + .2 * (i % 2)), .030, .020, .013, braue, g, (0, .10, -.30), 3, Z, .5, i)
         braue_formen(b, ab_)
     # Mund: (Art, halbe Breite, Bogen, Öffnung, Schieflage)
     m = ges.get('mund') or art
-    a_, w_, c_, o_, s_ = {'grinsen': ('zahn', .042, .013, .014, 0), 'laecheln': ('strich', .038, .009, .003, 0), 'schief': ('strich', .036, .002, .004, .010), 'offen': ('reden', .034, .002, .034, 0),
+    a_, w_, c_, o_, s_ = {'grinsen': ('zahn', .042, .013, .014, 0), 'laecheln': ('strich', .038, .009, .003, 0), 'schief': ('strich', .036, .002, .004, .010), 'offen': ('reden', .034, .002, .034, 0), 'jubel': ('reden', .037, .009, .038, 0),
                           'aengstlich': ('loch', .020, .001, .020, 0), 'meckerer': ('strich', .034, -.009, .003, 0), 'schlaeger': ('zahn', .038, -.009, .010, 0)}[m]
     ab_ = len(b.v)
     mund(b, h, a_, w_ * (.92 if frau else 1.0) * (1 + (ki - 1) * .5), 1.634, bogen=c_, offen=o_, schief=s_, lippe=mischen(h, '#a02a3c', .60) if frau else None, voll=c.get('lippen', 1.0) if c else 1.0)
@@ -788,18 +1278,20 @@ def gastkopf(b):
     if bart == 'voll':
         vollbart(b, bf, .85)
     elif bart == 'haengend':
-        b.kasten((0, vorn - .016, 1.657), (.080, .024, .022), bf, g, spitz=(.75, .8))
         for v in (1, -1):
-            b.kasten((v * .047, vorn - .008, 1.630), (.022, .024, .062), bf, g, rot=rot('y', v * -8), spitz=(.9, 1))
+            schnurrbart(b, bf, v, ((.004, 1.659, .9, -.25, .026), (.014, 1.660, 1.0, -.12, .028), (.026, 1.658, 1.0, -.45, .026), (.036, 1.654, .55, -1.0, .034), (.043, 1.645, .22, -1.0, .036), (.046, 1.628, .05, -1.0, .034), (.040, 1.634, .10, -1.0, .034)))
     elif bart == 'schmal':
         for v in (1, -1):
-            b.kasten((v * .023, vorn - .010, 1.654), (.046, .018, .010), bf, g, rot=rot('y', v * 10), spitz=(.9, .8))
+            schnurrbart(b, bf, v, ((.003, 1.656, 1.0, -.18, .020), (.013, 1.656, 1.0, -.16, .021), (.024, 1.654, 1.0, -.22, .021), (.034, 1.651, 1.0, -.10, .022)), .0062)
     elif bart == 'schnauzer':
         for v in (1, -1):
             b.loft([((v * .004, vorn - .016, 1.657), .013, .017, g, .3), ((v * .034, vorn - .014, 1.650), .016, .016, g, .3), ((v * .060, vorn - .004, 1.634), .011, .012, g, .3), ((v * .070, vorn + .002, 1.622), .004, .005, g, .3)], bf, Z, Y)
     elif bart == 'kinn':
-        b.kasten((0, vorn + .012, 1.578), (.056, .050, .046), bf, g, spitz=(1.15, .9))
-        b.kasten((0, vorn - .004, 1.606), (.026, .016, .018), bf, g)
+        for i, (z, zahl, br, l) in enumerate(((1.606, 3, .020, .022), (1.594, 5, .044, .028), (1.578, 5, .052, .034), (1.564, 4, .038, .032))):
+            for j in range(zahl):
+                x = (j - (zahl - 1) / 2) / max(1, zahl - 1) * br
+                q = hautpunkt(b, x, max(1.572, z), -.108)
+                bueschel(b, (q.x, q.y + .003, z), (x * 6, -.22, -1), l * (1 - abs(x) * 5), .017, .012, (bf, ton(bf, 1.5), ton(bf, .75))[(i + j) % 3], g, (0, .1, 0), 3, X, .2, i * 7 + j)
     elif not frau and p['nr'] % 3 != 1:
         stoppeln(b, f0, f1, c.get('stoppeln', 34) if c else 24, mischen(bf or '#4a3a30', h, .25), p['nr'])
     haar_ab = len(b.f)
@@ -810,7 +1302,9 @@ def gastkopf(b):
     for q in c.get('kopf', ()) if c else ():
         charakter.kram_kopf(b, haut_, *q)
     if p.get('kopf_extra'):
+        b.weich = True
         p['kopf_extra'](b, vorn, ar)
+        b.weich = False
     # Größe des Kopfs und langer Hals
     k = (1.09 if dick else 1.0) * p.get('kopf', 1.0)
     fuss = Vector((0, 0, 1.560))
@@ -821,15 +1315,29 @@ def gastkopf(b):
     # Hals
     d = p.get('nacken', 1.0) * (.86 if frau else 1.0) * (1.18 if dick else .90 if p['bau'] == 'dünn' else 1.0)
     ho = p.get('hals', 0)
-    b.loft([((0, .012, 1.44), .064 * d, .064 * d, 'UpperChest'), ((0, .010, 1.51), .058 * d, .060 * d, 'Neck'), ((0, .006, 1.60 + ho), .055 * d, .058 * d, g)], h)
-    if p.get('adamsapfel'):
-        b.kasten((0, -.048, 1.548), (.020, .026, .026), ton(h, 1.05), 'Neck', rot=rot('x', -10), spitz=(.7, .7))
+    b.klasse = fein.HAUT
+    weichform(b, [((0, .016, 1.470), .104 * d, .080 * d, 'UpperChest'), ((0, .014, 1.500), .080 * d, .070 * d, 'UpperChest'), ((0, .011, 1.526), .0600 * d, .061 * d, 'Neck'), ((0, .008, 1.560 + ho * .6), .0560 * d, .058 * d, {'Neck': .5, g: .5}), ((0, .006, 1.610 + ho), .0560 * d, .058 * d, g)], h, n=18, stufen=2, eckig=.95)
+    for v in (1, -1):
+        # Halsmuskel vom Ohr zum Brustbein, Kehle dazwischen dunkler
+        q = [(v * .050 * d, -.018 * d, 1.600 + ho), (v * .038 * d, -.037 * d, 1.560 + ho * .6), (v * .022 * d, -.046 * d, 1.522), (v * .010 * d, -.052 * d, 1.488)]
+        glieder(b, q, [.004 * d, .0085 * d, .0080 * d, .004 * d], X, h, 'Neck', 6, (1.04, 1.02, .97, .95, .97, 1.02), kappen=(False, False))
+    if p.get('adamsapfel') or not frau and not dick:
+        kehle = 1.0 if p.get('adamsapfel') else .62
+        weichform(b, [((0, -.046 * d, 1.522 + ho * .6), .004, .005, 'Neck'), ((0, -.052 * d - .006 * kehle, 1.538 + ho * .6), .0085, .0085 * kehle + .002, 'Neck'), ((0, -.050 * d - .002 * kehle, 1.556 + ho * .6), .006, .006, 'Neck')], ton(h, 1.04), n=8, stufen=2)
+    b.klasse = None
     b.scheitel = 1.56 + (1.892 - 1.56) * k + ho
 
 
 def misch(a, b, t):
     p, q = (tuple(int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)) for h in (a, b))
     return '#%02x%02x%02x' % tuple(round(x + (y - x) * t) for x, y in zip(p, q))
+
+
+def schnurrbart(b, col, v, stellen, breit=.0090):
+    """Halber Schnurrbart aus Büscheln: (x, Höhe, Richtung quer, Richtung hoch, Länge)"""
+    for i, (x, z, rx, rz, l) in enumerate(stellen):
+        q = hautpunkt(b, v * x, z, -.112)
+        bueschel(b, q + Vector((0, -.003, 0)), (v * rx, -.10, rz), l, breit * 1.5, breit * 1.3, (col, ton(col, 1.45), ton(col, .75))[i % 3], 'Head', (0, .12, -.10), 3, (0, .2, 1) if abs(rz) < .5 else X, .18, i)
 
 
 def gast_haare(b):
@@ -840,29 +1348,45 @@ def gast_haare(b):
     hell, dunkel = ton(c, 1.45), ton(c, .68)
     random.seed(p['nr'])
     def kappe(d=0.0, hoch=0.0, tief=1.64, col=c):
-        b.loft([((0, .056, tief), .092 + d, .056 + d, g, .3), ((0, .040, 1.700), .112 + d, .082 + d, g, .3), ((0, .030, 1.762), .117 + d, .096 + d, g, .3), ((0, .020, 1.832), .115 + d, .110 + d, g, .3), ((0, .014, 1.878 + hoch * .6), .098 + d, .100 + d, g, .3),
+        form([((0, .056, tief), .092 + d, .056 + d, g, .3), ((0, .040, 1.700), .112 + d, .082 + d, g, .3), ((0, .030, 1.762), .117 + d, .096 + d, g, .3), ((0, .020, 1.832), .115 + d, .110 + d, g, .3), ((0, .014, 1.878 + hoch * .6), .098 + d, .100 + d, g, .3),
                 ((0, .014, 1.898 + hoch), .062 + d, .066 + d, g, .3)], col)
+    def form(ringe, col, u=X, v=Y):
+        """Haarmasse mit Rillen, läuft glatt durch die Ringe"""
+        if len(ringe) > 1 and ringe[-1][0][2] > 1.89 and abs(ringe[-1][0][0]) < .001:
+            m, ru, rv = ringe[-1][:3]
+            ringe = [*ringe, ((m[0], m[1], m[2] + .004), ru * .45, rv * .45, g)]
+        gross = max(max(q[1], q[2]) for q in ringe)
+        weichform(b, [q[:4] for q in ringe], col, u, v, n=(24 if b.knapp else 30) if gross > .10 else (15 if b.knapp else 18) if gross > .05 else 11, stufen=2 if len(ringe) > 5 or b.knapp else 3, rille=.0030 if gross > .05 else .0018, eckig=.84, rau=.004, nr=p['nr'])
+    def lappen_(m, groesse, col, g_=g, rot=None, spitz=(1, 1)):
+        """Flaches Haarstück als Büschel, das von der Oberkante nach unten fällt"""
+        R, m = rot or Matrix.Identity(3), Vector(m)
+        gx, gy, gz = groesse
+        quer = X if gx > gy else Y
+        bueschel(b, m + R @ Z * gz * .5, R @ -Z, gz * 1.12, max(gx, gy) * 1.05, min(gx, gy) * 1.1, col, g_, (0, 0, 0), 4 if max(gx, gy) > .03 else 3, R @ quer, .10, p['nr'])
     def pony(z, tiefe=.05, breite=.19, teile=5, schraeg=0):
         for i in range(teile):
             t = (i + .5) / teile - .5
-            b.kasten((t * breite, -.098 + abs(t) * .036, z + tiefe / 2 + abs(t) * schraeg), (breite / teile * 1.08, .030, tiefe * (1 + .22 * (i % 2))), hell if i % 2 else c, g, rot=rot('x', 8, 'z', -t * 34, 'y', t * 14), spitz=(1.0, .9))
+            oben_ = z + tiefe * .95 + abs(t) * schraeg + .014
+            hq = hautpunkt(b, t * breite * .9, min(1.86, oben_), -.095)
+            q = Vector((t * breite, hq.y - .004, oben_))
+            bueschel(b, q, (t * .5 + .12, -.10, -1), tiefe * (1.05 + .34 * ((i * 7 + p['nr']) % 3) / 2) + .012, breite / teile * 1.45, .016, hell if i % 2 else c, g, (.10, .02, 0), 4, X, .16, p['nr'] + i)
     def seiten(z, breite=.028, tiefe=.085, unten=1.0, gew=None):
         for v in (1, -1):
-            b.loft([((v * .112 * unten, .018, z), breite * .7, tiefe * .72, gew or g), ((v * .121, .012, (z + 1.76) / 2 + .02), breite, tiefe, g), ((v * .110, .012, 1.80), breite * .9, tiefe, g), ((v * .088, .012, 1.862), breite * .8, tiefe * .7, g)], c)
+            form([((v * .112 * unten, .018, z), breite * .7, tiefe * .72, gew or g), ((v * .121, .012, (z + 1.76) / 2 + .02), breite, tiefe, g), ((v * .110, .012, 1.80), breite * .9, tiefe, g), ((v * .088, .012, 1.862), breite * .8, tiefe * .7, g)], c)
     def straehne(q, r, l, d, col, breit=1.6):
-        q = Vector(q)
-        r = Vector(r).normalized()
-        R = r.to_track_quat('Z', 'Y').to_matrix()
-        b.loft([(q, d * breit, d, g), (q + r * l * .6, d * breit * .95, d * .9, g), (q + r * l, d * breit * .4, d * .4, g)], col, R @ X, R @ Y)
+        q, r = Vector(q), Vector(r).normalized()
+        n_ = Vector((q.x, q.y - .015, (q.z - 1.76) * 1.2)).normalized()
+        quer = r.cross(n_)
+        bueschel(b, q, r, l, d * breit * 1.5, d * 1.05, col, g, -n_ * .16 if r.dot(n_) < .7 else (0, .10, -.12), 4, quer if quer.length > .1 else None, .30, p['nr'])
     if art == 'zopf_hoch':
         kappe()
         pony(1.835, .030, .17, 5, .02)
-        b.loft([((0, .090, 1.862), .030, .030, g), ((0, .112, 1.880), .034, .034, g)], '#c9465a')
-        b.loft([((0, .105, 1.880), .026, .026, g), ((0, .160, 1.880), .046, .040, g), ((0, .188, 1.800), .052, .040, g), ((0, .180, 1.690), .044, .034, g), ((0, .168, 1.600), .030, .022, g), ((0, .172, 1.540), .010, .008, g)], c, X, Vector((0, .75, .66)).normalized())
+        form([((0, .090, 1.862), .030, .030, g), ((0, .112, 1.880), .034, .034, g)], '#c9465a')
+        form([((0, .105, 1.880), .026, .026, g), ((0, .160, 1.880), .046, .040, g), ((0, .188, 1.800), .052, .040, g), ((0, .180, 1.690), .044, .034, g), ((0, .168, 1.600), .030, .022, g), ((0, .172, 1.540), .010, .008, g)], c, X, Vector((0, .75, .66)).normalized())
     elif art == 'bob':
         kappe(.004)
         seiten(1.605, .026, .098)
-        b.loft([((0, .078, 1.590), .114, .046, g), ((0, .078, 1.70), .124, .056, g), ((0, .050, 1.82), .118, .080, g)], c)
+        form([((0, .078, 1.590), .114, .046, g), ((0, .078, 1.70), .124, .056, g), ((0, .050, 1.82), .118, .080, g)], c)
         pony(1.800, .062, .20, 6)
     elif art == 'seitenscheitel':
         kappe(.002, .004)
@@ -871,7 +1395,8 @@ def gast_haare(b):
         straehne((.052, -.072, 1.885), (-.95, -.16, -.10), .120, .020, c)
         straehne((.058, -.050, 1.888), (1, -.2, -.55), .065, .016, c)
         for v in (1, -1):
-            b.kasten((v * .110, -.032, 1.735), (.016, .040, .075), dunkel, g)
+            q = hautstrahl(b, v * 66, 1.735)
+            lappen_((q.x, q.y, 1.735), (.012, .040, .100), dunkel, g)
     elif art == 'locken':
         kappe(-.004)
         n = 0
@@ -881,7 +1406,7 @@ def gast_haare(b):
                 x_, y_ = math.sin(w) * rr, .018 + math.cos(w) * rr
                 if z < 1.80 and y_ < -.030:
                     continue
-                b.kugel((x_, y_, z + random.uniform(-.008, .008)), random.uniform(.038, .046), (hell, c, dunkel)[(i + n) % 3], g, 5, 3, rot=rot('z', random.uniform(0, 60)))
+                b.kugel((x_, y_, z + random.uniform(-.008, .008)), random.uniform(.038, .046), (hell, c, dunkel)[(i + n) % 3], g, 8, 5, rot=rot('z', random.uniform(0, 60)))
             n += 1
     elif art == 'hochstehend':
         kappe(-.002, 0, 1.655)
@@ -891,48 +1416,48 @@ def gast_haare(b):
     elif art == 'wellen':
         kappe(.006, .006)
         for v in (1, -1):
-            b.loft([((v * .104, .010, 1.572), .022, .060, g), ((v * .132, .010, 1.612), .032, .082, g), ((v * .116, .012, 1.660), .028, .078, g), ((v * .138, .012, 1.712), .034, .088, g), ((v * .118, .010, 1.766), .032, .090, g), ((v * .126, .006, 1.812), .030, .092, g), ((v * .084, .006, 1.880), .040, .080, g)], c)
-        b.loft([((0, .090, 1.575), .104, .036, g), ((0, .110, 1.625), .120, .048, g), ((0, .092, 1.680), .118, .046, g), ((0, .104, 1.740), .124, .056, g), ((0, .060, 1.830), .118, .080, g)], c)
+            form([((v * .104, .010, 1.572), .022, .060, g), ((v * .132, .010, 1.612), .032, .082, g), ((v * .116, .012, 1.660), .028, .078, g), ((v * .138, .012, 1.712), .034, .088, g), ((v * .118, .010, 1.766), .032, .090, g), ((v * .126, .006, 1.812), .030, .092, g), ((v * .084, .006, 1.880), .040, .080, g)], c)
+        form([((0, .090, 1.575), .104, .036, g), ((0, .110, 1.625), .120, .048, g), ((0, .092, 1.680), .118, .046, g), ((0, .104, 1.740), .124, .056, g), ((0, .060, 1.830), .118, .080, g)], c)
         for v, l in ((1, .15), (-1, .10)):
             straehne((-.025, -.076, 1.892), (v, -.14, -.42 if v > 0 else -.75), l, .022, hell)
     elif art == 'mittelscheitel':
         kappe(.002)
         for v in (1, -1):
-            b.loft([((v * .124, -.034, 1.672), .014, .036, g), ((v * .130, -.022, 1.740), .022, .064, g), ((v * .112, -.026, 1.815), .026, .076, g), ((v * .064, -.030, 1.888), .042, .066, g), ((v * .020, -.026, 1.908), .020, .056, g)], c)
+            form([((v * .124, -.034, 1.672), .014, .036, g), ((v * .130, -.022, 1.740), .022, .064, g), ((v * .112, -.026, 1.815), .026, .076, g), ((v * .064, -.030, 1.888), .042, .066, g), ((v * .020, -.026, 1.908), .020, .056, g)], c)
             straehne((v * .012, -.080, 1.892), (v, -.24, -.62), .118, .017, hell)
-        b.loft([((0, .090, 1.640), .100, .034, g), ((0, .088, 1.74), .120, .050, g)], c)
+        form([((0, .090, 1.640), .100, .034, g), ((0, .088, 1.74), .120, .050, g)], c)
     elif art == 'lang':
         kappe(.003)
-        b.loft([((0, .128, 1.270), .070, .018, {'UpperChest': 1}), ((0, .132, 1.36), .108, .028, {'UpperChest': 1}), ((0, .122, 1.47), .124, .036, {'UpperChest': .6, g: .4}), ((0, .100, 1.58), .126, .046, {g: 1}), ((0, .080, 1.72), .126, .060, g), ((0, .050, 1.84), .116, .080, g)], c)
+        form([((0, .128, 1.270), .070, .018, {'UpperChest': 1}), ((0, .132, 1.36), .108, .028, {'UpperChest': 1}), ((0, .122, 1.47), .124, .036, {'UpperChest': .6, g: .4}), ((0, .100, 1.58), .126, .046, {g: 1}), ((0, .080, 1.72), .126, .060, g), ((0, .050, 1.84), .116, .080, g)], c)
         for v in (1, -1):
-            b.loft([((v * .096, -.108, 1.330), .018, .012, 'UpperChest'), ((v * .106, -.108, 1.400), .032, .018, 'UpperChest'), ((v * .118, -.060, 1.500), .028, .040, {'UpperChest': .5, g: .5}), ((v * .124, -.022, 1.62), .024, .066, g), ((v * .122, -.012, 1.76), .024, .078, g), ((v * .074, -.030, 1.876), .044, .066, g), ((v * .020, -.026, 1.906), .022, .056, g)], hell)
+            form([((v * .096, -.108, 1.330), .018, .012, 'UpperChest'), ((v * .106, -.108, 1.400), .032, .018, 'UpperChest'), ((v * .118, -.060, 1.500), .028, .040, {'UpperChest': .5, g: .5}), ((v * .124, -.022, 1.62), .024, .066, g), ((v * .122, -.012, 1.76), .024, .078, g), ((v * .074, -.030, 1.876), .044, .066, g), ((v * .020, -.026, 1.906), .022, .056, g)], hell)
     elif art == 'geflochten':
         kappe(-.001)
         b.zopf([(0, y, 1.735 - i * .058) for i, y in enumerate((.146, .158, .172, .180, .176, .166, .160, .156))], c, hell, '#c9a45a', .38)
     elif art == 'kranz':
-        b.loft([((0, .062, 1.645), .096, .058, g, .3), ((0, .046, 1.700), .117, .080, g, .3), ((0, .042, 1.765), .121, .086, g, .3), ((0, .044, 1.800), .113, .080, g, .3)], c)
+        form([((0, .062, 1.645), .096, .058, g, .3), ((0, .046, 1.700), .117, .080, g, .3), ((0, .042, 1.765), .121, .086, g, .3), ((0, .044, 1.800), .113, .080, g, .3)], c)
         for v in (1, -1):
-            b.kasten((v * .114, .000, 1.768), (.022, .050, .058), hell, g, spitz=(.8, .8))
+            lappen_((v * .114, .000, 1.768), (.022, .050, .058), hell, g, spitz=(.8, .8))
         for i in range(3):
             straehne((-.070, -.030 + i * .030, 1.862), (1, -.05, .28), .105, .004, dunkel, 2.0)
     elif art == 'alt':
         # Weißer Kranz, tiefe Geheimratsecken, vorn ein Rest, am Hinterkopf ein Loch
-        b.loft([((0, .062, 1.640), .098, .060, g, .3), ((0, .046, 1.700), .119, .082, g, .3), ((0, .040, 1.765), .124, .090, g, .3), ((0, .040, 1.825), .116, .084, g, .3), ((0, .046, 1.850), .103, .070, g, .3)], c)
-        b.loft([((0, -.070, 1.872), .030, .026, g, .3), ((0, -.050, 1.897), .036, .040, g, .3), ((0, -.030, 1.904), .026, .034, g, .3)], c)
+        form([((0, .062, 1.640), .098, .060, g, .3), ((0, .046, 1.700), .119, .082, g, .3), ((0, .040, 1.765), .124, .090, g, .3), ((0, .040, 1.825), .116, .084, g, .3), ((0, .046, 1.850), .103, .070, g, .3)], c)
+        form([((0, -.070, 1.872), .030, .026, g, .3), ((0, -.050, 1.897), .036, .040, g, .3), ((0, -.030, 1.904), .026, .034, g, .3)], c)
         b.kugel((0, .110, 1.822), .056, ton(b.p['haut'], 1.04), g, 9, 5, skal=(1.05, .52, .92))
         for i in range(4):
             straehne(((i - 1.5) * .016, -.060, 1.896), ((i - 1.5) * .35 + .3, .8, .06), .075, .010, hell if i % 2 else c)
         for v in (1, -1):
-            b.kasten((v * .118, -.026, 1.760), (.022, .052, .070), hell, g, spitz=(.8, .8))
+            lappen_((v * .118, -.026, 1.760), (.022, .052, .070), hell, g, spitz=(.8, .8))
             for i in range(3):
                 straehne((v * .112, .010 + i * .040, 1.790), (v * .8, .35, -.5 + i * .2), .052, .014, dunkel if i == 1 else hell)
     elif art == 'zoepfe':
         kappe(.002, .002)
-        b.kasten((0, -.074, 1.884), (.046, .044, .040), dunkel, g, rot=rot('x', 34), spitz=(.6, 1))
+        lappen_((0, -.074, 1.884), (.046, .044, .040), dunkel, g, rot=rot('x', 34), spitz=(.6, 1))
         for v in (1, -1):
             straehne((v * .008, -.082, 1.890), (v, .02, -.50), .125, .022, hell)
             straehne((v * .010, -.050, 1.904), (v, .15, -.42), .125, .024, c)
-            b.kasten((v * .114, .002, 1.690), (.040, .062, .060), c, g, spitz=(1.0, .9))
+            lappen_((v * .114, .002, 1.690), (.040, .062, .060), c, g, spitz=(1.0, .9))
             b.zopf([(v * x_, y, z) for x_, y, z in ((.128, -.010, 1.650), (.138, -.028, 1.598), (.140, -.060, 1.546), (.130, -.094, 1.494), (.118, -.126, 1.442), (.110, -.146, 1.390), (.104, -.160, 1.338), (.100, -.168, 1.286))], c, hell, ('#2f5f9a', '#e0b030')[v > 0], .22)
     elif art == 'gel':
         kappe(.001, .002)
@@ -941,18 +1466,18 @@ def gast_haare(b):
         for i in range(4):
             straehne(((i - 1.5) * .046, .040, 1.900), ((i - 1.5) * .12, 1, -.10), .105, .017, hell if i % 2 else c, 1.3)
         for v in (1, -1):
-            b.kasten((v * .112, -.036, 1.730), (.016, .040, .080), c, g, spitz=(1, 1))
+            lappen_((v * .112, -.036, 1.730), (.016, .040, .080), c, g, spitz=(1, 1))
     elif art == 'vokuhila':
         kappe(.003, .002)
         for i in range(5):
             for j in range(2):
                 straehne(((i - 2) * .034, -.076 + j * .046, 1.866 + j * .018), ((i - 2) * .22, -.10 + j * .5, 1), .058 - abs(i - 2) * .006, .020, hell if (i + j) % 2 else c, 1.3)
         W = {'UpperChest': 1.0}
-        b.loft([((0, .134, 1.375), .080, .012, W), ((0, .138, 1.42), .112, .028, {'UpperChest': .8, g: .2}), ((0, .128, 1.50), .128, .040, {'UpperChest': .4, g: .6}), ((0, .104, 1.60), .124, .050, g), ((0, .078, 1.72), .124, .062, g), ((0, .050, 1.83), .116, .080, g)], c)
+        form([((0, .134, 1.375), .080, .012, W), ((0, .138, 1.42), .112, .028, {'UpperChest': .8, g: .2}), ((0, .128, 1.50), .128, .040, {'UpperChest': .4, g: .6}), ((0, .104, 1.60), .124, .050, g), ((0, .078, 1.72), .124, .062, g), ((0, .050, 1.83), .116, .080, g)], c)
         for i in range(6):
-            b.zacke(((i - 2.5) * .036, .146, 1.415), ((i - 2.5) * .10, .30 if i % 2 else .12, -1), .022, .075, hell if i % 2 else c, W, 4)
+            bueschel(b, ((i - 2.5) * .036, .140, 1.425), ((i - 2.5) * .10, .30 if i % 2 else .12, -1), .085, .044, .020, hell if i % 2 else c, W, (0, .15, .05), 4, X, .3, i)
         for v in (1, -1):
-            b.kasten((v * .114, -.030, 1.722), (.018, .040, .100), c, g, spitz=(1, 1))
+            lappen_((v * .114, -.030, 1.722), (.018, .040, .100), c, g, spitz=(1, 1))
     elif art == 'flach':
         kappe(.002, -.012)
     elif art == 'wellig':
@@ -960,121 +1485,214 @@ def gast_haare(b):
         for i in range(4):
             for j in range(4):
                 x_ = (i - 1.5) * .046 + (.012 if j % 2 else -.012)
-                b.kugel((x_, -.066 + j * .046, 1.884 + (.014 if 0 < j < 3 else 0) - abs(i - 1.5) * .010), .034, hell if (i + j) % 2 else c, g, 5, 3, skal=(1.15, 1, .72))
+                b.kugel((x_, -.066 + j * .046, 1.884 + (.014 if 0 < j < 3 else 0) - abs(i - 1.5) * .010), .034, hell if (i + j) % 2 else c, g, 8, 5, skal=(1.15, 1, .72))
         for v in (1, -1):
-            b.kasten((v * .110, -.030, 1.735), (.016, .036, .062), dunkel, g)
+            lappen_((v * .110, -.030, 1.735), (.016, .036, .062), dunkel, g)
     elif art == 'igel':
         kappe(-.004, -.012, 1.665)
-        for z, rr, k in ((1.800, .104, 10), (1.850, .084, 9), (1.878, .046, 6), (1.884, .0, 1)):
+        for z, rr, k in ((1.800, .104, 9), (1.850, .084, 8), (1.878, .046, 5), (1.884, .0, 1)):
             for i in range(k):
                 w = math.tau * (i + (.5 if z == 1.850 else 0)) / k
                 x_, y_ = math.sin(w) * rr, .014 + math.cos(w) * rr
                 if z < 1.82 and y_ < -.05:
                     continue
-                b.zacke((x_, y_, z), (x_ * 6, (y_ - .014) * 6, 1), .024, .048, hell if i % 2 else c, g, 4)
+                bueschel(b, (x_, y_, z), (x_ * 6, (y_ - .014) * 6, 1), .050, .036, .016, hell if i % 2 else c, g, (0, 0, .05), 3, None, .5, i)
     elif art == 'zurueck':
         kappe(.003, .004)
         for i in range(1, 5):
             straehne(((i - 2.5) * .034, -.084 + abs(i - 2.5) * .008, 1.868 - abs(i - 2.5) * .006), ((i - 2.5) * .10, 1, .17), .165, .016, hell if i % 2 else c, 1.3)
-        b.loft([((0, .112, 1.640), .070, .020, g), ((0, .114, 1.700), .095, .032, g)], dunkel)
+        form([((0, .112, 1.640), .070, .020, g), ((0, .114, 1.700), .095, .032, g)], dunkel)
     elif art == 'geschoren':
         kappe(-.006, -.012, 1.66, dunkel)
     elif art == 'halb_lang':
         kappe(-.003, 0, 1.66, dunkel)
-        b.loft([((.108, -.028, 1.470), .012, .024, {'UpperChest': .5, g: .5}), ((.128, -.014, 1.550), .022, .052, g), ((.134, -.006, 1.660), .028, .078, g), ((.128, -.006, 1.770), .030, .086, g), ((.088, -.004, 1.880), .046, .088, g), ((.010, -.002, 1.914), .044, .084, g), ((-.034, 0, 1.900), .020, .078, g)], c)
+        form([((.108, -.028, 1.470), .012, .024, {'UpperChest': .5, g: .5}), ((.128, -.014, 1.550), .022, .052, g), ((.134, -.006, 1.660), .028, .078, g), ((.128, -.006, 1.770), .030, .086, g), ((.088, -.004, 1.880), .046, .088, g), ((.010, -.002, 1.914), .044, .084, g), ((-.034, 0, 1.900), .020, .078, g)], c)
         for i in range(3):
             straehne((-.020 + i * .010, -.084, 1.900 - i * .004), (1, -.10 - i * .05, -.55 - i * .22), .130, .017, hell if i % 2 else c)
-        b.kasten((-.116, .020, 1.752), (.006, .090, .008), hell, g)
-        b.kasten((-.114, .020, 1.776), (.006, .090, .008), hell, g)
+        lappen_((-.116, .020, 1.752), (.006, .090, .008), hell, g)
+        lappen_((-.114, .020, 1.776), (.006, .090, .008), hell, g)
     elif art == 'pony_lang':
         kappe(.003)
         seiten(1.500, .024, .080, .96)
-        b.loft([((0, .090, 1.490), .100, .030, {'UpperChest': .3, g: .7}), ((0, .100, 1.60), .120, .044, g), ((0, .080, 1.72), .124, .058, g), ((0, .050, 1.84), .116, .080, g)], c)
+        form([((0, .090, 1.490), .100, .030, {'UpperChest': .3, g: .7}), ((0, .100, 1.60), .120, .044, g), ((0, .080, 1.72), .124, .058, g), ((0, .050, 1.84), .116, .080, g)], c)
         pony(1.795, .066, .205, 7)
     elif art == 'zopf_tief':
         kappe(.002)
         for v in (1, -1):
             straehne((v * .010, -.078, 1.892), (v, .10, -.62), .130, .020, hell)
-        b.loft([((0, .118, 1.655), .030, .024, g), ((0, .140, 1.650), .028, .024, g)], '#3a4560')
-        b.loft([((0, .148, 1.665), .024, .022, g), ((0, .166, 1.600), .040, .032, g), ((0, .166, 1.500), .042, .030, {g: .5, 'UpperChest': .5}), ((0, .166, 1.400), .032, .022, 'UpperChest'), ((0, .166, 1.330), .010, .008, 'UpperChest')], c)
+        form([((0, .118, 1.655), .030, .024, g), ((0, .140, 1.650), .028, .024, g)], '#3a4560')
+        form([((0, .148, 1.665), .024, .022, g), ((0, .166, 1.600), .040, .032, g), ((0, .166, 1.500), .042, .030, {g: .5, 'UpperChest': .5}), ((0, .166, 1.400), .032, .022, 'UpperChest'), ((0, .166, 1.330), .010, .008, 'UpperChest')], c)
     elif art == 'pony_kurz':
         kappe(.005, .004)
         pony(1.782, .078, .205, 6)
         for v in (1, -1):
-            b.kasten((v * .117, -.030, 1.752), (.022, .058, .092), c, g, spitz=(.9, 1))
+            lappen_((v * .117, -.030, 1.752), (.022, .058, .092), c, g, spitz=(.9, 1))
         for i in range(4):
             straehne(((i - 1.5) * .040, .030, 1.900), ((i - 1.5) * .3, -1, .10), .110, .015, hell if i % 2 else c)
     elif art == 'zottel':
         # Fettiges, dünnes Haar klebt am Kopf, oben licht, einzelne Büschel stehen ab
-        b.loft([((0, .058, 1.650), .092, .054, g, .3), ((0, .046, 1.700), .111, .078, g, .3), ((0, .036, 1.768), .115, .090, g, .3), ((0, .030, 1.838), .110, .092, g, .3), ((0, .024, 1.884), .084, .080, g, .3), ((0, .018, 1.900), .050, .056, g, .3)], dunkel)
+        form([((0, .058, 1.650), .092, .054, g, .3), ((0, .046, 1.700), .111, .078, g, .3), ((0, .036, 1.768), .115, .090, g, .3), ((0, .030, 1.838), .110, .092, g, .3), ((0, .024, 1.884), .084, .080, g, .3), ((0, .018, 1.900), .050, .056, g, .3)], dunkel)
         ab = len(b.v)
-        for i in range(17):
-            w = math.radians(56 + i * 248 / 16)
+        for i in range(26):
+            w = math.radians(56 + i * 248 / 25)
             x_, y_ = math.sin(w), -math.cos(w)
             q, l = Vector((x_ * .113, .024 + y_ * .100, 1.806 - .034 * (i % 3))), random.uniform(.11, .27)
-            keil(b, q, (x_ * random.uniform(.0, .30) + random.uniform(-.22, .22), y_ * random.uniform(.0, .25), -1), l, random.uniform(.018, .034), .010, (c, hell, dunkel)[i % 3], g, (0, 0, 0))
+            bueschel(b, q, (x_ * random.uniform(.0, .30) + random.uniform(-.22, .22), y_ * random.uniform(.0, .25), -1), l, random.uniform(.018, .034), .010, (c, hell, dunkel)[i % 3], g, (0, 0, 0))
         # Die Spitzen liegen am Hals und stehen beim Nicken nicht nach oben
         for i in range(ab, len(b.v)):
             if b.v[i].z < 1.70:
                 b.gew[i] = {'Head': .25, 'Neck': .45, 'Chest': .30} if b.v[i].z < 1.62 else {'Head': .60, 'Neck': .40}
         for i in range(13):
             w = -2.6 + i * .43
-            keil(b, (math.sin(w) * .080, .024 - math.cos(w) * .078, 1.872), (math.sin(w) * .8 + random.uniform(-.4, .4), -math.cos(w) * .8, random.uniform(.1, 1.1)), random.uniform(.045, .092), .021, .010, (hell, c)[i % 2], g, (0, 0, -.3))
+            bueschel(b, (math.sin(w) * .080, .024 - math.cos(w) * .078, 1.872), (math.sin(w) * .8 + random.uniform(-.4, .4), -math.cos(w) * .8, random.uniform(.1, 1.1)), random.uniform(.045, .092), .021, .010, (hell, c)[i % 2], g, (0, 0, -.3))
         for x_, r_, l_ in ((-.040, -.45, .075), (-.012, -.15, .100), (.020, .30, .070), (.046, .50, .085)):
-            keil(b, (x_, -.080, 1.884), (r_, -.34, -.95), l_, .015, .007, c, g, (0, 0, 0))
+            bueschel(b, (x_, -.080, 1.884), (r_, -.34, -.95), l_, .015, .007, c, g, (0, 0, 0))
     elif art == 'duenn':
-        b.loft([((0, .060, 1.650), .096, .056, g, .3), ((0, .044, 1.710), .115, .080, g, .3), ((0, .040, 1.780), .117, .088, g, .3), ((0, .046, 1.840), .108, .078, g, .3), ((0, .052, 1.878), .080, .058, g, .3)], c)
+        form([((0, .060, 1.650), .096, .056, g, .3), ((0, .044, 1.710), .115, .080, g, .3), ((0, .040, 1.780), .117, .088, g, .3), ((0, .046, 1.840), .108, .078, g, .3), ((0, .052, 1.878), .080, .058, g, .3)], c)
         for i in range(6):
             straehne((.082 - i * .003, -.060 + i * .026, 1.858), (-1, -.10, .24), .150, .006, hell if i % 2 else c, 1.5)
+
+
+def brille(b, um, c, dick=.0032, y=-.134, glas='#9ab0b8', tiefe=.016):
+    """Brillengestell aus rundem Draht: Ränder nach dem Umriss um [(x, z)], Steg, Nasenpolster, Scharniere, Bügel hinter das Ohr."""
+    g = 'Head'
+    b.klasse = fein.STANDARD
+    for v in (1, -1):
+        y_ = lambda x: y + tiefe * max(0, x / .085) ** 2
+        ring = [Vector((v * x, y_(x), z)) for x, z in um]
+        n = len(ring)
+        m = sum(ring, Vector()) / n
+        reihen = []
+        for i, q in enumerate(ring):
+            a = (q - m)
+            a.y = 0
+            a = a.normalized()
+            reihen.append([b._punkt(q + a * dick * k + Y * dick * l, g) for k, l in ((1.1, -.7), (1.1, .9), (-.7, .9), (-.7, -.7))])
+        for i in range(n):
+            k = (i + 1) % n
+            for j in range(4):
+                b.t = (1.0, .7, .6, 1.25)[j]
+                b._flaeche([reihen[i][j], reihen[i][(j + 1) % 4], reihen[k][(j + 1) % 4], reihen[k][j]], c, 'Farbe')
+        b.t = 1.0
+        # Scharnier und Bügel
+        aussen = max(ring, key=lambda q: q.x * v + q.z * .4)
+        b.kasten(aussen + Vector((v * .004, .003, .001)), (.010, .008, .009), c, g)
+        q = [aussen + Vector((v * .007, .004, .001)), Vector((v * .1035, -.070, aussen.z + .002)), Vector((v * .1095, .000, 1.766)), Vector((v * .1110, .026, 1.758)), Vector((v * .1090, .044, 1.728))]
+        glieder(b, q, [(.0024, .0040)] * 3 + [(.0026, .0034), (.0022, .0030)], X, c, g, 4, (1.2, .9, .7, .9))
+        innen = min(ring, key=lambda q: q.x * v)
+        glieder(b, [innen + Vector((0, .004, .004)), innen + Vector((-v * .004, .012, 0)), innen + Vector((-v * .004, .016, -.006))], [.0014, .0014, .0030], X, '#c8c0b0', g, 5)
+        b.klasse = fein.GLAS
+        # Lichtkante im Glas statt einer Scheibe, die Augen bleiben frei
+        for d, br in ((-.004, .0036), (.006, .0018)):
+            o, u = m + Vector((v * (.010 + d), -.0005, .013)), m + Vector((v * (-.008 + d), -.0005, -.012))
+            strich(b, [o, u], br, (0, -1, 0), '#dce8ee', g, 1.0, False)
+        b.klasse = fein.STANDARD
+    i_ = min(x for x, _ in um)
+    zi = max(z for x, z in um if x < i_ + .010)
+    glieder(b, [(-i_, y, zi - .003), (-i_ * .4, y - .003, zi + .002), (i_ * .4, y - .003, zi + .002), (i_, y, zi - .003)], [dick] * 4, Z, c, g, 5, (1.1, .9, .7, .7, .9))
+    b.klasse = None
 
 
 def gast_kopfsachen(b, vorn, ar):
     p, g = b.p, 'Head'
     if p.get('brille') == 'schmal':
-        c = '#1c1c24'
-        for v in (1, -1):
-            for dz in (.018, -.018):
-                b.kasten((v * .048, vorn - .026, 1.746 + dz), (.076, .009, .008), c, g, rot=rot('y', v * -5))
-            for dx in (-.036, .036):
-                b.kasten((v * .048 + dx, vorn - .026, 1.746), (.008, .009, .040), c, g)
-            b.kasten((v * .106, -.060, 1.752), (.007, .140, .008), c, g, rot=rot('z', v * -9))
-        b.kasten((0, vorn - .028, 1.752), (.026, .009, .008), c, g)
+        brille(b, [(.012, 1.757), (.018, 1.765), (.050, 1.7665), (.080, 1.7635), (.0855, 1.756), (.082, 1.738), (.072, 1.730), (.030, 1.728), (.016, 1.736)], '#1c1c24', .0034, vorn - .028)
     elif p.get('brille') == 'rund':
-        c = '#1c1c24'
-        for v in (1, -1):
-            b.ring((v * .049, vorn - .030, 1.750), rot('x', 90), .036, .0055, c, g, 10)
-            b.kasten((v * .107, -.066, 1.754), (.007, .146, .008), c, g, rot=rot('z', v * -9))
-        b.kasten((0, vorn - .032, 1.756), (.028, .009, .008), c, g)
+        brille(b, [(.049 + math.cos(math.tau * i / 14) * .0355, 1.749 + math.sin(math.tau * i / 14) * .0355) for i in range(14)], '#1c1c24', .0036, vorn - .030)
     if p.get('ohrringe'):
+        b.klasse = fein.METALL
         for v in (1, -1):
-            b.ring((v * .126, .008, 1.655), rot('y', 90, 'z', v * 20), .030, .0055, p['ohrringe'], g, 10)
+            b.ring((v * .126, .008, 1.655), rot('y', 90, 'z', v * 20), .030, .0042, p['ohrringe'], g, 18)
+            b.kugel((v * .1235, .006, 1.686), .0052, p['ohrringe'], g, 6, 4)
+            b.kugel((v * .127, .008, 1.624), .0070, ton(p['ohrringe'], 1.3), g, 7, 4)
+        b.klasse = None
     if p.get('stirnband'):
-        b.loft([((0, .006, 1.800), .121, .124, g, .3), ((0, .008, 1.836), .117, .122, g, .3)], p['stirnband'])
-        b.loft([((0, .006, 1.812), .1225, .1255, g, .3), ((0, .007, 1.823), .1215, .125, g, .3)], ton(p['stirnband'], 2.2))
+        b.klasse = fein.STOFF
+        c = p['stirnband']
+        weichform(b, [((0, .006, 1.796), .117, .119, g), ((0, .006, 1.800), .1225, .1255, g), ((0, .007, 1.818), .1235, .1265, g), ((0, .008, 1.836), .119, .124, g), ((0, .008, 1.840), .113, .118, g)], c, n=24 if b.knapp else 30, stufen=1, rille=.0018)
+        for z, k in ((1.810, 0), (1.826, -.0012)):
+            weichform(b, [((0, .0065, z - .003), .1240 + k, .1272 + k, g), ((0, .0065, z), .1255 + k, .1287 + k, g), ((0, .0067, z + .003), .1240 + k, .1272 + k, g)], ton(c, 2.2), n=24 if b.knapp else 30, stufen=1, unten=False, oben=False)
+        # Knoten hinten mit zwei Enden
+        b.kugel((0, .138, 1.818), .016, c, g, 7, 4, skal=(1.1, .7, .9))
+        for v in (1, -1):
+            weichform(b, [((v * .008, .140, 1.812), .008, .003, g), ((v * .022, .146, 1.782), .013, .003, g), ((v * .030, .142, 1.748), .010, .003, g)], ton(c, 1.15), n=8, stufen=2)
+        b.klasse = None
     if p.get('pflaster'):
-        b.kasten((0, vorn - .030, 1.722), (.074, .012, .026), p['pflaster'], g, rot=rot('y', 8, 'x', -18), spitz=(1, .7))
-        b.kasten((0, vorn - .037, 1.722), (.024, .010, .022), ton(p['pflaster'], .72), g, rot=rot('y', 8, 'x', -18))
+        b.klasse = fein.STOFF
+        R = rot('y', 8, 'x', -18)
+        m, c = Vector((0, vorn - .036, 1.722)), p['pflaster']
+        # quer über den Nasenrücken geknickt
+        for v in (1, -1):
+            lappen(b, [[m + Vector((v * x, y, z + dz + v * x * .14)) for x, y in ((0, 0), (.012, .003), (.022, .015), (.033, .025))] for z, dz in ((-.011, 0), (.011, 0))], (v * .3, -1, .2), c, g)
+            for i in range(4):
+                q = m + Vector((v * (.024 + .006 * (i % 2)), .016 + .006 * (i % 2) - .0016, v * .004 - .005 + .010 * (i // 2)))
+                b.plaettchen([q + Vector((a * .0012, 0, c_ * .0012)) for a, c_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))], (v * .4, -1, 0), ton(c, .6), g)
+        lappen(b, [[m + Vector((x, y - .0022, z + x * .14)) for x, y in ((-.012, .003), (0, 0), (.012, .003))] for z in (-.008, .008)], (0, -1, .2), ton(c, 1.25), g)
+        b.klasse = None
     if p.get('basecap'):
-        d = '#6b2a3e'
-        b.loft([((0, .016, 1.800), .124, .122, g, .3), ((0, .014, 1.862), .118, .116, g, .3), ((0, .010, 1.912), .088, .088, g, .3), ((0, .008, 1.930), .044, .046, g, .3)], d)
-        b.loft([((0, -.050, 1.806), .096, .064, g, .4), ((0, -.046, 1.864), .088, .062, g, .4), ((0, -.032, 1.908), .062, .052, g, .4)], '#a8a29c')
-        b.loft([((0, -.110, 1.806), .100, .012, g, 0), ((0, -.170, 1.800), .092, .010, g, 0), ((0, -.212, 1.788), .060, .008, g, 0)], '#26263a', X, Z)
-        b.kugel((0, .008, 1.932), .010, '#a8a29c', g, 5, 3)
-        b.loft([((0, .016, 1.798), .1255, .1235, g, .3), ((0, .016, 1.812), .1255, .1235, g, .3)], ton(d, .6))
+        muetze(b, '#6b2a3e', '#a8a29c', '#26263a')
+
+
+def muetze(b, d, front, schirm, z0=1.800):
+    """Schirmmütze: sechs Bahnen mit Nähten, Frontfeld, Knopf, Luftlöcher, gewölbter Schirm mit Steppnähten, Verschluss hinten."""
+    g = 'Head'
+    b.klasse = fein.STOFF
+    n = 24
+    form = ((z0 - .006, (.122, .120, .124)), (z0 + .020, (.1235, .1215, .1250)), (z0 + .060, (.1170, .1160, .1160)), (z0 + .098, (.0960, .0960, .0960)), (z0 + .122, (.0600, .0600, .0600)), (z0 + .131, (.0220, .0220, .0220)))
+    def ort(z, w, ab=0.0):
+        br, vo, hi = kurve(z, form)
+        s, c = math.sin(w), math.cos(w)
+        k = .0024 * abs(math.sin(w * 3)) ** .5  # zwischen den Nähten wölbt sich die Bahn
+        return Vector((s * (br + k + ab), .012 - c * ((vo if c > 0 else hi) + k + ab), z))
+    hs = [z0 - .006, z0 + .008, z0 + .026, z0 + .045, z0 + .064, z0 + .082, z0 + .098, z0 + .112, z0 + .123, z0 + .130]
+    reihen = [[b._punkt(ort(z, math.tau * i / n), g) for i in range(n)] for z in hs]
+    for i in range(len(hs) - 1):
+        for j in range(n):
+            k = (j + 1) % n
+            vorn = j < 4 or j >= 20
+            viereck(b, [reihen[i][j], reihen[i][k], reihen[i + 1][k], reihen[i + 1][j]], front if vorn and i > 0 else d if i else ton(d, .65), 1.0 if j % 4 in (1, 2) else .90)
+    b._flaeche(list(reihen[-1]), d, 'Farbe')
+    b._flaeche(list(reversed(reihen[0])), ton(d, .4), 'Farbe')
+    for i in range(6):
+        w = math.tau * i / 6
+        for s in (-1, 1):
+            naht(b, [ort(z, w + s * .035 * min(3, .12 / max(.03, kurve(z, form)[0])), .0016) for z in hs[1:-1]], lambda q: Vector((q.x, q.y - .012, .02)), ton(d, 1.9), g, .010, .0020)
+        w += math.tau / 12
+        o = ort(z0 + .078, w, .0014)
+        nn = Vector((o.x, o.y - .012, .06)).normalized()
+        R = nn.to_track_quat('Z', 'Y').to_matrix()
+        for r_, c in ((.0052, ton(d, 1.7)), (.0026, '#120c10')):
+            b.plaettchen([o + nn * (.001 if r_ < .004 else 0) + R @ Vector((math.cos(a) * r_, math.sin(a) * r_, 0)) for a in (math.tau * k / 6 for k in range(6))], nn, c, g)
+    b.kugel((0, .012, z0 + .133), .010, front, g, 8, 4, skal=(1, 1, .6))
+    # Schirm: gewölbtes Blatt mit Ober- und Unterseite
+    def blatt(q, l, dz):
+        """q von -1 bis 1 quer, l von 0 bis 1 nach vorn"""
+        w = q * 1.05
+        a = ort(z0 + .004, w)
+        vorn = .098 * (1 - .32 * q * q) * l
+        return Vector((a.x * (1 + .02 * l), a.y - vorn, z0 + .004 - .020 * q * q * (.4 + l) - .014 * l * l + dz))
+    qs = [-1, -.78, -.55, -.3, 0, .3, .55, .78, 1]
+    ls = [0, .22, .45, .68, .88, 1.0]
+    lappen(b, [[blatt(q, l, .004 * (1 - (l > .95))) for q in qs] for l in ls], Z, schirm, g, 1.08)
+    lappen(b, [[blatt(q, l, -.003 * (1 - (l > .95))) for q in qs] for l in ls], -Z, schirm, g, .55)
+    for l in (.30, .50, .70, .86):
+        naht(b, [blatt(q, l, .0056) for q in qs[1:-1]], Z, ton(schirm, 2.4), g, .010, .0020)
+    b.klasse = None
 
 
 def gast_extras(b):
     p = b.p
     if p.get('kette'):
-        for i in range(-3, 4):
-            w = i * 22
-            q = b.auf(1.468 - .034 * math.cos(math.radians(w)) ** 2, w, .010)
-            b.kugel(q, .0130, p['kette'], 'UpperChest', 5, 3)
+        for i in range(-9, 10):  # Perlen, vorn dicker
+            w = i * 9.5
+            q = b.auf(1.468 - .034 * math.cos(math.radians(w)) ** 2, w, .012)
+            b.kugel(q, .0098 - .0003 * abs(i), p['kette'], 'UpperChest', 6, 4)
     if p.get('halstuch'):
         c = p['halstuch']
-        b.loft([((0, .000, 1.476), .108, .100, 'UpperChest'), ((0, .002, 1.510), .104, .098, 'UpperChest'), ((0, .008, 1.548), .078, .076, 'UpperChest')], c, oben=True)
-        b.loft([((0, .000, 1.494), .110, .1025, 'UpperChest'), ((0, .000, 1.504), .108, .101, 'UpperChest')], ton(c, 1.6))
-        b.kasten((.036, -.112, 1.478), (.046, .034, .040), ton(c, .7), 'UpperChest', rot=rot('y', 20))
+        b.klasse = fein.STOFF
+        weichform(b, [((0, .000, 1.470), .100, .092, 'UpperChest'), ((0, .000, 1.486), .112, .104, 'UpperChest'), ((0, .001, 1.500), .102, .095, 'UpperChest'), ((0, .002, 1.514), .107, .100, 'UpperChest'), ((0, .004, 1.530), .094, .089, 'UpperChest'), ((0, .006, 1.543), .090, .086, 'UpperChest'), ((0, .007, 1.550), .080, .077, 'UpperChest')], c, n=26, stufen=2, rille=.0030, rau=.007)
+        weichform(b, [((0, .000, 1.4835), .1145, .1065, 'UpperChest'), ((0, .000, 1.4875), .1155, .1075, 'UpperChest'), ((0, .000, 1.4915), .1130, .1055, 'UpperChest')], ton(c, 1.6), n=26, stufen=1, unten=False, oben=False, rau=.007)
+        weichform(b, [((.036, -.100, 1.500), .012, .012, 'UpperChest'), ((.037, -.112, 1.488), .024, .018, 'UpperChest'), ((.038, -.114, 1.474), .023, .018, 'UpperChest'), ((.040, -.108, 1.458), .013, .012, 'UpperChest')], ton(c, .85), n=10, stufen=2, rille=.002)
         b.band([(1.462, 16, .012), (1.41, 20, .014), (1.355, 25, .016)], .050, .006, farbe(c))
         b.band([(1.460, 12, .010), (1.40, 8, .012), (1.345, 6, .014)], .042, .006, ton(c, 1.35))
     if p.get('tasche'):
@@ -1083,41 +1701,20 @@ def gast_extras(b):
         b.band([(1.488, 100, .014), (1.468, 60, .012), (1.40, 34, .012), (1.30, 8, .012), (1.19, -22, .012), (1.08, -52, .014), (.97, -80, .020)], .030, .005, ton(c, .7))
         b.band([(1.488, 100, .014), (1.468, 122, .012), (1.40, 146, .010), (1.30, 172, .010), (1.19, 202, .010), (1.08, 232, .012), (.97, 262, .020)], .030, .005, ton(c, .7))
         q = b.auf(.90, -84, .050)
-        b.kasten(q, (.080, .190, .165), c, 'Hips', rot=rot('z', 4), spitz=(.8, .92))
-        b.kasten(q + Vector((-.014, 0, .040)), (.070, .198, .095), ton(c, .72), 'Hips', rot=rot('z', 4), spitz=(1.0, .96))
-        b.kasten(q + Vector((-.050, 0, .002)), (.012, .030, .030), '#c9a45a', 'Hips')
-
-
-def verdichte(pfad):
-    """Farben und Knochengewichte mit 8 statt 16 und 32 Bit ablegen, mehr nutzt Godot nicht."""
-    roh = open(pfad, 'rb').read()
-    n = struct.unpack('<I', roh[12:16])[0]
-    j, daten = json.loads(roh[20:20 + n]), roh[28 + n:]
-    acc, sichten = j['accessors'], j['bufferViews']
-    teile = [daten[s.get('byteOffset', 0):s.get('byteOffset', 0) + s['byteLength']] for s in sichten]
-    for prim in (q for m in j['meshes'] for q in m['primitives']):
-        for name in ('COLOR_0', 'WEIGHTS_0'):
-            a = acc[prim['attributes'][name]]
-            art, teiler = ('H', 65535) if a['componentType'] == 5123 else ('f', 1)
-            werte = struct.unpack('<%d%s' % (a['count'] * 4, art), teile[a['bufferView']])
-            aus = bytearray()
-            for i in range(0, len(werte), 4):
-                q = [round(w / teiler * 255) for w in werte[i:i + 4]]
-                if name == 'WEIGHTS_0':
-                    q[q.index(max(q))] += 255 - sum(q)
-                aus += bytes(q)
-            teile[a['bufferView']] = bytes(aus)
-            a.update(componentType=5121, normalized=True)
-            a.pop('min', None), a.pop('max', None)
-    neu = b''
-    for s, t in zip(sichten, teile):
-        s.update(byteOffset=len(neu), byteLength=len(t))
-        neu += t + b'\0' * (-len(t) % 4)
-    j['buffers'][0]['byteLength'] = len(neu)
-    kopf_ = json.dumps(j, separators=(',', ':')).encode()
-    kopf_ += b' ' * (-len(kopf_) % 4)
-    with open(pfad, 'wb') as f:
-        f.write(struct.pack('<4sIII4s', b'glTF', 2, 28 + len(kopf_) + len(neu), len(kopf_), b'JSON') + kopf_ + struct.pack('<I4s', len(neu), b'BIN\0') + neu)
+        # Umhängetasche: weicher Beutel, Klappe mit Naht, zwei Riemchen mit Schnallen, Fach außen
+        L, alt = rot('z', 4), b.klasse
+        b.klasse = fein.LEDER
+        weichform(b, [(q + Vector((0, 0, -.084)), .030, .082, 'Hips'), (q + Vector((0, 0, -.072)), .040, .094, 'Hips'), (q + Vector((-.004, 0, -.020)), .044, .098, 'Hips'), (q + Vector((0, 0, .050)), .036, .094, 'Hips'), (q + Vector((.004, 0, .082)), .026, .088, 'Hips')], c, L @ X, L @ Y, n=20, stufen=3, eckig=.55, rau=.006)
+        ka = [(z, x) for z, x in ((.088, .004), (.080, -.030), (.052, -.0445), (.014, -.0515), (-.020, -.0525))]
+        kl = [[q + L @ Vector((x, y * (1 if z > 0 else .97), z - (.010 * abs(y / .1) ** 3 if z < 0 else 0) * -1)) for y in (-.098, -.066, -.033, 0, .033, .066, .098)] for z, x in ka]
+        lappen(b, kl, lambda m_: Vector((-1, 0, .3)) if m_.z < q.z + .07 else Z, ton(c, .78), 'Hips', 1.05)
+        naht(b, [x + Vector((-.0016, 0, .006)) for x in kl[-1]], (-1, 0, 0), '#e0c890', 'Hips', .012, .0024)
+        for y in (-.050, .050):
+            strich(b, [q + L @ Vector((x - .0022, y, z)) for z, x in ka[1:]] + [q + L @ Vector((-.050, y, -.052))], .016, (-1, 0, .1), ton(c, .55), 'Hips', 1, False)
+            b.klasse = fein.METALL
+            schnalle(b, q + L @ Vector((-.0535, y, -.028)), L @ Matrix(((0, 0, -1), (-1, 0, 0), (0, 1, 0))), .026, .022, '#c9a45a', 'Hips', .004)
+            b.klasse = fein.LEDER
+        b.klasse = alt
 
 
 def gast(p):
@@ -1131,7 +1728,9 @@ def gast(p):
     gast_beine(b)
     gast_extras(b)
     if p.get('extra'):
+        b.weich = True
         p['extra'](b)
+        b.weich = False
     if b.c:
         charakter.naehte(b)
         for q in b.c.get('kram', ()):
@@ -1158,7 +1757,6 @@ def gast(p):
     ob.parent = sk
     ob.modifiers.new('Skelett', 'ARMATURE').object = sk
     exportieren(os.path.join(ZIEL, name + '.glb'))
-    verdichte(os.path.join(ZIEL, name + '.glb'))
     print('GAST', name, 'Dreiecke', sum(len(f) - 2 for f in b.f))
 
 
@@ -1207,23 +1805,22 @@ def spitzer_extra(b):
     # Geschirrtuch über der rechten Schulter
     weg = [(1.17, -40, .020), (1.26, -40, .022), (1.36, -43, .022), (1.44, -52, .022), (1.482, -72, .022), (1.494, -98, .022), (1.462, -124, .024), (1.38, -140, .022), (1.28, -144, .020)]
     b.band(weg, .110, .006, farbe('#d8d2c4'))
+    for d in (-.047, .047):
+        b.band([(z, w + d * 300, ab + .002) for z, w, ab in weg], .006, .0055, farbe('#4a6a9a'))
+    for i, (z, w, ab) in enumerate((weg[0], weg[-1])):
+        for k in range(9):
+            bueschel(b, b.auf(z - .004, w + (k - 4) * 4.0, ab), (0, -.1 if i == 0 else .1, -1), .022, .010, .005, '#e8e2d4', rumpfgewicht(z), zahl=2)
     b.band([(z, w, ab + .003) for z, w, ab in weg], .022, .006, farbe('#8f3a34'))
 
 
 def spitzer_kopf(b, vorn, ar):
-    g, h = 'Head', b.p['haut']
-    falte = ton(h, .74)
-    for i, br in enumerate((.074, .088, .070)):
-        b.kasten((0, vorn - .001 + i * .0015, 1.812 + i * .013), (br, .006, .0035), falte, g)
+    # Buschige Brauen, Haare aus Ohr und Nase
+    g = 'Head'
     for v in (1, -1):
-        # Tränensäcke, Krähenfüße, Falten zum Mund
-        b.loft([((v * .048, vorn + .006, 1.716), ar * .55, .006, g, .4), ((v * .048, vorn + .001, 1.722), ar * 1.05, .012, g, .4), ((v * .048, vorn + .004, 1.734), ar * 1.05, .010, g, .4)], ton(h, .86))
-        for i in range(3):
-            b.kasten((v * .086, vorn + .007, 1.752 + (i - 1) * .010), (.016, .010, .003), falte, g, rot=rot('y', v * (1 - i) * 18, 'z', v * 28))
-        b.kasten((v * .040, vorn - .001, 1.660), (.006, .008, .044), falte, g, rot=rot('y', -v * 24))
-        # Buschige Brauen
-        for i in range(4):
-            b.zacke((v * (.026 + i * .015), vorn - .018, 1.794 + .002 * (i % 2)), (v * (.5 + i * .25), -.7, .55 - i * .2), .010, .024, (b.p['haar'], '#c4c0b8')[i % 2], g, 4)
+        for i in range(7):
+            x_ = .020 + i * .0095
+            bueschel(b, (v * x_, vorn - .016 + .1 * max(0, x_ - .05), 1.793 + .003 * (i % 2)), (v * (.35 + i * .13), -.75, .75 - i * .16), .030 - .001 * i, .014, .010, (b.p['haar'], '#c4c0b8')[i % 2], g, (0, .1, -.35), 3, None, .6, i)
+        bueschel(b, (v * .112, -.004, 1.722), (v * .9, -.4, .1), .018, .012, .008, '#d8d4cc', g, (0, 0, -.3), 4, Z, .8)
 
 
 def greta_extra(b):
@@ -1237,7 +1834,8 @@ def greta_extra(b):
         b.punkt(1.335, v * 27, .013, farbe('#e0b030'), 7, .030)
         b.platte(.985, v * 74, (.010, .080, .008), farbe('#e0b030'), 0, .010)
     # Brusttasche und selbst gemalte Buttons: Blume, Sonne, Blatt
-    b.platte(1.165, 0, (.105, .080, .008), ton(blau, .72), 0, .018)
+    tasche(b, b.auf(1.165, 0, .017), b.lage(1.165, 0), .110, .092, ton(blau, .86), rumpfgewicht(1.165), klappe=False, faden='#e0b030', dick=.006)
+    naht(b, [b.auf(z, w, .0175) for z, w in ((1.15, -36), (1.24, -31), (1.335, -30), (1.335, 0), (1.335, 30), (1.24, 31), (1.15, 36))], (0, -1, 0), '#e0b030', rumpfgewicht, .012, .0024)
     def knopf(z, w, r, grund):
         m, R, g = b.auf(z, w, .017), b.lage(z, w), rumpfgewicht(z)
         b.loft([(m, r, r, g), (m + R @ Z * .007, r * .94, r * .94, g)], farbe(grund), R @ X, R @ Y, n=9)
@@ -1268,7 +1866,7 @@ def greta_kopf(b, vorn, ar):
             b.kasten((v * random.uniform(.022, .074), vorn - .0015, random.uniform(1.682, 1.716)), (.0055, .004, .005), '#b8764e', g, rot=rot('y', 45))
         # Schleifen an den Zöpfen in der jeweils anderen Farbe
         for q in (1, -1):
-            b.kasten((v * .124 + q * .024, -.034, 1.664), (.044, .016, .034), ('#e0b030', '#2f5f9a')[v > 0], g, rot=rot('y', q * 70), spitz=(1.5, 1))
+            weichform(b, [((v * .124 + q * .006, -.036, 1.664), .006, .006, g), ((v * .124 + q * .022, -.036, 1.668), .017, .010, g), ((v * .124 + q * .040, -.032, 1.666), .021, .008, g), ((v * .124 + q * .046, -.030, 1.665), .015, .004, g)], ('#e0b030', '#2f5f9a')[v > 0], Z, Y, n=10, stufen=2, rille=.002)
         b.kasten((v * .124, -.040, 1.664), (.018, .020, .020), ('#2f5f9a', '#e0b030')[v > 0], g)
     b.kasten((0, vorn - .029, 1.694), (.005, .004, .005), '#b8764e', g)
 
@@ -1278,15 +1876,21 @@ TARN = ('#58683a', '#58683a', '#3c4a2c', '#3c4a2c', '#6a4a2e', '#6a4a2e', '#1c1c
 
 def maurice_kopf(b, vorn, ar):
     """Schlapphut mit Fleckentarn: Krempe ringsum, etwas wellig und nach hinten gekippt."""
-    g, n = 'Head', 18
+    g, n = 'Head', 32
     random.seed(11)
     def reihe(rx, ry, z, welle=0):
         return [Vector((math.sin(w) * rx, .012 - math.cos(w) * ry, z + .010 + math.cos(w) * .034 + welle * (.010 * math.sin(3 * w + 1) - .012 * abs(math.sin(w)) + .004 * math.sin(7 * w)))) for w in (math.tau * i / n for i in range(n))]
     ab = len(b.f)
-    reihen = [reihe(.112, .112, 1.806), reihe(.162, .165, 1.794, .5), reihe(.208, .214, 1.776, 1), reihe(.208, .214, 1.783, 1), reihe(.165, .168, 1.803, .5), reihe(.127, .128, 1.818), reihe(.126, .127, 1.846), reihe(.122, .122, 1.878), reihe(.110, .110, 1.908), reihe(.070, .070, 1.922), reihe(.022, .022, 1.914)]
+    reihen = [reihe(.112, .112, 1.806), reihe(.138, .140, 1.801, .3), reihe(.162, .165, 1.794, .5), reihe(.186, .190, 1.786, .8), reihe(.208, .214, 1.776, 1), reihe(.208, .214, 1.783, 1), reihe(.186, .190, 1.794, .8), reihe(.165, .168, 1.803, .5), reihe(.145, .147, 1.811, .3), reihe(.127, .128, 1.818), reihe(.127, .128, 1.832), reihe(.126, .127, 1.846), reihe(.124, .125, 1.862), reihe(.122, .122, 1.878), reihe(.117, .117, 1.895), reihe(.108, .108, 1.909), reihe(.088, .088, 1.918), reihe(.060, .060, 1.920), reihe(.022, .022, 1.914)]
     b.netz(reihen, [g] * len(reihen), lambda i, j: farbe('#58683a'))
     b.splitter(ab, [farbe(c) for c in TARN])
-    # Band mit Schlaufen und Lüftungslöcher
+    # Steppkreise auf der Krempe, Kinnriemen, Band und Lüftungslöcher
+    for k in (.145, .165, .186, .200):
+        q = reihe(k, k * 1.02, 1.8105 - (k - .127) * .40 + .0045, max(0, (k - .127) / .081))
+        naht(b, q + q[:1], Z, '#2c3420', g, .013, .0022)
+    for v in (1, -1):
+        glieder(b, [(v * .118, .010, 1.812), (v * .114, -.014, 1.70), (v * .078, -.052, 1.585), (v * .010, -.074, 1.548)], [.0028] * 4, Y, '#2c3420', g, 5)
+    b.kugel((0, -.076, 1.548), .009, '#1c1c18', g, 7, 4)
     b.loft([((0, .012, 1.830), .1300, .1310, g), ((0, .012, 1.848), .1292, .1302, g)], '#2c3420', n=n)
     for v in (1, -1):
         for d in (-.018, .018):
@@ -1406,20 +2010,11 @@ def harry_kopf(b, vorn, ar):
     g, h = 'Head', b.p['haut']
     falte = ton(h, .50)
     random.seed(9)
-    for i, br in enumerate((.070, .092, .080, .056)):
-        strich(b, [(-br / 2, vorn + .001, 1.806 + i * .013), (random.uniform(-.01, .01), vorn - .003, 1.803 + i * .013 + .003 * (i % 2)), (br / 2, vorn + .001, 1.807 + i * .013)], .0055, (0, -1, 0), falte, g)
+    # Dunkle Ringe um die Augen, Schatten in der eingefallenen Wange
     for v in (1, -1):
-        # Lider rot und dick, darunter dunkle Ringe in zwei Stufen
-        b.loft([((v * .049, vorn - .006, 1.771), .029, .015, g, .4), ((v * .049, vorn + .002, 1.784), .025, .011, g, .4)], '#a8605a', n=7)
-        b.loft([((v * .049, vorn - .005, 1.723), .025, .010, g, .4), ((v * .049, vorn - .004, 1.733), .027, .011, g, .4)], '#a04a46', n=7)
-        b.loft([((v * .052, vorn + .005, 1.697), .020, .007, g, .4), ((v * .050, vorn - .001, 1.710), .033, .012, g, .4), ((v * .049, vorn + .001, 1.725), .034, .011, g, .4)], '#4a3846', n=7)
-        strich(b, [(v * .022, vorn - .010, 1.712), (v * .046, vorn - .008, 1.698), (v * .076, vorn + .012, 1.706)], .007, (0, -1, -.2), '#6e5460', g)
-        # Krähenfüße
-        for i in range(3):
-            b.kasten((v * .082, vorn + .009, 1.752 + (i - 1) * .011), (.016, .008, .0035), falte, g, rot=rot('y', v * (1 - i) * 20, 'z', v * 30))
-        # Schatten in der eingefallenen Wange, Falte von der Nase zum Mund
-        strich(b, [(v * .084, -.062, 1.690), (v * .078, -.080, 1.668), (v * .062, -.100, 1.648)], .022, (v * .8, -1, 0), '#77625a', g)
-        strich(b, [(v * .026, vorn - .010, 1.684), (v * .044, vorn - .006, 1.662), (v * .050, vorn - .002, 1.640)], .008, (v * .3, -1, 0), falte, g)
+        charakter.roete(b, 0, Vector((v * .050, -.100, 1.716)), .026, mischen(h, '#4a3846', .52), h)
+        charakter.roete(b, 0, Vector((v * .049, -.100, 1.752)), .040, mischen(h, '#8a4a50', .38), h)
+        charakter.roete(b, 0, Vector((v * .080, -.070, 1.660)), .022, mischen(h, '#5a4a48', .35), h)
     # Dreck im Gesicht
     for x, z, r, c in ((.066, 1.700, .011, 0), (-.058, 1.822, .015, 1), (-.080, 1.690, .012, 2), (.030, 1.838, .010, 0)):
         y = vorn + .001 + max(0, abs(x) - .045) * .75
@@ -1427,17 +2022,17 @@ def harry_kopf(b, vorn, ar):
     # Bart: Büschel in verschiedenen Längen, dazwischen graue
     col = b.p['bartfarbe_']
     farben = (col, ton(col, 1.7), ton(col, .7), '#6a635c')
-    b.loft([((0, -.034, 1.556), .050, .056, g, .35), ((0, -.022, 1.606), .090, .092, g, .35), ((0, .000, 1.664), .094, .082, g, .35)], ton(col, .8), oben=False)
-    for z, n, r, l in ((1.640, 7, .092, .036), (1.606, 7, .090, .052), (1.572, 6, .070, .062)):
+    bartgrund(b, ton(col, .8), .8)
+    for z, n, r, l in ((1.650, 9, .096, .036), (1.624, 11, .094, .046), (1.596, 11, .088, .056), (1.572, 8, .070, .062)):
         for i in range(n):
             w = math.radians((i - (n - 1) / 2) * 152 / (n - 1)) + random.uniform(-.06, .06)
             if z > 1.62 and abs(w) < .72:
                 continue
             q = Vector((math.sin(w) * r, -.006 - math.cos(w) * r, z))
-            keil(b, q, (math.sin(w) * .6 + random.uniform(-.22, .22), -math.cos(w) * .55, -1), l * random.uniform(.75, 1.2), .022, .015, farben[random.choice((0, 0, 1, 2, 0, 3))], g, (random.uniform(-.2, .2), .15, -.1))
+            bueschel(b, q, (math.sin(w) * .6 + random.uniform(-.22, .22), -math.cos(w) * .55, -1), l * random.uniform(.75, 1.2), .022, .015, farben[random.choice((0, 0, 1, 2, 0, 3))], g, (random.uniform(-.2, .2), .15, -.1))
     for v in (1, -1):
         for i in range(3):
-            keil(b, (v * (.008 + i * .018), vorn - .014 + i * .003, 1.664 - i * .003), (v * (.35 + i * .22), -.25, -1), random.uniform(.020, .030), .017, .012, farben[(i + (v > 0)) % 4], g)
+            bueschel(b, (v * (.008 + i * .018), vorn - .014 + i * .003, 1.664 - i * .003), (v * (.35 + i * .22), -.25, -1), random.uniform(.020, .030), .017, .012, farben[(i + (v > 0)) % 4], g)
 
 
 def spritzer(b, z, w, r, c, ab, k=7):
@@ -1462,6 +2057,8 @@ def winge_extra(b):
         b.platte(.930, 180 + q * 6, (.020, .100, .008), ton(weiss, .9), -q * 10, .020)
         b.band([(1.355, q * 25, .016), (1.42, q * 30, .014), (1.476, q * 52, .013), (1.500, q * 110, .016), (1.500, q * 160, .020)], .020, .005, ton(weiss, .8))
     b.band([(1.358, w, .021) for w in range(-26, 27, 13)], .022, .004, farbe('#a8322e'))
+    for v in (1, -1):  # abgesteppte Kante, unten eine Tasche mit Lappen
+        naht(b, [b.auf(z, v * w, .0255) for z, w in ((.98, 65), (1.05, 61), (1.13, 51), (1.21, 38), (1.29, 28), (1.34, 25))], lambda q: Vector((q.x, q.y, 0)), '#a8322e', rumpfgewicht, .013, .0026)
     # Taschentuch, Fett, Ketchup und Senf
     random.seed(8)
     for z, w, r, c in ((1.27, 8, .026, '#a8322e'), (1.235, 13, .012, '#a8322e'), (1.17, -20, .034, '#8a6a42'), (1.10, 18, .030, '#c99a2e'), (1.075, 26, .013, '#c99a2e'), (1.04, -10, .040, '#8a6a42'), (1.00, 34, .024, '#a8322e'), (1.02, -42, .026, '#6a4a30'), (1.31, -14, .014, '#6a4a30'), (1.14, -2, .012, '#a8322e')):
@@ -1470,9 +2067,7 @@ def winge_extra(b):
 
 def winge_kopf(b, vorn, ar):
     g = 'Head'
-    # Rote Wangen
-    for v in (1, -1):
-        b.loft([((v * .064, vorn + .004, 1.672), .016, .008, g, .4), ((v * .066, vorn - .003, 1.690), .023, .014, g, .4), ((v * .066, vorn + .003, 1.710), .015, .008, g, .4)], '#c8503e')
+    b.weich = False  # Papier knickt
     # Papierschiffchen, schräg aufgesetzt
     ab = len(b.v)
     papier = '#eae6da'
@@ -1481,6 +2076,9 @@ def winge_kopf(b, vorn, ar):
         b.loft([((v * .056, .012, 1.838), .064, .136, g, .5), ((v * .054, .012, 1.896), .052, .142, g, .5)], ton(papier, .90))
         b.kasten((v * .1150, .012, 1.862), (.009, .124, .010), '#a8322e', g)
         b.kasten((v * .1115, .012, 1.880), (.009, .124, .005), '#a8322e', g)
+        for i in range(5):  # Knicke im Papier
+            y_ = -.085 + i * .046
+            strich(b, [(v * .1195, y_, 1.846), (v * .1130, y_ + .014, 1.872), (v * .1070, y_ + .004, 1.893)], .0030, (v, 0, .1), ton(papier, .72), g)
     R = rot('y', 7, 'x', -5)
     for i in range(ab, len(b.v)):
         b.v[i] = Vector((0, 0, 1.85)) + R @ (b.v[i] - Vector((0, 0, 1.85)))
@@ -1494,9 +2092,11 @@ def kai_extra(b):
     b.rumpf(.872, .945, lambda z, w_, i, j: ton(c, 1.7 if j % 2 else 1.15), .012)
     hs = (.885, .945, 1.0, 1.06, 1.14, 1.22, 1.30, 1.38, 1.45)
     b.band([(z, 0, w(z) + .004 if z > .95 else .016) for z in hs], .040, .005, ton(c, 1.7))
-    b.band([(z, 0, w(z) + .008 if z > .95 else .020) for z in hs], .010, .005, farbe('#b8b4ac'))
+    reissverschluss(b, [b.auf(z, 0, w(z) + .0105 if z > .95 else .0225) for z in reversed(hs)], (0, -1, .1), ton(c, .5), '#c8c4b8', lambda q: rumpfgewicht(q.z))
     for v in (1, -1):
-        b.platte(1.08, v * 42, (.012, .110, .010), farbe('#b8b4ac'), v * -24, w(1.08) + .002)
+        q = [b.auf(z, v * w_, w(z) + .003) for z, w_ in ((1.135, 36), (1.08, 42), (1.025, 48))]
+        strich(b, q, .030, b.lage(1.08, v * 42) @ Z, ton(c, .55), rumpfgewicht(1.08), 1, False)
+        reissverschluss(b, [x + b.lage(1.08, v * 42) @ Z * .002 for x in q], b.lage(1.08, v * 42) @ Z, ton(c, .4), '#c8c4b8', rumpfgewicht(1.08), .012)
         b.band([(1.475, v * 60, .020), (1.40, v * 70, .050), (1.30, v * 74, .074)], .012, .005, ton(c, 2.4))
     b.loft([((0, .006, 1.478), .112, .104, 'UpperChest'), ((0, .010, 1.520), .106, .098, 'UpperChest'), ((0, .014, 1.548), .098, .092, 'UpperChest')], ton(c, 1.6))
     b.loft([((0, .012, 1.530), .088, .083, 'UpperChest'), ((0, .014, 1.551), .088, .083, 'UpperChest')], '#c8642a')
@@ -1544,22 +2144,38 @@ def udo_extra(b):
     m, R, g = b.auf(1.248, 0, .018), b.lage(1.248, 0), rumpfgewicht(1.248)
     b.loft([(m, .034, .034, g), (m + R @ Z * .010, .031, .031, g)], '#c9922e', R @ X, R @ Y, n=10)
     b.loft([(m + R @ Z * .010, .022, .022, g), (m + R @ Z * .013, .020, .020, g)], '#ffe08a', R @ X, R @ Y, n=6)
-    # Breite Ringe an den Fingern, Uhr am linken Handgelenk
-    d = .19 * b.sx + .515
-    b.loft([((d - .012, 0, 1.45), .046, .050, 'LeftLowerArm'), ((d + .012, 0, 1.45), .044, .048, 'LeftLowerArm')], gold, Z, Y)
-    b.kasten((d, 0, 1.500), (.034, .036, .012), '#1c1c24', 'LeftLowerArm')
+    # Dicke Uhr am linken Handgelenk, Gliederarmband
+    d = .19 * b.sx + .497
+    for i in range(14):
+        w = math.tau * i / 14
+        b.kasten((d, math.sin(w) * .0475, 1.45 + math.cos(w) * .0415), (.024, .019, .008), gold if i % 2 else '#c9922e', 'LeftLowerArm', rot=rot('x', -math.degrees(w)))
+    b.loft([((d, 0, 1.490), .024, .024, 'LeftLowerArm'), ((d, 0, 1.503), .022, .022, 'LeftLowerArm')], gold, n=12)
+    b.loft([((d, 0, 1.503), .017, .017, 'LeftLowerArm'), ((d, 0, 1.5045), .017, .017, 'LeftLowerArm')], '#1c1c24', n=12)
+    b.kasten((d + .003, .003, 1.5055), (.013, .0018, .001), '#f0f0e8', 'LeftLowerArm', rot=rot('z', 40))
+    b.kasten((d - .002, .003, 1.5055), (.009, .0018, .001), '#f0f0e8', 'LeftLowerArm', rot=rot('z', 130))
+
+
+PILOT = ((.013, 1.768), (.020, 1.776), (.050, 1.779), (.082, 1.776), (.0885, 1.768), (.086, 1.748), (.075, 1.728), (.058, 1.717), (.040, 1.718), (.024, 1.732), (.016, 1.750))
 
 
 def udo_kopf(b, vorn, ar):
     g, gold = 'Head', '#e0b040'
     for v in (1, -1):
-        # Große Pilotenbrille
-        b.loft([((v * .050, vorn - .020, 1.716), .020, .007, g, .4), ((v * .052, vorn - .024, 1.732), .038, .008, g, .4), ((v * .052, vorn - .026, 1.764), .042, .008, g, .4), ((v * .050, vorn - .024, 1.776), .036, .007, g, .4)], '#1a1220')
-        b.kasten((v * .052, vorn - .028, 1.779), (.090, .012, .008), gold, g, rot=rot('y', v * 3))
-        b.kasten((v * .096, vorn - .022, 1.752), (.007, .012, .044), gold, g, rot=rot('y', v * 6))
-        b.kasten((v * .060, vorn - .0345, 1.756), (.012, .003, .034), '#6a4a8a', g, rot=rot('y', 28))
-        b.kasten((v * .108, -.060, 1.768), (.007, .140, .008), gold, g, rot=rot('z', v * -9))
-    b.kasten((0, vorn - .028, 1.768), (.026, .010, .007), gold, g)
+        # Getönte Gläser der Pilotenbrille, oben dunkel, unten heller
+        um = PILOT
+        m = Vector((v * .052, vorn - .0265, 1.748))
+        q = [Vector((v * x, vorn - .0268 + .016 * max(0, x / .085) ** 2, z)) for x, z in um]
+        b.klasse = fein.GLAS
+        o = [b._punkt(p_, g) for p_ in q]
+        k = b._punkt(m - Y * .006, g)
+        for i in range(len(o)):
+            l = (i + 1) % len(o)
+            b.t = 1.3 if (q[i].z + q[l].z) / 2 < 1.742 else .9
+            b._flaeche([o[i], o[l], k] if v < 0 else [o[l], o[i], k], '#2a1a34', 'Farbe')
+        b.t = 1.0
+        b.klasse = None
+    brille(b, PILOT, gold, .0034, vorn - .027)
+    b.kasten((0, vorn - .030, 1.7785), (.060, .005, .005), gold, g)
     b.ring((.128, .008, 1.688), rot('y', 90), .013, .004, gold, g, 8)
     random.seed(3)
     for _ in range(46):
@@ -1576,12 +2192,9 @@ def holger_extra(b):
     # Westentaschen in drei Reihen, mit Klappe und Knopf
     for v in (1, -1):
         for z, w, br, h in ((1.02, 52, .092, .090), (1.165, 47, .076, .070), (1.315, 44, .070, .062)):
-            b.platte(z, v * w, (br, h, .022), ton(c, .78), 0, .026)
-            b.platte(z + h * .36, v * w, (br * 1.06, h * .34, .010), ton(c, 1.35), 0, .040)
-            b.punkt(z + h * .30, v * w, .006, farbe('#d8d0c0'), 5, .046)
-        b.platte(1.02, v * 86, (.060, .080, .020), ton(c, .78), 0, .026)
-        b.platte(1.05, v * 86, (.064, .028, .010), ton(c, 1.35), 0, .038)
-        b.platte(1.02, v * 148, (.090, .100, .018), ton(c, .78), 0, .026)
+            tasche(b, b.auf(z, v * w, .024), b.lage(z, v * w), br, h * 1.1, ton(c, .84), rumpfgewicht(z), knopf_='#d8d0c0', faden=ton(c, 1.9), dick=.016, spitz=False)
+        tasche(b, b.auf(1.02, v * 92, .024), b.lage(1.02, v * 92), .062, .088, ton(c, .84), rumpfgewicht(1.02), knopf_='#d8d0c0', faden=ton(c, 1.9), dick=.014, spitz=False)
+        tasche(b, b.auf(1.02, v * 148, .024), b.lage(1.02, v * 148), .095, .110, ton(c, .84), rumpfgewicht(1.02), knopf_='#d8d0c0', faden=ton(c, 1.9), dick=.012)
     # Stifte, Klebeband am Gürtel, Zettel
     for i, f in enumerate(('#2f6fb0', '#d0402e', '#1a1a22')):
         b.platte(1.362, -36 - i * 7, (.009, .055, .010), farbe(f), 0, .040)
@@ -1608,7 +2221,7 @@ def holger_extra(b):
 def holger_kopf(b, vorn, ar):
     g, c = 'Head', '#1a1a22'
     # Headset: Bügel über den Kopf, zwei Muscheln, Mikrofon links
-    n = 9
+    n = 19
     reihen = []
     for i in range(n):
         w = math.pi * i / (n - 1)
@@ -1617,7 +2230,9 @@ def holger_kopf(b, vorn, ar):
         reihen.append([m + a * .007 + Y * .013, m - a * .007 + Y * .013, m - a * .007 - Y * .013, m + a * .007 - Y * .013])
     b.netz(reihen, [g] * n, lambda i, j: farbe(c))
     for v in (1, -1):
-        b.loft([((v * .112, .012, 1.728), .040, .036, g), ((v * .136, .012, 1.728), .042, .038, g), ((v * .150, .012, 1.728), .030, .027, g)], c, Z, Y, n=8)
+        b.loft([((v * .112, .012, 1.728), .040, .036, g), ((v * .136, .012, 1.728), .042, .038, g), ((v * .150, .012, 1.728), .030, .027, g)], c, Z, Y, n=16)
+        weichform(b, [((v * .108, .012, 1.728), .034, .030, g), ((v * .112, .012, 1.728), .043, .039, g), ((v * .121, .012, 1.728), .044, .040, g), ((v * .125, .012, 1.728), .038, .034, g)], '#3a3a44', Z, Y, n=16, stufen=2, rille=.001)
+        b.kasten((v * .1385, .012, 1.775), (.008, .018, .060), '#4a4a56', g, rot=rot('y', v * -5))
         b.loft([((v * .150, .012, 1.728), .018, .016, g), ((v * .153, .012, 1.728), .016, .014, g)], '#d0402e', Z, Y, n=6)
     w = [Vector(q) for q in ((.146, -.006, 1.706), (.134, -.070, 1.666), (.098, -.124, 1.636), (.050, -.146, 1.622))]
     for q, z in zip(w, w[1:]):
@@ -1635,9 +2250,9 @@ def malte_extra(b):
     """Selbst gestrickter Pulli mit Zopfmuster, Buttons, Jutebeutel an langer Schulterschnur."""
     wolle = b.p['fest']
     for v in (1, -1):
-        b.zopf([b.auf(1.42 - i * .055, v * 24, .006) for i in range(8)], farbe(wolle), ton(wolle, 1.5), wolle, .9, .030)
+        b.zopf([b.auf(1.42 - i * .055, v * 24, .017) for i in range(8)], farbe(wolle), ton(wolle, 1.5), wolle, .9, .030)
     # Rollkragen
-    b.loft([((0, .008, 1.480), .086, .080, 'UpperChest'), ((0, .012, 1.522), .082, .077, 'UpperChest'), ((0, .014, 1.548), .078, .074, 'UpperChest')], ton(wolle, .72))
+    weichform(b, [((0, .006, 1.472), .088, .080, 'UpperChest'), ((0, .008, 1.490), .100, .092, 'UpperChest'), ((0, .010, 1.512), .098, .091, 'UpperChest'), ((0, .012, 1.532), .094, .088, 'UpperChest'), ((0, .013, 1.546), .083, .078, 'UpperChest'), ((0, .013, 1.538), .072, .068, 'UpperChest')], ton(wolle, .80), n=36, stufen=2, rille=.0032, rau=.004)
     # Buttons: Becher durchgestrichen, Blatt, Sonne
     for z, w, r, grund, bild in ((1.385, 44, .025, '#f2efe8', '#c0342a'), (1.330, 52, .021, '#3f7d5a', '#f0d050'), (1.325, 34, .018, '#e0b030', '#7a3a20')):
         m, R, g = b.auf(z, w, .012), b.lage(z, w), rumpfgewicht(z)
@@ -1676,27 +2291,63 @@ def malte_kopf(b, vorn, ar):
 def banane_extra(b):
     """Bananenkostüm: ein gebogener Schlauch bis zu den Knien, die Kapuze lässt das Gesicht frei."""
     gelb, braun = '#f2cf3a', '#5a3a1c'
-    ecken = lambda c: [farbe(c), ton(c, .82), farbe(c), ton(c, 1.12), farbe(c), ton(c, .82)] * 2
     bogen = lambda z: .10 * ((z - 1.25) / .75) ** 2
-    zs = ((.56, .150, .140), (.70, .205, .185), (.90, .245, .215), (1.12, .262, .225), (1.32, .255, .210), (1.46, .225, .185), (1.535, .160, .150))
-    b.loft([((0, bogen(z) - .012, z), rx, ry, 'Hips' if z < .95 else rumpfgewicht(z), .2) for z, rx, ry in zs], farbe(gelb))
-    b.loft([((0, bogen(.55) - .012, .545), .154, .144, 'Hips', .2), ((0, bogen(.57) - .012, .590), .172, .158, 'Hips', .2)], farbe(braun))
-    g = 'Head'
-    b.loft([((0, .060, 1.520), .150, .125, g, .2), ((0, .062, 1.620), .156, .128, g, .2), ((0, .062, 1.760), .152, .128, g, .2), ((0, .064, 1.870), .132, .140, g, .2), ((0, .076, 1.960), .092, .100, g, .2), ((0, .098, 2.040), .046, .050, g, .2)], farbe(gelb))
-    b.loft([((0, .096, 2.030), .050, .054, g, .2), ((0, .120, 2.090), .034, .036, g, .2), ((0, .140, 2.120), .030, .030, g, .2)], farbe(braun))
-    # Kanten der Schale und braune Druckstellen
-    for w in (-120, -60, 0, 60, 120, 180):
-        a = math.radians(w)
-        reihe = []
-        for z, rx, ry in zs[1:-1]:
-            reihe.append(((math.sin(a) * rx * 1.0, bogen(z) - .012 - math.cos(a) * ry, z), .012, .012, 'Hips' if z < .95 else rumpfgewicht(z)))
-        b.loft(reihe, ton(gelb, .70), n=4)
+    zs = ((.56, .150, .140), (.62, .185, .168), (.70, .208, .188), (.90, .245, .215), (1.12, .262, .225), (1.32, .255, .210), (1.42, .238, .196), (1.49, .205, .172), (1.535, .160, .150))
     random.seed(7)
-    for i in range(9):
-        z, a = random.uniform(.72, 1.40), random.uniform(-1.9, 1.9)
-        q = (z - .56) / .9
-        rx, ry = .248, .212
-        b.kasten((math.sin(a) * rx, bogen(z) - .012 - math.cos(a) * ry, z), (random.uniform(.03, .07), .012, random.uniform(.03, .08)), farbe(braun), 'Hips' if z < .95 else rumpfgewicht(z), rot=rot('z', math.degrees(a), 'y', random.uniform(-40, 40)), spitz=(.6, .7))
+    # Druckstellen: Ort als (Höhe, Winkel, Größe)
+    dellen = [(random.uniform(.68, 1.44), random.uniform(-2.4, 2.4), random.uniform(.020, .052)) for _ in range(17)]
+    b.klasse = fein.STOFF
+    def schale_(st, mitte, n, reihen_, g_, eck, stelle=True):
+        """Sechs Kanten wie bei einer Banane, dazwischen flache Bahnen mit feinen Längsfasern"""
+        st_ = [(z, w_) for z, *w_ in st]
+        st_ = [(z, tuple(w_)) for z, w_ in st_]
+        zz = [st[0][0] + (st[-1][0] - st[0][0]) * i / reihen_ for i in range(reihen_ + 1)]
+        idx, orte = [], []
+        for i, z in enumerate(zz):
+            rx, ry = kurve(z, st_)
+            r = []
+            for j in range(n):
+                a = math.tau * j / n
+                k = 1 + eck * (math.cos(a * 6) - .4) * .5 + .006 * math.sin(a * 17 + z * 5)
+                k *= 1 - .012 * glocke_((z * 9) % 1.0, .5, .12) * (abs(math.sin(a)) > .5)  # Knicke an den Seiten
+                p = Vector((math.sin(a) * rx * k, mitte(z) - math.cos(a) * ry * k, z))
+                r.append(b._punkt(p, g_(z)))
+            idx.append(r)
+            orte.append([math.tau * j / n for j in range(n)])
+        for i in range(reihen_):
+            for j in range(n):
+                k = (j + 1) % n
+                a, z = math.tau * (j + .5) / n, (zz[i] + zz[i + 1]) / 2
+                kante = .80 + .22 * abs(math.sin(a * 3)) ** .5
+                viereck(b, [idx[i][j], idx[i][k], idx[i + 1][k], idx[i + 1][j]], gelb, kante * (1.05 if j % 2 else .97), .03)
+        b.t = .6
+        b._flaeche(list(reversed(idx[0])), braun, 'Farbe')
+        b.t = 1.0
+        b._flaeche(list(idx[-1]), gelb, 'Farbe')
+    w_ = lambda z: 'Hips' if z < .95 else rumpfgewicht(z)
+    schale_(zs, lambda z: bogen(z) - .012, 36, 22, w_, .055)
+    # Braune Druckstellen, unregelmäßig und je mit dunklerem Kern
+    st = [(z, (rx, ry)) for z, rx, ry in zs]
+    for z0, a0, gr in dellen:
+        form_ = [gr * random.uniform(.55, 1.1) for _ in range(11)]
+        for k, c_, h in ((1.0, '#8a5f22', .0045), (.62, braun, .0062)):
+            q = []
+            for i in range(11):
+                w = math.tau * i / 11
+                z, a = z0 + math.sin(w) * form_[i] * k * 1.2, a0 + math.cos(w) * form_[i] * k / .23
+                rx, ry = kurve(z, st)
+                e_ = 1 + .055 * (math.cos(a * 6) - .4) * .5
+                q.append(Vector((math.sin(a) * (rx * e_ + h), bogen(z) - .012 - math.cos(a) * (ry * e_ + h), z)))
+            m = sum(q, Vector()) / 11
+            aus = Vector((math.sin(a0), -math.cos(a0), 0))
+            m += aus * .004
+            for i in range(11):
+                b.plaettchen([q[i], q[(i + 1) % 11], m], aus, c_, w_(z0))
+    weichform(b, [((0, bogen(.55) - .012, .543), .140, .130, 'Hips'), ((0, bogen(.55) - .012, .552), .158, .148, 'Hips'), ((0, bogen(.57) - .012, .575), .172, .158, 'Hips'), ((0, bogen(.57) - .012, .592), .176, .162, 'Hips'), ((0, bogen(.57) - .012, .604), .166, .152, 'Hips')], farbe(braun), n=30, stufen=1, rille=.004)
+    g = 'Head'
+    schale_(((1.520, .150, .125), (1.620, .157, .129), (1.760, .152, .129), (1.870, .132, .138), (1.960, .092, .100), (2.040, .046, .050)), lambda z: .060 + .002 * sanft_((z - 1.5) / .3) + .036 * sanft_((z - 1.86) / .2), 30, 13, lambda z: g, .05, False)
+    weichform(b, [((0, .094, 2.024), .046, .050, g), ((0, .098, 2.036), .054, .057, g), ((0, .112, 2.066), .040, .043, g), ((0, .124, 2.094), .033, .035, g), ((0, .137, 2.116), .034, .034, g), ((0, .142, 2.124), .027, .027, g)], farbe(braun), n=14, stufen=2, rille=.003)
+    b.klasse = None
     # Aufkleber wie im Supermarkt
     b.kasten((.085, bogen(1.24) - .012 - .216, 1.24), (.085, .012, .060), '#2f6fb0', rumpfgewicht(1.24), rot=rot('z', 22))
     b.kasten((.086, bogen(1.24) - .012 - .223, 1.24), (.060, .010, .012), '#f2efe8', rumpfgewicht(1.24), rot=rot('z', 22))
@@ -1716,7 +2367,7 @@ NAMEN = (
       extra=winge_extra, kopf_extra=winge_kopf, gesicht=dict(lid={1: .12, -1: .02})),
     N('kai', 'm', 'dünn', '#e8b898', 'gel', '#1a1418', 'bomber', 'ueberlang', '#2b2b38', fest='#2a2a36', muster='fest', saum=.92, aermelweite=1.34, schultern=1.16, extra=kai_extra, kopf_extra=kai_kopf, nase=1.15, ohren=1.2, schuh='#3a2a2e',
       gesicht=dict(auge={1: 1.12, -1: 1.12}, blick={1: (-.006, .001), -1: (-.006, .001)}, lid={1: .70, -1: .45}, braue_w={1: -14, -1: 14}, braue_z={1: .010, -1: -.004}, mund='grinsen')),
-    N('udo', 'm', 'dick', '#c47a4a', 'vokuhila', '#c9a45a', 'offen', 'kurz', '#f2efe8', fest='#5a2a8a', muster='fest', bauch=1.08, extra=udo_extra, kopf_extra=udo_kopf, guertel='#2a1a14', schnalle='#f0c24a', schuh='#e8e4da', doppelkinn=True,
+    N('udo', 'm', 'dick', '#c47a4a', 'vokuhila', '#c9a45a', 'offen', 'kurz', '#f2efe8', fest='#5a2a8a', muster='fest', bauch=1.08, ringe={1: (0, 2), -1: (0, 1, 3)}, extra=udo_extra, kopf_extra=udo_kopf, guertel='#2a1a14', schnalle='#f0c24a', schuh='#e8e4da', doppelkinn=True,
       gesicht=dict(mund='grinsen')),
     N('holger', 'm', 'dünn', '#b87a58', 'wellig', '#4a3428', 'jacke', 'kurz', '#4a4438', fest='#6b6a45', muster='fest', unten='#8fa0a8', aermelfarbe='#8fa0a8', kragen='#8fa0a8', extra=holger_extra, kopf_extra=holger_kopf, schultern=1.04, nase=1.2,
       gesicht=dict(lid={1: .75, -1: .75}, blick={1: (0, 0), -1: (0, 0)}, braue_w={1: 14, -1: 14}, mund='offen')),
@@ -1784,13 +2435,15 @@ if __name__ == '__main__':
     if '--hawaii' in sys.argv:
         figur('hawaiigast', HAWAII, ('ruhe', 'umfallen'), hawaii_koerper, fein_=HAWAII_ART)
         sys.exit()
-    if '--menge' in sys.argv:
+    if any(a.split('=')[0] == '--menge' for a in sys.argv):
         import menge
         if '--hiebe' in sys.argv:
             menge.haltungen('hieb')
             sys.exit()
-        menge.baue()
-        menge.haltungen()
+        nur = next(([int(n) for n in a.split('=')[1].split(',')] for a in sys.argv if a.startswith('--menge=')), None)
+        menge.baue(nur)
+        if not nur:
+            menge.haltungen()
         sys.exit()
     kerle_ = next((a.split('=')[1:] for a in sys.argv if a.split('=')[0] == '--kerle'), None)  # --kerle oder --kerle=albrecht,security
     if kerle_ is not None:

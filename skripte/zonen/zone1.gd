@@ -68,6 +68,9 @@ var _schubs_pause := 0.0
 var _kommentar := 0.0
 var _neon: Label3D
 var _verlaesst := false
+## Sekunden, seit er aus dem Hinterhof heraus ist
+var _auf_dem_platz := 0.0
+var _gast_fehlt := false
 var _dixi_pause := 5.0
 var _dixi: Zerstoerbar
 ## Jemand hat gepetzt, die nächste Prüfung hat eine Frage mehr
@@ -126,12 +129,14 @@ func _baue_hinterhof() -> void:
 	tonne.position = Vector3(-17, 0, -11.4)
 	add_child(tonne)
 	bau.tafel(Texte.alle("schild.hinterhof")[0], Vector3(-17, 0.82, -10.62), 0, 0.2, Color("#f3efe9"), Color("#2c3a34"))
-	bau.tafel(Texte.alle("schild.hinterhof")[1], Vector3(-16.9, 0.46, -10.61), 0, 0.12, Color("#8a1a1c"), Color("#b08a56"), "pappe").rotation_degrees.z = -4.0
+	bau.tafel(Texte.alle("schild.hinterhof")[1], Vector3(-16.9, 0.46, -10.672), 0, 0.12, Color("#8a1a1c"), Color("#b08a56"), "pappe").rotation_degrees.z = -4.0
 	bau.kasten(Vector3(-15, 0, -16), Vector3(1.2, 2.2, 0.5), Color("#4a4a55"))
 	bau.tafel(Texte.alle("schild.hinterhof")[2], Vector3(-15, 2.5, -15.8), 0, 0.14, Color("#f3efe9"), Color("#7a2a26"), "blech", 3.0)
 	_zu("notausgang", Vector3(-15, 1.1, -15.7))
+	add_child(PlatzTeile.fliegen(Vector3(-17, 1.55, -11.35)))
 	bau.stapel("hof_kisten", Vector3(-13.2, 0, -14.6), Vector3(1.0, 1.2, 1.0))
-	bau.kasten(Vector3(-17.8, 0, -8.2), Vector3(0.8, 0.7, 0.8), Color("#26262a"))
+	bau.sperre(Vector3(-17.8, 0, -8.2), Vector3(0.8, 0.75, 0.8))
+	_stelle(Platzmoebel.waschmaschine(), Vector3(-17.8, 0, -8.2), 115.0)
 	bau.ding("hof_tonne", Vector3(-19.2, 0, -5.2), Vector3(0.6, 1.0, 0.6), 1, "muelleimer_kippt").mit(Strassenmoebel.tonne())
 	if Spiel.stand.dauerhaft.pflichtbier:
 		lage = Lage.VORPLATZ
@@ -184,7 +189,7 @@ func _baue_vorplatz() -> void:
 	halt.position = Vector3(-4, 0, 14.6)
 	add_child(halt)
 	bau.licht(Vector3(-4, 2.1, 13.6), Color("#ffe0b0"), 1.4, 4.0)
-	bau.tafel(Texte.alle("schild.bus")[1], Vector3(-4, 1.75, 14.5), 180, 0.12, Color("#fff0c8"), Color("#8a2a6a"), "papier", 1.75)
+	bau.tafel(Texte.alle("schild.bus")[1], Vector3(-4, 1.6, 14.568), 180, 0.105, Color("#fff0c8"), Color("#8a2a6a"), "papier", 1.1)
 	# Autos, das mit den Kästen Bier zuerst
 	_auto(Vector3(9, 0, 6.9), "auto_rot", 0.0)
 	_auto(Vector3(15, 0, 5), "auto_silber", 0.0)
@@ -370,9 +375,27 @@ func _bevoelkere() -> void:
 	var hoeren := Hoerraum.neu(Werte.zahl("ton", "raum.draussen"))
 	hoeren.notausgang = Vector3(-15, 0, -15)
 	add_child(hoeren)
+	if Spiel.ist_frei():
+		_ohne_einlass()
+		return
 	var f := Spiel.fistus
 	f.gehalten = true
 	get_tree().create_timer(Werte.zahl("zonen", "hinterhof.klettern"), false).timeout.connect(_ist_geklettert)
+
+
+## Freies Spiel: Kai und Jannik feiern drinnen, die Tür steht offen, und niemand muss sich mehr anstellen
+func _ohne_einlass() -> void:
+	for t: Tuersteher in [kante, strich]:
+		t.liegt = true
+		t.visible = false
+		t.collision_layer = 0
+		t.collision_mask = 0
+		t.remove_from_group("figuren")
+		t.process_mode = Node.PROCESS_MODE_DISABLED
+	lage = Lage.OFFEN
+	schlange.gesperrt = true
+	tuer.verschlossen = false
+	tuer.oeffne()
 
 
 func _ist_geklettert() -> void:
@@ -399,11 +422,35 @@ func hawaii_zurueck(h: Hawaiigast) -> void:
 
 
 func gegner_name() -> String:
-	return "tuersteher" if lage == Lage.KAMPF else ""
+	return "tuersteher" if lage == Lage.KAMPF else "zwischen" if zwischen and zwischen.kaempft() else ""
 
 
 func darf_lernen() -> bool:
-	return lage != Lage.PRUEFUNG and Spiel.stand.dauerhaft.pflichtbier
+	return super() and lage != Lage.PRUEFUNG and Spiel.stand.dauerhaft.pflichtbier
+
+
+# --- Zwischenkampf --------------------------------------------------------
+
+## Vor Prüfung und Türstehern, egal auf welchem Weg er hinein will
+func zwischenkampf_faellig(gefordert: bool) -> String:
+	if lage != Lage.VORPLATZ or not zwischen.steht_aus(["vorplatz"]) or schlange.lage != Schlange.Lage.RUHIG or leben.spielt() or _verlaesst:
+		return ""
+	if gefordert or _auf_dem_platz >= Werte.zahl("zwischenkampf", "vorplatz.spaetestens"):
+		return "vorplatz"
+	if _auf_dem_platz < Werte.zahl("zwischenkampf", "vorplatz.ab"):
+		return ""
+	var nah := Werte.zahl("zwischenkampf", "vorplatz.nah")
+	return "vorplatz" if [anstellen, kante, schlange].any(func(n: Node3D) -> bool: return fistus_nah(n.global_position, nah)) else ""
+
+
+## Erst der Gast, dann alles andere am Eingang. Wer es trotzdem versucht, lockt ihn an.
+func _erst_der_gast() -> bool:
+	if not zwischen or not zwischen.steht_aus(["vorplatz"]):
+		return false
+	zwischen.fordere()
+	if not zwischen.laeuft() and not Ton.redet(kante):
+		kante.sagt(Texte.zufall("tuersteher.erst_der"))
+	return true
 
 
 # --- Hinterhof ------------------------------------------------------------
@@ -446,7 +493,10 @@ func _hinterhof(delta: float) -> void:
 		_tafel_zeit = 0.0
 		Ereignisse.tafel.emit(Texte.text("tafel.%d" % _tafel) if _tafel <= TAFELN else "")
 		if _tafel > TAFELN:
-			var l := bau.schild(Texte.tastenname_fuer("treten") + "  " + Texte.text("wort.eintreten"), Vector3(-12.25, 2.0, -5), -90, 0.2, Color("#ffe08a"), true)
+			var l := Kappenschild.neu("{taste:treten}  " + Texte.text("wort.eintreten"), 0.2, Color("#ffe08a"))
+			l.position = Vector3(-12.25, 2.0, -5)
+			l.rotation_degrees.y = -90
+			add_child(l)
 			tor.zerstoert.connect(l.queue_free)
 	if tor.kaputt:
 		lage = Lage.VORPLATZ
@@ -455,6 +505,8 @@ func _hinterhof(delta: float) -> void:
 ## Die Marke bleibt immer da und zeigt auf das, was die Aufgabe oben links nennt.
 ## Vor dem Club gibt es mehrere Wege hinein, geführt wird der mit dem Hemd.
 func wegziel() -> Vector3:
+	if zwischen and zwischen.laeuft():
+		return super()
 	match _aufgabe_name():
 		"bier":
 			return bier.global_position + Vector3.UP * 0.7
@@ -474,6 +526,8 @@ func wegziel() -> Vector3:
 
 
 func aufgabe() -> String:
+	if zwischen and zwischen.laeuft():
+		return zwischen.aufgabe()
 	var name_ := _aufgabe_name()
 	var text := Texte.text("aufgabe." + name_)
 	return text % _rest_provokationen() if name_ == "aufhetzen" else text
@@ -500,7 +554,8 @@ func _aufgabe_name() -> String:
 		return "hemd"
 	if schlange.lage == Schlange.Lage.RUHIG and schlange.provokationen > 0 and schlange.genug_da():
 		return "aufhetzen"
-	return "einlass"
+	# Einmal geflogen: Jetzt will er es den beiden zeigen. Hemd und Aufhetzen gehen weiter.
+	return "tuersteher" if erwischt_zahl > 0 else "einlass"
 
 
 func _rest_provokationen() -> int:
@@ -519,6 +574,8 @@ func _setze_gruende() -> void:
 		warum = "tuersteher"
 	elif lage == Lage.OFFEN:
 		warum = "offen"
+	elif zwischen.laeuft():
+		warum = "zwischen"
 	anstellen.aktiv = warum.is_empty()
 	anstellen.grund = "" if warum.is_empty() else Texte.text("gesperrt.anstellen_" + warum)
 
@@ -534,14 +591,19 @@ func _ablauf(delta: float) -> void:
 	if lage == Lage.HINTERHOF:
 		_hinterhof(delta)
 		return
+	_auf_dem_platz += delta
+	# Solange der Gast fehlt, zählt das Aufhetzen nicht
+	if zwischen.steht_aus(["vorplatz"]) != _gast_fehlt:
+		_gast_fehlt = not _gast_fehlt
+		schlange.gesperrt = _gast_fehlt or lage == Lage.KAMPF
 	_setze_gruende()
 	_hinweise(f)
 	_dixi_rede(delta)
 	_hol_zurueck(f)
 	var weit := Kaempfer.weit(f.global_position, TUER)
-	if lage == Lage.VORPLATZ and weit < 17.0 and weit > 7.0 and not _verfolgt() and schlange.lage == Schlange.Lage.RUHIG:
+	if lage == Lage.VORPLATZ and weit < 17.0 and weit > 7.0 and not _verfolgt() and schlange.lage == Schlange.Lage.RUHIG and not zwischen.laeuft():
 		leben.beginne_vorspiel()
-	if _eingang_frei() and f.global_position.z < TUER.z - 0.5 and absf(f.global_position.x - TUER.x) < 2.0:
+	if freies_spiel == null and _eingang_frei() and f.global_position.z < TUER.z - 0.5 and absf(f.global_position.x - TUER.x) < 2.0:
 		_hinein()
 		return
 	if lage == Lage.VORPLATZ and _schubs_pause <= 0.0 and absf(f.global_position.x - TUER.x) < 3.0 and f.global_position.z < -12.4:
@@ -595,7 +657,7 @@ func _verfolger() -> Gast:
 
 func _stelle_dich_an() -> void:
 	var f := Spiel.fistus
-	if lage != Lage.VORPLATZ or _verfolgt() or schlange.lage != Schlange.Lage.RUHIG or f.angriffe.gepackter:
+	if lage != Lage.VORPLATZ or _verfolgt() or schlange.lage != Schlange.Lage.RUHIG or f.angriffe.gepackter or _erst_der_gast():
 		return
 	f.global_position = VOR_TUER
 	f.velocity = Vector3.ZERO
@@ -613,7 +675,7 @@ func _stelle_dich_an() -> void:
 	if krawatte.darf("pruefung"):
 		krawatte.hinweis("pruefung", true)
 		# Solange sie redet, übt er schon mal mit der Waage
-		pruefung.vorlauf = 2.2 + 0.05 * Texte.text("hinweis.pruefung").length()
+		pruefung.vorlauf = 2.2 + 0.05 * Texte.mit_tasten(Texte.text("hinweis.pruefung")).length()
 	pruefung.fertig.connect(_pruefung_vorbei)
 	add_child(pruefung)
 
@@ -638,6 +700,11 @@ func _ende_der_pruefung() -> void:
 	Spiel.koerper.steht_still = false
 
 
+## Ziegelwand unter dem Lüftungskasten. Gerüchte kommen hier nur im freien Spiel an
+func ruf_stellen() -> Array[Dictionary]:
+	return [{"ort": Vector3(-15.5, 1.65, -4.25), "dreh": 180.0}]
+
+
 func _pruefung_vorbei(bestanden: bool) -> void:
 	_ende_der_pruefung()
 	if lage != Lage.PRUEFUNG:
@@ -649,6 +716,7 @@ func _pruefung_vorbei(bestanden: bool) -> void:
 		erwischt()
 		return
 	lage = Lage.OFFEN
+	ruf.melde("thomas")
 	kante.sagt(Texte.zufall("tuersteher.bestanden"))
 	Spiel.fistus.sagt(Texte.text("fistus.bestanden"))
 	_gib_tuer_frei()
@@ -666,6 +734,9 @@ func erwischt() -> void:
 		beginne_kampf()
 	else:
 		await Containerwurf.new().starte(self)
+		if is_inside_tree():
+			_stell_trost_hin()
+			await Aufrappeln.new().starte(self)
 
 
 func setze_an_container() -> void:
@@ -674,6 +745,18 @@ func setze_an_container() -> void:
 	f.velocity = Vector3.ZERO
 	f.rotation.y = deg_to_rad(start_blick)
 	f.neigung = 0.0
+	Spiel.koerper.behalte_pegel(Spiel.koerper.pegel)
+
+
+## Zwei Flaschen, die jemand neben dem Container vergessen hat: Das neue Ziel verlangt noch einen Schluck
+func _stell_trost_hin() -> void:
+	if has_node("Trost"):
+		return
+	var v := Vorrat.neu("kasten", Vector3(-15.55, 0.02, -10.7))
+	v.name = "Trost"
+	v.platz(["flasche_braun"], Vector3(-0.1, 0, 0.05))
+	v.platz(["flasche_braun"], Vector3(0.12, 0, -0.04))
+	add_child(v)
 
 
 ## Vor den beiden Türstehern. Sie sind geladen, der nächste Fehler gibt wieder Prügel, die anderen Wege gehen auch.
@@ -711,8 +794,9 @@ func _schlaegerei_vorbei() -> void:
 # --- Kampf ----------------------------------------------------------------
 
 func beginne_kampf() -> void:
-	if lage == Lage.KAMPF:
+	if lage == Lage.KAMPF or _erst_der_gast():
 		return
+	Spiel.kampf.raeume_buehne()
 	_ende_der_pruefung()
 	lage = Lage.KAMPF
 	zwischenspeicher("tuersteher")
@@ -730,6 +814,7 @@ func beginne_kampf() -> void:
 func _tuersteher_besiegt() -> void:
 	lage = Lage.OFFEN
 	Spiel.stand.merker["tuersteher_besiegt"] = true
+	ruf.melde("tuersteher")
 	Spiel.stand.dauerhaft.niederlagen.erase("tuersteher")
 	tuer.verschlossen = false
 	_neon.modulate = Color("#40ff60")
@@ -803,8 +888,13 @@ func _dixi_rede(delta: float) -> void:
 # --- Testspieler ----------------------------------------------------------
 
 func naechstes_ziel() -> Dictionary:
+	if freies_spiel:
+		return freies_spiel.testziel()
 	if lage == Lage.HINTERHOF:
 		return _ziel_hinterhof()
+	var gast := zwischen.ziel() if zwischen else {}
+	if not gast.is_empty():
+		return gast
 	if _eingang_frei():
 		return {"name": "durch die Tür", "tat": "gehen", "ort": Vector3(6, 0, -17.4)}
 	if lage == Lage.PRUEFUNG:
@@ -850,6 +940,7 @@ func _ziel_hinterhof() -> Dictionary:
 
 
 func starte_boss(_name: String, _phase: int) -> void:
+	Zwischenkampf.gilt_als_besiegt(["vorplatz"])
 	Spiel.fistus.global_position = kante.global_position + Vector3(0, 0, 3.0)
 	Spiel.fistus.schaue_an(kante.mitte())
 	beginne_kampf()

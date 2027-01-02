@@ -74,6 +74,7 @@ func _gehe(z: Zone, nach: Vector3) -> bool:
 		d.y = 0.0
 		f.velocity = d.normalized() * 4.0 + Vector3(0, -0.5 if f.is_on_floor() else f.velocity.y - 0.16, 0)
 		f.move_and_slide()
+		f.draengle(d.normalized() * 4.0, 1.0 / 60.0)
 		if Vector2(nach.x - f.global_position.x, nach.z - f.global_position.z).length() < 0.6 and absf(nach.y - f.global_position.y) < 0.6:
 			f.set_physics_process(true)
 			return true

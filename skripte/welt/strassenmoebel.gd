@@ -196,6 +196,7 @@ static func container() -> Node3D:
 				k.drehteil(Vector3.ZERO, [[0.0, 0.075], [0.09, 0.075]], Color("#1c1a20"), 8)
 				k.lage = Transform3D.IDENTITY
 		k.quader(Vector3(0, 1.16, 0), Vector3(2.44, 0.09, 1.52), c.darkened(0.2), 0.02)
+		_container_fein(k, c)
 		# Rückwärtiger Deckel offen, vorn quillt es heraus
 		k.quader(Vector3(0, 1.25, -0.5), Vector3(2.4, 0.07, 0.5), c.darkened(0.3))
 		for i in 16:
@@ -211,6 +212,50 @@ static func container() -> Node3D:
 			k.klecks(f[0], Vector2(f[1], f[1] * 0.7) * 1.3, 0.747, Color("#8a4a2a"), 8)
 			k.schliere(f[0], 0.05, 0.3, 0.746, Color("#6a3a24"))
 		k.lache(Vector3(1.0, 0.012, 0.95), 0.34, Color("#4a4a2a")))
+
+
+## Kanten, Wülste, Schloss, Scharniere, Beulen und Kratzer am Müllcontainer
+static func _container_fein(k: Kulisse, c: Color) -> void:
+	var stahl := Color("#8a8f88")
+	# Umgeschlagener Rand mit runder Kante, darunter ein Wulst
+	for s: float in [-1.0, 1.0]:
+		k.rohr(Vector3(-1.2, 1.205, s * 0.76), Vector3(1.2, 1.205, s * 0.76), 0.035, c.lightened(0.1), 8)
+		k.rohr(Vector3(s * 1.22, 1.205, -0.74), Vector3(s * 1.22, 1.205, 0.74), 0.035, c.lightened(0.1), 8)
+		for e: float in [-1.0, 1.0]:
+			k.kugel(Vector3(s * 1.21, 1.205, e * 0.75), 0.05, c.lightened(0.06), 8)
+			# Eckpfosten
+			k.quader(Vector3(s * 1.15, 0.13, e * 0.69), Vector3(0.09, 1.02, 0.09), c.lightened(0.05), 0.025)
+			# Radgabel mit Bolzen
+			k.quader(Vector3(s * 0.94, 0.09, e * 0.5), Vector3(0.17, 0.05, 0.16), stahl.darkened(0.3), 0.01)
+			for b: float in [-0.07, 0.07]:
+				k.quader(Vector3(s * 0.94 + b, 0.03, e * 0.5), Vector3(0.015, 0.1, 0.08), stahl.darkened(0.2))
+		# Taschen für die Gabel des Müllwagens
+		k.quader(Vector3(s * 1.2, 0.93, 0), Vector3(0.05, 0.16, 0.34), c.darkened(0.25), 0.015)
+		for b: float in [-0.3, 0.3]:
+			k.quader(Vector3(s * 1.19, 0.79, b), Vector3(0.06, 0.12, 0.05), stahl.darkened(0.15), 0.01)
+	k.rohr(Vector3(-1.12, 0.17, 0.72), Vector3(1.12, 0.17, 0.72), 0.03, c.darkened(0.12), 7)
+	# Deckel hinten: Sicken, Scharniere, Griffmulden
+	for i in 6:
+		k.quader(Vector3(-0.98 + i * 0.392, 1.32, -0.5), Vector3(0.16, 0.022, 0.4), c.darkened(0.22), 0.01)
+	for x: float in [-0.95, 0.0, 0.95]:
+		k.rohr(Vector3(x - 0.09, 1.27, -0.77), Vector3(x + 0.09, 1.27, -0.77), 0.028, stahl, 7)
+	# Verriegelung vorn, das Schloss hängt offen
+	k.quader(Vector3(0.52, 1.02, 0.725), Vector3(0.14, 0.12, 0.03), stahl.darkened(0.1), 0.008)
+	k.rohr(Vector3(0.49, 1.05, 0.75), Vector3(0.49, 0.99, 0.75), 0.008, stahl.lightened(0.2), 5)
+	k.rohr(Vector3(0.55, 1.05, 0.75), Vector3(0.55, 1.01, 0.75), 0.008, stahl.lightened(0.2), 5)
+	k.quader(Vector3(0.52, 0.92, 0.75), Vector3(0.08, 0.075, 0.03), Color("#c8a040"), 0.008)
+	Feinbau.schrauben(k, [Vector2(0.465, 1.12), Vector2(0.575, 1.12), Vector2(0.465, 1.04), Vector2(0.575, 1.04)], 0.742, 0.008)
+	# Blanke Kratzer, Beulen und Rost an den unteren Kanten
+	for i in 9:
+		Feinbau.an(k, Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.703)), func() -> void:
+			Feinbau.riss(k, Vector2(k.zufall.randf_range(-1.05, 1.0), k.zufall.randf_range(0.3, 1.05)), k.zufall.randf_range(-0.5, 0.5), k.zufall.randf_range(0.08, 0.3), 0.009, 0.002, c.lightened(0.3), 0))
+	for i in 7:
+		var x := -1.05 + i * 0.35 + k.zufall.randf_range(-0.06, 0.06)
+		k.klecks(Vector2(x, 0.2), Vector2(k.zufall.randf_range(0.05, 0.12), 0.05), 0.746, Color("#7a4228"), 7)
+	Feinbau.an(k, Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.704)), func() -> void:
+		Feinbau.aufkleber(k, Vector2(-0.83, 0.93), 0.13)
+		Feinbau.aufkleber(k, Vector2(0.86, 0.86), 0.1)
+		Feinbau.kritzel(k, Vector2(0.72, 0.62), 0.3, Color("#e8e2d8")))
 
 
 ## Vorn ist +x
@@ -245,7 +290,7 @@ static func tonne() -> Node3D:
 		k.stelle(Vector3.ZERO))
 
 
-## Laubbaum mit Wurzeln, Ästen und einer Krone aus vielen Büscheln, etwa 5 m hoch
+## Laubbaum mit Borke, Wurzeln, Ästen und einer Krone aus einzelnen Blättern, etwa 5 m hoch
 static func baum(art: int) -> Node3D:
 	return Einrichtung.hole("baum_%d" % art, 30 + art, func(k: Kulisse) -> void:
 		var rinde := Color("#5e4030")
@@ -253,36 +298,77 @@ static func baum(art: int) -> Node3D:
 		var hoch := 1.9 + (art % 3) * 0.25
 		var vor := Vector3.ZERO
 		var dick := 0.24
+		k.belag = Kulisse.HOLZ
 		for i in 5:
 			var p := Vector3(sin(i * 0.8 + art) * 0.08, hoch * (i + 1) / 5.0, cos(i * 1.1 + art) * 0.07)
-			k.rohr(vor, p, dick, k.schwanke(rinde, 0.14), 7)
+			k.rohr(vor, p, dick, k.schwanke(rinde.darkened(0.25), 0.1), 9)
+			# Borke: versetzte Schuppen mit dunklen Fugen
+			var schuppen := maxi(6, roundi(dick * 46.0))
+			for r in 3:
+				for j in schuppen:
+					var w := TAU * (j + (r % 2) * 0.5) / schuppen + k.zufall.randf_range(-0.12, 0.12)
+					var o := vor.lerp(p, (r + 0.5) / 3.0)
+					Feinbau.an(k, Transform3D(Basis(Vector3.UP, PI / 2.0 - w), o + Vector3(cos(w), 0, sin(w)) * dick * 0.93), func() -> void:
+						var g := Vector2(TAU * dick / schuppen * k.zufall.randf_range(0.36, 0.46), hoch / 30.0 * k.zufall.randf_range(0.8, 1.15))
+						var z := k.zufall.randf_range(0.02, 0.045)
+						var t := k.schwanke(rinde, 0.2)
+						var e := [Vector2(-g.x, -g.y * 0.7), Vector2(-g.x * 0.8, g.y * 0.8), Vector2(0, g.y), Vector2(g.x, g.y * 0.6), Vector2(g.x * 0.7, -g.y), Vector2(-g.x * 0.2, -g.y * 1.05)]
+						for q in 6:
+							var c: Vector2 = e[q]
+							var d: Vector2 = e[(q + 1) % 6]
+							Feinbau.blatt(k, Vector3(0, 0, z), Vector3(c.x, c.y, z * 0.75), Vector3(d.x, d.y, z * 0.75), Vector3.BACK, t)
+							Feinbau.blatt(k, Vector3(c.x, c.y, z * 0.75), Vector3(d.x, d.y, z * 0.75), Vector3(c.x, c.y, -0.02) * Vector3(1.1, 1.1, 1), Vector3(c.x + d.x, c.y + d.y, 0), t.darkened(0.3)))
 			vor = p
 			dick *= 0.86
-		for i in 6:
-			var w := TAU * i / 6.0 + art
-			k.rohr(Vector3(cos(w) * 0.12, 0.28, sin(w) * 0.12), Vector3(cos(w) * 0.48, -0.03, sin(w) * 0.48), 0.07, k.schwanke(rinde, 0.14), 5)
-		# Äste und Büschel
+		for i in 7:
+			var w := TAU * i / 7.0 + art
+			var r := k.zufall.randf_range(0.42, 0.62)
+			var a := Vector3(cos(w) * 0.12, 0.3, sin(w) * 0.12)
+			var m := Vector3(cos(w + 0.1) * r * 0.62, 0.09, sin(w + 0.1) * r * 0.62)
+			k.rohr(a, m, 0.075, k.schwanke(rinde, 0.14), 6)
+			k.rohr(m, Vector3(cos(w + 0.25) * r, -0.03, sin(w + 0.25) * r), 0.05, k.schwanke(rinde, 0.14), 5)
+			k.rohr(m, Vector3(cos(w - 0.3) * r * 0.95, -0.03, sin(w - 0.3) * r * 0.95), 0.034, k.schwanke(rinde, 0.14), 5)
+		# Astloch und eingeritztes Herz
+		Feinbau.an(k, Transform3D(Basis(Vector3.UP, art * 2.0), Vector3(0, hoch * 0.62, 0)), func() -> void:
+			k.klecks(Vector2(0, 0), Vector2(0.08, 0.1), 0.235, rinde.lightened(0.12), 9)
+			k.klecks(Vector2(0, 0), Vector2(0.05, 0.07), 0.238, Color("#1e1410"), 9))
+		# Äste mit Zweigen
 		var buesche := [[Vector3(0, hoch + 1.7, 0), 0.95]]
 		for i in 7:
 			var w := TAU * i / 7.0 + art * 0.7
 			var r := k.zufall.randf_range(0.85, 1.2)
 			var e := Vector3(cos(w) * r, hoch + k.zufall.randf_range(0.45, 1.3), sin(w) * r)
-			k.rohr(vor, vor.lerp(e, 0.9), 0.065, k.schwanke(rinde, 0.14), 5)
+			var m := vor.lerp(e, 0.5) + Vector3.DOWN * 0.08
+			k.rohr(vor, m, 0.07, k.schwanke(rinde, 0.14), 6)
+			k.rohr(m, e, 0.045, k.schwanke(rinde, 0.14), 5)
+			for z in 3:
+				var q := m.lerp(e, z / 3.0)
+				k.rohr(q, q + Vector3(k.zufall.randfn(), k.zufall.randf(), k.zufall.randfn()).normalized() * 0.45, 0.016, k.schwanke(rinde, 0.14), 4)
 			buesche.append([e, k.zufall.randf_range(0.62, 0.86)])
+		k.belag = Kulisse.STANDARD
 		for b: Array in buesche:
 			var m: Vector3 = b[0]
 			var g: float = b[1]
 			var ton := k.schwanke(laub, 0.16)
-			k.drehteil(m + Vector3.DOWN * g * 0.75, [[0.0, g * 0.45], [g * 0.35, g * 0.92], [g * 0.8, g], [g * 1.2, g * 0.72], [g * 1.5, g * 0.22]], ton, 8, Basis(Vector3(k.zufall.randf(), k.zufall.randf(), 0.3).normalized(), k.zufall.randf_range(-0.4, 0.4)))
-			# Einzelne Blätter brechen den Umriss auf
-			for i in 34:
-				var r := Vector3(k.zufall.randfn(), k.zufall.randfn() * 0.8, k.zufall.randfn()).normalized()
-				var o := m + r * g * k.zufall.randf_range(0.92, 1.08)
-				var q := r.cross(Vector3(k.zufall.randf(), 1, k.zufall.randf())).normalized() * k.zufall.randf_range(0.1, 0.19)
-				var s := r * 0.1 + Vector3.DOWN * k.zufall.randf_range(0.04, 0.2)
-				var f := ton.lightened(k.zufall.randf() * 0.22) if r.y > 0.0 else ton.darkened(k.zufall.randf() * 0.3)
-				k.dreieck(o - q, o + s, o + q, f)
-				k.dreieck(o + q, o + s, o - q, f))
+			# Dunkler Kern, damit man nicht durchschaut, darüber Blätter in Lagen
+			k.drehteil(m + Vector3.DOWN * g * 0.62, [[0.0, g * 0.36], [g * 0.3, g * 0.74], [g * 0.65, g * 0.82], [g * 1.0, g * 0.58], [g * 1.24, g * 0.18]], ton.darkened(0.5), 9)
+			var zahl := roundi(330.0 * g * g) + 90
+			for i in zahl:
+				# Gleichmäßig über die Kugel verteilt
+				var y := 1.0 - 2.0 * (i + 0.5) / zahl
+				var w := i * 2.39996
+				var r := Vector3(cos(w) * sqrt(1.0 - y * y), y * 0.84, sin(w) * sqrt(1.0 - y * y))
+				var o := m + r * g * k.zufall.randf_range(0.76, 1.06)
+				var lang := k.zufall.randf_range(0.13, 0.24)
+				var quer := r.cross(Vector3(k.zufall.randf_range(-0.4, 0.4), 1, k.zufall.randf_range(-0.4, 0.4))).normalized() * lang * 0.42
+				var ab := (r * 0.55 + Vector3.DOWN * k.zufall.randf_range(0.5, 1.0) + quer * k.zufall.randf_range(-2.0, 2.0)).normalized() * lang
+				var f := ton.lerp(laub.lightened(0.3), clampf(r.y * 0.6 + 0.2 + k.zufall.randf_range(-0.2, 0.2), 0.0, 1.0))
+				if r.y < -0.1:
+					f = ton.darkened(0.34)
+				var mitte := o + ab * 0.45 + r * 0.03
+				Feinbau.blatt(k, o, mitte - quer, o + ab, r, f, true)
+				Feinbau.blatt(k, o, mitte + quer, o + ab, r, f.lightened(0.1), true)
+		k.belag = -1)
 
 
 ## Einzelheiten für die Wagen aus strasse.glb: Türfugen, Griffe, Spiegel, Wischer, Schilder, Rost, Aufkleber.
@@ -372,4 +458,5 @@ static func autoteile(name_: String) -> Node3D:
 			for i in 16:
 				if i % 5 != 4:
 					platte.call(vorn, -0.62 + i * 0.083, hoehe * 0.89, Vector2(0.05, 0.1 + 0.03 * (i % 3)), Color("#ffb03a"), 0.028)
-			k.stoff = "matt", false, 26.0)
+			k.stoff = "matt"
+		PlatzTeile.wagen(k, name_), false, 26.0)

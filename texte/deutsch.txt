@@ -187,6 +187,74 @@ Is 'ne Pfütze nich auch nur 'n See, der aufgegeben hat?
 Zeit is relativ. Pfand nich.
 Der Klügere kippt nach.
 
+[krawatte.konter]
+Der wollte dich hauen. Süß.
+Mitten im Satz unterbrochen. Wie unhöflich. Weiter so.
+
+[fistus.konter]
+Nö.
+Heute nicht, Meister!
+Schwung ist aus!
+Den hab ich kommen riechen!
+
+; Jemanden unterbringen, je Ort ein Spruch
+[fistus.abgang_dixi]
+Besetzt!
+
+[fistus.abgang_container]
+Restmüll, oder? Restmüll.
+
+[fistus.abgang_imbiss]
+Einmal mit alles!
+
+[fistus.abgang_theke]
+Der geht aufs Haus!
+
+[fistus.abgang_klo]
+Ab ins Klo! Spülen nicht vergessen!
+
+[fistus.abgang_box]
+Mehr Bass! MEHR MENSCH!
+
+[fistus.abgang_buffet]
+Nachschlag kommt!
+
+[fistus.abgang_fritteuse]
+Kalt frittiert. Neue Küche!
+
+[fistus.abgang_thron]
+Majestät ist verstopft.
+
+[fistus.abgang_eiswanne]
+Kühl dich ab, du Würstchen!
+
+[fistus.abgang_trommel]
+Der hat Rhythmus im Schädel!
+
+; Wer feststeckt, ruft das aus Klo, Container oder Trommel
+[abgang.steckt]
+Ich wohn jetzt hier.
+Kann mal einer die Beine reinholen?
+
+; Udo steigt aus Eiswanne oder Trommel
+[ingo.abgang]
+Udo macht jetzt Pause! Udo hat das so geplant!
+
+[boss.konter_jannik]
+Ey! Ich war noch nicht fertig!
+
+[boss.konter_huckepack]
+Du hast MICH gehauen, du Eimer!
+
+[boss.konter_albrecht]
+Halt doch mal still, wenn ich dich halte!
+
+[boss.konter_albrecht_wild]
+Ich ... ich hab mich verfuchtelt.
+
+[boss.konter_udo]
+Udo hat den Einsatz verpasst!
+
 [krawatte.hallo]
 Hallo Fistus. Endlich hörst du zu.
 
@@ -848,7 +916,7 @@ Schubst weg. Öffnet auch Holztore.
 Mit einer Flasche in der Hand zuschlagen. Danach sind es Scherben.
 
 [angriff_was.kopfnuss]
-Schlagen halten, ohne was in der Hand.
+Satz nach vorn, Stirn auf Nase. Der nächste Treffer sitzt doppelt.
 
 [angriff_was.packen]
 Festhalten, dann schwingen oder werfen.
@@ -857,7 +925,7 @@ Festhalten, dann schwingen oder werfen.
 Tut weh. Allen.
 
 [angriff_was.raserei]
-Geht bei voller Wut. Danach ist aufgeräumt.
+Bei voller Wut. Vier Tasten, null Hemmungen. Jeder Treffer verlängert.
 
 ; Und wie er darauf kommt
 [angriff_wie.schlagen]
@@ -879,22 +947,37 @@ Kommt hinten bei den Roadies.
 Liegt irgendwo rum. Wart ab.
 
 [angriff_wie.raserei]
-Kommt oben. Ganz oben.
+Kommt hinten, wenn du erst mal einen am Kragen hattest.
 
 [angriff.flasche]
-FLASCHENPOST
+ABSTECHEN
 
 [angriff.kopfnuss]
-DENKANSTOSS
+KOPFNUSS
 
 [angriff.packen]
-NÄCHSTENHIEBE
+AM KRAGEN PACKEN
 
 [angriff.raserei]
-VÖLLIG NORMALES VERHALTEN
+AMOKLAUF
 
 [angriff.idee]
-FISTUS HATTE EINE IDEE
+SKILL FREIGESCHALTET
+
+[angriff.flasche.satz]
+Die heile Flasche auf den Kopf, mit dem Rest wird gestochen.
+
+[angriff.kopfnuss.satz]
+Nah rangehen, Stirn auf Nase. Die Zähne zahlt keiner.
+
+[angriff.packen.satz]
+Einen am Kragen nehmen und in seine Freunde werfen.
+
+[angriff.raserei.satz]
+Ist die Wut voll, macht er alles auf einmal.
+
+[angriff.messer.satz]
+Einmal zustechen reicht. Sie ist da eigen.
 
 [wunsch.1]
 Frag fünf Leute nach unserem Lied.
@@ -949,6 +1032,15 @@ PERFEKT. ÄNDERE NICHTS. BLINZEL NIE WIEDER.
 
 [wunsch.fertig]
 Alles erledigt. Ich bin fast stolz. Fast.
+
+[schandtat.konter]
+Terminabsage
+
+[schandtat.abgang]
+Fachgerechte Unterbringung
+
+[schandtat.abgang_neu]
+Neu: Fachgerechte Unterbringung
 
 [schandtat.klauen]
 Eigentumsumverteilung
@@ -1195,7 +1287,7 @@ Ein Spiel von Paul
 Das Lied: nach dem Galop infernal von Jacques Offenbach (1858)
 
 [abspann.lizenz]
-Alle Lizenztexte stehen in LIZENZEN.txt
+Alle Lizenzen stehen im Menü unter „Lizenzen“ und in LIZENZEN.txt
 
 [foto.kommentar]
 Wer hat den eingeladen??
@@ -1218,7 +1310,7 @@ Umsehen durch Bewegen der Maus. Hinsehen ist freiwillig.
 Zur Fortbewegung {taste:vor}, {taste:links}, {taste:zurueck}, {taste:rechts} betätigen.
 
 [tafel.3]
-Beschleunigte Fortbewegung: {taste:rennen} gedrückt halten.
+Beschleunigte Fortbewegung: {taste:rennen:halten} gedrückt halten.
 
 [tafel.4]
 Zuschlagen: {taste:schlagen}. Längeres Halten erhöht den Sachschaden.
@@ -1260,7 +1352,7 @@ Vielleicht kennt einer unser Lied. {taste:lied}. Vielleicht lachen sie auch. Dan
 Verlaufen? Du kritzelst doch alles auf deinen Bierdeckel. {taste:karte}.
 
 [hinweis.pinkeln]
-Du musst mal. {taste:pinkeln} halten. Wohin, ist Geschmackssache.
+Du musst mal. {taste:pinkeln:halten} halten. Wohin, ist Geschmackssache.
 
 ; Leeres Gefäß in der Hand
 [hinweis.leer]
@@ -1292,7 +1384,7 @@ Noch zwei Gemeinheiten, und die prügeln sich von allein. Dann ist die Tür frei
 
 ; Erste Figur am Boden
 [hinweis.liegt]
-Der braucht seine Hose gerade nicht. {taste:benutzen} halten.
+Der braucht seine Hose gerade nicht. {taste:benutzen:halten} halten.
 
 ; Schlafender unter 3 m
 [hinweis.schlafend]
@@ -1308,7 +1400,7 @@ Fistus? Ich seh alles so scharf. MACH DAS WEG! Trink was. Irgendwas.
 
 ; Erstes Überschäumen
 [hinweis.ueberschaeumen]
-Zu viel! Finger in den Hals, {taste:hals}! Oder gute Nacht.
+Zu viel! Finger in den Hals, {taste:hals:schnell}! Oder gute Nacht.
 
 ; Kampf mit Jannik und Kai
 [hinweis.kante]
@@ -1349,6 +1441,22 @@ Kein Bändchen? Hau Holger um. Der hat die ganzen Arme voll davon.
 ; Packen gelernt
 [hinweis.packen]
 Pack ihn, {taste:packen}. Wirf ihn, {taste:werfen}. Oder benutz ihn. Er hat ja sonst nichts vor.
+
+; Kopfnuss 60 s lang nicht benutzt
+[hinweis.kopfnuss]
+Du hast da was Hartes auf dem Hals. {taste:kopfnuss}. Danach ist er weich.
+
+; Erstes konterbares Ausholen in Reichweite
+[hinweis.konter]
+Er holt aus. Wenn der Stern groß wird: {taste:treten}. Tritt ihm den Schwung raus.
+
+; Zwei Fenster verpasst, einmalige Erinnerung
+[hinweis.konter_nochmal]
+Großer Stern, dann {taste:treten}. Nicht vorher. Du bist doch kein Wecker.
+
+; Erster gepackter oder benommener Gegner vor einem Ort, in den er passt
+[hinweis.abgang]
+Da passt er rein. Miss nicht nach. {taste:benutzen}.
 
 ; Erste Raucherpause eines Roadies
 [hinweis.pause]
@@ -1396,6 +1504,11 @@ Du bist ihm nicht irre genug. Das kann man trinken.
 [krawatte.pruegelei]
 Hörst du das? Alle hauen alle. Fistus, das ist unser Lied. Fast.
 
+; Klebt an der Fritteuse in der Küche
+[schild.fritteuse]
+ÖL KALT
+seit Dienstag
+
 [schild.mitleid]
 Aus Mitleid
 
@@ -1435,6 +1548,13 @@ Nur Quittungen.
 [fistus.ausziehen]
 Die nehm ich mit. Für später.
 Luftig, ne?
+
+[ausgezogen.wach]
+Wo ist meine Hose?!
+Nicht gucken!
+Ich hab gleich noch einen Termin!
+Das ist die von Mutti!
+Mir ist so luftig.
 
 [fistus.essen]
 Da war schon einer dran. Vorkoster. Nobel.
@@ -1636,6 +1756,48 @@ Durchs Fernglas schauen
 [wort.essen_torte]
 Torte essen
 
+[wort.abgang_dixi]
+Ab ins Dixi
+
+[wort.abgang_container]
+Entsorgen
+
+[wort.abgang_imbiss]
+Über die Theke
+
+[wort.abgang_einkaufswagen]
+Einkaufen fahren
+
+[wort.abgang_theke]
+Theke wischen
+
+[wort.abgang_klo]
+Ab ins Klo
+
+[wort.abgang_box]
+Ab in die Box
+
+[wort.abgang_buffet]
+Anrichten
+
+[wort.abgang_popcorn]
+Mitpoppen
+
+[wort.abgang_fritteuse]
+Panieren
+
+[wort.abgang_thron]
+Krönen
+
+[wort.abgang_kleiderstange]
+Einkleiden
+
+[wort.abgang_eiswanne]
+Kaltstellen
+
+[wort.abgang_trommel]
+Eintrommeln
+
 [wort.nehmen]
 Nehmen
 
@@ -1718,12 +1880,6 @@ Finger in den Hals und kotzen!
 Losreißen!
 
 ; Kurze Wörter für die Steuerung im Bild
-[steuerung.linksklick]
-Linksklick
-
-[steuerung.rechtsklick]
-Rechtsklick
-
 [steuerung.maus]
 Maus
 
@@ -1744,6 +1900,10 @@ Schlagen (halten: schwer)
 
 [steuerung.treten]
 Treten
+
+; Zweite Zeile zum Tritt in der vollen Liste
+[steuerung.konter]
+Kontern, wenn der Stern groß ist
 
 [steuerung.benutzen]
 Benutzen, nehmen
@@ -1772,8 +1932,24 @@ Packen
 [steuerung.zustechen]
 Zustechen
 
+[steuerung.kopfnuss]
+Kopfnuss
+
 [steuerung.raserei]
-Raserei
+Amoklauf
+
+; Die vier Taten im Amoklauf, kurz, sie stehen neben der Taste
+[amok.schlag]
+Zuschlagen
+
+[amok.schleudern]
+Schleudern
+
+[amok.stampfen]
+Stampfen
+
+[amok.bruellen]
+Brüllen
 
 [steuerung.pause]
 Pause
@@ -1869,7 +2045,7 @@ LAUF! Die Tür ist nur ein paar Sekunden frei.
 Halt die Waage gerade. Das geht mit der Maus. Antworte wie ein Nüchterner.
 
 [aufgabe.tuersteher]
-Hau Jannik und Kai um. Dann ist die Tür frei.
+Trink dir noch einen an und hau Kai und Jannik nieder. Dann ist die Tür frei.
 
 ; Neben der Wasserwaage in der Türprüfung
 [pruefung.waage]
@@ -1926,13 +2102,13 @@ Schnaps klauen ({taste:benutzen})
 jemanden beleidigen ({taste:beleidigen})
 
 [aufgabe.tat_pinkeln]
-irgendwohin pinkeln ({taste:pinkeln} halten)
+irgendwohin pinkeln ({taste:pinkeln:halten} halten)
 
 [aufgabe.tat_buffet]
 das Buffet umtreten ({taste:treten})
 
 [aufgabe.tat_ausziehen]
-Liegenden ausziehen ({taste:benutzen} halten)
+Liegenden ausziehen ({taste:benutzen:halten} halten)
 
 [aufgabe.tat_zerstoeren]
 einen Tisch umtreten ({taste:treten})
@@ -2042,7 +2218,7 @@ Eine Schlange ist nur so ruhig wie ihr lautester Meckerer.
 
 [tipp.zone2]
 Wer immer dasselbe anstellt, langweilt alle. Neuer Unfug zählt mehr.
-Trägt dich die Security raus, hau immer wieder auf {taste:ausweichen}.
+Trägt dich die Security raus, hau immer wieder auf {taste:ausweichen:schnell}.
 Im Kühlraum ist es kalt. Dem Bier gefällt das.
 Drogen, Untaten und K. o. machen irre. Irre ist hier die Eintrittskarte.
 Bei einer Schlägerei hilft, was herumsteht. Alles steht herum.
@@ -2170,6 +2346,9 @@ UDO. NICHT STAPELN.
 EGAL (KABEL)
 BÜHNE
 
+[schild.absperrung]
+WEITER NUR / MIT AUFTRITT
+
 [schild.vip]
 WER FRAGT, IST KEINER
 SOCKEN × APP = MILLIARDEN
@@ -2265,6 +2444,10 @@ WAHNSINN
 [pause.stufe]
 Stufe %d von 4
 
+; Erst, wenn er schon jemanden untergebracht hat
+[pause.abgaenge]
+Untergebracht: %d von %d Arten
+
 [pause.angriffe]
 WAS FISTUS KANN
 
@@ -2329,7 +2512,7 @@ Mittel
 Hoch
 
 [szene.ueberspringen]
-{taste:ausweichen} halten: überspringen
+{taste:ausweichen:halten} halten: überspringen
 
 [szene.zustechen]
 {taste:zustechen} Zustechen
@@ -2410,7 +2593,10 @@ Packen
 Werfen
 
 [aktion.raserei]
-Raserei
+Amoklauf
+
+[aktion.kopfnuss]
+Kopfnuss
 
 [aktion.pinkeln]
 Pinkeln
@@ -3242,3 +3428,680 @@ Das glaubt mir sonst keiner.
 [gast.rueckt_ab]
 Ich steh hier nur zufällig.
 Ich hab nichts gesehen. Ich hab sogar die Augen zu.
+
+; Drei Gäste treten Fistus in den Weg: Namen je Kampfart, Sprüche davor, dabei und danach
+[zwischen.name_klammerer_mann]
+Klammer-Klaus
+Anton Anhang
+Schraubstock-Steffen
+
+[zwischen.name_klammerer_frau]
+Klammer-Kathrin
+Klette Annette
+Schraubstock-Steffi
+
+[zwischen.name_treter_mann]
+Treter-Torben
+Wadenbeißer-Willi
+Haxen-Hannes
+
+[zwischen.name_treter_frau]
+Treter-Tina
+Schienbein-Sabine
+Haxen-Hanna
+
+[zwischen.name_werfer_mann]
+Pfand-Peter
+Scherben-Sven
+Leergut-Lars
+
+[zwischen.name_werfer_frau]
+Pfand-Petra
+Scherben-Svenja
+Leergut-Lara
+
+[zwischen.name_weglaeufer_mann]
+Feigling-Felix
+Haudrauf-und-weg-Heiko
+Hasenfuß-Harald
+
+[zwischen.name_weglaeufer_frau]
+Feigling-Frieda
+Haudrauf-und-weg-Heike
+Hasenfuß-Hannah
+
+[zwischen.klammerer]
+Komm her. Ich drück dich, bis du Senf spuckst.
+Du brauchst mal eine Umarmung. Eine lange.
+
+[zwischen.treter]
+Siehst du den Schuh? Gleich nicht mehr.
+Ich hab drei Jahre Zumba gemacht. DREI JAHRE.
+
+[zwischen.werfer]
+Ich hab Pfand. Und ich hab einen Arm.
+Fang! Das war kein Angebot.
+
+[zwischen.weglaeufer]
+Ich hau dich um! Und dann hau ich ab!
+Du kriegst mich eh nicht, du Bierfass!
+
+[zwischen.lockt]
+Na komm doch!
+Zu langsam!
+Hier bin ich, Dicker!
+War das schon alles?
+
+[zwischen.entwischt]
+Ey! Halt still!
+Glitschig ist er auch noch!
+
+[zwischen.sieg]
+Schlaf gut, Prinzessin.
+Und der wollte in den Club!
+Eins zu null für mich!
+
+[zwischen.stichelt]
+Na, ausgeruht?
+Ich steh hier noch. Und du?
+Trink ruhig noch einen. Hilft nichts.
+Traust dich nicht, was?
+Ich warte. Ich hab Zeit.
+
+[zwischen.besiegt]
+Aua. Weitermachen.
+Ich hatte die Sonne in den Augen.
+Sag meiner Mutter, ich war tapfer.
+
+[zwischen.anfeuern]
+Auf die Zwölf!
+Gib ihm!
+Ich hab fünf Euro auf den Dicken!
+Nicht aufs Bier treten!
+Hau rein!
+
+[aufgabe.zwischenkampf]
+%s steht dir im Weg. Aufs Maul!
+
+[aufgabe.zwischen_kommt]
+Da will noch wer was von dir. Bleib in der Halle.
+
+[gesperrt.anstellen_zwischen]
+Erst musst du an dem da vorbei
+
+[tuersteher.erst_der]
+Klär das erst mal mit dem da.
+Hinter dir. Da will einer was.
+
+[broesel.erst_der]
+Hinten anstellen. Da will erst noch wer anders was von dir.
+Mit Vorspeisen fang ich nicht an. Nimm erst die da.
+[tuerblende]
+UDOPIA
+NUR FÜR LEUTE
+
+[schild.frei]
+CLUB
+BACKSTAGE
+FRISCHE LUFT
+
+[menue.weiterfeiern]
+Weiterfeiern
+
+[menue.frage_neu_frei]
+Die Party läuft noch. Willst du wirklich wieder nüchtern anfangen?
+
+[menue.frage_aufgeben_frei]
+Die feiern hier ohne dich weiter. Dein Platz ist gespeichert.
+
+[menue.lizenzen]
+Lizenzen
+
+[menue.lizenzen_hinweis]
+Alles, was wir uns geliehen haben. Dieselbe Liste liegt als LIZENZEN.txt neben dem Spiel.
+
+[krawatte.frei_liegt]
+Kurz hinlegen ist kein Verlieren. Kurz hinlegen ist Technik.
+Der Boden hat angefangen. Ich hab es gesehen.
+Drei Sekunden. Dann trinken wir weiter.
+
+[frei.weitermachen]
+WEITERMACHEN
+Halten, wenn du genug hast. Also nie.
+
+[frei.streit]
+Hast du gerade meine Freundin angeatmet?
+Du tanzt auf MEINEM Fleck, Zwerg!
+Ich hab bis drei gezählt. Bei zwei war mir schon schlecht.
+Dein Gesicht passt mir nicht. Dir doch auch nicht.
+
+[frei.zone1]
+Leg dich mit einem Lastenrad an. Es wartet schon.
+Pinkel an jede Laterne. Der Hund macht es auch.
+Frag die Schlange, worauf sie noch wartet. Die Tür ist offen.
+Prüf, ob in jedem Kofferraum Bier ist. Für die Wissenschaft.
+Geh wieder rein. Drinnen brennt noch Licht. Und bestimmt auch etwas anderes.
+
+[frei.club]
+Stoß mit Albrecht an. Er zählt mit.
+Trink das Fass aus. Oder lass dich neben den Mann im Handstand stellen.
+Such den Kühlraum. Da wohnt einer.
+Tanz, bis dir keiner mehr zusieht.
+Mach am Lichtpult das Licht aus und behaupte, das war der Strom.
+Bring Kai und Jannik zum Streiten. Dauert vier Sekunden.
+Kickern auf der Spielecke. Der Torwart ist weg, aber motiviert.
+Setz dich zu Harry. Steh nie wieder auf.
+
+[frei.buehne]
+Leg eine Platte auf. Alle kennen nur die eine.
+Mach Nebel, bis Udo hustet.
+Spring vom Pult. Irgendwer fängt dich. Vielleicht.
+Wink dem Trommler. Er merkt es nicht.
+
+[frei.zone3]
+Räum die Garderobe um. Von innen nach außen.
+Iss das Büfett auf. Holger ist vorn und merkt nichts.
+Bring dem Pärchen ein Glas Wasser. Oder schau weg.
+Durch den Vorhang geht es auf die Bühne. Verbeugen nicht vergessen.
+Zähl die Roadies. Es sind immer zu viele.
+
+[feiert.kante]
+Jannik hat Feierabend. Jannik weiß nicht, was man da macht.
+Ich lass heute alle rein. Sogar raus.
+Tanzen ist wie Tür. Nur ohne Tür.
+Guck mal, ich steh neben dem Takt!
+
+[feiert.strich]
+Kai ist privat hier. Trotzdem: Ausweis!
+Wenn Jannik noch mal auf meinen Fuß tanzt, kündige ich.
+Ich bin nicht klein. Ich bin näher am Bass.
+Heute darf jeder rein. Mir wird ganz schlecht davon.
+
+[feiert.broesel]
+ALBRECHT TANZT! Das ist kein Vorschlag!
+Ich hab Bier im Shake. Schmeckt wie Sieg.
+Meine Glatze ist jetzt die Discokugel. Bitte klatschen.
+Früher hab ich Leute rausgeworfen. Heute werf ich mit Komplimenten!
+
+[feiert.ingo]
+Udo feiert Udo. Alle feiern mit.
+Ich spiel heute nur Lieder, die ich nicht kenne.
+Du hast mein Pult geklaut. Schön, dass du da bist.
+Udo hat keine Fans. Udo hat Opfer. Prost!
+
+[feiert.holger]
+Wo ist mein Bändchen?! Ach. An mir.
+Ich hab heute zwölf Leute mit Bändchen umarmt. Dienstlich.
+Backstage ist jetzt überall. Ich kontrolliere nichts mehr!
+
+[feiert.winge]
+Die Stimmung ist gut. Das macht mir Angst.
+Ich tanze nicht. Ich falle langsam.
+
+[feiert.raucher]
+Bin ich noch auf der Party oder ist die Party auf mir?
+Zieh mal. Danach schmeckst du Farben.
+Die Banane redet mit mir. Sag, dass du das auch hörst.
+Ich hab heute schon geatmet. Reicht.
+
+[feiert.banane]
+Ich bin wach. Seit Jahren zum ersten Mal.
+Nicht schälen. Nur anstoßen.
+Innen bin ich weich. Außen auch.
+Ich hab den Bus verpasst. 2019.
+
+[feiert.kante_sauer]
+Ey! Ich zähl mit! Bis ... viel!
+Jannik wird gleich dienstlich!
+
+[feiert.strich_sauer]
+Noch einmal und du kommst hier nie wieder raus!
+Das merk ich mir. Ich hab ein Buch dafür!
+
+[feiert.broesel_sauer]
+Vorsicht, Freundchen. Der Shake wirkt noch.
+ALBRECHT ist nur bis eben nett!
+
+[feiert.ingo_sauer]
+Man haut den Künstler nicht. Man bewirft ihn!
+Udo hat dich gerade innerlich rausgeworfen.
+
+[feiert.holger_sauer]
+DAS WAR MEIN GUTES OHR!
+Dafür kriegst du kein Bändchen. Nie wieder!
+
+[feiert.winge_sauer]
+Genau so hab ich mir den Abend vorgestellt.
+
+[feiert.raucher_sauer]
+Macht nix. War eh taub.
+Hast du mich gehauen oder war das der Mittwoch?
+
+[feiert.banane_sauer]
+Au! Druckstelle!
+Du machst mich matschig!
+
+[feiert.steht_auf]
+Ich hab nur kurz den Boden gehalten.
+Weiter geht's! Wo war ich? WER war ich?
+Alles gut. Tut nur überall weh.
+
+[feiert.ralle]
+Nimm. Geht heute alles auf Udo.
+Klauen ist langweilig, wenn es nichts kostet, was?
+Trink aus, ich will die Gläser nie wieder spülen.
+
+[feiert.ingo_ansage]
+Udo macht heute gar nichts. Und es ist der beste Abend seines Lebens!
+Wer noch steht, hat nicht richtig gefeiert!
+Dieses Lied kommt gleich noch mal. Und dann noch mal.
+
+[party.tanzen]
+Tanzen (halten)
+
+[party.hauen]
+Hauen
+
+[party.poebeln]
+Pöbeln
+
+[szene.pultsprung]
+Fangt mich! Oder haltet wenigstens das Bier fest!
+
+[feiert.prost]
+Na gut. Prost, du Pfeife!
+Auf uns! Und auf den, der das alles bezahlt!
+Ich hau dich morgen. Heute trink ich mit dir.
+
+[feiert.gewonnen]
+Gewonnen! Wer hebt ihn auf? Ich nicht.
+Schlaf schön. Wir feiern weiter.
+Eins zu null. Glaub ich. Prost!
+
+[match.name_fistus]
+FISTUS
+
+[match.name_broesel]
+ALBRECHT
+
+[match.name_ingo]
+DJ UDO
+
+[match.name_kante]
+JANNIK
+
+[match.name_strich]
+KAI
+
+[match.name_kante_strich]
+KAI & JANNIK
+
+[match.gegen]
+gegen
+
+[match.a]
+AUFS MAUL
+
+[match.b]
+WEITER FEIERN
+
+[match.fistus]
+Kampfgewicht: zwei Kästen
+Ungeschlagen seit eben
+Rechte Hand: Bier. Linke Hand: auch.
+
+[match.kante]
+Zwei Mann, ein Gehirn, kein Plan
+Vier Fäuste für ein Klemmbrett
+
+[match.strich]
+Zwei Mann, ein Gehirn, kein Plan
+Vier Fäuste für ein Klemmbrett
+
+[match.broesel]
+Hals: im Urlaub. Glatze: poliert.
+Heute ohne Shake. Dafür mit Wut.
+
+[match.ingo]
+Drei Akkorde, zwei davon falsch
+Gage: null. Ego: ausverkauft.
+
+[szene.aufwachen]
+Harry: Er lebt noch. Schade, ich hatte schon seine Schuhe.
+Bananenmann: Guten Morgen. Es ist immer noch gestern.
+Harry: Hier. Frühstück.
+Fistus: Ist da Bier drin?
+Bananenmann: Da ist sogar nur Bier drin.
+
+[szene.aufwachen_tot]
+Harry: Ich war tot. War langweilig da. Kein Aschenbecher.
+
+[szene.aufwachen_banane]
+Bananenmann: Du hast mich geschält, du Tier. Trink was.
+
+[abspann.dank]
+Bewegungen, Modelle und Straße: Quaternius, Kay Lousberg, Kenney (CC0 1.0)
+Geräusche: Kenney und freesound.org aus FSD50K (CC0 1.0)
+Schriften: Lilita One, Bungee, Courier Prime, Pacifico (OFL 1.1)
+Gebaut mit der Godot Engine (MIT)
+
+; --- Udo-Double: als Udo verkleidet durch den Backstage ---
+
+[double.spiegel]
+Du bist schön, Udo.
+
+[double.richten]
+Sitzt. Riecht. Passt.
+
+[double.peruecke]
+Nummer sieben. Die lebt noch.
+
+[double.befehl_1]
+Udo sagt: Pause!
+
+[double.befehl_2]
+Udo will Stulle! Ohne Rand!
+
+[double.befehl_3]
+Der da hat Udo ausgelacht. Hau den!
+
+[double.durchsage_1]
+HIER SPRICHT UDO. FREIBIER FÜR ALLE. HOLGER ZAHLT.
+
+[double.durchsage_2]
+UDO KANN KEINE MUSIK. UDO KANN NUR NEBEL.
+
+[double.durchsage_3]
+DER SCHUPPEN SCHLIESST. WER ZULETZT STEHT, KRIEGT DIE THEKE.
+
+[double.ertappt]
+Udo ist kurz gewachsen.
+Das ist nicht meine Perücke. Die ist mir zugelaufen.
+
+[double.roadie_gruss]
+Chef! Du siehst heute fast frisch aus.
+Udo? Seit wann kommst du zur Arbeit?
+Morgen, Chef. Neue Krawatte? Mutig.
+
+[double.roadie_pause]
+Zehn Jahre warte ich auf diesen Satz.
+Bezahlte Pause? Bezahlt wovon?
+
+[double.roadie_stulle]
+Ohne Rand. Wie immer. Mein Meisterbrief weint.
+Stulle kommt. Frag nicht, woher.
+
+[double.roadie_bier]
+Stulle war aus. Bier ist auch Brot.
+
+[double.roadie_duell]
+Befehl ist Befehl, Kalle!
+Endlich! Du hast mein Gaffa geklaut!
+Nicht ins Gesicht! Ich hab nachher Elternabend!
+
+[double.roadie_ertappt]
+Moment. Udo hat keine Hände. Udo hat Personal.
+Die Haare fallen ihm runter! Wie beim echten!
+Für DEN hab ich den Rand abgeschnitten?
+
+[double.holger_flur]
+Udo! Das Geld kommt! Nächste Woche!
+Udo? Du bist doch auf der Bühne! Ich hab nichts gesehen!
+
+[double.holger_garderobe]
+Die Gage liegt im Lager! Ganz hinten! Ich lauf vor!
+
+[double.holger_lager]
+Gut. Es ist weg. Es war Konfetti. Alles war Konfetti.
+
+[double.holger_ertappt]
+DAS IST NICHT UDO! UDO HAT KEINE KRAWATTE!
+
+[double.udo_antwort_1]
+Udo gibt kein Freibier. Udo gibt Autogramme.
+
+[double.udo_antwort_2]
+Das hat Udo nicht gesagt. Das hat Udo nur gedacht.
+
+[double.udo_antwort_3]
+Keiner geht! Udo hat noch vier Stunden Intro.
+
+[double.treffen_udo]
+Udo steht da. Udo steht hier. Wer von euch schuldet Udo Geld?
+
+[double.treffen_holger]
+Udo, die Gage ... Moment. Du riechst nach Container.
+
+[double.treffen_kai]
+Der Chef! Steht der auf der Liste?
+
+[double.treffen_jannik]
+Herr Udo! Ich hab auch ein Demo! Ist nur Atmen.
+
+[double.treffen_albrecht]
+Chef. Mutti fragt, wann du mal wieder isst.
+
+[double.weg]
+Udo muss jetzt. Udo hat Druck.
+
+[hinweis.peruecke]
+Nummer sieben fehlt. Der halbe Mann ist Perücke, Fistus. Hol sie dir.
+
+[krawatte.double_an]
+Schick. Und ICH? Ich häng hier wie bestellt.
+Das Ding auf deinem Kopf hat mich angeguckt.
+Ich bin aus Seide. DIE ist aus Teppich.
+
+[krawatte.double_warnt]
+Dein Teppich rutscht. Nicht, dass ich helfe.
+
+[krawatte.double_auf]
+Verraten von MIR. Ich war noch nie so stolz.
+Endlich wieder nur wir zwei.
+
+[krawatte.double_lager]
+Er steht still. Er redet. Schlag zu, UDO.
+
+[wand.double]
+PERÜCKEN 1 BIS 12 / Nr. 7 fehlt. / Zuletzt gesehen: beim Schlafen. / Holger
+DURCHSAGE / NUR UDO. / Wirklich nur Udo.
+SCHÖNHEIT / BITTE HINTEN ANSTELLEN
+
+[wort.double_brille]
+Sonne ausknipsen
+
+[wort.double_peruecke]
+Perücke aufsetzen
+
+[wort.double_shirt]
+Shirt angeln
+
+[wort.double_mikro]
+Durchsage machen
+
+[wort.double_mikro_zu]
+Nur für Udo
+
+[wort.double_befehl]
+Herumkommandieren
+
+[wort.double_richten]
+Perücke richten
+
+[wort.double_zurueck]
+Nr. 7 zurückhängen
+
+[anzeige.double]
+Nebenbei: Udo werden
+Perücke
+Shirt
+Brille
+Getarnt als Udo
+Aufgeflogen. Spiegel suchen.
+
+[wahl.befehl]
+Was will Udo?
+Mach Pause
+Hol mir eine Stulle
+Hau den da
+Keiner da
+
+[wahl.durchsage]
+Was sagt Udo?
+Freibier für alle
+Udo kann keine Musik
+Der Schuppen schließt
+
+[schandtat.hochstapelei]
+Führen einer fremden Frisur
+
+[schandtat.durchsage]
+Amtsanmaßung am Mikrofon
+
+[steuerung.double]
+bei Roadies: herumkommandieren
+
+; Der Ruf eilt voraus: je Gerücht und Stimme ein Abschnitt
+[ruf.dixi.udo]
+Vermisst wird: ein Dixi. Zuletzt gesehen: liegend. Der Mann darin auch.
+
+[ruf.dixi.raecher]
+DU! Es war dunkel, aber DEN GERUCH VERGESS ICH NIE!
+
+[ruf.dixi.kampf]
+Vier Rollen! VIER ROLLEN hab ich gebraucht!
+
+[ruf.dixi.quitt]
+So. Jetzt sind wir quitt. Hast du noch Papier?
+
+[ruf.dixi.frau_1]
+Das ist der mit dem Dixi. Guck nicht hin. GUCK NICHT HIN!
+
+[ruf.tuersteher.udo]
+Udo sucht zwei neue Türsteher. Voraussetzung: stehen können.
+
+[ruf.tuersteher.mann_2]
+Du hast Kai UND Jannik umgehauen? Respekt. Mein Bier ist dein Bier.
+
+[ruf.tuersteher.frau_1]
+Seit die Türsteher liegen, kommt hier echt jeder rein. Sogar du.
+
+[ruf.schlange.udo]
+Draußen hat sich eine ganze Schlange geprügelt. Für Udo. Udo ist gerührt.
+
+[ruf.schlange.mann_1]
+Ey, dich kenn ich! Von kurz vor meinem blauen Auge!
+
+[ruf.schlange.frau_2]
+Zwei Stunden angestanden, eine Faust im Gesicht. Bester Abend seit Jahren.
+
+[ruf.schlange.mann_2]
+Ohne dich stünd ich noch draußen. Trink, bevor ich's mir anders überlege.
+
+[ruf.thomas.udo]
+Udo begrüßt Thomas! Udo weiß nicht, wer das ist. APPLAUS FÜR THOMAS!
+
+[ruf.thomas.mann_4]
+THOMAS! Alte Socke! Weißt du noch? Ich auch nicht! Hier, trink!
+
+[ruf.thomas.frau_4]
+Du bist also Thomas. Hab ich mir weniger kaputt vorgestellt.
+
+[ruf.pinkeln.udo]
+Ein Hinweis vom Haus: Der Vorplatz war kein Klo. Jetzt ist er eins.
+
+[ruf.pinkeln.spitzer]
+Geht doch.
+
+[ruf.pinkeln.mann_1]
+Der Eimer da ist für dich. Das ist kein Geschenk. Das ist eine Maßnahme.
+
+[ruf.bierpong.raecher]
+Alle Becher! ALLE! Und wo ist der verdammte Ball?!
+
+[ruf.bierpong.kampf]
+Spuck den Ball aus, du Abflussrohr!
+
+[ruf.bierpong.quitt]
+Behalt ihn. Da, wo der jetzt ist, will ich ihn nicht mehr.
+
+[ruf.bierpong.roadie]
+Vorne suchen die 'nen Ball. Wenn du rülpst, duck ich mich.
+
+[ruf.buffet.roadie]
+Du hast das Buffet umgebracht? Danke. Der Lachs hat mich immer angeguckt.
+Hier, vom Crew-Essen. Das ist wenigstens sicher tot.
+
+[ruf.buffet.udo]
+Das Buffet ist von uns gegangen. Udo hat es geliebt. Udo hat es nie gegessen.
+
+[ruf.feuer.udo]
+Wer hier zündelt, fliegt raus. Außer Udo. Udo IST Feuer.
+
+[ruf.feuer.mann_3]
+Nicht rauchen, nicht niesen, GAR NICHTS! Da kommt der Feuerteufel!
+
+[ruf.feuer.roadie]
+Den Feuerlöscher haben wir nur wegen dir aufgehängt.
+
+[ruf.thron.udo]
+WER HAT AUF UDOS THRON GESESSEN?! ER IST NOCH WARM!
+Der da war auf Udos Klo! BUHT, WIE IHR NOCH NIE GEBUHT HABT!
+
+[ruf.thron.mann_1]
+Auf Udos Thron?! Ey, wie war's?
+
+[ruf.frei.jannik]
+Kai, da ist der, der uns umgehauen hat. Stell dich mal gerade hin.
+
+[ruf.frei.kai]
+Ich steh gerade, Jannik. Der Boden ist schief.
+
+[ruf.plakat.dixi]
+PHANTOMBILD: ES WAR DUNKEL
+
+[ruf.plakat.tuersteher]
+TÜRSTEHER GESUCHT. ZWEI STÜCK. SOFORT.
+
+[ruf.plakat.schlange]
+ZEUGEN GESUCHT. ALLE HABEN MITGEMACHT.
+
+[ruf.plakat.thomas]
+WILLKOMMEN, THOMAS! (WER IST THOMAS?)
+
+[ruf.plakat.pinkeln]
+DIE STRASSENLATERNE HAT NAMEN UND ANWALT.
+
+[ruf.plakat.bierpong]
+BIERPONG-MEISTER: DER DA. DER BALL FEHLT NOCH.
+
+[ruf.plakat.buffet]
+BUFFET FÄLLT AUS. WEGEN DEM DA.
+
+[ruf.plakat.feuer]
+RAUCHEN VERBOTEN. STEHEN IN DEINER NÄHE AUCH.
+
+[ruf.plakat.thron]
+WIR WOLLEN AUCH MAL SITZEN
+
+[ruf.schild]
+WIR WOLLEN AUCH MAL SITZEN
+WIE WAR'S?
+
+[ruf.zettel]
+FÜR DICH
+
+[ruf.name.dixi]
+Der Mann aus dem Dixi
+
+[ruf.name.bierpong]
+Der Bierpong-Spieler
+
+[ruf.bon]
+Gerüchte in Umlauf: %d von %d
+
+[wort.eimer]
+Der Eimer ist für Notfälle. Du bist der Notfall.
+
+[hinweis.ruf]
+Dein Ruf war schneller als du.

@@ -32,7 +32,7 @@ func _ready() -> void:
 
 
 static func dauer_fuer(text: String) -> float:
-	return 1.6 + 0.045 * text.length()
+	return 1.6 + 0.045 * Texte.mit_tasten(text).length()
 
 
 ## Teile eines Gesprächs kommen nacheinander, jeder bei seinem Sprecher.

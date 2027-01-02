@@ -9,4 +9,5 @@ Pacifico, The Pacifico Project Authors (OFL 1.1)
 Kenney, impactsounds (CC0 1.0)
 Kenney, rpgaudio (CC0 1.0)
 Kenney, interfacesounds (CC0 1.0)
+285 Aufnahmen von freesound.org, FSD50K (CC0 1.0), alle Namen in LIZENZEN.txt
 Godot Engine (MIT)

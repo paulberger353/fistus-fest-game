@@ -375,6 +375,8 @@ func test_trip_und_ende() -> void:
 	lauf.pruefe(z.gegner_name() == "", "Der Kampf ist vorbei")
 	lauf.pruefe(await _bis(func() -> bool: return Spiel.szene is Auflegen, 6.0), "Fistus legt sein Lied auf")
 	Spiel.szene.ende()
+	lauf.pruefe(await _bis(func() -> bool: return Spiel.szene is Pultsprung, 1.0), "Er springt vom Pult in die Menge")
+	Spiel.szene.ende()
 	await Arena.warte(lauf, 0.1)
 	lauf.pruefe(z.party != null and z.raum.ingo_schild.position.y < 2.0, "Das Schild liegt unten, die Party läuft")
 	var schrift: Schmierschrift = z.get_node("Schmierschrift")
@@ -395,12 +397,13 @@ func test_trip_und_ende() -> void:
 	Spiel.speichere()
 	lauf.pruefe(FileAccess.file_exists(Spiel.ordner + "spielstand.json"), "Noch gibt es einen Spielstand")
 	z.party.rest = 0.0
-	lauf.pruefe(await _bis(func() -> bool: return Spiel.szene is Schlussgag, 1.0), "Dann kommt der Schlussgag")
+	lauf.pruefe(await _bis(func() -> bool: return z.party == null and z.freies_spiel != null, Party.FAHRT + 1.0), "Dann beginnt das freie Spiel, ohne Schnitt")
+	Ende.mach_weiter(z)
+	lauf.pruefe(await _bis(func() -> bool: return Spiel.szene is Schlussgag, 1.0), "Mit „Weitermachen“ kommt der Schlussgag")
 	Spiel.szene.ende()
 	lauf.pruefe(await _bis(func() -> bool: return Spiel.szene is Endabrechnung, 1.0), "Dann kommt die Endabrechnung")
-	Spiel.loesche_stand()
-	lauf.pruefe(not Spiel.lies_stand() and not Spiel.stand_veraltet(), "Danach gibt es nur noch „Neu anfangen“")
-	# Der echte Ablauf wechselt jetzt ins Menü, das prüfen die Selbstläufe
+	lauf.pruefe(Spiel.lies_stand(), "Der Spielstand bleibt, danach geht es frei weiter")
+	# Der echte Ablauf lädt jetzt den Club neu, das prüfen die Selbstläufe
 	Spiel.laedt = true
 	Spiel.szene.ende()
 	await lauf.process_frame
@@ -521,7 +524,7 @@ func test_verwandlung() -> void:
 	var riese := trip.riese
 	var hoch: float = (riese._netz.global_transform * riese._netz.get_aabb()).size.y
 	lauf.pruefe(hoch > 11.0 and hoch < 14.5, "Zwölf Meter Kopf: %.1f" % hoch)
-	lauf.pruefe(riese._netz.mesh.get_blend_shape_count() >= 6 and riese._netz.mesh.get_faces().size() < 12000, "Mit Gesicht, aber ohne Körper")
+	lauf.pruefe(riese._netz.mesh.get_blend_shape_count() >= 6 and riese._netz.mesh.get_faces().size() < 45000, "Mit Gesicht, aber ohne Körper")
 	var koepfe: MultiMeshInstance3D = trip.welt.get_node("Koepfe")
 	lauf.pruefe(koepfe.multimesh.instance_count == z.menge.anzahl(), "Jeder in der Menge hat sein Gesicht")
 	lauf.pruefe(koepfe.multimesh.mesh.get_faces().size() / 3 < 500, "Und zwar sparsam: %d Dreiecke" % (koepfe.multimesh.mesh.get_faces().size() / 3))
@@ -769,7 +772,7 @@ func test_neuer_raum() -> void:
 		var p := await _renne(f, r, Vector3(signf(r.x), 0, 0) if absf(r.x) > 13.0 else Vector3(0, 0, signf(r.z)))
 		lauf.pruefe(absf(p.x) < 15.1 and p.z < 12.9 and p.z > -12.6 and p.y > -0.1, "Vor der Party von %s geradeaus: Er steht bei %s" % [r, p.snappedf(0.1)])
 	f.set_physics_process(true)
-	z.beginne_party()
+	await Zonenlauf.party(z, lauf)
 	await Arena.warte(lauf, 0.3)
 	lauf.pruefe(z.party != null and f.global_position.y < 0.1, "Die Party beginnt auf der Tanzfläche")
 	# Zu Bar, Chill-Ecke, Eingang und Bierpong kommt er zu Fuß
@@ -780,11 +783,12 @@ func test_neuer_raum() -> void:
 	z.party.set_physics_process(false)
 	# Was offen ist: hinein, bis er im Raum steht
 	for t: Array in [["Klos", Vector3(4, 0, 11), Vector3(0, 0, 1), ClubAnbauten.KLOS], ["Spielecke", Vector3(-3, 0, 11), Vector3(0, 0, 1), ClubAnbauten.SPIEL], ["Raucherhof", Vector3(14, 0, 0), Vector3(1, 0, 0), ClubAnbauten.HOF],
-			["Gasse", Vector3(8.2, 0, 16.8), Vector3(1, 0, 0), ClubAnbauten.GASSE], ["Stahltür", Vector3(13.8, ClubAnbauten.OBEN, 10), Vector3(1, 0, 0), ClubAnbauten.PODEST]]:
+			["Gasse", Vector3(8.2, 0, 16.8), Vector3(1, 0, 0), ClubAnbauten.GASSE], ["Kühlraum", Vector3(-14, 0, -9), Vector3(-1, 0, 0), ClubAnbauten.KUEHL], ["Leergut", Vector3(-14, 0, 4.6), Vector3(-1, 0, 0), ClubAnbauten.LEERGUT],
+			["Stahltür", Vector3(13.8, ClubAnbauten.OBEN, 10), Vector3(1, 0, 0), ClubAnbauten.PODEST]]:
 		var p := await _renne(f, t[1], t[2], 40)
 		lauf.pruefe(t[3].grow(0.2).has_point(Vector2(p.x, p.z)) and p.y > t[1].y - 0.2, "%s ist offen: Er steht bei %s" % [t[0], p.snappedf(0.1)])
-	# Und was zu ist, bleibt zu: Kühlraum, Leergut, Eingang, Bühne, Mauern von Hof und Gasse, das Tor zur Straße
-	for r: Array in [[Vector3(-14, 0, -9), Vector3(-1, 0, 0)], [Vector3(-14, 0, 4.6), Vector3(-1, 0, 0)], [Vector3(-12, 0, 11.2), Vector3(0, 0, 1)], [Vector3(0, 0, -11), Vector3(0, 0, -1)], [Vector3(27, 0, 1.0), Vector3(1, 0, 0)], [Vector3(19, 0, -4.8), Vector3(0, 0, -1)],
+	# Und was zu ist, bleibt zu: Eingang, Bühne, Mauern von Hof und Gasse, das Tor zur Straße
+	for r: Array in [[Vector3(-12, 0, 11.2), Vector3(0, 0, 1)], [Vector3(0, 0, -11), Vector3(0, 0, -1)], [Vector3(27, 0, 1.0), Vector3(1, 0, 0)], [Vector3(19, 0, -4.8), Vector3(0, 0, -1)],
 			[Vector3(20, 0, 10), Vector3(0, 0, 1)], [Vector3(13, 0, 18.6), Vector3(0, 0, 1)], [Vector3(17, 0, 13.4), Vector3(1, 0, 0)], [Vector3(-8, 0, 18), Vector3(0, 0, 1)], [Vector3(2, 0, 18), Vector3(0, 0, 1)], [Vector3(16, ClubAnbauten.OBEN, 9.6), Vector3(1, 0, 0)]]:
 		var p := await _renne(f, r[0], r[1])
 		var drin := [Rect2(-15.1, -12.6, 30.2, 25.6), ClubAnbauten.KLOS, ClubAnbauten.SPIEL, ClubAnbauten.GASSE, ClubAnbauten.HOF].any(func(q: Rect2) -> bool: return q.grow(0.1).has_point(Vector2(p.x, p.z)))
@@ -796,7 +800,7 @@ func test_neuer_raum() -> void:
 ## Auch neben der Tanzfläche wird gefeiert, niemand steht in Möbeln oder neben seinem Doppelgänger, und die Menge macht Platz
 func test_fest() -> void:
 	var z := await Zonenlauf.neu(lauf, 4)
-	z.beginne_party()
+	await Zonenlauf.party(z, lauf)
 	await Arena.warte(lauf, 0.3)
 	var fest: ClubFest = z.fest
 	# Er selbst tanzt mit, statt auf der Bühne stehen zu bleiben

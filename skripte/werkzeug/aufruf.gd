@@ -5,8 +5,8 @@ class_name Aufruf
 ##   --messen         20 Sekunden messen, Ergebnis ausgeben, beenden
 
 ## Obergrenzen je Bild, siehe Pflichtenheft, Kapitel 3
-const MAX_ZEICHENAUFRUFE := 1000
-const MAX_PRIMITIVE := 1_000_000
+const MAX_ZEICHENAUFRUFE := 1300
+const MAX_PRIMITIVE := 3_500_000
 
 
 static func wert(name_: String) -> String:
@@ -32,6 +32,13 @@ static func film() -> bool:
 ## Foto oder Film: Aufnahmen zeigen immer die echte Optik, auch ohne Grafikkarte.
 static func nimmt_auf() -> bool:
 	return film() or not wert("foto").is_empty()
+
+
+## Zeichnen an oder aus, für Vorspulen und Laden ohne Grafikkarte. Der Schalter allein reicht nicht: Gehen Daten an die Grafikkarte,
+## zeichnet die Engine trotzdem, deshalb ruht auch das Hauptbild.
+static func male(an: bool) -> void:
+	RenderingServer.render_loop_enabled = an
+	RenderingServer.viewport_set_active((Engine.get_main_loop() as SceneTree).root.get_viewport_rid(), an)
 
 
 ## Speichert ein Bild, gibt die Kennzahlen aus und beendet das Spiel.

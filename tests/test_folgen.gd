@@ -114,7 +114,7 @@ func test_umgeworfenes_zaehlt_voll() -> void:
 	lauf.pruefe(is_equal_approx(Spiel.koerper.leben, 80.0), "Der Turm macht 20: %.0f" % Spiel.koerper.leben)
 	f.schutz_zeit = 0.0
 	f.nimm_treffer(Treffer.neu(a.gegner(Vector3(0, 0, -9)), "x", 20.0))
-	lauf.pruefe(is_equal_approx(Spiel.koerper.leben, 70.0), "Eine Figur macht 10: %.0f" % Spiel.koerper.leben)
+	lauf.pruefe(is_equal_approx(Spiel.koerper.leben, 80.0 - 20.0 * Werte.zahl("fistus", "leben.erlitten")), "Eine Figur macht 12: %.0f" % Spiel.koerper.leben)
 	await Arena.weg(a, lauf)
 
 

@@ -38,8 +38,8 @@ static func spritze(z: Kaempfer, t: Treffer) -> void:
 	if z.liegt:
 		anzahl = clampi(t.blut * 2, 20, 60)
 	_wolke(z.mitte() + Vector3.UP * 0.3, t.richtung, anzahl, FARBEN[0], 0.07)
-	if t.angriff in ["schwer", "kopfnuss", "tritt"]:
-		_wirf("zahn", 1 + Spiel.zufall.randi() % 2, z, t.richtung)
+	if t.wucht or t.angriff in ["schwer", "kopfnuss", "tritt", "raserei"]:
+		_wirf("zahn", t.zaehne if t.wucht else 1 + Spiel.zufall.randi() % 2, z, t.richtung)
 		if Spiel.fistus:
 			Spiel.fistus.sichtfeld_ruck = 1.0
 	elif t.angriff == "flasche":
@@ -52,6 +52,64 @@ static func spritze(z: Kaempfer, t: Treffer) -> void:
 	if t.toetet or z.liegt:
 		fleck(z.global_position + t.richtung * 0.4, 0.45)
 		Ton.spiele("blut_spritzt", z.global_position)
+
+
+## Blutige Nase nach einer Kopfnuss: zwei Rinnsale bis zum Kinn, dazu tropft es. Am Skelett zeigt z nach vorn.
+static func nase(z: Kaempfer) -> void:
+	if z.figur == null or z.figur.skelett == null:
+		return
+	var sk := z.figur.skelett
+	var alt := sk.get_node_or_null("Nasenbluten")
+	if alt:
+		alt.free()
+	var b := BoneAttachment3D.new()
+	b.name = "Nasenbluten"
+	b.bone_name = "Head"
+	sk.add_child(b)
+	var ruhe := sk.get_bone_global_rest(sk.find_bone("Head"))
+	var ort := _nasenort(z.figur)
+	var netz := ImmediateMesh.new()
+	netz.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for s: float in [-1.0, 1.0]:
+		var lang := 0.05 + randf() * 0.025
+		var oben := Vector3(s * 0.012, 0, 0)
+		for e: Vector3 in [oben + Vector3(-0.007, 0, 0), oben + Vector3(0.007, 0, 0), oben + Vector3(s * 0.007, -lang, -0.004)]:
+			netz.surface_set_normal(Vector3.BACK)
+			netz.surface_set_color(FARBEN[0])
+			netz.surface_add_vertex(e)
+	netz.surface_end()
+	_dreieck()
+	var m := MeshInstance3D.new()
+	m.mesh = netz
+	m.material_override = _stoff
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	b.add_child(m)
+	m.transform = ruhe.affine_inverse() * Transform3D(Basis(), ort)
+	var p := CPUParticles3D.new()
+	p.mesh = _dreieck()
+	p.amount = 10
+	p.lifetime = 0.7
+	p.local_coords = false
+	p.direction = Vector3(0, -0.2, 1)
+	p.spread = 25.0
+	p.initial_velocity_min = 0.3
+	p.initial_velocity_max = 0.9
+	p.scale_amount_min = 0.02
+	p.scale_amount_max = 0.045
+	p.color = FARBEN[0]
+	b.add_child(p)
+	p.transform = m.transform
+	var t := b.create_tween()
+	t.tween_interval(Werte.zahl("kampf", "kopfnuss.taumeln"))
+	t.tween_callback(func() -> void: p.emitting = false)
+	t.tween_interval(maxf(Werte.zahl("kampf", "kopfnuss.nasenbluten") - Werte.zahl("kampf", "kopfnuss.taumeln"), 0.1))
+	t.tween_callback(b.queue_free)
+
+
+## Wo die Nase in der Grundhaltung sitzt: der vorderste Punkt des Kopfes auf Nasenhöhe
+static func _nasenort(figur: Figur) -> Vector3:
+	var kopf := figur.skelett.get_bone_global_rest(figur.skelett.find_bone("Head")).origin
+	return kopf + Vector3(0, 0.075, 0.135)
 
 
 ## Zähne und Scherben fliegen einzeln und bleiben liegen

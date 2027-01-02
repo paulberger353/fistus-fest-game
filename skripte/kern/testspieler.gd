@@ -28,6 +28,9 @@ var _alt := Vector3.ZERO
 var _tipp_pause := 0.0
 var _niederlagen := 0
 var _zone_nr := 0
+## Mit --bis=frei: wann er nach dem Abspann aufgewacht ist, und wie lange er danach noch durchhalten muss
+var _wach_seit := -1.0
+const WACH := 300.0
 var _fertig := false
 var _ausweich := 0.0
 ## So lange sitzt ihm schon ein Wütender auf der Pelle, während er woanders hin will
@@ -36,6 +39,7 @@ var _bedraengt := 0.0
 var _schlucke := 0
 var _durst_ort := Vector3.INF
 var _durst_zeit := 0.0
+var _durst_lang := 0.0
 var _durst_pause := 0.0
 ## Wonach er gerade greift, nur für die Meldung beim Hängen
 var _greift: Node3D
@@ -54,6 +58,11 @@ func beginne() -> void:
 		_gekannt.clear()
 		_seit = 0.0
 		_zone_nr = n
+		if Spiel.stand.merker.fest == "danach" and _wach_seit < 0.0:
+			_wach_seit = _ganz
+			_melde("Aufgewacht, ab hier fünf Minuten freies Spiel")
+		if Spiel.ist_frei():
+			Spiel.stand.zaehle("frei_wechsel")
 		if Aufruf.wert("bis") == "zone%d" % n:
 			_ende("DURCHLAUF OK bis Zone %d (Weg %s, %d s)" % [n, Aufruf.wert("weg"), _ganz], 0))
 	if Aufruf.hat("laut"):
@@ -122,6 +131,9 @@ func _physics_process(delta: float) -> void:
 	if Spiel.laedt:
 		_lasse_los()
 		return
+	if _wach_seit >= 0.0 and _ganz - _wach_seit > WACH:
+		_ende("DURCHLAUF OK bis ins freie Spiel (Weg %s, %d s Spielzeit, %d Niederlagen, %d Punkte)" % [Aufruf.wert("weg"), _ganz, _niederlagen, Spiel.stand.punkte], 0)
+		return
 	if _seit > OHNE_ZIEL:
 		_ende("HÄNGT in Zone %d bei „%s“, Fistus steht bei %s" % [_zone_nr, _name, Spiel.fistus.global_position if Spiel.fistus else Vector3.ZERO] + _lage(), 1)
 		return
@@ -138,8 +150,6 @@ func _physics_process(delta: float) -> void:
 		return
 	if not Spiel.laeuft():
 		_lasse_los()
-		if _zone_nr == Spiel.ZONEN and get_tree().current_scene and get_tree().current_scene.name == "Menue":
-			_ende("DURCHLAUF OK (Weg %s, %d s Spielzeit, %d Niederlagen, %d Punkte)" % [Aufruf.wert("weg"), _ganz, _niederlagen, Spiel.stand.punkte], 0)
 		return
 	if get_tree().paused:
 		return
@@ -154,6 +164,8 @@ func _lage() -> String:
 	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):
 		if k.abstand(f) < 2.5:
 			nah.append("%s %s%s" % [k.kennung if not k.kennung.is_empty() else k.get_script().get_global_name(), k.global_position.snapped(Vector3.ONE * 0.1), " wütend" if k is Gegner and k.wuetend else ""])
+	var gegner: Variant = Spiel.zone.naechstes_ziel().get("ziel")
+	nah.append("Ziel bei %s" % gegner.global_position.snapped(Vector3.ONE * 0.1) if gegner is Node3D else "ohne Ziel")
 	return ", greift nach %s bei %s, im Blick %s, Handlung %s, Boden %.1f, neben ihm %s" % [_greift.sache.art if _greift is Vorrat.Stueck else str(_greift), _greift.global_position, f.haende.ziel, f.handlung.get("name", "-"), f.boden_zeit, nah]
 
 
@@ -197,8 +209,9 @@ func _spiele(delta: float) -> void:
 		return
 	if _weiche_aus():
 		return
-	# Eingekesselt kommt er weder zur Tür noch zum Bier, also erst Platz schaffen
-	var stoerer := _stoerer() if ziel.tat in ["benutzen", "gehen"] and not ziel.get("eilig", false) else null
+	# Eingekesselt kommt er weder zur Tür noch zum Bier noch zu seinem Gegner, also erst Platz schaffen
+	var kommt_nicht_hin: bool = ziel.tat in ["benutzen", "gehen"] or ziel.tat == "schlagen" and is_instance_valid(ziel.ziel) and f.global_position.distance_to(ziel.ziel.global_position) > 3.0
+	var stoerer := _stoerer() if kommt_nicht_hin and not ziel.get("eilig", false) else null
 	_bedraengt = _bedraengt + delta if stoerer else maxf(_bedraengt - delta * 2.0, 0.0)
 	if stoerer and _bedraengt > VORBEI:
 		_merke("Platz schaffen %d" % Spiel.stand.statistik.get("ko", 0))
@@ -216,7 +229,11 @@ func _spiele(delta: float) -> void:
 			if ziel.has("ort") and not _gehe(ziel.ort, 0.8, delta):
 				return
 			_lasse_los()
-			_halte(ziel.taste, true)
+			# Liegt etwas in Reichweite, gehört die Taste dem Ding: erst wegschauen, zur Decke und im Kreis
+			if is_instance_valid(Spiel.fistus.haende.ziel):
+				maus(Vector2(25, -40))
+			else:
+				_halte(ziel.taste, true)
 		"gehen":
 			if _gehe(ziel.ort, 0.5, delta):
 				_lasse_los()
@@ -267,6 +284,8 @@ func _trinken(ziel: Dictionary) -> String:
 		return ""
 	if Spiel.hand == null or not Spiel.hand.voll():
 		_schlucke = 0
+	else:
+		_durst_lang = 0.0
 	if Spiel.hand and Spiel.hand.voll() and f.ist_frei() and (k.leben < 75.0 or k.pegel < 60.0 or Spiel.hand.pflicht):
 		_lasse_los()
 		if _tipp_pause <= 0.0:
@@ -289,8 +308,11 @@ func _trinken(ziel: Dictionary) -> String:
 				_durst_ort = f.global_position
 				_durst_zeit = 0.0
 			_durst_zeit += get_physics_process_delta_time()
-			if _durst_zeit > 3.0:
+			# Kreist er nur darum herum, gibt er nach einer Weile ebenfalls auf
+			_durst_lang += get_physics_process_delta_time()
+			if _durst_zeit > 3.0 or _durst_lang > 12.0:
 				_durst_zeit = 0.0
+				_durst_lang = 0.0
 				_durst_pause = 8.0
 				return ""
 			_benutze(v, get_physics_process_delta_time())

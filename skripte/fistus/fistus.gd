@@ -21,9 +21,12 @@ var haende: Haende
 ## Vorführung beim Essen, Trinken und Rauchen
 var konsum: Konsum
 var unfug: Unfug
+var _klemmt := 0.0
 var glut: Glut
 var rausch: Rausch
 var anquatschen: Anquatschen
+var amoklauf: Amoklauf
+var abgang: Abgang
 ## Trägt Kamera und Körper. Gleitet zwischen den Rechenschritten, damit das Bild mit jeder Bildrate flüssig läuft.
 var sicht: Node3D
 var ich: IchSicht
@@ -66,7 +69,6 @@ var _wackeln := 0.0
 var _rollen := 0.0
 var _rennt := false
 var _boden_kippt := 0.0
-var _lenkung := 0.0
 var _sprueche := 5.0
 var _vorher := Vector3.INF
 var _hoehe := 1.66
@@ -123,7 +125,10 @@ func _ready() -> void:
 	glut = Glut.new()
 	rausch = Rausch.new()
 	anquatschen = Anquatschen.new()
-	for k: Node in [angriffe, konsum, haende, unfug, glut, Flecken.new(), rausch, anquatschen, Messerliebe.new()]:
+	amoklauf = Amoklauf.new()
+	abgang = Abgang.new()
+	angriffe.konter = Konter.new()
+	for k: Node in [angriffe, angriffe.konter, konsum, haende, unfug, amoklauf, abgang, glut, Flecken.new(), rausch, anquatschen, Messerliebe.new()]:
 		k.set("fistus", self)
 		add_child(k)
 	koerper.krampft.connect(_krampfe)
@@ -186,7 +191,32 @@ func ist_frei() -> bool:
 
 
 func kann_steuern() -> bool:
-	return boden_zeit <= 0.0 and krampf_zeit <= 0.0 and raserei_zeit <= 0.0 and wehrlos_zeit <= 0.0 and not gehalten and koerper.leben > 0.0 and not rausch.kotzt()
+	return not abgang.sperrt() and boden_zeit <= 0.0 and krampf_zeit <= 0.0 and raserei_zeit <= 0.0 and wehrlos_zeit <= 0.0 and not gehalten and koerper.leben > 0.0 and not rausch.kotzt()
+
+
+## Steht ihm im engen Gang ein friedlicher Gast im Weg, schiebt er ihn nach einem Moment beiseite.
+func draengle(wunsch: Vector3, delta: float) -> void:
+	wunsch.y = 0.0
+	if wunsch.length() < 0.5 or get_real_velocity().dot(wunsch.normalized()) > wunsch.length() * 0.35:
+		_klemmt = 0.0
+		return
+	_klemmt += delta
+	if _klemmt < 0.35:
+		return
+	for i in get_slide_collision_count():
+		var g := get_slide_collision(i).get_collider() as Gast
+		if g == null or g.wuetend or g.liegt or g.ist_boss:
+			continue
+		var quer := wunsch.normalized().cross(Vector3.UP)
+		# Auf die Seite, auf der er schon steht, und ein Stück voraus, falls daneben ein Geländer ist
+		if quer.dot(g.global_position - global_position) < 0.0:
+			quer = -quer
+		g.weiche((quer + wunsch.normalized() * 0.7).normalized(), 2.4)
+
+
+## Laufen und Ausweichen geht auch im Amoklauf. Alle anderen Tasten gehören so lange ihm, siehe Amoklauf.
+func kann_laufen() -> bool:
+	return kann_steuern() or raserei_zeit > 0.0 and boden_zeit <= 0.0 and krampf_zeit <= 0.0 and not gehalten and koerper.leben > 0.0
 
 
 func nimm_treffer(t: Treffer) -> bool:
@@ -275,7 +305,7 @@ func _input(e: InputEvent) -> void:
 		drehe(-e.screen_relative.x * w, -e.screen_relative.y * w)
 
 
-## Blick drehen, in rad. In der Raserei nur grob.
+## Blick drehen, in rad
 func drehe(waagerecht: float, senkrecht: float) -> void:
 	if in_pruefung:
 		if Spiel.zone:
@@ -284,10 +314,7 @@ func drehe(waagerecht: float, senkrecht: float) -> void:
 	if umleitung.is_valid():
 		umleitung.call(waagerecht, senkrecht)
 		return
-	if raserei_zeit > 0.0:
-		_lenkung += waagerecht
-		return
-	if boden_zeit > 0.0 or Spiel.szene != null:
+	if boden_zeit > 0.0 or Spiel.szene != null or abgang.sperrt():
 		return
 	rotation.y += waagerecht
 	ich.schwung = (ich.schwung + Vector2(waagerecht, -senkrecht) * 6.0).limit_length(2.2)
@@ -300,6 +327,14 @@ func schaue_an(ort: Vector3) -> void:
 	var weg := ort - (global_position + Vector3.UP * _hoehe)
 	rotation.y = atan2(-weg.x, -weg.z)
 	neigung = atan2(weg.y, Vector2(weg.x, weg.z).length())
+
+
+## Dreht sich zu etwas um, ohne hinauf- oder hinunterzuschauen
+func schaue_waagerecht(ort: Vector3) -> void:
+	var weg := ort - global_position
+	if Vector2(weg.x, weg.z).length() > 0.1:
+		var ziel := rotation.y + wrapf(atan2(-weg.x, -weg.z) - rotation.y, -PI, PI)
+		create_tween().tween_property(self, "rotation:y", ziel, 0.12)
 
 
 ## Zurückgelegter Weg, gibt den Takt der Schritte vor
@@ -324,10 +359,7 @@ func _physics_process(delta: float) -> void:
 	koerper.schritt(delta, Spiel.kampf.laeuft())
 	if setzt_ab() and UNTERBRECHEN.any(func(a: String) -> bool: return Input.is_action_just_pressed(a)):
 		brich_ab()
-	if raserei_zeit > 0.0:
-		_rase(delta)
-	else:
-		_steuere(delta)
+	_steuere(delta)
 	_handle(delta)
 	_kampfspruch(delta)
 	getroffen_zeit = maxf(getroffen_zeit - delta, 0.0)
@@ -349,7 +381,7 @@ func _tasten() -> Vector2:
 
 
 func _steuere(delta: float) -> void:
-	var r := _tasten() if kann_steuern() and not in_pruefung else Vector2.ZERO
+	var r := _tasten() if kann_laufen() and not in_pruefung else Vector2.ZERO
 	if Einstellungen.werte.rennen_umschalten:
 		if Input.is_action_just_pressed("rennen"):
 			_rennt = not _rennt
@@ -357,7 +389,7 @@ func _steuere(delta: float) -> void:
 			_rennt = false
 	else:
 		_rennt = Input.is_action_pressed("rennen")
-	if Input.is_action_just_pressed("ausweichen") and kann_steuern() and not in_pruefung and ausweich_pause <= 0.0 and not ausweicht():
+	if Input.is_action_just_pressed("ausweichen") and kann_laufen() and not amoklauf.in_der_luft() and not in_pruefung and ausweich_pause <= 0.0 and not ausweicht():
 		_weiche_aus(r)
 	var v := Vector3.ZERO
 	if ausweicht():
@@ -375,14 +407,17 @@ func _steuere(delta: float) -> void:
 
 
 func _lauftempo(r: Vector2) -> float:
-	var trippelt := koerper.drang >= 100.0
-	var t := Werte.zahl("fistus", "bewegung.rennen" if _rennt and not trippelt and r.y < 0.3 else "bewegung.gehen")
+	var tobt := raserei_zeit > 0.0
+	var trippelt := koerper.drang >= 100.0 and not tobt
+	var t := Werte.zahl("fistus", "bewegung.rennen" if (_rennt or tobt) and not trippelt and r.y < 0.3 else "bewegung.gehen")
 	if absf(r.x) > absf(r.y):
 		t *= Werte.zahl("fistus", "bewegung.seitlich")
 	elif r.y > 0.0:
 		t *= Werte.zahl("fistus", "bewegung.rueckwaerts")
 	if trippelt:
 		t *= Werte.zahl("fistus", "bewegung.trippeln")
+	if tobt:
+		t *= Werte.zahl("kampf", "rasen.tempo")
 	if in_menge:
 		t *= Werte.zahl("fistus", "bewegung.menge")
 	if taumel_zeit > 0.0:
@@ -432,6 +467,7 @@ func _gehe(v: Vector3, delta: float) -> void:
 			velocity.y = Werte.zahl("substanzen", "pille_mond.huepfer")
 	_steige(v, delta)
 	move_and_slide()
+	draengle(v, delta)
 	if global_position.y < -10.0 and Spiel.zone:
 		global_position = Spiel.zone.start
 		velocity = Vector3.ZERO
@@ -456,43 +492,15 @@ func _steige(v: Vector3, delta: float) -> void:
 		global_position += Vector3.UP * (hoch.y + stoss.get_travel().y + 0.01)
 
 
-# --- Raserei --------------------------------------------------------------
+# --- Amoklauf -------------------------------------------------------------
 
 func beginne_raserei() -> void:
-	brich_ab()
-	angriffe.lass_los()
-	koerper.wut = 0.0
-	raserei_zeit = Werte.zahl("kampf", "rasen.dauer")
-	_lenkung = 0.0
-	figur.halte_oben("raserei")
-	Ton.stimme(self, "bruellen")
-
-
-func _rase(delta: float) -> void:
-	var vorher := raserei_zeit
-	raserei_zeit -= delta
-	var weit := deg_to_rad(Werte.zahl("kampf", "rasen.lenken")) * delta
-	var tasten := -_tasten().x * weit
-	var dreh := clampf(_lenkung + tasten, -weit, weit)
-	_lenkung = clampf(_lenkung - dreh, -1.0, 1.0)
-	rotation.y += dreh
-	neigung = move_toward(neigung, 0.0, delta)
-	_gehe(vorn() * Werte.zahl("fistus", "bewegung.rennen") * Werte.zahl("kampf", "rasen.tempo"), delta)
-	figur.laufe(Vector2(velocity.x, velocity.z).length())
-	var takt := 1.0 / Werte.zahl("kampf", "rasen.schlaege")
-	if int(vorher / takt) != int(raserei_zeit / takt):
-		angriffe.wirble()
-	if raserei_zeit <= 0.0:
-		raserei_zeit = 0.0
-		koerper.wut = 0.0
-		wehrlos_zeit = Werte.zahl("kampf", "rasen.wehrlos")
-		figur.halte_oben("faeuste_hoch")
-		Ton.stimme(self, "schnaufen")
+	amoklauf.beginne()
 
 
 ## Im Kampf ruft er von selbst kurze Sprüche
 func _kampfspruch(delta: float) -> void:
-	if not Spiel.kampf.laeuft() or not angreifbar() or in_pruefung:
+	if not Spiel.kampf.laeuft() or not angreifbar() or in_pruefung or raserei_zeit > 0.0:
 		return
 	_sprueche -= delta
 	if _sprueche <= 0.0:

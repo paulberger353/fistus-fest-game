@@ -2,6 +2,7 @@
 import math
 import bpy, bmesh
 from mathutils import Vector, Matrix
+import schrumpfen
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
@@ -23,6 +24,12 @@ class Bau:
         self.t, self.ft = 1.0, []
         # Mimik: Name -> {Ecke: Verschiebung}. Ecken im Auge glänzen wie Glas.
         self.formen, self.glas = {}, set()
+        # Stoffklasse je Ecke, solange klasse gesetzt ist (siehe fein.py), sonst rät fein.py
+        self.klasse, self.sorte = None, {}
+        # Ecken, deren Flächen auch verdeckt im Netz bleiben (siehe fein.py)
+        self.sicher = set()
+        # knapp: Gäste sparen bei Nähten, Fingerkanten und Hosenringen, Figuren mit Namen nicht
+        self.knapp = self.menge = False
 
     def forme(self, name, i, weg):
         d = self.formen.setdefault(name, {})
@@ -31,6 +38,8 @@ class Bau:
     def _punkt(self, p, g):
         self.v.append(Vector(p))
         self.gew.append({g: 1.0} if isinstance(g, str) else dict(g or {}))
+        if self.klasse is not None:
+            self.sorte[len(self.v) - 1] = self.klasse
         return len(self.v) - 1
 
     def _flaeche(self, idx, col, mat):
@@ -197,3 +206,4 @@ def exportieren(pfad, animation=False):
                               export_animation_mode='ACTIONS', export_vertex_color='ACTIVE',
                               export_all_vertex_colors=False, export_apply=not (animation or formen),
                               export_morph=True, export_morph_normal=False, export_morph_animation=False, export_yup=True)
+    schrumpfen.schrumpfe(pfad)

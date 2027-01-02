@@ -9,6 +9,9 @@ signal konsum(sache: String)
 signal treffer(t: Treffer, ziel: Node)
 ## Eine Figur liegt am Boden
 signal liegt(wer: Kaempfer, tot: bool, durch_fistus: bool)
+## Fistus hat einem Gegner in den Schwung getreten
+signal abgang(art: String, opfer: Node, ort: Vector3)
+signal gekontert(wer: Node3D, ort: Vector3)
 signal stufe_erreicht(stufe: int)
 signal zone_betreten(nummer: int)
 signal angriff_gelernt(name_: String)

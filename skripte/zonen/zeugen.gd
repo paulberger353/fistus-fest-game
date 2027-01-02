@@ -38,6 +38,8 @@ func _bei_schandtat(art: String, _ort: Vector3, opfer: Node) -> void:
 		return
 	if not (art == "klauen" or art in AM_OPFER and opfer is Kaempfer and not opfer.liegt or jemand_sieht()):
 		return
+	if Spiel.zone.ruf and Spiel.zone.ruf.ist_beteiligt(opfer):
+		return
 	Spiel.zone.tat_gesehen(art, opfer)
 	if art == "pinkeln":
 		for g: Kaempfer in get_tree().get_nodes_in_group("figuren"):

@@ -135,6 +135,11 @@ func _trifft(ort: Vector3, weite: float, winkel := 22.0) -> bool:
 	return weg.length() <= weite and rad_to_deg(fistus.vorn().angle_to(weg)) < winkel
 
 
+## Strahlt er schon länger als einen Spritzer und nicht ins Klo?
+func daneben() -> bool:
+	return _zeit > 0.6 and _im_klo < _zeit * 0.5
+
+
 func _ende() -> void:
 	strahlt = false
 	strahl.aus()

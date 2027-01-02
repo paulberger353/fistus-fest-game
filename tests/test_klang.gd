@@ -7,6 +7,20 @@ var lauf: SceneTree
 
 
 ## L-DARST-03: Der Grundton des Gebrabbels liegt im Mittel höchstens 15 % neben der Tabelle
+## Fehlt eine Gruppe, läuft der Ton falsch laut. Ohne Lautsprecher merkt das sonst keiner.
+func test_gruppen_gibt_es() -> void:
+	var muster := RegEx.create_from_string("Ton\\.spiele\\(\"[a-z_0-9]+\", [^,\\n]+, \"([a-z_]+)\"")
+	var da := FileAccess.get_file_as_string("res://werte/ton.cfg")
+	var gezaehlt := 0
+	for ordner: String in DirAccess.get_directories_at("res://skripte"):
+		for datei: String in DirAccess.get_files_at("res://skripte/" + ordner):
+			if datei.ends_with(".gd"):
+				for m in muster.search_all(FileAccess.get_file_as_string("res://skripte/%s/%s" % [ordner, datei])):
+					gezaehlt += 1
+					lauf.pruefe("\n%s_db=" % m.get_string(1) in da, "%s: Tongruppe „%s“ gibt es" % [datei, m.get_string(1)])
+	lauf.pruefe(gezaehlt > 50, "%d Aufrufe mit Gruppe gefunden" % gezaehlt)
+
+
 func test_grundton() -> void:
 	var plan := FileAccess.get_file_as_string("res://docs/PFLICHTENHEFT.md")
 	var zeilen := RegEx.create_from_string("(?m)^\\| ([a-z_]+) \\| (\\d+) Hz \\|").search_all(plan)
@@ -222,3 +236,17 @@ func test_laute_eingebaut() -> void:
 	for laut: String in ["brabbeln", "ruelpsen", "ausholen", "schmerz", "krampf", "schrei", "stoehnen", "heulen", "schluchzen", "lachen", "meckern", "ekel", "jubeln", "schnarchen", "schlag", "grunzen",
 			"hicksen", "husten", "kichern", "luftholen", "ruelpsbombe", "bruellen", "jammern", "seufzen", "wuergen", "kotzen", "schnaufen", "megafon", "groelen", "raunen", "buhen", "pruegelei", "gemurmel", "fauchen", "zischeln", "zischen"]:
 		lauf.pruefe(quelle.contains(laut + "\"") or quelle.contains("menge_" + laut) or quelle.contains(laut + "_"), "Laut „%s“ wird benutzt" % laut)
+
+
+## Nie dieselbe Fassung zweimal direkt hintereinander
+func test_keine_wiederholung() -> void:
+	for name: String in ["fistus_ruelpsen", "fistus_schlag", "fistus_husten", "kotze_platscht"]:
+		var vorher := ""
+		var doppelt := 0
+		var benutzt := {}
+		for i in 200:
+			var fassung: String = Ton.waehle_fassung(name)
+			doppelt += int(fassung == vorher)
+			vorher = fassung
+			benutzt[fassung] = true
+		lauf.pruefe(doppelt == 0 and benutzt.size() == Ton._fassungen[name].size(), "%s: %d Wiederholungen, %d Fassungen" % [name, doppelt, benutzt.size()])

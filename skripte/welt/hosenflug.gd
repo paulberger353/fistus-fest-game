@@ -1,18 +1,9 @@
 class_name Hosenflug
 extends Node3D
-## Die weggeworfene Hose oder ein altes Kleidungsstück: fliegt erst durchs Bild, liegt dann eine Weile herum.
+## Ein altes Kleidungsstück: fliegt erst durchs Bild, liegt dann eine Weile herum.
 
 var _tempo := Vector3.ZERO
 var _rest := 0.0
-
-
-static func neu(von: Vector3, f: Fistus, farbe: Color) -> Hosenflug:
-	var h := _werfe(von, f)
-	var n := Sache.hole_netz("hose")
-	n.set_instance_shader_parameter("toenung", farbe)
-	n.position.y = 0.01
-	h.add_child(n)
-	return h
 
 
 ## Ein Kleidungsstück, das Fistus gegen ein neues tauscht

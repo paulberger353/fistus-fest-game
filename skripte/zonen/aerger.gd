@@ -150,7 +150,7 @@ func _beginne_rauswurf(wer: Security) -> void:
 		return
 	var r := Rauswurf.new()
 	r.traeger = [wer, zweiter]
-	r.ziel = zone.klo_ziel()
+	r.ziel = Abgangsort.freie_kabine(get_tree(), zone.klo_ziel())
 	r.vorbei.connect(func(im_klo: bool) -> void:
 		zone.rauswurf = null
 		if im_klo:

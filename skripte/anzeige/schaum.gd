@@ -10,7 +10,7 @@ const GIFT := Color("#b8e23a")
 var _uhr := 0.0
 var _feld: Control
 var _gross: Label
-var _taste: Label
+var _taste: Tastentext
 
 
 func _init() -> void:
@@ -31,6 +31,7 @@ func _ready() -> void:
 	_taste = Flaechen.text("", 34, "blase")
 	_taste.position = Vector2(0, 70)
 	_taste.size = Vector2(FELD.size.x, 46)
+	_taste.pocht = true
 	_feld.add_child(_taste)
 	_feld.draw.connect(_male)
 
@@ -47,7 +48,7 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_uhr += delta
-	_taste.text = "[%s]  %s" % [Texte.tastenname_fuer("hals"), Texte.text("anzeige.kotzen")]
+	_taste.schreibe("{taste:hals}  " + Texte.text("anzeige.kotzen"))
 	# Je knapper, desto schneller pocht es
 	var poch := absf(sin(_uhr * lerpf(9.0, 4.0, rest())))
 	_gross.pivot_offset = _gross.size / 2.0

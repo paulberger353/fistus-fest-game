@@ -27,6 +27,8 @@ var _lid: MeshInstance3D
 var _stimme: Node3D
 var _zustand := ""
 var _haende := {}
+## Hier rückt Fistus die Perücke zurecht, nachdem er als Udo aufgeflogen ist
+var _richten: Benutzbar
 
 
 static func neu(groesse_: Vector2) -> Spiegel:
@@ -62,6 +64,9 @@ func _ready() -> void:
 	add_child(_stimme)
 	# Die Stimme kommt aus dem Gesicht im Glas, die Blase steht darüber
 	_stimme.position = Vector3(0, groesse.y / 2.0 - 2.4, 0)
+	_richten = Benutzbar.neu(Texte.text("wort.double_richten"), Vector3(0, 0, 0.1), _beginne_richten)
+	_richten.aktiv = false
+	add_child(_richten)
 
 
 func _exit_tree() -> void:
@@ -71,6 +76,8 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	_pause -= delta
 	var f := Spiel.fistus
+	_richten.aktiv = f != null and is_instance_valid(f) and Tarnung.zustand() == "auf" and Tarnung.traegt_alles() and global_position.distance_to(f.augen()) < REDET_BIS and kann_reden(f)
+	_halte_richten(f)
 	var soll := f != null and is_instance_valid(f) and _darf(f)
 	if soll != laeuft:
 		_schalte(soll)
@@ -113,8 +120,26 @@ func _rede() -> void:
 	_pause = PAUSE
 	_zwinkern = 0.7
 	var satz := Texte.zufall("spiegel.%d" % clampi(Spiel.koerper.stufe(), 1, 4))
+	if Tarnung.gilt() and not Spiel.stand.merker.get("double_spiegel", false):
+		Spiel.stand.merker["double_spiegel"] = true
+		satz = Texte.text("double.spiegel")
 	Ereignisse.sprechblase.emit(_stimme, satz, 0.0)
 	hat_gesprochen.emit(satz)
+
+
+## Halten, sonst rutscht sie gleich wieder
+func _beginne_richten() -> void:
+	var f := Spiel.fistus
+	if not f.ist_frei():
+		return
+	var dauer := Werte.zahl("zonen", "tarnung.richten")
+	f.figur.spiele("benutzen", dauer + 0.1, "arme")
+	f.beginne("richten", dauer, 1.0, func() -> void: Spiel.zone.tarnung.richte(), 0.0)
+
+
+func _halte_richten(f: Fistus) -> void:
+	if f and is_instance_valid(f) and f.handlung.get("name", "") == "richten" and not Input.is_action_pressed("benutzen"):
+		f.brich_ab()
 
 
 func zwinkert() -> bool:
@@ -181,6 +206,7 @@ func _folge(f: Fistus, delta: float) -> void:
 		_baue_lid()
 		_auf_ebene()
 	abbild.global_transform = f.figur.global_transform
+	Aussehen.kippe_peruecke(abbild.skelett, Tarnung.schraege())
 	_spiegle_haende(f)
 	var s := f.figur.skelett
 	var a := abbild.skelett

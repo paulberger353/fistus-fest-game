@@ -256,6 +256,19 @@ func triff(name_: String) -> void:
 		_: super(name_)
 
 
+## Griff ins Leere: Er umarmt sich selbst. Fuchteln: Er stolpert darüber und sitzt.
+## triff kommt nach einem Konter nicht mehr, die Pausen beginnen deshalb hier neu.
+func _bei_konter(name_: String) -> void:
+	if name_ == "broesel_wild":
+		_wild_in = Werte.spanne(DATEI, "broesel.wild")
+		konter_haltung = "boden_sitzen"
+		sagt(Texte.text("boss.konter_albrecht_wild"))
+	else:
+		_griff_in = Werte.spanne(DATEI, "broesel.griff")
+		konter_haltung = "umklammern"
+		sagt(Texte.text("boss.konter_albrecht"))
+
+
 func _halte_fistus(delta: float) -> void:
 	var f := Spiel.fistus
 	_haelt -= delta

@@ -24,3 +24,4 @@ static func stelle_auf(zone: Zone) -> void:
 	zone.bau.entdeckung("entdeckung.kater_%d" % zone.nummer, p.kater[0])
 	for v: Array in p.vieh:
 		zone.add_child(Kleinvieh.neu(v[0], v[1], v[2]))
+	Abgangsorte.stelle_auf(zone)

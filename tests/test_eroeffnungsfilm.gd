@@ -1,7 +1,7 @@
 extends RefCounted
-## Bilder der Eröffnung: Jede Einstellung zeigt nur, was sie braucht, und bleibt unter der Grenze des Clubs.
+## Bilder der Eröffnung: Jede Einstellung zeigt nur, was sie braucht, und bleibt unter dem, was der Club selbst zeigt (Pflichtenheft, Kapitel 3: rund 1,5 Millionen).
 
-const GRENZE := 350000
+const GRENZE := 1000000
 
 var lauf: SceneTree
 
@@ -22,6 +22,8 @@ func test_einstellungen_sind_sparsam() -> void:
 	film.stelle(Eroeffnungsfilm.SCHNITTE[3] + 0.3)
 	film._bewege(0.016)
 	lauf.pruefe(not film._menge.visible and not film._udo.visible and film._nah.visible, "Beim Blick in sein Gesicht rechnet niemand den Saal hinter der Kamera")
+	var hemd: Array = film._nah.skelett.find_children("hemd_1", "MeshInstance3D", false, false)
+	lauf.pruefe(film._nah is Filmfigur and hemd.size() == 1 and hemd[0].visible and hemd[0].get_active_material(0) == Materialien.hole("Flecken"), "Sein Gesicht gehört der Filmfigur mit den Stoffen des Spiels")
 	e.ende()
 	await lauf.process_frame
 

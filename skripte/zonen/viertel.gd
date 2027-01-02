@@ -20,6 +20,7 @@ func _init(bau_: Bau) -> void:
 
 
 func baue() -> void:
+	PlatzFein.lade()
 	_boden()
 	_grenzen()
 	_haeuser()
@@ -55,6 +56,7 @@ func _grenzen() -> void:
 	for i in 11:
 		zaun.append([Vector3(RAND, 0, -14.5 + i * 3.0), 90.0, 1.5])
 	bau.reihe("gitterzaun", zaun)
+	PlatzFein.reihe(bau.zone, "gitterzaun", zaun, 26.0)
 	bau.sperre(Vector3(22.25, 0, 16), Vector3(4.5, 3, 0.3))
 	bau.sperre(Vector3(31.0, 0, 16), Vector3(6.0, 3, 0.3))
 	bau.sperre(Vector3(RAND, 0, 6), Vector3(0.3, 4, 44))
@@ -70,15 +72,19 @@ func _grenzen() -> void:
 		bretter.append([Vector3(x, 0, 16), 0.0, 1.5])
 	bretter.append([Vector3(-22.0, 0, 16), 0.0, 1.5])
 	bau.reihe("bretterzaun", bretter)
+	PlatzFein.reihe(bau.zone, "bretterzaun", bretter, 24.0)
 	bau.sperre(Vector3(-31.35, 0, 16), Vector3(5.3, 3, 0.3))
 	bau.sperre(Vector3(-21.7, 0, 16), Vector3(3.4, 3, 0.3))
 	# An beiden Enden ist die Straße gesperrt
 	for x: float in [-RAND + 1.0, RAND - 1.0]:
 		var hell := []
+		var sperren := []
 		for i in 4:
 			bau.moebel("betonsperre", Vector3(x, 0, 19.4 + i * 1.75), 90.0, 0.85)
+			sperren.append([Vector3(x, 0, 19.4 + i * 1.75), 90.0, 0.85])
 			hell.append([Vector3(x, 0.72, 19.4 + i * 1.75), 0.0, 0.7])
 		bau.reihe("warnlicht", hell)
+		PlatzFein.reihe(bau.zone, "betonsperre", sperren, 22.0)
 
 
 func _haeuser() -> void:
@@ -111,6 +117,7 @@ func _haus(name_: String, ort: Vector3, dreh: float) -> void:
 	var vorn := Basis(Vector3.UP, deg_to_rad(dreh)) * Vector3.BACK
 	n.position -= vorn * (n.mesh.get_aabb().size.z / 2.0 + 0.1)
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	PlatzFein.haenge_an(n, name_ if name_ != "haus_vier_rot" else "haus_vier", 30.0)
 
 
 func _strasse() -> void:
@@ -126,16 +133,17 @@ func _strasse() -> void:
 	bau.moebel("auto_silber", Vector3(-26.0, 0, 19.8), -90.0).add_child(Strassenmoebel.autoteile("auto_silber"))
 	_baugrube()
 	for o: Vector3 in [Vector3(6.2, 0, 17.6), Vector3(-9.2, 0, 26.6)]:
-		bau.moebel("hydrant", o)
+		PlatzFein.haenge_an(bau.moebel("hydrant", o), "hydrant", 16.0)
 	for o: Vector3 in [Vector3(6.6, 0, 26.1), Vector3(24.6, 0, 26.1), Vector3(-16.4, 0, 26.1)]:
-		bau.moebel("halteverbot", o, 90.0)
-	bau.moebel("bank", Vector3(-3.5, 0, 27.4), 180.0)
-	bau.moebel("bank", Vector3(17.5, 0, 27.4), 180.0)
+		PlatzFein.haenge_an(bau.moebel("halteverbot", o, 90.0), "halteverbot", 16.0)
+	PlatzFein.haenge_an(bau.moebel("bank", Vector3(-3.5, 0, 27.4), 180.0), "bank", 24.0)
+	PlatzFein.haenge_an(bau.moebel("bank", Vector3(17.5, 0, 27.4), 180.0), "bank", 24.0)
 	var toepfe := []
 	for x: float in [-29.5, -21.2, -7.4, 1.6, 12.0, 27.0]:
 		bau.sperre(Vector3(x, 0, 27.5), Vector3(1.3, 0.6, 0.9))
 		toepfe.append([Vector3(x, 0, 27.5), 180.0])
 	bau.reihe("blumenkasten", toepfe)
+	PlatzFein.reihe(bau.zone, "blumenkasten", toepfe, 20.0)
 	var huetchen := []
 	for p: Vector2 in [Vector2(-31.6, 20.2), Vector2(-31.2, 22.0), Vector2(-31.7, 24.1), Vector2(31.4, 19.6), Vector2(31.0, 21.8), Vector2(31.6, 24.0), Vector2(17.6, 23.2), Vector2(18.0, 25.0)]:
 		huetchen.append([Vector3(p.x, 0, p.y), p.x * 40.0])
@@ -159,7 +167,7 @@ func _kram() -> void:
 	bau.licht(Vector3(20.9, 0.5, 20.6), Color("#e0a040"), 0.8, 2.4)
 	bau.sperre(Vector3(-27.0, 0, 24.0), Vector3(2.7, 0.9, 1.2))
 	_stelle(Strassenkram.verschenken(), Vector3(-27.0, 0, 24.0), 180.0)
-	bau.tafel(Texte.alle("schild.verschenken")[0], Vector3(-28.0, 1.17, 23.9), 168, 0.052, Color("#2a211c"), Color("#d8c8a0"), "papier", 0.42)
+	bau.tafel(Texte.alle("schild.verschenken")[0], Vector3(-27.983, 1.17, 23.935), 168, 0.052, Color("#2a211c"), Color("#d8c8a0"), "papier", 0.42)
 	bau.sperre(Vector3(-12.6, 0, 26.7), Vector3(0.95, 2.4, 0.95))
 	_stelle(Strassenkram.telefonzelle(), Vector3(-12.6, 0, 26.7))
 	bau.licht(Vector3(-12.6, 1.9, 26.4), Color("#d8f0c0"), 1.0, 3.2)
@@ -216,14 +224,16 @@ func _park() -> void:
 		(breite if i % 2 else buesche).append([Vector3(20.9, 0, 8.4 + i * 1.1), i * 63.0])
 	bau.reihe("busch", buesche)
 	bau.reihe("busch_breit", breite)
+	PlatzFein.reihe(bau.zone, "busch", buesche)
+	PlatzFein.reihe(bau.zone, "busch_breit", breite)
 	for p: Array in [[21.5, 7.2, 90.0], [30.9, 9.0, -90.0], [24.2, -7.4, 90.0], [24.2, -3.0, 90.0]]:
-		bau.moebel("bank", Vector3(p[0], 0, p[1]), p[2])
+		PlatzFein.haenge_an(bau.moebel("bank", Vector3(p[0], 0, p[1]), p[2]), "bank", 24.0)
 	# Rundes Beet am Ende des Wegs
 	bau.sperre(Vector3(27, 0, -13.4), Vector3(3.2, 0.9, 1.8))
 	var beet := Platzmoebel.hanfbeet()
 	beet.position = Vector3(27, 0, -13.4)
 	bau.zone.add_child(beet)
-	bau.tafel(Texte.alle("schild.beet")[0], Vector3(28.2, 0.95, -12.4), 0, 0.12, Color("#2a211c"), Color("#b08a56"), "pappe", 1.4)
+	bau.tafel(Texte.alle("schild.beet")[0], Vector3(28.12, 0.95, -12.415), 0, 0.12, Color("#2a211c"), Color("#b08a56"), "pappe", 1.4)
 	_tonne("tonne_park", Vector3(21.5, 0, 3.4))
 	bau.ding("kugelgrill", Vector3(28.9, 0, -10.2), Vector3(0.62, 0.9, 0.62), 1, "metall_kippt").mit(Strassenkram.kugelgrill())
 	bau.licht(Vector3(28.9, 1.1, -10.2), Color("#ff8a3a"), 1.0, 3.0)
@@ -241,6 +251,7 @@ func _lieferhof() -> void:
 		for i in p[2]:
 			paletten.append([Vector3(p[0], 0.18 * i, p[1]), i * 7.0 + p[0]])
 	bau.reihe("palette", paletten)
+	PlatzFein.reihe(bau.zone, "palette", paletten, 18.0)
 	var kartons := []
 	for p: Array in [[-32.8, 0.72, 13.6], [-32.6, 1.25, 13.7], [-21.0, 0.54, 5.8]]:
 		kartons.append([Vector3(p[0], p[1], p[2]), p[0] * 31.0])
@@ -248,7 +259,7 @@ func _lieferhof() -> void:
 	var saecke := []
 	for p: Vector2 in [Vector2(-25.4, 2.5), Vector2(-24.9, 2.9), Vector2(-26.4, -0.7), Vector2(-26.5, 0.1), Vector2(-20.7, 2.7)]:
 		saecke.append([Vector3(p.x, 0, p.y), p.x * 90.0, 1.2])
-	bau.reihe("muellsack", saecke)
+	PlatzFein.reihe(bau.zone, "sack", saecke, 40.0)
 	bau.stapel("lieferhof_kisten", Vector3(-29.6, 0, 13.6), Vector3(1.2, 1.4, 1.2))
 	bau.stapel("lieferhof_kisten_2", Vector3(-26.6, 0, 3.0), Vector3(1.0, 1.0, 1.0), Color("#6a5236"))
 	_tonne("tonne_hof", Vector3(-20.9, 0, 7.4))
@@ -269,28 +280,24 @@ func _vorplatz() -> void:
 	# Stellplätze. Gullys, Flicken und Pfützen liegen in PlatzKulisse
 	for x: float in [7.2, 10.9, 13.2, 16.9]:
 		bau.flaeche(Vector2(x, 2.8), Vector2(x + 0.12, 9.4), STRICH)
-	bau.reihe("muellsack", [[Vector3(-15.2, 0, -11.9), 30.0, 1.2], [Vector3(-14.8, 0, -11.3), 110.0, 1.0], [Vector3(-19.2, 0, -12.6), 70.0, 1.3], [Vector3(16.0, 0, -3.0), 20.0]])
-	bau.reihe("offener_karton", [[Vector3(-13.4, 0, -12.9), 20.0], [Vector3(-18.8, 0, -14.8), 60.0, 1.2]])
+	PlatzFein.reihe(bau.zone, "sack", [[Vector3(-15.2, 0, -11.9), 30.0, 1.2], [Vector3(-14.8, 0, -11.3), 110.0, 1.0], [Vector3(-19.2, 0, -12.6), 70.0, 1.3], [Vector3(16.0, 0, -3.0), 20.0]], 40.0)
+	PlatzFein.reihe(bau.zone, "karton", [[Vector3(-13.4, 0, -12.9), 20.0], [Vector3(-18.8, 0, -14.8), 60.0, 1.2]], 30.0)
 	bau.reihe("palette", [[Vector3(-19.0, 0, -14.6), 5.0], [Vector3(-13.0, 0, -9.0), 88.0, 0.9]])
 	for z: float in [-8.6, -12.4]:
 		_klima(Vector3(-19.6, 2.6, z), 90.0)
 	bau.zone.add_child(Bau.klotz(Vector3(-19.75, 0, -7.4), Vector3(0.14, 5.0, 0.14), Color("#7a4a34")))
-	bau.moebel("blumenkasten", Vector3(1.9, 0, -14.9))
-	bau.moebel("blumenkasten", Vector3(10.4, 0, -14.9))
-	bau.moebel("bank", Vector3(-10.6, 0, 13.6), 90.0)
+	PlatzFein.haenge_an(bau.moebel("blumenkasten", Vector3(1.9, 0, -14.9)), "blumenkasten", 20.0)
+	PlatzFein.haenge_an(bau.moebel("blumenkasten", Vector3(10.4, 0, -14.9)), "blumenkasten", 20.0)
+	PlatzFein.haenge_an(bau.moebel("bank", Vector3(-10.6, 0, 13.6), 90.0), "bank", 24.0)
 	_rad("fahrrad_platz", Vector3(-18.6, 0, 13.8), 75.0)
 
 
 func _klima(ort: Vector3, dreh: float) -> void:
 	var k := Node3D.new()
-	k.position = ort
 	k.rotation_degrees.y = dreh
-	k.add_child(Bau.klotz(Vector3.ZERO, Vector3(0.95, 0.62, 0.42), Color("#a4a8b0")))
-	k.add_child(Bau.klotz(Vector3(-0.12, 0.08, 0.21), Vector3(0.5, 0.46, 0.03), Color("#2c2e36")))
-	for i in 4:
-		k.add_child(Bau.klotz(Vector3(-0.12, 0.13 + i * 0.1, 0.225), Vector3(0.48, 0.02, 0.02), Color("#8a8e98")))
-	for x: float in [-0.3, 0.3]:
-		k.add_child(Bau.klotz(Vector3(x, -0.08, 0), Vector3(0.05, 0.08, 0.5), Color("#4a4c54")))
+	# ort war die Mitte des Kastens, gebaut wird ab der Wand
+	k.position = ort - k.basis.z * 0.3
+	PlatzFein.haenge_an(k, "klima", 40.0)
 	bau.zone.add_child(k)
 
 
@@ -312,3 +319,4 @@ func _licht() -> void:
 		bau.sperre(o, Vector3(0.3, 4.5, 0.3))
 		bau.licht(o + Vector3.UP * 4.3, Color("#ffd9a0"), 2.4, 11.0)
 	bau.reihe("laterne", staender)
+	PlatzFein.reihe(bau.zone, "laterne", staender, 24.0)

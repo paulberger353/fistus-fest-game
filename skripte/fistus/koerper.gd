@@ -65,10 +65,11 @@ func _f(name_: String) -> float:
 	return Werte.zahl("fistus", name_)
 
 
-## Werte nach Niederlage, „Zone neu starten" und geladenem Spielstand
-func neustart() -> void:
+## Werte nach Niederlage, „Zone neu starten" und geladenem Spielstand. bisher: Pegel davor, geladen wird ohne
+func neustart(bisher := 0.0) -> void:
 	leben = _f("leben.start")
-	pegel = _f("pegel.neustart") if stand.dauerhaft.pflichtbier else 0.0
+	pegel = 0.0
+	behalte_pegel(bisher)
 	drang = 0.0
 	wut = 0.0
 	nass = 0.0
@@ -78,6 +79,16 @@ func neustart() -> void:
 	nachhall = 0.0
 	_mischpause.clear()
 	_beende_rausch()
+
+
+## Rauswurf und Niederlage lassen den Pegel, wie er war: nie unter dem Mindestwert, nie über der Überdosis.
+func behalte_pegel(bisher: float) -> void:
+	if not stand.dauerhaft.pflichtbier:
+		return
+	pegel = clampf(bisher, _f("pegel.neustart"), _f("pegel.neustart_hoechstens"))
+	_kommt = minf(_kommt, maxf(_f("pegel.neustart_hoechstens") - pegel, 0.0))
+	schaeumt = false
+	schaum = 0.0
 
 
 ## Nach dem Filmriss: Leben, Drang, Wut und Wahnsinn bleiben

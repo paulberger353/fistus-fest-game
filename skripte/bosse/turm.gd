@@ -19,6 +19,7 @@ static func neu_turm(kennung_: String) -> Turm:
 	t.tritte = int(Werte.zahl("welt", "tritte.turm"))
 	t.klang = "turm_kracht"
 	t.mit(Einrichtung.boxenturm())
+	t.mit(RaumFein.dazu("boxenturm", 26.0))
 	return t
 
 

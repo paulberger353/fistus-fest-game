@@ -12,6 +12,8 @@ var letzte_punkte := 0
 
 ## Auf der Schlussparty zählt nichts mehr
 var ruht := false
+## Anteil, den der nächste Zuschlag noch bringt. Abgang senkt ihn, wenn derselbe Ort dauernd drankommt.
+var abwertung := 1.0
 
 var _letzte_art := ""
 var _hintereinander := 0
@@ -35,7 +37,9 @@ func schritt(delta: float) -> void:
 ## Grundwert mal Kombi mal Abwertung für gleiche Taten. Zuschläge zählen einfach und ändern nichts.
 func _mit_kombi(art: String) -> int:
 	if not Schandtaten.ist_art(art):
-		return punkte(art)
+		var ganz := punkte(art) * abwertung
+		abwertung = 1.0
+		return int(ganz)
 	if art != _letzte_art:
 		if kombi_rest > 0.0:
 			multiplikator = mini(multiplikator + 1, int(Werte.zahl("punkte", "kombi.hoechstens")))

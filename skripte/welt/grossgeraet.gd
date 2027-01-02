@@ -73,7 +73,8 @@ func nimm_treffer(t: Treffer) -> bool:
 	return true
 
 
-func loese_aus() -> void:
+## gezaehlt: Er hat den Hebel selbst umgelegt, sonst zählt und redet, wer es ausgelöst hat
+func loese_aus(gezaehlt := true) -> void:
 	if laeuft > 0.0 or leer > 0.0:
 		return
 	laeuft = Werte.zahl("welt", "geraete.%s" % art)
@@ -82,8 +83,9 @@ func loese_aus() -> void:
 	_griff.aktiv = false
 	Ton.spiele(ARTEN[art].klang, global_position)
 	Ereignisse.wucht.emit(0.0, Werte.zahl("kampf", "wucht.wackeln_schwer"))
-	Ereignisse.schandtat.emit(art, global_position, null)
-	Spiel.fistus.sagt(Texte.zufall("fistus." + art))
+	if gezaehlt:
+		Ereignisse.schandtat.emit(art, global_position, null)
+		Spiel.fistus.sagt(Texte.zufall("fistus." + art))
 	_strahl = _baue_strahl()
 	if art == "popcorn":
 		Spiel.koerper.leben = minf(Spiel.koerper.leben + Werte.zahl("welt", "geraete.popcorn_heilt"), Werte.zahl("fistus", "leben.start"))

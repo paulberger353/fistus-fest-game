@@ -1661,6 +1661,7 @@ def sichern(datei):
     # Ohne Normalen je Gesichtsform, sie wären größer als das ganze Netz
     bpy.ops.export_scene.gltf(filepath=os.path.join(ZIEL, datei), export_format='GLB', export_animations=False, export_vertex_color='ACTIVE',
                               export_all_vertex_colors=False, export_apply=False, export_yup=True, export_morph_normal=False)
+    schrumpfen.schrumpfe(os.path.join(ZIEL, datei))
     print('DATEI %s: %d Dreiecke' % (datei, summe))
 
 

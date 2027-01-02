@@ -116,6 +116,9 @@ static func _thron(z: Zone) -> void:
 			z.get_tree().create_timer(30.0, false).timeout.connect(func() -> void:
 				if is_instance_valid(b):
 					b.aktiv = true)))
+	b.belegt = func() -> bool:
+		var o := z.get_node_or_null("Abgang_thron_1") as Abgangsort
+		return o != null and not o.frei()
 	b.name = "Thron"
 	b.add_to_group("klo")
 	z.add_child(b)

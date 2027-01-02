@@ -17,6 +17,7 @@ const LISTE := {
 	"klo": "",
 	"kotzen": "dauerkotzen",
 	"ko": "zuhauen",
+	"konter": "zuhauen",
 	"tot_flasche": "zuhauen",
 	"tot_messer": "messerkunde",
 	"rasensprenger": "messerkunde",
@@ -50,10 +51,14 @@ const LISTE := {
 	"ei_schild": "",
 	"ei_stille": "",
 	"ei_punktlandung": "",
+	"hochstapelei": "textilraub",
+	"durchsage": "rumschreien",
+	"abgang": "",
+	"abgang_neu": "",
 }
 
 ## Zählen nicht als „verschiedene Schandtaten" und ändern keine Kombi
-const KEINE_ART := ["auslacher", "blackout", "wunsch", "boss", "klo", "kater", "maurice", "maurice_liegt", "ei_schild", "ei_stille", "ei_punktlandung"]
+const KEINE_ART := ["konter", "auslacher", "blackout", "wunsch", "boss", "klo", "kater", "maurice", "maurice_liegt", "ei_schild", "ei_stille", "ei_punktlandung", "abgang", "abgang_neu"]
 
 
 static func ist_art(kuerzel: String) -> bool:

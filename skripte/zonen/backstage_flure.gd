@@ -47,11 +47,11 @@ static func flur(k: Kulisse) -> void:
 	streiche(k, "flur", unten, oben)
 	seite(k, "flur", "n")
 	k.putzstelle(Vector2(2.3, 2.5), Vector2(0.42, 0.28), oben, ROST)
-	k.plakat(Vector2(2.0, 1.75), Vector2(0.55, 0.8), Color("#c8b48a"), Color("#8a2430"), 0, -3)
-	k.plakat(Vector2(2.68, 1.6), Vector2(0.45, 0.62), Color("#2a3a5a"), GELB, 2, 4)
+	_plakat(k, Vector2(2.0, 1.75), Vector2(0.55, 0.8), Color("#c8b48a"), Color("#8a2430"), 0, -3)
+	_plakat(k, Vector2(2.68, 1.6), Vector2(0.45, 0.62), Color("#2a3a5a"), GELB, 2, 4)
 	_feuerloescher(k, 5.4)
 	_kabelrolle(k, Vector2(7.6, 1.75), 0.24, Color("#c8601c"))
-	_kabelrolle(k, Vector2(7.65, 2.45), 0.2, Color("#22222a"))
+	_kabelrolle(k, Vector2(1.35, 2.62), 0.2, Color("#22222a"))
 	schreibe(k, _wort("wand.flur", 5), Vector2(7.6, 1.25), 0.07, PAPIER, -3, "maschine", 0.8)
 	_schaltkasten(k, 10.45, 1.3, true)
 	for x: float in [5.08, 7.98]:
@@ -70,10 +70,10 @@ static func flur(k: Kulisse) -> void:
 		if i in [2, 3]:
 			o = Vector2(-6.24 + (i - 2) * 0.48, 1.64)
 		zettel_mit(k, _wort("wand.flur", 1 + i % 3), o, Vector2(0.27 + 0.03 * (i % 3), 0.19), k.zufall.randf_range(-11, 11), [PAPIER, Color("#e8e0a0"), Color("#c8dce0"), Color("#e8c8c8")][i % 4], farben[i % 5], arten[i % 4])
-	k.plakat(Vector2(-9.2, 1.75), Vector2(0.75, 1.05), Color("#2a2036"), ROSA, 0, 3)
-	k.plakat(Vector2(-9.95, 1.6), Vector2(0.5, 0.7), Color("#c8b48a"), Color("#8a2430"), 4, -4)
-	k.plakat(Vector2(-10.45, 2.0), Vector2(0.45, 0.6), Color("#a8324a"), GELB, 5, 6)
-	k.plakat(Vector2(-1.7, 1.75), Vector2(0.75, 1.05), Color("#e8dcc0"), Color("#2a2036"), 4, 2)
+	_plakat(k, Vector2(-9.2, 1.75), Vector2(0.75, 1.05), Color("#2a2036"), ROSA, 0, 3)
+	_plakat(k, Vector2(-9.95, 1.6), Vector2(0.5, 0.7), Color("#c8b48a"), Color("#8a2430"), 4, -4)
+	_plakat(k, Vector2(-10.45, 2.0), Vector2(0.45, 0.6), Color("#a8324a"), GELB, 5, 6)
+	_plakat(k, Vector2(-1.7, 1.75), Vector2(0.75, 1.05), Color("#e8dcc0"), Color("#2a2036"), 4, 2)
 	_kritzel(k, Vector2(-2.75, 1.6), Vector2(0.55, 0.2), Color("#2fd0c8"), 9)
 	schreibe(k, _wort("wand.flur", 6), Vector2(-2.7, 2.35), 0.075, PAPIER, 5, "schwung", 1.2)
 	k.putzstelle(Vector2(-8.2, 2.7), Vector2(0.6, 0.35), oben, ROST)
@@ -153,16 +153,7 @@ static func _nischen(k: Kulisse) -> void:
 	seite(k, "automat", "o")
 	_zettel(k, Vector2(-2.3, 1.6), Vector2(0.3, 0.4), 5)
 	# Windfang vor dem VIP-Raum
-	for s: String in ["n", "w", "o"]:
-		var w := seite(k, "windfang", s)
-		anstrich(k, w, 0.0, w.hoch, Color("#5a2c46"))
-		if s != "n":
-			_polster(k, w.a, w.e, 1.65, Color("#7a2444"))
-		zargen(k, w, GOLD.darkened(0.3))
-	seite(k, "windfang", "n")
-	schreibe(k, Texte.alle("schild.vip")[0], Vector2(6.5, 2.37), 0.075, Color("#ffe08a"), 0, "titel", 1.2, 0.08)
-	k.stelle(Vector3.ZERO)
-	k.matte(Vector3(6.5, 0.008, -2.2), Vector2(1.05, 1.3), Color("#a02848"))
+	BackstageWindfang.baue_eingang(k)
 	# Spinde mit der Vermisstenanzeige
 	streiche(k, "spinde", Color("#3c423a"), Color("#4a5048"), 1.0, 0.5)
 	seite(k, "spinde", "n")
@@ -200,7 +191,6 @@ static func kreuzung(k: Kulisse) -> void:
 	for t: Array in [["s", -16.0, 3, ROSA], ["w", -3.2, 4, GELB], ["n", 13.5, 5, PAPIER], ["n", 18.5, 6, PAPIER]]:
 		seite(k, "kreuzung", t[0])
 		k.quader(Vector3(t[1], 2.42, 0.03), Vector3(1.5, 0.34, 0.05), DUNKEL, 0.012)
-		schreibe(k, _wort("wand.kreuzung", t[2]), Vector2(t[1], 2.59), 0.15, t[3], 0, "titel", 1.36, 0.06)
 	for s: Array in [["o", 0.0], ["w", 0.0]]:
 		seite(k, "kreuzung", s[0])
 		for t: float in [-1.0, 1.0]:
@@ -220,21 +210,21 @@ static func kreuzung(k: Kulisse) -> void:
 	_schaltkasten(k, 17.3, 1.4, true)
 	schreibe(k, _wort("wand.kreuzung", 2), Vector2(16.0, 2.35), 0.11, Color("#e85048"), 3, "blase", 1.6)
 	seite(k, "kreuzung", "s")
-	k.plakat(Vector2(-18.2, 1.9), Vector2(1.0, 1.4), Color("#2a2036"), ROSA, 4, 3)
-	k.plakat(Vector2(-19.2, 1.75), Vector2(0.7, 0.95), Color("#c8b48a"), Color("#8a2430"), 5, -4)
+	_plakat(k, Vector2(-18.2, 1.9), Vector2(1.0, 1.4), Color("#2a2036"), ROSA, 4, 3)
+	_plakat(k, Vector2(-19.2, 1.75), Vector2(0.7, 0.95), Color("#c8b48a"), Color("#8a2430"), 5, -4)
 	_kabelrolle(k, Vector2(-12.3, 2.6), 0.3, Color("#c8601c"))
 	_kabelrolle(k, Vector2(-13.0, 2.55), 0.27, Color("#22222a"))
 	_kabelrolle(k, Vector2(-13.7, 2.65), 0.3, Color("#24406a"))
 	seite(k, "kreuzung", "w")
-	k.plakat(Vector2(1.9, 2.3), Vector2(0.8, 1.1), Color("#a8324a"), PAPIER, 2, -3)
+	_plakat(k, Vector2(1.9, 2.3), Vector2(0.8, 1.1), Color("#a8324a"), PAPIER, 2, -3)
 	_kritzel(k, Vector2(-2.0, 1.7), Vector2(0.7, 0.2), PAPIER, 10)
 	seite(k, "kreuzung", "o")
-	k.plakat(Vector2(-1.95, 2.2), Vector2(0.7, 1.0), Color("#2f6a5a"), PAPIER, 3, 4)
+	_plakat(k, Vector2(-1.95, 2.2), Vector2(0.7, 1.0), Color("#2f6a5a"), PAPIER, 3, 4)
 	for i in 5:
 		_zettel(k, Vector2(-4.4 + i * 0.36, 1.8 + 0.09 * (i % 2)), Vector2(0.26, 0.36), k.zufall.randf_range(-7, 7))
 	# Bohlen, hohl und abgetreten
 	k.stelle(Vector3.ZERO)
-	k.dielen(Rect2(11.15, -4.85, 9.7, 9.7), 0.012, Color("#5e4a34"), 0.32, 2.4)
+	_dielen(k, Rect2(11.15, -4.85, 9.7, 9.7), 0.012, Color("#5e4a34"), 0.32, 2.4)
 	for i in 16:
 		fleck(k, Vector3(k.zufall.randf_range(11.6, 20.4), 0.016, k.zufall.randf_range(-4.4, 4.4)), k.zufall.randf_range(0.12, 0.4), [Color("#3a2c20"), Color("#4a3826")][i % 2])
 	for i in 24:
@@ -430,8 +420,8 @@ static func flur_ost(k: Kulisse) -> void:
 		k.vieleck(PackedVector2Array([Vector2(22.9 + i * 1.75, 1.75), Vector2(23.15 + i * 1.75, 1.67), Vector2(22.9 + i * 1.75, 1.59)]), 0.013, PAPIER)
 	_schaltkasten(k, 28.4, 1.2)
 	seite(k, "flur_ost", "s")
-	k.plakat(Vector2(-25.4, 1.75), Vector2(0.8, 1.1), Color("#2a2036"), ROSA, 0, 3)
-	k.plakat(Vector2(-26.4, 1.65), Vector2(0.6, 0.85), Color("#c8b48a"), Color("#8a2430"), 1, -4)
+	_plakat(k, Vector2(-25.4, 1.75), Vector2(0.8, 1.1), Color("#2a2036"), ROSA, 0, 3)
+	_plakat(k, Vector2(-26.4, 1.65), Vector2(0.6, 0.85), Color("#c8b48a"), Color("#8a2430"), 1, -4)
 	_feuerloescher(k, -27.4)
 	_kabelrolle(k, Vector2(-28.2, 1.8), 0.27, Color("#c8601c"))
 	_flurdecke(k, 21.15, 28.85, [23.0, 27.0])
@@ -574,7 +564,7 @@ static func gang_nord(k: Kulisse) -> void:
 	_feuerloescher(k, 11.0)
 	# Verflossene Tourneen, je älter, desto mehr fehlt davon
 	for i in 5:
-		k.plakat(Vector2(5.5 + i * 0.95, 1.62 + 0.05 * (i % 2)), Vector2(0.78, 1.1), [Color("#e83a9a"), Color("#c8b48a"), Color("#2f8ab0"), Color("#d8a830"), Color("#5a3a80")][i], [GELB, Color("#8a2430"), PAPIER, DUNKEL, ROSA][i], i, [-2, 1, -1, 3, -3][i])
+		_plakat(k, Vector2(5.5 + i * 0.95, 1.62 + 0.05 * (i % 2)), Vector2(0.78, 1.1), [Color("#e83a9a"), Color("#c8b48a"), Color("#2f8ab0"), Color("#d8a830"), Color("#5a3a80")][i], [GELB, Color("#8a2430"), PAPIER, DUNKEL, ROSA][i], i, [-2, 1, -1, 3, -3][i])
 	_dartscheibe(k, Vector2(13.1, 1.72))
 	for i in 3:
 		_ventil(k, Vector2(2.7 + i * 0.5, 1.1 + 0.22 * (i % 2)), [ROT, GELB, ROT][i])
@@ -690,7 +680,7 @@ static func gang_treppe(k: Kulisse) -> void:
 			k.rohr(Vector3(x, 0.95 + (x - 23) * 0.56, z), Vector3(x, (x - 23) * 0.56, z), 0.016, GELB.darkened(0.2), 5)
 	_rost(k, Rect2(28, -11.85, 2.85, 1.7), 2.8)
 	seite(k, "gang_treppe", "o")
-	k.plakat(Vector2(-11.0, 4.3), Vector2(0.8, 1.1), Color("#2a2036"), GELB, 5, -3)
+	_plakat(k, Vector2(-11.0, 4.3), Vector2(0.8, 1.1), Color("#2a2036"), GELB, 5, -3)
 	k.stelle(Vector3.ZERO)
 	_rohrzug(k, Vector3(22.1, 5.15, -11.6), Vector3(30.8, 5.15, -11.6), 0.1, ROHR)
 	_kabelbuendel(k, Vector3(22.1, 5.1, -10.6), Vector3(30.8, 5.1, -10.6))
@@ -702,7 +692,7 @@ static func kabelboden(k: Kulisse) -> void:
 	decke = 2.6
 	streiche(k, "kabelboden", Color("#3c2c36"), Color("#54404a"), 0.9, 0.3)
 	k.stelle(Vector3(0, 2.8, 0))
-	k.dielen(Rect2(29.15, -9.85, 1.7, 1.7), 0.012, Color("#5a4632"), 0.24, 1.2)
+	_dielen(k, Rect2(29.15, -9.85, 1.7, 1.7), 0.012, Color("#5a4632"), 0.24, 1.2)
 	k.aus(Kulisse.STOFF, func() -> void:
 		for i in 12:
 			var w := TAU * i / 12.0
@@ -719,7 +709,7 @@ static func kabelboden(k: Kulisse) -> void:
 	seite(k, "kabelboden", "o")
 	k.lichterkette(Vector3(-9.8, 2.1, 0.06), Vector3(-8.2, 2.1, 0.06), 0.16, [Color("#ffd24a"), Color("#ff8a5a")], 0.2)
 	for i in 3:
-		k.plakat(Vector2(-9.5 + i * 0.45, 1.45 + 0.1 * (i % 2)), Vector2(0.34, 0.46), [Color("#c8b48a"), Color("#2a3a5a"), Color("#a8324a")][i], PAPIER, i + 2, -4 + 5 * i)
+		_plakat(k, Vector2(-9.5 + i * 0.45, 1.45 + 0.1 * (i % 2)), Vector2(0.34, 0.46), [Color("#c8b48a"), Color("#2a3a5a"), Color("#a8324a")][i], PAPIER, i + 2, -4 + 5 * i)
 	k.stelle(Vector3(0, 2.8, 0))
 
 

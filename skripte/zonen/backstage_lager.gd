@@ -28,7 +28,7 @@ static func lager(k: Kulisse) -> void:
 	_schaltkasten(k, -2.3, 1.5, true)
 	_kabelrolle(k, Vector2(-3.3, 1.9), 0.3, Color("#c8601c"))
 	_kabelrolle(k, Vector2(-4.0, 1.85), 0.27, Color("#22222a"))
-	k.plakat(Vector2(-4.6, 3.4), Vector2(1.5, 2.1), Color("#2a2036"), Color("#e85aa0"), 0, 2)
+	_plakat(k, Vector2(-4.6, 3.4), Vector2(1.5, 2.1), Color("#2a2036"), Color("#e85aa0"), 0, 2)
 	_ostwand(k)
 	_decke(k)
 	_boden(k)
@@ -40,8 +40,8 @@ static func _nordwand(k: Kulisse) -> void:
 	seite(k, "lager", "n")
 	_regal(k, 31.0, 33.4)
 	_regal(k, 34.0, 36.4)
-	k.plakat(Vector2(37.0, 4.6), Vector2(1.6, 2.0), Color("#c8b48a"), Color("#2a3a5a"), 5, 3)
-	k.plakat(Vector2(33.4, 4.5), Vector2(1.4, 1.9), Color("#a8324a"), PAPIER, 2, -2)
+	_plakat(k, Vector2(37.0, 4.6), Vector2(1.6, 2.0), Color("#c8b48a"), Color("#2a3a5a"), 5, 3)
+	_plakat(k, Vector2(33.4, 4.5), Vector2(1.4, 1.9), Color("#a8324a"), PAPIER, 2, -2)
 	_warnschild(k, Vector2(38.0, 2.52))
 
 
@@ -80,8 +80,7 @@ static func _suedwand(k: Kulisse) -> void:
 static func _ostwand(k: Kulisse) -> void:
 	seite(k, "lager", "o")
 	# In der Mitte steht der Bühneneingang, siehe buehneneingang.gd. Rest der Wand: Boxenturm in der Ecke und Lastentafel
-	schreibe(k, _wort("wand.lager", 1), Vector2(-2.7, 3.5), 0.17, GELB, 0, "titel", 3.0)
-	k.plakat(Vector2(-4.4, 1.7), Vector2(0.8, 1.1), Color("#2a2036"), GELB, 4, 4)
+	_plakat(k, Vector2(-4.4, 1.7), Vector2(0.8, 1.1), Color("#2a2036"), GELB, 4, 4)
 	_zettel(k, Vector2(-3.0, 1.75), Vector2(0.3, 0.42), -6)
 	_zettel(k, Vector2(-2.6, 1.7), Vector2(0.3, 0.42), 7)
 	_feuerloescher(k, -0.1)

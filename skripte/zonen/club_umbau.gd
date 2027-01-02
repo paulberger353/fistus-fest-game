@@ -27,6 +27,8 @@ static func stelle_auf(a: ClubAnbauten, alles: bool) -> void:
 	_haenge(a, "empore", "empore", _empore)
 	_haenge(a, "empore", "empore_moebel", _empore_moebel, 22.0)
 	a.lichtpult.mit(Einrichtung.hole("lichtpult", 7, _lichtpult))
+	a.lichtpult.mit(RaumFein.dazu("lichtpult"))
+	RaumFein.haenge(a.knoten.empore, "empore")
 	if not alles:
 		return
 	stelle_raeume(a, ["kuehl", "leergut", "spiel", "gasse", "hof", "vorplatz"])
@@ -37,13 +39,20 @@ static func stelle_raeume(a: ClubAnbauten, raeume: Array) -> void:
 			["hof", "hof_moebel", _hof_moebel], ["hof", "hof_leben", _hof_leben], ["hof", "strasse", _strasse], ["gasse", "gassenmitte", _gassenmitte], ["vorplatz", "vorplatz", _vorplatz]]:
 		if t[0] in raeume:
 			_haenge(a, "hofhaus" if t[1] == "hofhaus" else t[0], t[1], t[2], 22.0 if t[1] in ["hof_moebel", "hof_leben"] else 0.0)
+	for r: String in raeume:
+		if a.knoten.has(r):
+			RaumFein.haenge(a.knoten[r], r)
 	if a.sperrmuell:
+		a.sperrmuell.mit(RaumFein.dazu("sperrmuell"))
 		a.sperrmuell.mit(Einrichtung.hole("sperrmuell", 8, _sperrmuell))
 	if a.merch:
+		a.merch.mit(RaumFein.dazu("merch"))
 		a.merch.mit(Einrichtung.hole("merch", 6, _merch))
 	if a.kicker:
+		a.kicker.mit(RaumFein.dazu("kicker"))
 		a.kicker.mit(Einrichtung.hole("kicker", 3, _kicker))
 	if a.automat:
+		a.automat.mit(RaumFein.dazu("automat"))
 		a.automat.mit(Einrichtung.hole("automat", 4, _automat))
 
 

@@ -19,16 +19,21 @@ var tot := []
 ## Kennungen zerstörter Sachen
 var zerstoert := []
 ## speicher: letzter Zwischenspeicher in dieser Zone, leer heißt Zonenanfang
-var merker := {"geschmuggelt": false, "tuersteher_besiegt": false, "pruegelei_gewonnen": false, "shake_weg": false, "speicher": "", "speicher_wert": 0.0}
+## fest: wo im Ende er steckt, leer vor der Schlussparty, dann „party", „frei", „abspann" und „danach".
+## tuer: Ankunftspunkt im freien Spiel. frei: Ort, Körper, Hand und was sich jede Zone merkt.
+## abschluss: Punkte und Zahlen im Moment des Weitermachens, so stehen sie in Urkunde und Bon
+var merker := {"geschmuggelt": false, "tuersteher_besiegt": false, "pruegelei_gewonnen": false, "shake_weg": false, "speicher": "", "speicher_wert": 0.0,
+	"fest": "", "tuer": "", "frei": {}, "abschluss": {}}
 var fotos := []
 var dauerhaft := neu_dauerhaft()
 
 
 ## club_arten: verschiedene Arten von Schandtaten, die im Club passiert sind
+## konter: so oft hat er schon gekontert
 ## karte: je Haus die Räume, in denen er schon war. entdeckt: Funde abseits des Wegs
 static func neu_dauerhaft() -> Dictionary:
 	return {"wahnsinn": 0.0, "angriffe": [], "messer": false, "pflichtbier": false, "pruegelei_ausgeloest": false,
-		"arten": [], "club_arten": [], "niederlagen": {}, "hinweise": [], "zeiten": {}, "karte": {}, "entdeckt": []}
+		"arten": [], "club_arten": [], "niederlagen": {}, "hinweise": [], "zeiten": {}, "karte": {}, "entdeckt": [], "konter": 0, "abgaenge": []}
 
 
 func zaehle(name_: String, menge := 1.0) -> void:

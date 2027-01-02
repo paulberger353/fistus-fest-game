@@ -15,6 +15,8 @@ const SITZE := [[Vector3(19.6, 0, -6.2), 0.0, [-0.55, 0.55], 0.0, 0.48, 1.0, "ho
 const SITZEN_SCHON := 6
 ## Diese Stehplätze bleiben am Anfang frei. Die beiden vor der Wand, 29 und 30, sind gleich besetzt.
 const NOCH_FREI := [2, 3, 4, 9, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26]
+## So viele Plätze ohne Sitz gibt gastplaetze() her
+const GASTPLAETZE := 31
 ## Hier bleibt niemand stehen, um zu reden: Eingang, Spielecke, Klos, Klo zur Gasse, Hoftür, Backstage-Tür, Hallentreppe, Leergut, Gasse zum Hof, Außentreppe, Stahltür, Gang auf der Empore
 const GASSEN: Array[Rect2] = [Rect2(-13.4, 9.2, 2.8, 3), Rect2(-8, 11.2, 6, 1.6), Rect2(2.9, 10.8, 2.2, 2.6), Rect2(7.9, 15.9, 2.2, 1.8), Rect2(13.8, -1.3, 2.6, 2.6), Rect2(9.6, -12, 2.8, 2.8),
 	Rect2(0.4, 7, 1.8, 2), Rect2(-16, 3.6, 2.4, 2), Rect2(15.4, 11, 2.8, 2.2), Rect2(15.1, 0.4, 1.9, 1.9), Rect2(13.8, 9.2, 2.4, 1.8), Rect2(-14.1, -10, 1.1, 19)]
@@ -90,7 +92,7 @@ func _baue() -> void:
 	backstage.verschlossen = not _broesel_besiegt()
 	backstage.grund = Texte.text("gesperrt.backstage")
 	add_child(backstage)
-	bau.schild(Texte.text("schild.tuer"), Vector3(11, 3.6, -11.78), 0, 0.24, Color("#ffe08a"))
+	bau.schild(Texte.text("schild.tuer"), Vector3(11, 3.6, -11.795), 0, 0.24, Color("#ffe08a"))
 	bau.boden(Vector2(9, -15), Vector2(13, -12), Color("#281c30"))
 	theke = Vorrat.neu("theke", Vector3(-11, 1.15, -4.6))
 	for i in 4:
@@ -265,15 +267,11 @@ func _stelle_personal() -> void:
 
 ## Einer am Rand der Tanzfläche, einer an der Tür zum Hof
 func _posten() -> Array[Dictionary]:
-	return [platz(-8.4, 4.8, -4, 0), platz(13.9, 1.9, 6, 0)]
+	return posten(self)
 
 
-## Platz auf der Empore
-func platz_oben(x: float, z: float, bx: float, bz: float, haltung := "") -> Dictionary:
-	var p := platz(x, z, bx, bz, haltung)
-	p.ort.y = ClubAnbauten.OBEN
-	p.blick.y = ClubAnbauten.OBEN
-	return p
+static func posten(z: Zone) -> Array[Dictionary]:
+	return [z.platz(-8.4, 4.8, -4, 0), z.platz(13.9, 1.9, 6, 0)]
 
 
 ## Wer schon zu Boden ging, kommt erst zur Schlussparty wieder
@@ -294,16 +292,30 @@ func neue_wache(p: Dictionary, ort: Vector3) -> Security:
 	return s
 
 
-func _stelle_gaeste() -> void:
+## Plätze der Gäste ohne Namen, dieselben wie im freien Spiel nach dem Ende
+static func gastplaetze(z: Zone) -> Array[Dictionary]:
+	var alle: Array[Dictionary] = []
 	for p: Array in [[-5.2, 5.2, -4.5, 4.4], [-3.8, 5.3, -4.5, 4.4], [-1.9, 5.3, -1.5, 4.4], [-0.6, 4.9, -1.5, 4.4], [1.9, 5.2, 1.5, 4.4], [4.9, 5.3, 4.5, 4.4], [3.9, 5.1, 4.5, 4.4],
 			[-9.9, -4.4, -11, -4.4], [-9.9, -5.8, -11, -5.8], [-9.6, 0.4, -11, 0.4], [0.6, 14.6, -0.7, 14], [7.9, 16.7, 8.6, 16.7],
 			[17.2, -4.0, 18, -4.4], [18.9, -4.3, 18, -4.4], [26.6, 4.9, 27.4, 4.6], [27.8, 3.8, 27.4, 4.6], [20.1, 10.3, 19.2, 9.9], [26.8, -2.0, 26.2, -2.6],
 			[6.4, 7.6, 9, 6], [8.6, 7.4, 9, 6], [11.0, 6.6, 12, 8], [1.6, 10.2, 0, 0], [-2.0, 10.8, -4, 10], [-2.4, 14.4, -5, 16]]:
-		plaetze.append(platz(p[0], p[1], p[2], p[3]))
-	for p: Array in [[-12.75, -6.7, 0, -3], [-12.75, 1.4, 0, -3], [2.4, 9.35, 0, -3], [8.65, 10.95, 8, 10.4], [7.45, 11.05, 8, 10.4]]:
-		plaetze.append(platz_oben(p[0], p[1], p[2], p[3]))
+		alle.append(z.platz(p[0], p[1], p[2], p[3]))
+	for p: Array in [[-12.75, -6.7, 0, -3], [-12.75, 1.4, 0, -3], [2.4, 9.35, 0, -3], [8.65, 10.35, 8, 9.8], [7.45, 10.45, 8, 9.8]]:
+		alle.append(_oben(z, p[0], p[1], p[2], p[3]))
 	# Mit dem Rücken zur Wand: unter der Empore und an der Hofmauer
-	plaetze.append_array([platz(8.6, 11.4, 8.2, 6), platz(28.4, -1.6, 24, -1)])
+	alle.append_array([z.platz(8.6, 11.4, 8.2, 6), z.platz(28.4, -1.6, 24, -1)])
+	return alle
+
+
+static func _oben(z: Zone, x: float, y: float, bx: float, bz: float) -> Dictionary:
+	var p := z.platz(x, y, bx, bz)
+	p.ort.y = ClubAnbauten.OBEN
+	p.blick.y = ClubAnbauten.OBEN
+	return p
+
+
+func _stelle_gaeste() -> void:
+	plaetze.append_array(gastplaetze(self))
 	var schlaeger: Array[Gast] = []
 	for i in 2:
 		var g := Gast.neu("schlaeger")
@@ -347,7 +359,7 @@ func _stelle_gaeste() -> void:
 		g.statist = true
 		g.steht_fest = true
 		g.sache = Sache.neu("becher")
-		g = _wenn_da(platz(-9.4 + (i % 2) * 0.9, -3.1 + (i / 2) * 3.5, -9, -1.4), g)
+		g = _wenn_da(platz(-9.4 + (i % 2) * 0.9, -3.1 + (i / 2) * 3.85, -9, -1.4), g)
 		if g:
 			spieler.append(g)
 
@@ -405,6 +417,10 @@ func _nach_bierpong() -> void:
 
 
 ## Ist am Lichtpult alles aus, sieht ihn nur, wer direkt daneben steht.
+func darf_lernen() -> bool:
+	return super() and not pruegelei.laeuft
+
+
 func zeuge() -> Kaempfer:
 	var z := super()
 	return null if z and funde and funde.dunkel > 0.0 and z.abstand(Spiel.fistus) > 2.5 else z
@@ -418,6 +434,9 @@ func _security_geschlagen() -> void:
 
 
 func tat_gesehen(art: String, _opfer: Node) -> void:
+	# Ein Kampf mit Zuschauern ist hier Unterhaltung
+	if zwischen.kaempft():
+		return
 	aerger.tat(art)
 
 
@@ -484,7 +503,37 @@ func _pruegelei_faellig() -> bool:
 	return Spiel.koerper.stufe() >= 3 and Spiel.stand.dauerhaft.club_arten.size() >= int(Werte.zahl("zonen", "pruegelei.arten"))
 
 
+# --- Zwischenkämpfe -------------------------------------------------------
+
+## Der erste auf der Tanzfläche, bevor die Prügelei losgeht. War sie früher dran, kommen beide danach. Albrecht wartet.
+func zwischenkampf_faellig(_gefordert: bool) -> String:
+	if _verlaesst or broesel.liegt or not _in_der_halle():
+		return ""
+	if Spiel.stand.merker.pruegelei_gewonnen:
+		for k: String in ["club_1", "club_2"]:
+			if zwischen.steht_aus([k]):
+				return k
+		return ""
+	return "club_1" if zwischen.steht_aus(["club_1"]) and _zeit >= Werte.zahl("zwischenkampf", "club_1.ab") and _auf_tanzflaeche() else ""
+
+
+func ruf_stellen() -> Array[Dictionary]:
+	return ClubRaum.RUF_STELLEN
+
+
+## Die Prügelei und Albrecht gehen vor. Auf der Tanzfläche wartet er, bis sie vorbei ist.
+func raecher_passt() -> bool:
+	return not _verlaesst and not pruegelei.laeuft and not broesel.kampf_laeuft and _in_der_halle() and (Spiel.stand.merker.pruegelei_gewonnen or not _pruegelei_faellig() and not _auf_tanzflaeche())
+
+
+## Halle ohne Klos, Hof und Empore
+func _in_der_halle() -> bool:
+	var o := Spiel.fistus.global_position
+	return o.y < 1.2 and Rect2(-13, -11, 26, 19).has_point(Vector2(o.x, o.z))
+
+
 func beginne_pruegelei() -> void:
+	Spiel.kampf.raeume_buehne()
 	Spiel.stand.dauerhaft.pruegelei_ausgeloest = true
 	zwischenspeicher("pruegelei")
 	sollzahl = 0
@@ -544,6 +593,7 @@ func nach_messerszene() -> void:
 
 func _pruegelei_gewonnen() -> void:
 	Spiel.stand.merker["pruegelei_gewonnen"] = true
+	Spiel.kampf.raeume_buehne()
 	tausch.aktiv = true
 	Spiel.stand.dauerhaft.niederlagen.erase("pruegelei")
 	sollzahl = int(Werte.zahl("zonen", "zone2.gaeste"))
@@ -555,6 +605,8 @@ func _pruegelei_gewonnen() -> void:
 ## Am Rand der Tanzfläche oder vor Albrecht. Die Prügelei beginnt erst, wenn Fistus die Fläche betritt.
 func _ab_zwischenspeicher(kennung: String) -> void:
 	if kennung == "broesel":
+		# Auch in einem Stand aus der Zeit, als sich noch niemand in den Weg stellte
+		Zwischenkampf.gilt_als_besiegt(["club_1", "club_2"])
 		# Der Kasten neben ihm steht hier sowieso
 		Spiel.fistus.position = Vector3(8.8, 0.02, -5.2)
 		Spiel.fistus.rotation.y = atan2(8.8 - broesel.position.x, -5.2 - broesel.position.z)
@@ -568,7 +620,14 @@ func _ab_zwischenspeicher(kennung: String) -> void:
 func _sprich_broesel_an() -> void:
 	if broesel.kampf_laeuft or broesel.liegt or Spiel.szene != null:
 		return
+	if zwischen.laeuft():
+		return
 	if Spiel.stand.merker.pruegelei_gewonnen:
+		if zwischen.steht_aus(["club_1", "club_2"]):
+			if _klaps_pause <= 0.0:
+				_klaps_pause = 6.0
+				broesel.sagt(Texte.zufall("broesel.erst_der"))
+			return
 		_beginne_broesel()
 		return
 	if _klaps_pause > 0.0 or pruegelei.laeuft:
@@ -583,6 +642,7 @@ func _sprich_broesel_an() -> void:
 
 
 func _beginne_broesel() -> void:
+	Spiel.kampf.raeume_buehne()
 	zwischenspeicher("broesel")
 	Spiel.kampf.ruhe = 0.0
 	aerger.loese_auf()
@@ -623,6 +683,7 @@ func _broesel_liegt() -> void:
 
 
 func starte_boss(name_: String, phase: int) -> void:
+	Zwischenkampf.gilt_als_besiegt(["club_1", "club_2"])
 	Spiel.stand.merker["tuersteher_besiegt"] = name_ != "huckepack"
 	if name_ == "huckepack":
 		Spiel.fistus.global_position = Vector3(-6, 0.02, 4)
@@ -640,7 +701,9 @@ func starte_boss(name_: String, phase: int) -> void:
 func gegner_name() -> String:
 	if pruegelei.laeuft:
 		return "pruegelei"
-	return "broesel" if broesel.kampf_laeuft else ""
+	if broesel.kampf_laeuft:
+		return "broesel"
+	return "zwischen" if zwischen and zwischen.kaempft() else ""
 
 
 # --- Ablauf ---------------------------------------------------------------
@@ -672,8 +735,10 @@ func _ablauf(delta: float) -> void:
 	_durchsage -= delta
 	if _durchsage <= 0.0:
 		_durchsage = Werte.spanne("zonen", "zone2.durchsage")
-		if not pruegelei.laeuft and not broesel.kampf_laeuft:
-			var ansage := Texte.zufall("ingo.durchsage")
+		if not pruegelei.laeuft and not broesel.kampf_laeuft and not zwischen.kaempft():
+			var ansage := ruf.naechste_durchsage()
+			if ansage.is_empty():
+				ansage = Texte.zufall("ingo.durchsage")
 			Ton.spiele("mikro_knackt")
 			Ton.mach_leiser(maxf(Sprechblasen.dauer_fuer(ansage), Ton.satzdauer(ingo, ansage) + 0.3))
 			Ereignisse.sprechblase.emit(ingo, ansage, 0.0)
@@ -681,9 +746,9 @@ func _ablauf(delta: float) -> void:
 	if bierpong.aktiv and _eingeladen <= 0.0 and fistus_nah(bierpong.global_position, 3.0) and not spieler.is_empty() and is_instance_valid(spieler[0]) and not spieler[0].liegt:
 		_eingeladen = 40.0
 		spieler[0].sagt(Texte.zufall("bierpong.einladung"))
-	ostereier.schritt(delta, not pruegelei.laeuft and not broesel.kampf_laeuft)
+	ostereier.schritt(delta, not pruegelei.laeuft and not broesel.kampf_laeuft and not zwischen.kaempft())
 	_hinweise()
-	if _pruegelei_faellig() and _auf_tanzflaeche():
+	if _pruegelei_faellig() and _auf_tanzflaeche() and not zwischen.laeuft() and Spiel.kampf.frei_fuer_grosses():
 		beginne_pruegelei()
 	if backstage.offen and f.global_position.z < -12.6 and f.global_position.x > 9.0:
 		_verlaesst = true
@@ -784,6 +849,10 @@ func wegziel() -> Vector3:
 
 
 func aufgabe() -> String:
+	if zwischen.laeuft():
+		return zwischen.aufgabe()
+	if Spiel.stand.merker.pruegelei_gewonnen and not broesel.liegt and not broesel.kampf_laeuft and zwischen.steht_aus(["club_1", "club_2"]):
+		return Texte.text("aufgabe.zwischen_kommt")
 	var d := Spiel.stand.dauerhaft
 	if broesel.liegt:
 		return Texte.text("aufgabe.backstage")
@@ -808,6 +877,9 @@ func naechstes_ziel() -> Dictionary:
 		return {"name": "nach hinten", "tat": "gehen", "ort": Vector3(11, 0, -13.6)}
 	if broesel.liegt:
 		return {"name": "Backstage-Tür öffnen", "tat": "benutzen", "ziel": backstage}
+	var gast := zwischen.ziel() if zwischen else {}
+	if not gast.is_empty():
+		return gast
 	if pruegelei.laeuft:
 		return _ziel_pruegelei()
 	if broesel.kampf_laeuft:
@@ -818,6 +890,8 @@ func naechstes_ziel() -> Dictionary:
 			nah = k
 	if nah:
 		return {"name": "Sich wehren %d" % Spiel.stand.statistik.get("ko", 0), "tat": "schlagen", "ziel": nah}
+	if Spiel.stand.merker.pruegelei_gewonnen and zwischen.steht_aus(["club_1", "club_2"]):
+		return {"name": "Unter die Leute", "tat": "gehen", "ort": Vector3(-1.5, 0, 4.0)}
 	if Spiel.stand.merker.pruegelei_gewonnen:
 		return {"name": "Albrecht ansprechen", "tat": "benutzen", "ziel": broesel}
 	if _pruegelei_faellig():

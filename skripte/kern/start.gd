@@ -66,9 +66,15 @@ func _los() -> void:
 		return
 	Spiel.schreibt = false
 	Spiel.setze_uebungsstand(ZONEN[szene])
+	# --frei: dieselbe Zone im freien Spiel nach dem Ende, mit --tuer=NAME an einer bestimmten Tür
+	if Aufruf.hat("frei") or ort.get("frei", false):
+		Spiel.stand.merker.fest = "danach"
+		Spiel.stand.merker.tuer = Aufruf.wert("tuer")
 	if Aufruf.nimmt_auf():
 		Spiel.zufall.seed = 7
 		seed(7)
+		# Auch beim Laden wird nichts gezeichnet, die Vorführung schaltet es vor dem Bild wieder ein
+		Aufruf.male(Aufruf.film())
 	var helfer := Vorfuehrung.new()
 	helfer.ort = ort
 	helfer.weitere = weitere

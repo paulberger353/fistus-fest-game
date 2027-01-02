@@ -52,19 +52,21 @@ func zeige_haupt() -> void:
 	l.add_child(_kopf())
 	l.punkt(Texte.text("menue.weiter"), schliesse)
 	var party: Party = Spiel.zone.get("party") if Spiel.laeuft() else null
-	if party and party.rest > 0.0 and Spiel.szene == null and Spiel.gesehen(Party.KENNUNG):
+	if party and party.fahrt < 0.0 and Spiel.szene == null:
 		l.punkt(Texte.text("menue.ueberspringen"), func() -> void:
 			schliesse()
-			party.rest = 0.0)
+			party.ueberspringe())
 	l.punkt(Texte.text("menue.einstellungen"), func() -> void:
 		var e := Einstellungsseite.new()
 		e.zu.connect(zeige_haupt)
 		_wechsle(e))
 	if Spiel.szene == null:
-		l.punkt(Texte.text("menue.zone_neu"), func() -> void: _wechsle(Liste.frage(Texte.text("menue.frage_zone"), func() -> void:
-			schliesse()
-			Spiel.lade_stand(), zeige_haupt)))
-		l.punkt(Texte.text("menue.aufgeben"), func() -> void: _wechsle(Liste.frage(Texte.text("menue.frage_aufgeben"), func() -> void:
+		# Im freien Spiel gibt es nichts, wohin man zurückwollte
+		if not Spiel.ist_frei():
+			l.punkt(Texte.text("menue.zone_neu"), func() -> void: _wechsle(Liste.frage(Texte.text("menue.frage_zone"), func() -> void:
+				schliesse()
+				Spiel.lade_stand(), zeige_haupt)))
+		l.punkt(Texte.text("menue.aufgeben"), func() -> void: _wechsle(Liste.frage(Texte.text("menue.frage_aufgeben_frei" if Spiel.ist_frei() else "menue.frage_aufgeben"), func() -> void:
 			schliesse()
 			Spiel.ins_menue(), zeige_haupt)))
 	for k in l.get_children():

@@ -144,6 +144,9 @@ func _tauche(delta: float) -> void:
 	if not _gespuelt and _im_klo < 1.2:
 		_gespuelt = true
 		Ton.spiele("klospuelung", f.global_position)
+		var schuessel := Kloschuessel.bei(ziel, get_tree())
+		if schuessel:
+			Kloschuessel.spuele(schuessel)
 	if _im_klo > 0.0:
 		return
 	var k := Spiel.koerper

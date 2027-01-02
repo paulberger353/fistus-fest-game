@@ -2,14 +2,20 @@ class_name Ausloeser
 ## Löst für Bilder und Tests sofort aus, was sonst der Zufall bringt. Angaben im Pflichtenheft, Kapitel 2.
 
 ## Alles nach dem Sieg über Udo, jeweils ab dort bis zum Schluss
-const ENDE := ["schnitt", "auflegen", "party", "schlussgag", "abrechnung"]
+const ENDE := ["schnitt", "auflegen", "party", "schlussgag", "abrechnung", "aufwachen", "match"]
 const MISCHUNGEN := ["rakete", "ruelpsbombe", "stammtisch", "wackelkontakt"]
+
+
+## Ganze Filme und die Zone, in der sie sonst laufen. Niederlagen heißen nach dem, was gezeigt wird
+const FILME := {"eroeffnung": 1, "containerwurf": 1, "aufrappeln": 1, "messer": 2, "niederlage_container": 1, "klotaufe": 2, "niederlage_kiste": 3, "niederlage_menge": 4}
 
 
 ## Zone, in der eine Szene von Fistus spielt, 0 für unbekannte Namen
 static func zone_fuer(szene: String) -> int:
 	if szene in ["kotzen", "filmriss", "maria"]:
 		return 1
+	if FILME.has(szene):
+		return FILME[szene]
 	if szene in ENDE:
 		return 4
 	for z: int in Aufwachort.ORTE:
@@ -24,6 +30,17 @@ static func starte_szene(szene: String) -> void:
 		Spiel.fistus.rausch.beginne_kotzen(false)
 	elif szene == "maria":
 		Mariafahrt.new().starte(Spiel.zone)
+	elif szene == "eroeffnung":
+		Eroeffnung.new().starte(Spiel.get_tree().root)
+	elif szene == "containerwurf":
+		Containerwurf.new().starte(Spiel.zone)
+	elif szene == "aufrappeln":
+		Spiel.zone.setze_an_container()
+		Aufrappeln.new().starte(Spiel.zone)
+	elif szene == "messer":
+		Messerszene.new().starte(Spiel.zone)
+	elif FILME.has(szene):
+		Niederlage.new().starte(Spiel.get_tree().root)
 	elif szene in ENDE:
 		Spiel.zone.springe_zu(szene)
 	elif szene.begins_with("filmriss"):

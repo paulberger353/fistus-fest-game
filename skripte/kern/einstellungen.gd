@@ -14,6 +14,8 @@ const FENSTERDATEI := "user://fenster.cfg"
 
 var werte := STANDARD.duplicate()
 var tasten := Belegung.STANDARD.duplicate()
+## Zählt hoch, sobald sich eine Taste ändert. Daran merken Kappen im Bild, dass sie neu gezeichnet gehören.
+var fassung := 0
 var datei := "user://einstellungen.cfg"
 var _messung: Messanzeige
 ## Bildmodus und Auflösung, die das Fenster schon hat
@@ -174,6 +176,7 @@ func naechster_bildmodus() -> void:
 
 
 func _wende_tasten_an() -> void:
+	fassung += 1
 	for a: String in tasten:
 		if InputMap.has_action(a):
 			InputMap.action_erase_events(a)

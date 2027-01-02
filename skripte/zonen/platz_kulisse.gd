@@ -29,6 +29,7 @@ static func stelle_auf(wurzel: Node3D) -> void:
 		wurzel.add_child(k)
 		Kulisse.haenge_an(k, Kulisse.hole("platz_" + t[0], hash(t[0]) % 1000, t[1]))
 	PlatzBoden.stelle_auf(wurzel)
+	PlatzFein.stelle_auf(wurzel)
 	wurzel.add_child(_himmel())
 	_pfuetzen(wurzel)
 
@@ -38,10 +39,6 @@ static func stelle_auf(wurzel: Node3D) -> void:
 ## Eckiges Mosaik aus Asphaltplatten, jede etwas anders, dazu Flicken, Risse, Gullys und Markierung
 static func _boden(k: Kulisse) -> void:
 	_platten(k, Rect2(-20, -16, 40, 32), ASPHALT)
-	# Flicken mit Teernaht
-	for f: Array in [[Vector3(-1.5, 0.005, 3.2), Vector2(2.6, 1.7), 8.0], [Vector3(4.2, 0.005, -4.0), Vector2(1.8, 2.6), -14.0], [Vector3(-10.6, 0.005, -1.4), Vector2(2.2, 1.4), 24.0], [Vector3(11.4, 0.005, -12.2), Vector2(2.4, 1.3), 4.0], [Vector3(-3.4, 0.005, 10.6), Vector2(3.2, 1.6), -6.0]]:
-		k.matte(f[0], f[1] + Vector2.ONE * 0.12, Color("#1c1a22"), f[2])
-		k.matte(f[0] + Vector3.UP * 0.001, f[1], k.schwanke(Color("#2d2b34"), 0.1), f[2])
 	# Risse
 	for i in 46:
 		var p := Vector3(k.zufall.randf_range(-19, 19), 0.0065, k.zufall.randf_range(-15, 15))
@@ -61,15 +58,6 @@ static func _boden(k: Kulisse) -> void:
 				var r := Vector3(k.zufall.randf_range(-0.08, 0.08), k.zufall.randf_range(0.10, 0.24), k.zufall.randf_range(-0.08, 0.08))
 				k.dreieck(o + Vector3(-0.018, 0, 0), o + r, o + Vector3(0.018, 0, 0), k.schwanke(Color("#5f7a36"), 0.2))
 				k.dreieck(o + Vector3(0.018, 0, 0), o + r, o + Vector3(-0.018, 0, 0), k.schwanke(Color("#5f7a36"), 0.2))
-	# Gullys
-	for g: Vector3 in [Vector3(2.4, 0.007, -8.7), Vector3(-8.4, 0.007, 3.6), Vector3(11.8, 0.007, 1.4), Vector3(-15.6, 0.007, -11.9)]:
-		k.matte(g, Vector2(0.78, 0.58), Color("#5a5862"))
-		k.matte(g + Vector3.UP * 0.001, Vector2(0.66, 0.46), Color("#0c0b10"))
-		for i in 7:
-			k.quader(g + Vector3(-0.27 + i * 0.09, 0, 0), Vector3(0.035, 0.012, 0.46), Color("#6a6874"))
-	k.drehteil(Vector3(-2.6, 0.002, -3.6), [[0.0, 0.48], [0.012, 0.46]], Color("#5a5862"), 12)
-	for i in 4:
-		k.matte(Vector3(-2.6, 0.0165, -3.6), Vector2(0.72 - i * 0.05, 0.05), Color("#3a3842"), i * 45.0)
 	# Gelbe Randmarkierung vor dem Eingang und abgewetzte Pfeile
 	for i in 9:
 		if i != 4:
@@ -125,8 +113,9 @@ static func _platten(k: Kulisse, f: Rect2, grund: Color) -> void:
 static func _draussen(k: Kulisse) -> void:
 	_platten(k, Rect2(-34, -4, 14, 20), Color("#42403f"))
 	k.muell(Rect2(-33, -3, 12.6, 18), 60, 0.004)
-	k.fliesen(Rect2(-34, 16.15, 68, 2.2), 0.016, Color("#625f68"), 1.1, Color(0, 0, 0, 0), 0.03)
-	k.fliesen(Rect2(-34, 25.65, 68, 2.35), 0.016, Color("#625f68"), 1.1, Color(0, 0, 0, 0), 0.03)
+	# Unter dem Pflaster aus PlatzFein
+	k.matte(Vector3(0, 0.016, 17.25), Vector2(68, 2.2), Color("#625f68"))
+	k.matte(Vector3(0, 0.016, 26.82), Vector2(68, 2.35), Color("#625f68"))
 	k.muell(Rect2(-32, 16.2, 64, 2), 60, 0.02)
 	k.muell(Rect2(-32, 25.8, 64, 2), 40, 0.02)
 	for i in 26:
@@ -138,10 +127,6 @@ static func _draussen(k: Kulisse) -> void:
 			k.viereck(p - quer, p + quer, p + weg + quer, p + weg - quer, Color("#141218"))
 			p += weg
 			w += k.zufall.randf_range(-0.7, 0.7)
-	for g: Vector3 in [Vector3(-6, 0.0065, 20.2), Vector3(13, 0.0065, 23.6), Vector3(-24, 0.0065, 23.0)]:
-		k.drehteil(g, [[0.0, 0.42], [0.008, 0.4]], Color("#4a4852"), 12)
-		for i in 3:
-			k.matte(g + Vector3.UP * 0.0095, Vector2(0.62, 0.05), Color("#2c2a32"), i * 60.0)
 	# Wiese: helle und dunkle Flecken, Halme, Blumen, Laub. Der Kiesweg bleibt frei
 	var weg_: Array[Rect2] = [Rect2(19.9, -1.0, 8.8, 4.0), Rect2(24.9, 2.8, 3.8, 13.4), Rect2(24.9, -12.2, 3.8, 11.6)]
 	var frei := func(p: Vector2) -> bool: return not weg_.any(func(r: Rect2) -> bool: return r.has_point(p))
@@ -245,10 +230,7 @@ static func _mauer(k: Kulisse, a: float, e: float, hoch: float, ziegel: Color, p
 
 
 static func _fallrohr(k: Kulisse, x: float, hoch: float, ton := Color("#6a5a4a")) -> void:
-	k.rohr(Vector3(x, 0.3, 0.13), Vector3(x, hoch, 0.13), 0.06, ton, 7)
-	k.rohr(Vector3(x, 0.32, 0.13), Vector3(x + 0.05, 0.12, 0.32), 0.06, ton, 7)
-	for i in int(hoch / 1.4):
-		k.quader(Vector3(x, 0.8 + i * 1.4, 0.09), Vector3(0.18, 0.05, 0.17), ton.darkened(0.35))
+	Feinbau.an(k, Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.045)), func() -> void: Feinbau.fallrohr(k, x, hoch, ton))
 
 
 ## Efeu, der über die Mauerkrone hängt
@@ -265,25 +247,13 @@ static func _efeu(k: Kulisse, x: float, hoch: float, breit: float, lang: float) 
 
 
 static func _fenster(k: Kulisse, o: Vector2, g: Vector2, an: bool, ton := Color("#ffc870")) -> void:
-	k.quader(Vector3(o.x, o.y - g.y / 2.0 - 0.12, 0.09), Vector3(g.x + 0.34, 0.12, 0.24), Color("#7a727a"), 0.02)
-	k.quader(Vector3(o.x, o.y - g.y / 2.0, 0.05), Vector3(g.x + 0.18, g.y + 0.14, 0.1), Color("#4a3428"))
-	k.stoff = "hell" if an else "matt"
-	k.feld(o, g, 0.106, ton if an else Color("#1a2030"))
-	k.stoff = "matt"
-	if an:
-		k.vieleck(PackedVector2Array([o + Vector2(-g.x / 2, -g.y / 2), o + Vector2(-g.x * 0.18, g.y * 0.5), o + Vector2(-g.x / 2, g.y / 2)]), 0.112, Color("#a8485a"))
-		k.vieleck(PackedVector2Array([o + Vector2(g.x / 2, -g.y / 2), o + Vector2(g.x / 2, g.y / 2), o + Vector2(g.x * 0.18, g.y * 0.5)]), 0.112, Color("#8a3a4c"))
-	k.quader(Vector3(o.x, o.y - g.y / 2.0, 0.11), Vector3(0.05, g.y, 0.03), Color("#5a4030"))
-	k.quader(Vector3(o.x, o.y + g.y * 0.12, 0.11), Vector3(g.x, 0.05, 0.03), Color("#5a4030"))
+	# Erleuchtet, dunkel, eingeworfen oder vernagelt
+	var art: String = "licht" if an else ["dunkel", "kaputt", "bretter"][int(absf(o.x * 7.0 + o.y * 3.0)) % 3]
+	Feinbau.an(k, Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.045)), func() -> void: Feinbau.fenster(k, o, g, art, Color("#5a4030"), ton))
 
 
 static func _klima(k: Kulisse, o: Vector2) -> void:
-	k.quader(Vector3(o.x, o.y, 0.26), Vector3(0.9, 0.6, 0.4), Color("#a8a49c"), 0.03)
-	for i in 6:
-		k.quader(Vector3(o.x - 0.12, o.y + 0.09 + i * 0.075, 0.465), Vector3(0.52, 0.03, 0.02), Color("#5a5860"))
-	for s: float in [-0.3, 0.3]:
-		k.quader(Vector3(o.x + s, o.y - 0.07, 0.24), Vector3(0.05, 0.07, 0.46), Color("#5a4a42"))
-	k.schliere(Vector2(o.x + 0.2, o.y - 0.05), 0.1, 0.8, 0.052, Color("#4a2e24"))
+	Feinbau.an(k, Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.045)), func() -> void: Feinbau.klimageraet(k, o))
 
 
 ## Lange Ostmauer hinter dem Imbiss: Brandmauer eines Hauses mit Fenstern, Feuertreppe und verblichener Werbung
@@ -367,7 +337,7 @@ static func _westen(k: Kulisse) -> void:
 	for x: float in [1.0, 4.5]:
 		_fenster(k, Vector2(x, 4.2), Vector2(1.3, 1.0), x > 0.0, Color("#a8d8ff"))
 	_fallrohr(k, 8.0, 5.9)
-	_klima(k, Vector2(1.8, 2.6))
+	_klima(k, Vector2(2.15, 3.05))
 
 
 ## Enger Hinterhof, in dem alles anfängt
@@ -407,8 +377,7 @@ static func _hof(k: Kulisse) -> void:
 	k.stelle(Vector3.ZERO)
 	k.muell(Rect2(-19.5, -15.6, 7.0, 11.2), 90, 0.004)
 	for s: Array in [[Vector3(-19.1, 0, -9.6), 0.42], [Vector3(-18.9, 0, -8.9), 0.34], [Vector3(-19.3, 0, -9.1), 0.3], [Vector3(-12.8, 0, -12.9), 0.38], [Vector3(-13.0, 0, -12.2), 0.3]]:
-		var r: float = s[1]
-		k.drehteil(s[0], [[0.0, r * 0.8], [r * 0.5, r], [r * 1.1, r * 0.72], [r * 1.45, r * 0.18], [r * 1.6, r * 0.24]], k.schwanke(Color("#33303c"), 0.2), 7)
+		Feinbau.muellsack(k, s[0], s[1])
 	for i in 3:
 		k.stelle(Vector3(-19.55 + i * 0.05, 0, -13.9 + i * 0.12), 90, 0, 0)
 		k.lage = k.lage * Transform3D(Basis(Vector3.RIGHT, -0.12 - i * 0.04), Vector3.ZERO)

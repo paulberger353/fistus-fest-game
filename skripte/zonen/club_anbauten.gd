@@ -127,18 +127,25 @@ func _verschliesse() -> void:
 		"klos": bau.kasten(Vector3(4, 0, 12), Vector3(1.4, 2.3, 0.16), Color("#4a3550")), "spiel": bau.kasten(Vector3(-5, 0, 12), Vector3(6.0, 3.0, 0.12), stahl)}
 
 
-## Zur Schlussparty geht alles auf, wo man feiern kann. Kühlraum und Leergut bleiben zu.
-func oeffne() -> void:
-	for t: String in ["hof", "stahltuer", "klos", "spiel"]:
+## Zur Schlussparty geht alles auf, wo man feiern kann. Kühlraum und Leergut nur mit alles, für das freie Spiel danach.
+func oeffne(alles := false) -> void:
+	for t: String in ["hof", "stahltuer", "klos", "spiel"] + (["kuehl", "leergut"] if alles else []):
 		if riegel.has(t):
+			# Sofort heraus, sonst sperrt er noch das Wegenetz, das im selben Bild entsteht
+			riegel[t].get_parent().remove_child(riegel[t])
 			riegel[t].queue_free()
 			riegel.erase(t)
 	var bisher := bau.riss.waende.size()
+	if alles:
+		_in("kuehl", _kuehlraum)
+		_in("leergut", _leergutgang)
 	_in("spiel", _spielecke)
 	_in("gasse", _gasse)
 	_in("hof", _hof)
 	_in("vorplatz", _vorplatz)
-	ClubUmbau.stelle_raeume(self, ["spiel", "gasse", "hof", "vorplatz"])
+	ClubUmbau.stelle_raeume(self, ["spiel", "gasse", "hof", "vorplatz"] + (["kuehl", "leergut"] if alles else []))
+	if alles:
+		zeichne_ein(true, false)
 	verdecke(bisher)
 
 
@@ -387,12 +394,14 @@ func schliesse_ein(an: bool) -> void:
 
 
 ## Was auf die Übersichtskarte kommt
-func zeichne_ein(alles: bool) -> void:
-	bau.raum("raum.halle", Vector2(-15, -12), Vector2(15, 12), 0.0, 7.0, "tanz")
-	if alles:
-		bau.raum("raum.buehne", Vector2(-8, -20), Vector2(8, -12), 1.0, 7.0, "platte")
-	bau.raum("raum.empore", WEST.position, WEST.end, OBEN, 3.2, "auge")
-	bau.raum("raum.empore", SUED.position, SUED.end, OBEN, 3.2)
+## halle: nein, wenn die Halle samt Bühne schon eingezeichnet ist
+func zeichne_ein(alles: bool, halle := true) -> void:
+	if halle:
+		bau.raum("raum.halle", Vector2(-15, -12), Vector2(15, 12), 0.0, 7.0, "tanz")
+		if alles:
+			bau.raum("raum.buehne", Vector2(-8, -20), Vector2(8, -12), 1.0, 7.0, "platte")
+		bau.raum("raum.empore", WEST.position, WEST.end, OBEN, 3.2, "auge")
+		bau.raum("raum.empore", SUED.position, SUED.end, OBEN, 3.2)
 	if not alles:
 		return
 	bau.raum("raum.klos", KLOS.position, KLOS.end, 0.0, 3.0, "klo")

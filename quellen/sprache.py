@@ -1,13 +1,11 @@
-"""Erzeugt Gebrabbel und Ausrufe aus Sprachsynthese (Pflichtenheft, Kapitel 20, „Stimmen").
+"""Erzeugt das Gebrabbel aus Sprachsynthese (Pflichtenheft, Kapitel 20, „Stimmen").
 Die Sätze der Figuren aus texte/deutsch.txt werden zu Kauderwelsch verdreht, so bleiben Satzmelodie und Länge echt.
-Braucht NumPy, ffmpeg mit rubberband und piper-tts samt den Stimmen aus docs/ASSETS.md.
+Braucht NumPy, ffmpeg mit rubberband und das Programm samt Stimmen aus docs/ASSETS.md.
 Aufruf: python3 quellen/sprache.py STIMMENORDNER ton/stimme [wer ...]"""
-import os, re, subprocess, sys, wave, zlib
+import importlib, os, re, subprocess, sys, wave, zlib
 import numpy as np
 import musik as m
-import ton
 from musik import SR, band
-from ton import mische
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 MANN, FRAU = 'de_DE-thorsten_emotional-medium', 'de_DE-kerstin-medium'
@@ -32,43 +30,6 @@ STIMMEN = {
     'paar': (MANN, ['schlaefrig'], 115, 1.05, .95, 'lowpass=f=700,lowpass=f=700', ['paar', 'gast']),
     'riesenkopf': (MANN, ['ruhig'], 60, 1.3, .8, 'volume=8dB,asoftclip=type=tanh,apad=pad_dur=1.4,aecho=.8:.7:90|170|310|520:.5|.4|.3|.2', ['ingo']),
     'kabine': (MANN, ['wuetend', 'angeekelt'], 112, 1.05, 1.0, 'apad=pad_dur=0.2,lowpass=f=900,lowpass=f=900,aecho=.8:.6:35|60:.4|.25', ['dixi', 'gast']),
-}
-
-# Ausruf: Gefühl, gesprochene Laute, Tonhöhe und Tempo gegenüber der Stimme, Mindestlänge in Sekunden
-AUSRUFE = {
-    'schmerz': ('wuetend', ['Au!', 'Aua!', 'Uff!', 'Ah!'], 1.25, 1.1, .3),
-    'krampf': ('angeekelt', ['Uuäh.', 'Ooah.'], 1.0, .9, .8),
-    'schrei': ('ueberrascht', ['Aaaah!', 'Uaaah!'], 1.5, .9, .85),
-    'ausholen': ('wuetend', ['Hah!', 'Joh!'], 1.1, 1.1, .3),
-    'schlag': ('wuetend', ['Ha!', 'Hu!', 'Da!', 'Hoh!', 'Ja!', 'Wah!'], 1.15, 1.2, .2),
-    'meckern': ('wuetend', ['Ey ey ey!', 'Nä nä nä!'], 1.1, 1.1, .6),
-    'stoehnen': ('schlaefrig', ['Uuuh.', 'Oooh.'], .92, .7, 1.),
-    'heulen': ('betrunken', ['Uhu, huu, huuu!', 'Bäh, hää, häää!'], 1.45, .9, 1.7),
-    'ekel': ('angeekelt', ['Iiiih!'], 1.3, .95, .7),
-    'jubeln': ('froh', ['Juhuuu!', 'Jaaa, juhuuu!'], 1.45, .95, 1.),
-    'lachen': ('froh', ['Ha ha ha ha ha ha ha!', 'Hä hä hä hä hä hä!'], 1.15, 1., 1.),
-    'jammern': ('betrunken', ['Oh, ooh, uuuh.', 'Uuh, mmh, uuh.', 'Hach, ooh.'], 1.15, .85, 1.4),
-    'seufzen': ('schlaefrig', ['Haaach.', 'Aaah.'], .95, .75, .9),
-    'bruellen': ('wuetend', ['Uaaaaah!', 'Raaaaah!', 'Aaaargh!'], 1.35, .85, 1.3),
-    'erschrecken': ('ueberrascht', ['Huch!'], 1.4, 1.1, .3),
-}
-# Wie viele Fassungen von welchem Ausruf, passend zu stimme.py
-WER = {
-    'fistus': 'schlag 6 schmerz 4 krampf 2 lachen 2 bruellen 3 jammern 3 seufzen 2',
-    'mann_tief': 'schmerz 3 lachen 2 schrei 2 meckern 2 ausholen 2 stoehnen 2 heulen 2 ekel 1 jubeln 1',
-    'mann_hell': 'schmerz 3 lachen 2 schrei 2 meckern 2 ausholen 2 stoehnen 2 heulen 2 ekel 1 jubeln 1',
-    'frau': 'schmerz 3 lachen 2 schrei 2 meckern 2 ausholen 2 stoehnen 2 heulen 2 ekel 1 jubeln 1',
-    'spitzer': 'schmerz 3 lachen 1 schrei 2 meckern 2 ausholen 2 stoehnen 2',
-    'kante': 'schmerz 2 lachen 1 stoehnen 2',
-    'strich': 'schmerz 2 ausholen 2 lachen 1 schrei 2 stoehnen 2',
-    'broesel': 'schmerz 2 ausholen 2 lachen 2 heulen 2 stoehnen 2',
-    'ingo': 'schmerz 2 ausholen 2 lachen 2 stoehnen 2',
-    'holger': 'schmerz 2 lachen 1 schrei 1 stoehnen 1',
-    'runa': 'schmerz 2 ausholen 2 lachen 1 stoehnen 1',
-    'vivi': 'schmerz 2 lachen 1',
-    'malte': 'schmerz 2 ausholen 2 erschrecken 1 lachen 1 schrei 1 stoehnen 1',
-    'riesenkopf': 'lachen 2',
-    'kabine': 'schrei 2',
 }
 # Gebrabbel je Stimme: erst kurz, dann mittel, dann lang (Wörter von, bis)
 LAENGEN = [(1, 2), (1, 2), (3, 4), (3, 5), (4, 6), (6, 8), (7, 9), (8, 11)]
@@ -145,15 +106,15 @@ def schneide(x, rand=.012):
 
 class Sprecher:
     def __init__(self, ordner):
-        from piper import PiperVoice
-        self.stimmen = {n: PiperVoice.load(os.path.join(ordner, n + '.onnx')) for n in (MANN, FRAU)}
+        # Name des Programms aus docs/ASSETS.md
+        self.programm = importlib.import_module(os.environ['SPRACHPROGRAMM'])
+        self.stimmen = {n: self.programm.__dict__[os.environ['SPRACHKLASSE']].load(os.path.join(ordner, n + '.onnx')) for n in (MANN, FRAU)}
 
     def sprich(self, wer, text, gefuehl, hoehe=1., tempo=1., lebhaft=.7, mindest=0.):
-        from piper import SynthesisConfig
         quelle, _, ziel, kopf, eigen, filter_, _ = STIMMEN[wer]
         nr = GEFUEHL[gefuehl] if quelle == MANN else None
         for _ in range(4):  # kurze Ausrufe misslingen manchmal
-            x = np.concatenate([a.audio_float_array for a in self.stimmen[quelle].synthesize(text, SynthesisConfig(speaker_id=nr, noise_scale=lebhaft, noise_w_scale=.8))]).astype(float)
+            x = np.concatenate([a.audio_float_array for a in self.stimmen[quelle].synthesize(text, self.programm.SynthesisConfig(speaker_id=nr, noise_scale=lebhaft, noise_w_scale=.8))]).astype(float)
             if len(x) > 2000 and np.abs(x).max() > .05 and grundton(x, 22050):
                 break
         x = x / np.abs(x).max()
@@ -188,75 +149,38 @@ def brabbeln(s, wer, nr, alle):
     return x, text
 
 
-def ausruf(s, wer, was, nr):
-    gefuehl, laute, hoehe, tempo, mindest = AUSRUFE[was]
-    text = laute[nr % len(laute)]
-    if was == 'lachen' and wer in ('kante', 'broesel', 'mann_tief', 'riesenkopf'):
-        text = 'Ho ho ho ho ho ho!'
-    return s.sprich(wer, text, gefuehl, hoehe, tempo, .85, mindest), text
+def mische(d, *teile):
+    """(Zeit, Klang, Lautstärke) übereinanderlegen"""
+    x = np.zeros(int(round(d * SR)))
+    for t, y, g in teile:
+        a = int(t * SR)
+        n = min(len(y), len(x) - a)
+        x[a:a + n] += y[:n] * g
+    return x
 
 
-def lies(pfad):
-    with wave.open(pfad) as w:
-        return np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(float) / 32768
-
-
-def menge(ordner, was, nr):
-    """Die Menge aus vielen einzelnen Leuten, jeder etwas höher oder tiefer und woanders im Raum"""
-    leute = ('mann_tief', 'mann_hell', 'frau')
-
-    def einer(was_, faktor=1.):
-        d = [f for f in sorted(os.listdir(ordner)) if re.match(r'(%s)_%s_\d+\.wav$' % ('|'.join(leute), was_), f)]
-        x = lies(os.path.join(ordner, d[int(m.rng.integers(len(d)))]))
-        f = faktor * 2 ** m.rng.uniform(-.17, .17)
-        x = np.interp(np.arange(0, len(x) - 1, f), np.arange(len(x)), x)
-        return band(np.pad(x, (0, 500)), None, m.rng.uniform(1800, 6000), 1)
-
-    def viele(d, was_, zahl, bis, faktor=1., kreis=False):
-        teile = [(m.rng.uniform(0, bis), einer(was_[i % len(was_)], faktor), m.rng.uniform(.25, 1)) for i in range(zahl)]
-        return mische(d, *teile, kreis=kreis)
-    if was == 'gemurmel':
-        return band(viele(10, ['brabbeln'], 70, 10, kreis=True), 120, 2600, 2)
-    if was == 'pruegelei':
-        return viele(10, ['schmerz', 'schrei', 'meckern', 'ausholen', 'stoehnen'], 60, 10, kreis=True) + mische(10, *[(m.rng.uniform(0, 10), ton.schlag(), m.rng.uniform(.4, 1)) for _ in range(30)], kreis=True)
-    d, was_, zahl, bis, faktor = {
-        'jubel': (3, ['jubeln', 'jubeln', 'schrei'], 26, 1.7, 1.), 'raunen': (2 + nr * .5, ['brabbeln', 'ekel', 'meckern'], 8 + nr * 6, .8 + nr * .4, 1 + .06 * nr),
-        'lachen': (4, ['lachen'], 24, 2.6, 1.), 'stoehnen': (2, ['stoehnen'], 12, .5, 1.)}[was]
-    x = viele(d, was_, zahl, bis, faktor)
-    return x * np.interp(np.linspace(0, 1, len(x)), [0, .02, .85, 1], [0, 1, 1, 0])
-
-
-MENGE = 'jubel 2 raunen 3 lachen 1 stoehnen 1 pruegelei 1 gemurmel 1'
-
-
-def paare(liste):
-    liste = liste.split()
-    return [(a, int(b)) for a, b in zip(liste[::2], liste[1::2])]
+def schreiben(pfad, x):
+    """WAV, Mono, 16 Bit, Spitze −1 dB"""
+    x = x - x.mean()
+    x = x / (np.abs(x).max() or 1) * 10 ** (-1 / 20)
+    with wave.open(pfad, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((x * 32767).round().astype('<i2').tobytes())
 
 
 if __name__ == '__main__':
     stimmen, ordner = sys.argv[1:3]
-    wer_alle, dateien, s = sys.argv[3:] or list(STIMMEN) + ['menge'], [], None
-    for wer in wer_alle:
-        if wer == 'menge':
-            continue
+    dateien, s = [], None
+    for wer in sys.argv[3:] or list(STIMMEN):
         s = s or Sprecher(stimmen)
         alle = saetze(STIMMEN[wer][6]) or saetze(['gast'])
-        for was, zahl in [('brabbeln', 2 if wer == 'paar' else len(LAENGEN))] + paare(WER.get(wer, '')):
-            for nr in range(zahl):
-                m.rng = np.random.default_rng(zlib.crc32(f'{wer}{was}{nr}'.encode()))
-                x, text = brabbeln(s, wer, nr + (3 if wer == 'paar' else 0), alle) if was == 'brabbeln' else ausruf(s, wer, was, nr)
-                datei = f'{ordner}/{wer}_{was}_{nr + 1}.wav'
-                ton.schreiben(datei, x)
-                dateien.append(datei)
-                print('%-28s %5.2f s %4.0f Hz  %s' % (os.path.basename(datei), len(x) / SR, grundton(x, SR), text), flush=True)
-    if 'menge' in wer_alle:
-        for was, zahl in paare(MENGE):
-            for nr in range(zahl):
-                m.rng = np.random.default_rng(zlib.crc32(f'menge{was}{nr}'.encode()))
-                datei = f'{ordner}/menge_{was}_{nr + 1}.wav'
-                ton.schreiben(datei, menge(ordner, was, nr))
-                dateien.append(datei)
+        for nr in range(2 if wer == 'paar' else len(LAENGEN)):
+            m.rng = np.random.default_rng(zlib.crc32(f'{wer}brabbeln{nr}'.encode()))
+            x, text = brabbeln(s, wer, nr + (3 if wer == 'paar' else 0), alle)
+            datei = f'{ordner}/{wer}_brabbeln_{nr + 1}.wav'
+            schreiben(datei, x)
+            dateien.append(datei)
+            print('%-28s %5.2f s %4.0f Hz  %s' % (os.path.basename(datei), len(x) / SR, grundton(x, SR), text), flush=True)
     if ordner.rstrip('/').endswith('ton/stimme'):
         m.eintragen(dateien, 'sprache.py')
     print(len(dateien), 'Stimmdateien')

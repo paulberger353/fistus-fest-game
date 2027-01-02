@@ -40,6 +40,7 @@ func _schluss() -> void:
 	for f: Figur in [_fistus, _getragen]:
 		Aussehen.wende_an(f)
 		Aussehen.joint(f, true)
+		Aussehen.haenge_an_kopf(f, "partyhut")
 	_nah.free()
 	_nah = null
 	_udo.visible = false
@@ -121,11 +122,16 @@ func _ermuede(teil: int) -> void:
 		_lacher[i].mimik.ruhe = "betrunken" if _lacher[i].grundhaltung == "muede" else "froh"
 
 
+## Schräg hinter ihm und so weit weg, dass sein Partyhut ganz im Bild bleibt. Vor ihm liegt der ganze Saal.
+func hinter_ihm(s: float) -> void:
+	_kamera.fov = 58.0
+	_kamera.look_at_from_position(Vector3(-2.15, 2.75, -3.8).lerp(Vector3(-1.8, 2.6, -3.72), s) + _wackel(0.012), Vector3(0.75, 1.35, 3.2))
+
+
 ## Abwechselnd ihm über die Schulter in den Saal und aus der ersten Reihe auf ihn
 func _spielt(teil: int, t: float) -> void:
 	if teil % 2 == 0:
-		_kamera.fov = 60.0
-		_kamera.look_at_from_position(Vector3(-0.95, 2.6, -3.65).lerp(Vector3(-0.75, 2.45, -3.4), t / 4.0) + _wackel(0.012), Vector3(0.35, 0.65, 2.6))
+		hinter_ihm(t / 4.0)
 	else:
 		_kamera.fov = 36.0
 		_kamera.look_at_from_position(Vector3(1.1, 2.0, 1.7).lerp(Vector3(0.7, 2.05, 1.2), t / 3.0) + _wackel(0.012), Vector3(0.1, 1.95, -2.3))

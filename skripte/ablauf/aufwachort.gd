@@ -85,6 +85,7 @@ func stelle_auf() -> void:
 		if k.visible and not k.liegt and k.kennung != "malte" and nah.distance_to(k.mitte()) < 1.5:
 			k.visible = false
 			_versteckt.append(k)
+	_versteckt.append_array(Abgangsort.verstecke(get_tree(), m))
 	if _nach == Transform3D.IDENTITY:
 		_nach = Transform3D(Basis(Vector3.UP, blick), boden + Vector3.UP * 1.66)
 

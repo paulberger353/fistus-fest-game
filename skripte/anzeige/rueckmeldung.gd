@@ -80,7 +80,7 @@ func zeige(f: Fistus, delta: float) -> void:
 func _pruefe_gesperrt(f: Fistus) -> void:
 	if Spiel.szene != null or not f.kann_steuern() or f.in_pruefung:
 		return
-	if Input.is_action_just_pressed("benutzen") and f.haende.ziel == null and not f.angriffe.gepackter:
+	if Input.is_action_just_pressed("benutzen") and f.haende.ziel == null and not f.angriffe.gepackter and not f.abgang.laeuft():
 		for n: Node3D in get_tree().get_nodes_in_group("benutzbar"):
 			var zu: bool = n is Tuer and n.verschlossen and not n.offen or n is Benutzbar and not n.aktiv and not n.grund.is_empty()
 			if zu and n.global_position.distance_to(f.global_position) < 2.6 and f.vorn().dot((n.global_position - f.global_position).normalized()) > 0.6:

@@ -15,6 +15,10 @@ func _init() -> void:
 	kennung = "schlussgag"
 
 
+func darf_ueberspringen() -> bool:
+	return true
+
+
 func _spiele() -> void:
 	schwarz(1.0)
 	film = Schlussfilm.neu_schluss()

@@ -314,7 +314,11 @@ static func _theke(k: Kulisse) -> void:
 				if k.zufall.randf() < 0.14:
 					k.drehteil(Vector3(x, y, 0.15), [[0.0, 0.03], [0.09, 0.038]], Color("#a8b8c4"), 6)
 				else:
-					k.flasche(Vector3(x, y, 0.15), k.zufall.randf_range(0.26, 0.38), r, glas[k.zufall.randi() % 8], [Color("#d8cfb4"), Color("#2a2028"), Color("#b8452f"), Color("#e0b040")][k.zufall.randi() % 4], 6)
+					var hoch := k.zufall.randf_range(0.26, 0.38)
+					Feinbau.flasche(k, Vector3(x, y, 0.15), glas[k.zufall.randi() % 8], hoch, r)
+					if k.zufall.randf() < 0.3:
+						# Ausgießer
+						k.rohr(Vector3(x, y + hoch, 0.15), Vector3(x + 0.012, y + hoch + 0.05, 0.17), 0.006, STAHL.lightened(0.2), 6)
 			x += k.zufall.randf_range(0.11, 0.155)
 	# Fässer und Kästen hinter der Theke, Gläser hängen über dem Tresen
 	k.stelle(Vector3.ZERO)

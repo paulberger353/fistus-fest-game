@@ -164,6 +164,9 @@ func _zeige_tasten() -> void:
 		b.name = a
 		b.add_theme_font_size_override("font_size", 26)
 		g.add_child(b)
+		var l := Flaechen.text("", 26)
+		l.set_anchors_preset(Control.PRESET_FULL_RECT)
+		b.add_child(l)
 		_tasten[a] = b
 	s.add_child(g)
 	_meldung = Flaechen.text("", 30, "blase", Flaechen.GELB)
@@ -180,7 +183,7 @@ func _zeige_tasten() -> void:
 
 func _beschrifte() -> void:
 	for a: String in _tasten:
-		_tasten[a].text = "%s:  %s" % [Texte.text("aktion." + a), Texte.text("menue.taste_druecken") if a == sucht else Einstellungen.taste_text(a)]
+		_tasten[a].get_child(0).schreibe("%s:  %s" % [Texte.text("aktion." + a), Texte.text("menue.taste_druecken") if a == sucht else "{taste:%s}" % a])
 
 
 func _frage_standard() -> void:

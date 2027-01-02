@@ -75,19 +75,21 @@ func test_ohne_netz() -> void:
 func test_hauptmenue() -> void:
 	Spiel.schreibt = true
 	Spiel.loesche_stand()
+	# Wer die Abrechnung kennt, dürfte auch eine Zone aussuchen
+	Spiel._gesehen.erase("abrechnung")
 	var m := await _menue()
-	lauf.pruefe(_beschriftungen(m) == [Texte.text("menue.neu"), Texte.text("menue.einstellungen"), Texte.text("menue.beenden")], "Ohne Spielstand drei Punkte: %s" % [_beschriftungen(m)])
+	lauf.pruefe(_beschriftungen(m) == [Texte.text("menue.neu"), Texte.text("menue.einstellungen"), Texte.text("menue.lizenzen"), Texte.text("menue.beenden")], "Ohne Spielstand vier Punkte: %s" % [_beschriftungen(m)])
 	Spiel.setze_uebungsstand(2)
 	Spiel.speichere()
 	m.zeige_haupt()
 	await lauf.process_frame
 	await lauf.process_frame
-	lauf.pruefe(_beschriftungen(m).size() == 4 and _beschriftungen(m)[0] == Texte.text("menue.weiter"), "Mit Spielstand geht es weiter")
+	lauf.pruefe(_beschriftungen(m).size() == 5 and _beschriftungen(m)[0] == Texte.text("menue.weiter"), "Mit Spielstand geht es weiter")
 	await _druecke(m, "menue.neu")
 	lauf.pruefe(_beschriftungen(m) == [Texte.text("menue.ja"), Texte.text("menue.nein")], "Neu anfangen fragt nach")
 	lauf.pruefe(lauf.root.gui_get_focus_owner().text == Texte.text("menue.nein"), "Vorgewählt ist Nein")
 	await _druecke(m, "menue.nein")
-	lauf.pruefe(_beschriftungen(m).size() == 4 and Spiel.lies_stand(), "Nein ändert nichts")
+	lauf.pruefe(_beschriftungen(m).size() == 5 and Spiel.lies_stand(), "Nein ändert nichts")
 	await _taste(KEY_DOWN)
 	await _taste(KEY_DOWN, false)
 	lauf.pruefe(lauf.root.gui_get_focus_owner().text == Texte.text("menue.neu"), "Pfeiltasten gehen durch die Liste")
@@ -97,7 +99,7 @@ func test_hauptmenue() -> void:
 	await lauf.process_frame
 	await lauf.process_frame
 	var texte := m.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
-	lauf.pruefe(Texte.text("menue.alt") in texte and _beschriftungen(m).size() == 3, "Alter Spielstand wird erklärt")
+	lauf.pruefe(Texte.text("menue.alt") in texte and _beschriftungen(m).size() == 4, "Alter Spielstand wird erklärt")
 	Spiel.loesche_stand()
 	await _weg(m)
 
@@ -306,7 +308,7 @@ func test_tasten() -> void:
 	await _druecke(s, "menue.tasten")
 	lauf.pruefe(s._tasten.size() == Belegung.STANDARD.size(), "Jede Aktion steht da")
 	s._tasten.packen.pressed.emit()
-	lauf.pruefe(s.sucht == "packen" and s._tasten.packen.text.contains(Texte.text("menue.taste_druecken")), "Wartet auf eine Taste")
+	lauf.pruefe(s.sucht == "packen" and s._tasten.packen.get_child(0).lesbar().contains(Texte.text("menue.taste_druecken")), "Wartet auf eine Taste")
 	await _taste(KEY_F)
 	await _taste(KEY_F, false)
 	lauf.pruefe(Einstellungen.tasten.packen == KEY_F and Einstellungen.tasten.treten == KEY_R, "Tauscht mit Treten")
@@ -410,7 +412,7 @@ func test_tasten_im_passenden_moment() -> void:
 	Spiel.koerper.drang = 0.0
 	Spiel.fistus.gehalten = false
 	h.zeige(Spiel.fistus)
-	lauf.pruefe(h._uebersicht._zeilen.size() == Hilfen.DAUERHAFT.size() + 1 and h._hand._zeilen.is_empty(), "Ohne Anlass nur die Grundtasten")
+	lauf.pruefe(h._uebersicht._zeilen.size() == Hilfen.DAUERHAFT.filter(func(p: String) -> bool: return not p in Hilfen.GELERNT and p != "zustechen").size() + 1 and h._hand._zeilen.is_empty(), "Ohne Anlass nur die Grundtasten")
 	Spiel.hand = Sache.neu("flasche_gruen")
 	h.zeige(Spiel.fistus)
 	var worte := h._hand._zeilen.map(func(e: Array) -> String: return e[1])

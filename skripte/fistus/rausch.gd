@@ -103,6 +103,9 @@ func beginne_kotzen(finger: bool) -> void:
 	fistus.ich.active = false
 	Aussehen.joint(fistus.figur, true)
 	fistus.figur.spiele("kotzen", Werte.zahl("fistus", "kotzen.dauer"))
+	# Erstes Drittel: Würgen. Mit dem Finger hat er das schon hinter sich
+	if not finger:
+		Ton.stimme(fistus, "wuergen")
 	_aussen = Camera3D.new()
 	_aussen.fov = 55.0
 	_aussen.cull_mask = Aussehen.AUSSEN
@@ -146,9 +149,14 @@ func _kotze(delta: float) -> void:
 		p.farbe = Color("#a9a34a", 0.95)
 		p.brocken = true
 		Spiel.zone.add_child(p)
-		Ton.spiele("platschen", p.global_position, "koerper")
+		Ton.spiele("kotze_platscht", p.global_position, "koerper")
 		Ereignisse.schandtat.emit("kotzen", fistus.global_position, null)
 	_speie(anteil, delta)
+	# Zweiter Schub aus _speie: noch einmal Schwall, kurz darauf Aufplatschen
+	if anteil > 0.48 and anteil - delta / Werte.zahl("fistus", "kotzen.dauer") <= 0.48:
+		Ton.stimme(fistus, "kotzen")
+	if anteil > 0.58 and anteil - delta / Werte.zahl("fistus", "kotzen.dauer") <= 0.58:
+		Ton.spiele("kotze_platscht", _mundort(), "koerper")
 	if _erledigt < 3 and anteil > 0.72:
 		_erledigt = 3
 		fistus.sagt(Texte.zufall("fistus.kotzen"))

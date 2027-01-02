@@ -3,7 +3,8 @@ extends Zone
 ## Wo Räume und Türen liegen, steht in BackstagePlan, was darin steht, in BackstageDinge.
 
 const GARDEROBE := Rect2(11, 5, 10, 10)
-const LAGER := Rect2(29, -8, 13, 16)
+## Mit dem Platz hinter dem Bühnenvorhang
+const LAGER := Rect2(29, -8, 15, 16)
 const HINTERTUER := Vector3(38, 0, -9.6)
 ## Bis hierher kommen gerufene Roadies herein, ehe sie angreifen
 const HEREIN := Vector3(38, 0, -5.4)
@@ -45,6 +46,11 @@ var _ruft := 0.0
 var _zeit := 0.0
 var _verlaesst := false
 var _tuerblick := 0.0
+## Als Udo: so lange steht er schon bei Holger, und so lange redet der nur noch, statt zu kämpfen
+var _draengt := 0.0
+var _lager_still := 0.0
+## Nach dem Auffliegen ruft Holger in kürzeren Abständen
+var _wild := false
 
 
 func _baue() -> void:
@@ -70,6 +76,8 @@ func _baue() -> void:
 	add_child(k)
 	BackstageDinge.stelle_auf(self)
 	BackstageAusstattung.stelle_auf(self, tueren)
+	BackstageDouble.baue(self)
+	tarnung.aufgeflogen.connect(_aufgeflogen)
 	Ton.schleife("umgebung_backstage" if Ton.gibt_es("umgebung_backstage") else "umgebung_club", self)
 
 
@@ -100,7 +108,10 @@ func _exit_tree() -> void:
 func gehe_auf_die_buehne() -> void:
 	if not _verlaesst:
 		_verlaesst = true
-		Spiel.betrete(4)
+		if freies_spiel:
+			Spiel.wechsle(4, "buehne", "buehne")
+		else:
+			Spiel.betrete(4)
 
 
 func schritt_bei(ort: Vector3) -> String:
@@ -147,10 +158,31 @@ func _bevoelkere() -> void:
 	for r: Roadie in [_roadie(Vector3(8.6, 0, 3.0), 0), _roadie(Vector3(12.2, 0, -7.4), -90)]:
 		if r:
 			r.macht_pause = true
+			r.ruht_immer = true
 	_stelle_leute()
 	Ton.musikfilter(0.0)
 	Ton.musik("jazz")
 	Ton.durch_die_wand("techno")
+	if Spiel.ist_frei():
+		_ohne_holger()
+
+
+## Freies Spiel: Holger feiert vorn im Club, jede Tür ist offen, und die Roadies haben Feierabend
+func _ohne_holger() -> void:
+	schritt_nr = Schritt.TREPPE
+	holger.liegt = true
+	holger.visible = false
+	holger.collision_layer = 0
+	holger.collision_mask = 0
+	holger.remove_from_group("figuren")
+	holger.process_mode = Node.PROCESS_MODE_DISABLED
+	oeffne_lager()
+	for t: Tuer in tueren.values():
+		t.verschlossen = false
+	treppe.aktiv = true
+	for r: Kaempfer in get_tree().get_nodes_in_group("figuren"):
+		if r is Roadie:
+			r.mach_feierabend()
 
 
 func _stelle_leute() -> void:
@@ -177,6 +209,15 @@ func _paarraum(raum: String) -> String:
 
 
 ## null heißt: Alle, die es gibt, sind schon da oder liegen noch. Dann kommt keiner.
+func ruf_stellen() -> Array[Dictionary]:
+	return [{"ort": Vector3(6.0, 1.65, 1.31), "dreh": 180.0}, {"ort": Vector3(8.6, 1.55, 9.295), "dreh": 180.0, "wo": "kueche"}, {"ort": Vector3(9.3, 1.65, 1.3), "dreh": 180.0}]
+
+
+## Erst wenn Holger liegt, kehrt hier Ruhe ein
+func raecher_passt() -> bool:
+	return freies_spiel != null or schritt_nr == Schritt.TREPPE
+
+
 func _roadie(ort: Vector3, dreh: float) -> Roadie:
 	var wer := Roadie.freies_aussehen(get_tree())
 	if wer.is_empty():
@@ -237,10 +278,18 @@ func _ablauf(delta: float) -> void:
 		Schritt.ANKUNFT:
 			if holger.abstand(f) < 9.0 and holger.freie_bahn(f) or holger.leben < holger.leben_max:
 				schritt_nr = Schritt.FLUR
-				holger.sagt(Texte.text("holger.frage"))
+				_draengt = 0.0
+				if Tarnung.gilt():
+					tarnung.sprich(holger, Texte.zufall("double.holger_flur"))
+				else:
+					holger.sagt(Texte.text("holger.frage"))
 				_hetze(flur_leute)
 		Schritt.FLUR:
-			if _alle_erledigt(flur_leute) or holger.abstand(f) < Werte.zahl("figuren", "holger.flucht") or holger.leben < holger.leben_max:
+			# Dem falschen Udo verspricht er noch etwas, dann läuft er vor ihm weg
+			_draengt += delta if Tarnung.gilt() else 0.0
+			if Tarnung.gilt() and _draengt < 2.5 and holger.leben >= holger.leben_max:
+				return
+			if Tarnung.gilt() or _alle_erledigt(flur_leute) or holger.abstand(f) < Werte.zahl("figuren", "holger.flucht") or holger.leben < holger.leben_max:
 				schritt_nr = Schritt.TUER
 				krawatte.hinweis("holger")
 				garderobe.oeffne()
@@ -250,6 +299,7 @@ func _ablauf(delta: float) -> void:
 				schritt_nr = Schritt.GARDEROBE
 				_hetze(garderobe_leute)
 				anzeige.zeige_leiste(holger)
+				_draengt = 0.0
 				_verstaerkung = Werte.zahl("zonen", "zone3.garderobe_verstaerkung")
 		Schritt.GARDEROBE:
 			_kampf_garderobe(delta)
@@ -280,14 +330,17 @@ func _im_raum(r: Rect2) -> bool:
 
 
 func _kampf_garderobe(delta: float) -> void:
-	if _verstaerkung > 0.0:
+	# Udo will sein Geld: Rückt er ihm auf die Pelle, rennt Holger auch ohne Prügel los
+	var udo := Tarnung.gilt()
+	_draengt = _draengt + delta if udo and holger.lage == Holger.Lage.GARDEROBE and holger.abstand(Spiel.fistus) < Werte.zahl("zonen", "tarnung.draengt_weit") else 0.0
+	if _verstaerkung > 0.0 and not udo:
 		_verstaerkung -= delta
 		if _verstaerkung <= 0.0:
 			for i in 2:
 				_dazu(garderobe_leute, _roadie(_ungesehen([Vector3(26.5 + i, 0, -0.4), Vector3(4.0 + i, 0, -11), Vector3(27.2, 0, 3.0 + i)]), 90))
 			_hetze(garderobe_leute)
 	var genug := holger.verlust >= Werte.zahl("figuren", "holger.mindestens") or holger.leben <= Werte.zahl("figuren", "holger.mindestens")
-	if genug or (_verstaerkung <= 0.0 and _alle_erledigt(garderobe_leute)):
+	if genug or _draengt >= Werte.zahl("zonen", "tarnung.draengt") or ((_verstaerkung <= 0.0 or udo) and _alle_erledigt(garderobe_leute)):
 		schritt_nr = Schritt.LAGER
 		oeffne_lager()
 		_ruft = Werte.zahl("figuren", "holger.ruft")
@@ -317,13 +370,16 @@ func _kampf_lager(delta: float) -> void:
 	if holger.lage != Holger.Lage.LAGER or not _im_raum(LAGER):
 		return
 	zwischenspeicher("lager", holger.leben)
+	if Tarnung.gilt():
+		_gage_im_lager(delta)
+		return
 	lager_leute = lager_leute.filter(func(r: Variant) -> bool: return is_instance_valid(r))
 	_hetze(lager_leute.filter(func(r: Roadie) -> bool: return r.im_dienst() and not r.wuetend))
 	if _ruf_lohnt():
 		_ruft -= delta
 	if _ruft > 0.0:
 		return
-	_ruft = Werte.zahl("figuren", "holger.ruft")
+	_ruft = Werte.zahl("zonen", "tarnung.ruft_wild") if _wild else Werte.zahl("figuren", "holger.ruft")
 	# Der Zettel ist auch weg, wenn schon alle da sind. So ist nach drei Rufen immer Schluss.
 	if not holger.rufe():
 		return
@@ -335,6 +391,34 @@ func _kampf_lager(delta: float) -> void:
 			r.tritt_ein = HEREIN + daneben * 1.4
 			lager_leute.append(r)
 			r.werde_wuetend()
+
+
+## Udo ist da: Holger steht still und redet, bis ihn einer haut. Lässt Fistus sich Zeit, drängelt die Krawatte.
+func _gage_im_lager(delta: float) -> void:
+	if _lager_still == 0.0 and not holger.kennt_ihn():
+		tarnung.sprich(holger, Texte.text("double.holger_lager"))
+	var mahnt := Werte.zahl("zonen", "tarnung.lager_mahnt")
+	var davor := floorf(_lager_still / mahnt)
+	_lager_still += delta
+	if floorf(_lager_still / mahnt) != davor:
+		krawatte.sage(Texte.text("krawatte.double_lager"), 1)
+
+
+## Alle drei Gruppen werden wieder wach, los geht nur die, bei der Fistus gerade sein soll
+func _aufgeflogen(_grund: String) -> void:
+	if freies_spiel or schritt_nr == Schritt.TREPPE:
+		return
+	_wild = true
+	_ruft = 0.0
+	holger.raste_aus()
+	for r: Variant in flur_leute + garderobe_leute + lager_leute:
+		if is_instance_valid(r):
+			r.wachsam = true
+	var dient := func(r: Variant) -> bool: return is_instance_valid(r) and r.im_dienst()
+	if schritt_nr in [Schritt.FLUR, Schritt.TUER]:
+		_hetze(flur_leute.filter(dient))
+	elif schritt_nr == Schritt.GARDEROBE:
+		_hetze(garderobe_leute.filter(dient))
 
 
 ## Steht Fistus auf dem Laufsteg, wartet Holger mit dem nächsten Zettel, bis die letzten Roadies oben sind
@@ -424,6 +508,8 @@ func _hinter_tuer(tuer: Tuer, danach: Dictionary) -> Dictionary:
 
 
 func naechstes_ziel() -> Dictionary:
+	if freies_spiel:
+		return freies_spiel.testziel()
 	var f := Spiel.fistus
 	var naechster: Roadie = null
 	for r: Kaempfer in get_tree().get_nodes_in_group("figuren"):

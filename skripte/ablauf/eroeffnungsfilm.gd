@@ -20,7 +20,7 @@ var _menge: Menge
 var _gasse: Array[Menge] = []
 var _udo: Figur
 var _fistus: Figur
-var _nah: Filmfistus
+var _nah: Filmfigur
 var _albrecht: Figur
 var _getragen: Figur
 var _lacher: Array[Figur] = []
@@ -67,34 +67,31 @@ func _eroeffnung() -> void:
 
 
 func _baue_saal() -> void:
-	var name_ := Label3D.new()
-	name_.text = Texte.text("szene.udopia")
-	name_.font = Flaechen.schrift("titel")
-	name_.font_size = 200
-	name_.pixel_size = 0.0062
-	name_.outline_size = 0
-	name_.modulate = Color("#ff4fb4") * 1.7
-	name_.position = Vector3(0.7, 3.85, -3.95)
-	_welt.add_child(name_)
-	Kulisse.haenge_an(_welt, Kulisse.hole("film_saal", 27, func(k: Kulisse) -> void:
-		# Seitenwände, hintere Wand und Träger, damit der Raum hinter der Menge weitergeht
-		for s: float in [-1.0, 1.0]:
-			k.stelle(Vector3(s * 9.0, -1, 5.0), 90.0 if s < 0 else -90.0)
-			k.quader(Vector3.ZERO, Vector3(20, 6, 0.2), Color("#3a2028"))
-			k.stelle(Vector3(s * 8.85, -1, 5.0), 90.0 if s < 0 else -90.0)
-			k.mauer(Vector2(-9, 0), Vector2(9, 5.5), Color("#6a3634"))
-		k.stelle(Vector3.ZERO)
-		k.quader(Vector3(0, -1, 13.2), Vector3(18, 6, 0.2), Color("#2c1a24"))
-		for z: float in [3.0, 6.0, 9.0]:
-			k.traverse(Vector3(-8.5, 4.6, z), Vector3(8.5, 4.6, z), 0.3)
-			k.lichterkette(Vector3(-8.5, 4.2, z + 0.4), Vector3(8.5, 4.2, z + 0.4), 0.5, [Color("#ffd890"), Color("#ff7ac0"), Color("#7ad0ff")])))
+	if self is Schlussfilm:
+		# Udos Schild liegt längst in Trümmern, an der Wand steht, was Fistus geschmiert hat
+		var s := Schmierschrift.neu(Texte.text("schild.ende"), 1.15)
+		s.position = Vector3(0.5, 3.35, -3.95)
+		_welt.add_child(s)
+		s.zeige(s.buchstaben())
+	else:
+		var name_ := Label3D.new()
+		name_.text = Texte.text("szene.udopia")
+		name_.font = Flaechen.schrift("titel")
+		name_.font_size = 200
+		name_.pixel_size = 0.0062
+		name_.outline_size = 0
+		name_.modulate = Color("#ff4fb4") * 1.7
+		name_.position = Vector3(0.7, 3.85, -3.95)
+		_welt.add_child(name_)
+	_welt.add_child(Pultkulisse.neu(self))
 	_udo = _figur("udo", Vector3(1.0, 0, -2.6), PI, "arme_verschraenkt")
 	_netz("mikrofonstaender", Vector3(1.45, 0, 0.05), 20)
 	_fistus = _figur("fistus", Vector3.ZERO, 0.0, "stehen")
 	var arm := Klebearm.new()
 	_fistus.skelett.add_child(arm)
 	_arme.append(arm)
-	_nah = Filmfistus.neu(1, [])
+	_nah = Filmfigur.neu({"stufe": 1, "kleidung": [], "waesche": false, "flecken": {}, "nass": 0.0})
+	_nah.clip("stehen", 0.0, 0.7)
 	_nah.position = Vector3(-0.3, 0, -0.35)
 	_welt.add_child(_nah)
 	# Vorderste Reihe mit Skelett, sie zeigt mit dem Finger

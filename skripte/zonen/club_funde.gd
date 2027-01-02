@@ -89,12 +89,12 @@ func _menge_groelt() -> void:
 ## Udo meldet sich über die Anlage, außer es wird gerade gekämpft.
 func _udo(schluessel: String, nach: float) -> void:
 	await zone.get_tree().create_timer(nach, false).timeout
-	if not is_inside_tree() or zone.pruegelei.laeuft or zone.broesel.kampf_laeuft or Spiel.szene != null:
+	if not is_inside_tree() or not zone.gegner_name().is_empty() or not is_instance_valid(zone.sprecher.get("Udo")) or Spiel.szene != null:
 		return
 	var satz := Texte.zufall(schluessel)
 	Ton.spiele("mikro_knackt")
-	Ton.mach_leiser(maxf(Sprechblasen.dauer_fuer(satz), Ton.satzdauer(zone.ingo, satz) + 0.3))
-	Ereignisse.sprechblase.emit(zone.ingo, satz, 0.0)
+	Ton.mach_leiser(maxf(Sprechblasen.dauer_fuer(satz), Ton.satzdauer(zone.sprecher.Udo, satz) + 0.3))
+	Ereignisse.sprechblase.emit(zone.sprecher.Udo, satz, 0.0)
 
 
 ## Fistus hat etwas auf die Bühne geworfen. Ein Hagel Flaschen ist nur einen Satz wert.

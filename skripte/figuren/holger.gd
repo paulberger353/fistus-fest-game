@@ -29,6 +29,10 @@ var _stockt := 0.0
 var _rest := INF
 ## So lange hält er beim Rufen das Brett hoch und bleibt dabei stehen
 var _zeigt := 0.0
+## Als Udo im Blick: So lange schaut er ihn sich schon an
+var _mustert := 0.0
+var _wild := 0.0
+var _ohren := 0.0
 
 
 static func neuer() -> Holger:
@@ -66,10 +70,28 @@ func fliehe(wege: Array[Vector3], wohin: String) -> void:
 	collision_layer = 0
 	taumel_zeit = 0.0
 	betaeubt_zeit = 0.0
-	sagt(Texte.zufall("holger.flucht"))
+	if not Tarnung.gilt():
+		sagt(Texte.zufall("holger.flucht"))
+	elif wohin == "lager":
+		Spiel.zone.tarnung.sprich(self, Texte.text("double.holger_garderobe"))
 
 
 func _verhalten(delta: float) -> void:
+	_wild = maxf(_wild - delta, 0.0)
+	if _ohren > 0.0 and lage != Lage.FLIEHT:
+		_ohren -= delta
+		stehe()
+		figur.halte("ducken")
+		return
+	if Tarnung.gilt():
+		_erkenne(delta)
+		if lage == Lage.LAGER:
+			_ecke = Vector3.INF
+			geduckt = 0.0
+			stehe()
+			if abstand(Spiel.fistus) < 9.0:
+				schaue_zu(Spiel.fistus.global_position, delta * 0.5)
+			return
 	match lage:
 		Lage.FLIEHT:
 			if _wege.is_empty():
@@ -108,7 +130,38 @@ func rufe() -> bool:
 
 
 func lauftempo() -> float:
-	return Werte.zahl("figuren", "holger.tempo_muede" if ausser_puste else "holger.tempo")
+	return Werte.zahl("figuren", "holger.tempo_muede" if ausser_puste else "holger.tempo") * (Werte.zahl("zonen", "tarnung.tempo_wild") if _wild > 0.0 else 1.0)
+
+
+# --- Fistus als Udo, siehe Tarnung -------------------------------------------
+
+## Wen er schon einmal selbst abbekommen hat, den erkennt er auch unter der Perücke
+func kennt_ihn() -> bool:
+	return Spiel.stand.merker.get("holger_kennt", false)
+
+
+func _erkenne(delta: float) -> void:
+	if not kennt_ihn() or lage == Lage.FLIEHT or not hat_im_blick():
+		_mustert = maxf(_mustert - delta * 0.5, 0.0)
+		return
+	_mustert += delta
+	if _mustert >= Werte.zahl("zonen", "tarnung.verrat"):
+		_mustert = 0.0
+		Spiel.zone.tarnung.fliege_auf("holger")
+
+
+## Das war gar nicht Udo! Eine Weile rennt er schneller
+func raste_aus() -> void:
+	_ohren = 0.0
+	if liegt:
+		return
+	_wild = Werte.zahl("zonen", "tarnung.wild")
+	Spiel.zone.tarnung.sprich(self, Texte.text("double.holger_ertappt"))
+
+
+func halte_ohren_zu(dauer: float) -> void:
+	if not liegt and lage != Lage.FLIEHT:
+		_ohren = dauer
 
 
 ## Ab dem Zwischenspeicher: Beide Fluchten sind vorbei
@@ -187,6 +240,8 @@ func nimm_treffer(t: Treffer) -> bool:
 	if not super(t):
 		return false
 	verlust += vorher - leben
+	if t.taeter == Spiel.fistus:
+		Spiel.stand.merker["holger_kennt"] = true
 	return true
 
 

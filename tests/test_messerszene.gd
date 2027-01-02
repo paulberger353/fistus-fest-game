@@ -1,5 +1,8 @@
 extends RefCounted
-## Messer-Szene als Film: Ablauf, feine Modelle, Augen und Mund des Messers, nur Melodie (L-MESSER-03, L-MESSER-06 und L-MESSER-08)
+## Messer-Szene als Film: Ablauf und Takt, Look des Spiels, Fistus' Zustand, Augen und Mund des Messers, nur Melodie
+## (L-MESSER-03, L-MESSER-06 und L-MESSER-08)
+
+const ERLAUBT := ["farbe", "flecken", "leuchten", "gebraucht", "menge", "qualm", "lichtkegel", "klingenbild"]
 
 var lauf: SceneTree
 
@@ -33,17 +36,11 @@ func test_film() -> void:
 	var z := await Zonenlauf.neu(lauf, 2)
 	var s := Messerszene.new()
 	s.starte(z)
-	var spielfigur := Figur.spielfigur("fistus")
-	Aussehen.wende_an(spielfigur, 2, [])
-	z.add_child(spielfigur)
-	var im_spiel := _dreiecke(spielfigur)
-	spielfigur.free()
+	lauf.pruefe(s.darf_ueberspringen() and s._hinweis != null, "Schon beim ersten Mal überspringbar, mit Hinweis")
 	while s.zeit < 4.0:
 		await lauf.process_frame
 	lauf.pruefe(s.griffe == 1 and s._teile[0].visible, "Der erste Griff kommt von selbst")
 	lauf.pruefe(s._messer.lid == 1.0 and not s._messer.visible, "Vom Messer ist noch nichts zu sehen")
-	var fein := _dreiecke(s._figur)
-	lauf.pruefe(fein > im_spiel * 2.5, "Fistus: %d Dreiecke, im Spiel %d" % [fein, im_spiel])
 	await _bis(s, 2.1)
 	var b := s._messer
 	lauf.pruefe(s.griffe == 5 and b.is_visible_in_tree() and Ton.musikstueck == "refrain", "Das Messer erscheint mit dem Refrain")
@@ -66,7 +63,7 @@ func test_film() -> void:
 	lauf.pruefe(_blickfehler(b, s._kamera.global_position) < 12.0, "Es schaut ihm in die Augen: %.0f Grad daneben" % _blickfehler(b, s._kamera.global_position))
 	lauf.pruefe(b.mundform("froh") > 0.9 and b.mundform("mund_auf") > 0.2, "Es lächelt und öffnet den Mund")
 	await _bis(s, 6.0)
-	var kopf := s._figur.kopf.global_transform * Vector3(0, 0.15, 0.12)
+	var kopf := s.gesichtsort()
 	var ohne := 0.0
 	for a in b.augen:
 		ohne += rad_to_deg((a.global_basis.z).angle_to(kopf - a.global_position)) / 2.0
@@ -102,23 +99,80 @@ func test_dauer() -> void:
 	await Zonenlauf.weg(z, lauf)
 
 
+## Leertaste halten beendet sie schon beim ersten Sehen, das Messer hat er trotzdem
+func test_ueberspringen() -> void:
+	var z := await Zonenlauf.neu(lauf, 2)
+	Spiel.stand.dauerhaft.messer = false
+	var s := Messerszene.new()
+	s.starte(z)
+	while s.zeit < 1.5:
+		await lauf.process_frame
+	lauf.pruefe(lauf.root.disable_3d, "Hinter dem Film malt niemand die Zone")
+	Input.action_press("ausweichen")
+	var ab := s.zeit
+	while is_instance_valid(s) and not s.beendet and s.zeit < ab + 2.0:
+		await lauf.process_frame
+	Input.action_release("ausweichen")
+	lauf.pruefe(Spiel.szene == null and Spiel.stand.dauerhaft.messer and not lauf.root.disable_3d, "Übersprungen, das Messer bleibt, die Zone ist wieder da")
+	await Zonenlauf.weg(z, lauf)
+
+
 ## Im Refrain spielt nur Musik
 func test_ohne_stimme() -> void:
 	var quelle := FileAccess.get_file_as_string("res://skripte/ablauf/messerszene.gd") + FileAccess.get_file_as_string("res://skripte/ablauf/blondie.gd")
 	lauf.pruefe(not "Ton.stimme" in quelle and not "Ton.rede" in quelle and not Texte.gibt_es("messer.refrain"), "Keine Stimme und kein Liedtext")
 
 
-## Matt und derb statt glänzend
-func test_rustikal() -> void:
-	var f := Filmfistus.neu(2, [])
-	lauf.root.add_child(f)
-	for n: String in ["Stoff", "Haar", "Leder"]:
-		var m := f._stoff(n) as ShaderMaterial
-		lauf.pruefe(m.get_shader_parameter("rau") >= 0.8, "%s ist matt" % n)
-	var klinge := Filmfistus.film_stoff("Klinge") as ShaderMaterial
-	lauf.pruefe(klinge != null and klinge.shader.resource_path.ends_with("film_klinge.gdshader"), "Alter Stahl")
-	lauf.pruefe((Filmfistus.film_stoff("Holz") as ShaderMaterial).shader.resource_path.ends_with("film_holz.gdshader"), "Abgegriffenes Holz")
-	f.free()
+## Jeder Schnitt liegt auf einem Schlag des Refrains: 12,50 / 15,00 / 18,33 / 21,67 / 25,83 s, wenn der fünfte Griff bei 10,5 s kommt
+func test_takt() -> void:
+	var soll := [12.5, 15.0, 18.33, 21.67, 25.83]
+	for i in 5:
+		lauf.pruefe(absf(10.5 + Messerszene.SCHNITTE[i + 1] - soll[i]) < 0.011, "Schnitt %d bei %.2f s" % [i + 1, 10.5 + Messerszene.SCHNITTE[i + 1]])
+
+
+## Fistus kommt so in den Film, wie er gerade im Spiel aussieht, und nichts auf der Bühne glänzt mehr als dort
+func test_zustand_und_stoff() -> void:
+	var z := await Zonenlauf.neu(lauf, 2)
+	Spiel.stand.dauerhaft.wahnsinn = Werte.zahl("fistus", "wahnsinn.stufe_3") + 1.0
+	Spiel.stand.kleidung.assign(["pylon"])
+	Spiel.stand.flecken.blut = 0.6
+	var s := Messerszene.new()
+	s.starte(z)
+	await lauf.process_frame
+	var f := s._figur
+	var namen := f.skelett.find_children("*", "MeshInstance3D", false, false).filter(func(m: MeshInstance3D) -> bool: return m.visible).map(func(m: Node) -> String: return String(m.name))
+	lauf.pruefe(f.stufe == 3 and Spiel.koerper.stufe() == 3 and "hemd_%d" % f.stufe in namen, "Stufe %d wie im Spiel: %s" % [f.stufe, namen])
+	lauf.pruefe(is_equal_approx(Materialien.hole("Flecken").get_shader_parameter("blut"), Spiel.stand.flecken.blut), "Seine Flecken auch")
+	lauf.pruefe(f.skelett.find_children("*", "BoneAttachment3D", false, false).any(func(n: Node) -> bool: return n.has_meta("teil")), "Den Pylon behält er auf")
+	var fremd := {}
+	var rauh := 1.0
+	for m: MeshInstance3D in s._buehne.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var stoff := m.get_active_material(i)
+			if stoff is StandardMaterial3D:
+				if stoff.albedo_texture or stoff.normal_texture or stoff.roughness_texture:
+					fremd[m.name] = "Textur"
+				if stoff.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and stoff.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+					rauh = minf(rauh, stoff.roughness)
+			elif stoff is ShaderMaterial and not stoff.shader.resource_path.get_file().get_basename() in ERLAUBT:
+				fremd[m.name] = stoff.shader.resource_path
+	lauf.pruefe(fremd.is_empty(), "Nur die Stoffe des Spiels und keine Textur: %s" % [fremd])
+	lauf.pruefe(rauh >= 0.2, "Kein Glanz über den Werten des Spiels: Rauheit mindestens %.2f" % rauh)
+	s.ende()
+	await Zonenlauf.weg(z, lauf)
+
+
+## Vom früheren glatten Look ist nichts übrig, weder Modell noch Skript noch Shader
+func test_kein_glatter_look() -> void:
+	var weg := ["Filmfistus", "film_messer", "film_auge", "film_klinge", "film_holz", "film_korn", "film_himmel", "film_licht", "film_rauch", "res://shader/film.gdshader"]
+	for w: String in weg:
+		lauf.pruefe(not ResourceLoader.exists("res://shader/%s.gdshader" % w) and not ResourceLoader.exists("res://modelle/%s.glb" % w), "%s gibt es nicht mehr" % w)
+	for ordner: String in ["res://skripte/ablauf", "res://skripte/figuren", "res://skripte/grafik", "res://skripte/anzeige"]:
+		for d in DirAccess.get_files_at(ordner):
+			if d.ends_with(".gd"):
+				var text := FileAccess.get_file_as_string(ordner.path_join(d))
+				for w: String in weg:
+					lauf.pruefe(not w in text, "%s verweist auf %s" % [d, w])
 
 
 ## L-MESSER-07: Bis zum Ende seine große Liebe, mit den Chancen aus Kapitel 17 und selten etwas über Blut

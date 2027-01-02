@@ -20,7 +20,10 @@ static var decke := 3.5
 
 ## Netze eines Raums aufhängen
 static func baue(wurzel: Node3D, name_: String, saat: int, macht: Callable, schatten := true) -> void:
-	for teil: Dictionary in _stuecke(name_, Kulisse.hole(name_, saat, macht)):
+	# Meist liegt alles fertig zerlegt auf Platte, siehe BackstageFein
+	if not _zerlegt.has(name_) and BackstageFein.fertig().get("kacheln", {}).has(name_):
+		_zerlegt[name_] = BackstageFein.fertig().kacheln[name_]
+	for teil: Dictionary in _zerlegt[name_] if _zerlegt.has(name_) else _stuecke(name_, Kulisse.hole(name_, saat, macht)):
 		Kulisse.haenge_an(wurzel, teil, schatten)
 
 
@@ -119,6 +122,8 @@ static func seite(k: Kulisse, raum: String, s: String) -> Dictionary:
 	for t: Dictionary in BackstagePlan.FENSTER:
 		if raum in [t.a, t.b] and t.laengs == laengs and is_equal_approx(t.ort.y if t.laengs else t.ort.x, linie):
 			tueren.append({"m": (t.ort.x if t.laengs else t.ort.y) * v, "breite": t.breite, "hoehe": t.hoehe, "name": "fenster", "blatt": "", "ab": t.ab})
+	if raum == BackstagePlan.BUEHNE.raum and s == "o":
+		tueren.append({"m": BackstagePlan.BUEHNE.ort.y, "breite": BackstagePlan.BUEHNE.breite, "hoehe": BackstagePlan.BUEHNE.hoehe, "name": "buehne", "blatt": "", "ab": 0.0})
 	tueren.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p.m < q.m)
 	var frei: Array[Vector2] = []
 	var x := a
@@ -270,7 +275,12 @@ static func _ring(k: Kulisse, mitte: Vector3, r: float, dick: float, ton: Color,
 static func _kabelrolle(k: Kulisse, ort: Vector2, r: float, ton: Color) -> void:
 	k.quader(Vector3(ort.x, ort.y + r - 0.02, 0.05), Vector3(0.05, 0.05, 0.1), STAHL)
 	for i in 4:
-		_ring(k, Vector3(ort.x + k.zufall.randf_range(-0.02, 0.02), ort.y + k.zufall.randf_range(-0.02, 0.02), 0.04 + i * 0.016), r - i * 0.012, 0.012, k.schwanke(ton, 0.15))
+		_ring(k, Vector3(ort.x + k.zufall.randf_range(-0.02, 0.02), ort.y + k.zufall.randf_range(-0.02, 0.02), 0.04 + i * 0.016), r - i * 0.012, 0.012, k.schwanke(ton, 0.15), Vector3.RIGHT, Vector3.UP, 18)
+	for w: float in [0.6, 2.4, 4.4]:
+		k.kasten(Vector3(ort.x + cos(w) * (r - 0.018), ort.y + sin(w) * (r - 0.018), 0.064), Vector3(0.075, 0.03, 0.075), GELB if w < 1.0 else PAPIER, Basis(Vector3.BACK, w))
+	var ende := Vector3(ort.x + r * 0.2, ort.y - r - 0.35, 0.03)
+	k.rohr(ende, ende + Vector3(-0.01, -0.075, 0.004), 0.02, DUNKEL, 8)
+	k.rohr(ende + Vector3(-0.01, -0.075, 0.004), ende + Vector3(-0.012, -0.1, 0.005), 0.014, STAHL, 7)
 	k.kabel(Vector3(ort.x + r * 0.8, ort.y - r * 0.4, 0.08), Vector3(ort.x + r * 0.2, ort.y - r - 0.35, 0.03), 0.05, ton)
 
 
@@ -306,6 +316,12 @@ static func _feuerloescher(k: Kulisse, x: float, y := 0.55) -> void:
 	k.quader(Vector3(x + 0.04, y + 0.6, 0.12), Vector3(0.12, 0.025, 0.03), DUNKEL)
 	k.kabel(Vector3(x - 0.02, y + 0.57, 0.14), Vector3(x - 0.09, y + 0.15, 0.2), 0.04, DUNKEL, 0.012)
 	k.feld(Vector2(x, y + 0.24), Vector2(0.09, 0.12), 0.208, PAPIER)
+	k.drehteil(Vector3(x - 0.045, y + 0.555, 0.15), [[0.0, 0.022], [0.012, 0.022]], PAPIER, 9, Basis(Vector3.RIGHT, PI / 2.0))
+	_ring(k, Vector3(x + 0.06, y + 0.655, 0.12), 0.018, 0.003, GELB, Vector3.RIGHT, Vector3.UP, 7)
+	for t: float in [0.05, 0.36]:
+		k.drehteil(Vector3(x, y + t, 0.12), [[0.0, 0.089], [0.025, 0.089]], STAHL.darkened(0.3), 12)
+	for i in 4:
+		k.feld(Vector2(x, y + 0.285 - i * 0.025), Vector2(0.065, 0.007), 0.2095, DUNKEL if i else Color("#c4262c"))
 	k.feld(Vector2(x, y + 1.05), Vector2(0.2, 0.2), 0.016, Color("#c4262c"))
 	k.feld(Vector2(x, y + 1.04), Vector2(0.05, 0.12), 0.022, PAPIER)
 
@@ -322,6 +338,13 @@ static func _schaltkasten(k: Kulisse, x: float, y: float, offen := false) -> voi
 		k.quader(Vector3(x + 0.55, y + 0.02, 0.03), Vector3(0.45, 0.66, 0.025), Color("#6a7078"), 0.0)
 	else:
 		k.feld(Vector2(x + 0.18, y + 0.35), Vector2(0.03, 0.12), 0.128, DUNKEL)
+		for i in 5:
+			k.kasten(Vector3(x - 0.06, y + 0.1 + i * 0.03, 0.124), Vector3(0.26, 0.012, 0.01), Color("#5a5e66"))
+		Feinbau.aufkleber(k, Vector2(x - 0.1, y + 0.5), 0.09, 0.123)
+	for e: Vector2 in Feinbau.ecken(Vector2(x, y + 0.35), Vector2(0.55, 0.7), 0.03):
+		Feinbau.schraube(k, e, 0.121, 0.012, STAHL.darkened(0.2))
+	for i in 3:
+		k.walze(Vector3(x - 0.16 + i * 0.16, y - 0.035, 0.06), 0.022, 0.035, DUNKEL, 7)
 	k.vieleck(PackedVector2Array([Vector2(x - 0.2, y + 0.73), Vector2(x, y + 0.73), Vector2(x - 0.1, y + 0.9)]), 0.02, GELB)
 	k.feld(Vector2(x - 0.1, y + 0.78), Vector2(0.025, 0.06), 0.027, DUNKEL, -15)
 	k.rohr(Vector3(x, y + 0.7, 0.06), Vector3(x, decke - 0.05, 0.06), 0.025, STAHL)
@@ -355,6 +378,7 @@ static func _case(k: Kulisse, unten: Vector3, g: Vector3, rollen := false, ton :
 		for x: float in [-0.28, 0.28]:
 			k.kasten(Vector3(x * g.x, h + hoch * 0.62, z + s * 0.006), Vector3(0.09, 0.11, 0.016), STAHL.lightened(0.1))
 			k.kasten(Vector3(x * g.x, h + hoch * 0.6, z + s * 0.016), Vector3(0.04, 0.05, 0.01), DUNKEL)
+		_case_beschlag(k, Vector2(g.x, hoch), h, z + s * 0.004, s)
 		# Schablonenschrift als Balken und ein Aufkleber
 		for i in 5:
 			k.kasten(Vector3(-g.x * 0.14 + i * 0.075, h + hoch * 0.33, z), Vector3(0.05, 0.085, 0.006), Color("#c8c4b8"))
@@ -385,8 +409,11 @@ static func _holzkiste(k: Kulisse, unten: Vector3, g: Vector3, dreh := 0.0, ton 
 			k.kasten(Vector3(x * (g.x / 2.0 - 0.04), g.y / 2.0, s * (g.z / 2.0 - 0.006)), Vector3(0.07, g.y, 0.014), ton.lightened(0.08))
 		var a := Vector3(-g.x / 2.0 + 0.09, 0.06, s * (g.z / 2.0 - 0.006))
 		k.rohr(a, a + Vector3(g.x - 0.18, g.y - 0.12, 0), 0.022, ton.darkened(0.08), 4)
+		_kiste_beschlag(k, g, n, s, ton)
 		k.kasten(Vector3(0, g.y * 0.5, s * (g.z / 2.0 - 0.004)), Vector3(minf(g.x * 0.3, 0.3), 0.1, 0.02), Color("#c9bfa4"))
-	k.kasten(Vector3(0, g.y - 0.01, 0), Vector3(g.x - 0.02, 0.02, g.z - 0.02), ton.lightened(0.05))
+	var bretter := maxi(2, roundi(g.z / 0.15))
+	for i in bretter:
+		k.kasten(Vector3(0, g.y - 0.01, g.z * ((i + 0.5) / bretter - 0.5)), Vector3(g.x - 0.02, 0.02, g.z / bretter - 0.012), k.schwanke(ton.lightened(0.05), 0.12))
 	k.lage = war
 
 
@@ -397,6 +424,8 @@ static func _karton(k: Kulisse, unten: Vector3, g: Vector3, dreh := 0.0, offen :
 	k.quader(Vector3.ZERO, g, ton, 0.012)
 	k.kasten(Vector3(0, g.y * 0.72, 0), Vector3(0.09, g.y * 0.56, g.z + 0.006), ton.lightened(0.28))
 	k.kasten(Vector3(-g.x * 0.24, g.y * 0.3, 0), Vector3(g.x * 0.3, g.y * 0.2, g.z + 0.004), PAPIER)
+	for s: float in [-1.0, 1.0]:
+		_karton_druck(k, g, s, ton)
 	if offen:
 		var farben := [Color("#e8e2d4"), Color("#c4262c"), DUNKEL, Color("#e85aa0")]
 		for i in 4:
@@ -412,6 +441,8 @@ static func _fass(k: Kulisse, unten: Vector3, r := 0.24, hoch := 0.62, ton := Co
 	for y: float in [0.16, hoch * 0.5, hoch - 0.16]:
 		k.drehteil(unten + Vector3.UP * y, [[0.0, r * 1.05], [0.03, r * 1.05]], ton.lightened(0.2), 14)
 	k.drehteil(unten + Vector3.UP * hoch, [[0.0, r * 0.3], [0.03, r * 0.24]], ton.darkened(0.3), 8)
+	_ring(k, unten + Vector3.UP * (hoch + 0.005), r * 0.86, 0.014, ton.lightened(0.15), Vector3.RIGHT, Vector3.BACK, 16)
+	k.walze(unten + Vector3(r * 0.55, hoch, 0), 0.03, 0.018, STAHL, 8)
 
 
 static func _bierkiste(k: Kulisse, unten: Vector3, voll := true, ton := Color("#7a3430")) -> void:
@@ -423,6 +454,13 @@ static func _bierkiste(k: Kulisse, unten: Vector3, voll := true, ton := Color("#
 		for x: float in [-1.0, 1.0]:
 			k.kasten(unten + Vector3(x * 0.185, 0.16, s * 0.135), Vector3(0.035, 0.14, 0.035), t)
 	k.kasten(unten + Vector3(0, 0.05, 0.151), Vector3(0.18, 0.05, 0.006), PAPIER)
+	for i in 3:
+		k.kasten(unten + Vector3(-0.09 + i * 0.09, 0.16, 0), Vector3(0.008, 0.13, 0.26), t.darkened(0.15))
+	for i in 2:
+		k.kasten(unten + Vector3(0, 0.16, -0.043 + i * 0.086), Vector3(0.36, 0.13, 0.008), t.darkened(0.15))
+		k.kasten(unten + Vector3(0.2025 * (i * 2 - 1), 0.25, 0), Vector3(0.002, 0.026, 0.11), DUNKEL)
+		for j in 7:
+			k.kasten(unten + Vector3(-0.18 + j * 0.06, 0.05, 0.152 * (i * 2 - 1)), Vector3(0.008, 0.09, 0.006), t.darkened(0.2))
 	if voll:
 		for i in 4:
 			for j in 3:
@@ -439,14 +477,24 @@ static func _regal(k: Kulisse, a: float, e: float) -> void:
 	while x <= e + 0.01:
 		for z: float in [0.03, 0.4]:
 			k.kasten(Vector3(x, 1.25, z), Vector3(0.05, 2.5, 0.05), Color("#565c66"))
+			k.quader(Vector3(x, 0, z), Vector3(0.09, 0.012, 0.09), DUNKEL, 0.004)
+		# Lochreihe im Pfosten
+		for i in 26:
+			k.feld(Vector2(x, 0.09 + i * 0.094), Vector2(0.02, 0.012), 0.4256, Color("#1c1d22"), 45)
 		k.rohr(Vector3(x, 0.2, 0.03), Vector3(x, 0.9, 0.4), 0.012, Color("#565c66"), 4)
 		x += breite
 	for y: float in [0.14, 0.86, 1.58, 2.3]:
 		k.kasten(Vector3((a + e) / 2.0, y, 0.21), Vector3(e - a + 0.06, 0.04, 0.42), k.schwanke(holz, 0.08))
 		k.kasten(Vector3((a + e) / 2.0, y - 0.005, 0.425), Vector3(e - a + 0.06, 0.05, 0.012), holz.darkened(0.25))
+		for i in roundi((e - a) / breite) + 1:
+			var q := a + i * breite
+			Feinbau.schrauben(k, [Vector2(q - 0.014, y - 0.012), Vector2(q + 0.014, y + 0.012)], 0.431, 0.007, STAHL)
+			if q + breite * 0.5 < e:
+				k.feld(Vector2(q + breite * 0.5, y - 0.003), Vector2(0.17, 0.034), 0.4318, k.schwanke(Color("#d8cc90"), 0.1), k.zufall.randf_range(-2, 2))
+				k.feld(Vector2(q + breite * 0.5, y - 0.002), Vector2(k.zufall.randf_range(0.07, 0.13), 0.008), 0.4326, DUNKEL, k.zufall.randf_range(-3, 3))
 		var p := a + 0.06
 		while p < e - 0.2:
-			var art := k.zufall.randi() % 7
+			var art := k.zufall.randi() % 10
 			var b := k.zufall.randf_range(0.28, 0.5)
 			b = minf(b, e - p - 0.04)
 			var o := Vector3(p + b / 2.0, y + 0.02, 0.22)
@@ -468,6 +516,9 @@ static func _regal(k: Kulisse, a: float, e: float) -> void:
 						_ring(k, Vector3(o.x, o.y + 0.02 + i * 0.022, o.z), b * 0.36, 0.014, DUNKEL if i % 2 else Color("#343a48"), Vector3.RIGHT, Vector3.BACK)
 				6:
 					_holzkiste(k, o, Vector3(b - 0.03, h, 0.34), k.zufall.randf_range(-5, 5))
+				7: Feinbau.regalfuellung(k, Vector3(p, y + 0.02, 0.06), b, 0.32, 0.5, ["dosen", "flaschen"])
+				8: Feinbau.regalfuellung(k, Vector3(p, y + 0.02, 0.06), b, 0.32, 0.5, ["buecher", "kram"])
+				9: _werkzeug(k, Vector3(p, y + 0.02, 0.06), b)
 			p += b + 0.02
 
 
@@ -488,6 +539,8 @@ static func _rohrzug(k: Kulisse, a: Vector3, b: Vector3, r: float, ton: Color) -
 	for i in n:
 		var p := a.lerp(b, (i + 0.5) / n)
 		k.rohr(p - d * 0.035, p + d * 0.035, r * 1.3, ton.darkened(0.3), 9)
+		if r > 0.05:
+			_flansch(k, a.lerp(b, (i + 0.95) / n), p, d, r, ton)
 		k.kasten(Vector3(p.x, (p.y + decke) / 2.0, p.z), Vector3(0.02, decke - p.y, 0.02), DUNKEL)
 
 
@@ -508,9 +561,8 @@ static func _kabelbuendel(k: Kulisse, a: Vector3, b: Vector3) -> void:
 static func _zarge(k: Kulisse, x: float, breite: float, hoch: float, ton := Color("#2e2a30")) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.quader(Vector3(x + s * (breite / 2.0 + 0.06), 0, 0.03), Vector3(0.12, hoch + 0.06, 0.06), ton, 0.012)
-		for y: float in [0.3, hoch - 0.3]:
-			k.kasten(Vector3(x + s * (breite / 2.0 + 0.06), y, 0.062), Vector3(0.03, 0.03, 0.006), STAHL)
 	k.quader(Vector3(x, hoch, 0.035), Vector3(breite + 0.3, 0.12, 0.07), ton.lightened(0.08), 0.012)
+	_zarge_beschlag(k, x, breite, hoch, ton)
 
 
 static func _boden_dreck(k: Kulisse, f: Rect2, risse: int, flecken: int, hoehe := 0.0) -> void:
@@ -936,3 +988,263 @@ static func _sackkarre(k: Kulisse) -> void:
 		k.rohr(Vector3(-0.18, y, 0.05 - y * 0.16), Vector3(0.18, y, 0.05 - y * 0.16), 0.014, blau, 5)
 	k.quader(Vector3(0, 0.02, 0.14), Vector3(0.46, 0.025, 0.22), blau)
 	_bierkiste(k, Vector3(0, 0.045, 0.14), true)
+
+
+# --- Feines an Kisten, Türen, Böden und Wänden -----------------------------------
+
+## Nieten auf den Schienen, Verschlüsse, Griffschale, Kratzer und Aufkleber auf einer langen Seite
+static func _case_beschlag(k: Kulisse, g: Vector2, h: float, z: float, s: float) -> void:
+	var war := k.lage
+	k.lage = war * Transform3D(Basis(Vector3.UP, 0.0 if s > 0 else PI), Vector3(0, h, absf(z)) if s > 0 else Vector3(0, h, z))
+	var x := -g.x / 2.0 + 0.07
+	while x < g.x / 2.0 - 0.05:
+		for y: float in [0.018, g.y - 0.018]:
+			Feinbau.schraube(k, Vector2(x, y), 0.004, 0.008, STAHL.lightened(0.2))
+		x += 0.11
+	for t: float in [-1.0, 1.0]:
+		var y := 0.09
+		while y < g.y - 0.06:
+			Feinbau.schraube(k, Vector2(t * (g.x / 2.0 - 0.018), y), 0.001, 0.007, STAHL.lightened(0.2))
+			y += 0.11
+		var m := Vector2(t * 0.28 * g.x, g.y * 0.62)
+		k.quader(Vector3(m.x, m.y - 0.045, 0.026), Vector3(0.05, 0.018, 0.014), STAHL.lightened(0.25), 0.004)
+		_ring(k, Vector3(m.x, m.y + 0.004, 0.026), 0.022, 0.004, STAHL.lightened(0.2), Vector3.RIGHT, Vector3.UP, 8)
+		for e: Vector2 in Feinbau.ecken(m, Vector2(0.09, 0.11), 0.012):
+			Feinbau.schraube(k, e, 0.018, 0.006, STAHL.darkened(0.2))
+	if g.x > 0.7:
+		var y := g.y * 0.62
+		k.quader(Vector3(0, y + 0.025, 0.0), Vector3(0.24, 0.085, 0.012), STAHL.darkened(0.1), 0.004)
+		k.quader(Vector3(0, y + 0.035, 0.006), Vector3(0.2, 0.062, 0.01), DUNKEL, 0.003)
+		k.rohr(Vector3(-0.075, y + 0.06, 0.028), Vector3(0.075, y + 0.06, 0.028), 0.011, Color("#1a1a20"), 7)
+	for i in 5:
+		var o := Vector2(k.zufall.randf_range(-0.42, 0.42) * g.x, k.zufall.randf_range(0.12, 0.5) * g.y)
+		k.feld(o, Vector2(k.zufall.randf_range(0.05, 0.22), 0.004), 0.0016 + i * 0.0002, Color("#6e7080"), k.zufall.randf_range(-35, 35))
+	Feinbau.aufkleber(k, Vector2(-g.x * 0.36, g.y * 0.3), 0.09, 0.003)
+	if g.x > 0.9:
+		Feinbau.aufkleber(k, Vector2(g.x * 0.1, g.y * 0.2), 0.08, 0.004)
+		k.feld(Vector2(g.x * 0.16, g.y * 0.44), Vector2(0.26, 0.045), 0.003, Color("#d8d2bc"), -3)
+		k.feld(Vector2(g.x * 0.15, g.y * 0.445), Vector2(0.16, 0.012), 0.004, DUNKEL, -3)
+	k.lage = war
+
+
+## Nägel, Maserung, Äste und Stahlband auf einer langen Seite einer Holzkiste
+static func _kiste_beschlag(k: Kulisse, g: Vector3, n: int, s: float, ton: Color) -> void:
+	var war := k.lage
+	k.lage = war * Transform3D(Basis(Vector3.UP, 0.0 if s > 0 else PI), Vector3(0, 0, s * (g.z / 2.0 - 0.008)))
+	for i in n:
+		var y := g.y * (i + 0.5) / n
+		for x: float in [-1.0, 1.0]:
+			for d: float in [-0.018, 0.018]:
+				k.feld(Vector2(x * (g.x / 2.0 - 0.04) + d, y + d), Vector2(0.011, 0.011), 0.0105, Color("#2c2622"), 45)
+		for j in 2:
+			k.feld(Vector2(k.zufall.randf_range(-0.26, 0.26) * g.x, y + k.zufall.randf_range(-0.3, 0.3) * g.y / n), Vector2(g.x * k.zufall.randf_range(0.15, 0.4), 0.004), 0.0004, ton.darkened(0.34), k.zufall.randf_range(-1.5, 1.5))
+		if k.zufall.randf() < 0.3:
+			k.klecks(Vector2(k.zufall.randf_range(-0.3, 0.3) * g.x, y), Vector2(0.018, 0.012), 0.0006, ton.darkened(0.5), 7)
+	if g.x > 1.0:
+		for x: float in [-0.27, 0.27]:
+			k.kasten(Vector3(x * g.x, g.y / 2.0, 0.003), Vector3(0.03, g.y, 0.004), STAHL.darkened(0.3))
+			k.kasten(Vector3(x * g.x, g.y * 0.55, 0.007), Vector3(0.045, 0.035, 0.008), STAHL)
+		for x: float in [-1.0, 1.0]:
+			for y: float in [0.05, g.y - 0.05]:
+				k.kasten(Vector3(x * (g.x / 2.0 - 0.05), y, 0.008), Vector3(0.11, 0.1, 0.006), STAHL.darkened(0.2))
+	k.lage = war
+
+
+## Adresse, Pfeile nach oben, Griffloch und ausgefranstes Klebeband
+static func _karton_druck(k: Kulisse, g: Vector3, s: float, ton: Color) -> void:
+	var war := k.lage
+	k.lage = war * Transform3D(Basis(Vector3.UP, 0.0 if s > 0 else PI), Vector3(0, 0, s * (g.z / 2.0 + 0.003)))
+	for i in 3:
+		k.feld(Vector2(-s * g.x * 0.24, g.y * (0.36 - i * 0.05)), Vector2(g.x * (0.24 - 0.05 * i), g.y * 0.016), 0.0006, DUNKEL)
+	for i in 2:
+		var o := Vector2(s * g.x * (0.2 + i * 0.13), g.y * 0.28)
+		k.vieleck(PackedVector2Array([o + Vector2(-0.026, 0), o + Vector2(0, 0.036), o + Vector2(0.026, 0)]), 0.0006, ton.darkened(0.55))
+		k.feld(o + Vector2(0, -0.016), Vector2(0.014, 0.034), 0.0006, ton.darkened(0.55))
+	k.quader(Vector3(0, g.y * 0.72 - 0.012, -0.002), Vector3(minf(0.09, g.x * 0.2), 0.026, 0.006), ton.darkened(0.6), 0.004)
+	k.vieleck(PackedVector2Array([Vector2(-0.045, g.y * 0.44), Vector2(-0.02, g.y * 0.41), Vector2(0, g.y * 0.44), Vector2(0.024, g.y * 0.405), Vector2(0.045, g.y * 0.44)]), 0.0005, ton.lightened(0.28))
+	for i in 2:
+		k.klecks(Vector2(k.zufall.randf_range(-0.4, 0.4) * g.x, k.zufall.randf_range(0.1, 0.9) * g.y), Vector2(0.03, 0.018), 0.0003, ton.darkened(0.22), 6)
+	k.lage = war
+
+
+## Zierkante, Schrauben, Kratzer, Bänder und Schließblech an einer Zarge
+static func _zarge_beschlag(k: Kulisse, x: float, breite: float, hoch: float, ton: Color) -> void:
+	for s: float in [-1.0, 1.0]:
+		k.kasten(Vector3(x + s * (breite / 2.0 + 0.012), hoch / 2.0, 0.066), Vector3(0.024, hoch, 0.014), ton.lightened(0.14))
+		for y: float in [0.12, 0.62, 1.12, 1.62, hoch - 0.1]:
+			Feinbau.schraube(k, Vector2(x + s * (breite / 2.0 + 0.06), y), 0.06, 0.011, STAHL)
+		for i in 3:
+			k.feld(Vector2(x + s * (breite / 2.0 + 0.06), k.zufall.randf_range(0.1, 1.2)), Vector2(0.06, 0.006), 0.0612, ton.lightened(0.3), k.zufall.randf_range(-50, 50))
+	for y: float in [0.28, hoch * 0.5, hoch - 0.32]:
+		k.rohr(Vector3(x - breite / 2.0 + 0.006, y, 0.078), Vector3(x - breite / 2.0 + 0.006, y + 0.11, 0.078), 0.012, STAHL, 7)
+		k.kasten(Vector3(x - breite / 2.0 - 0.03, y + 0.055, 0.066), Vector3(0.05, 0.1, 0.006), STAHL.darkened(0.15))
+	k.kasten(Vector3(x + breite / 2.0 + 0.02, 1.05, 0.075), Vector3(0.03, 0.2, 0.005), STAHL)
+	k.feld(Vector2(x + breite / 2.0 + 0.02, 1.05), Vector2(0.014, 0.05), 0.0782, DUNKEL)
+
+
+## Flansch mit Bolzen und eine Rohrschelle an Gewindestangen
+static func _flansch(k: Kulisse, f: Vector3, p: Vector3, d: Vector3, r: float, ton: Color) -> void:
+	var quer := d.cross(Vector3.UP).normalized()
+	for t: float in [-0.018, 0.018]:
+		k.rohr(f + d * (t - 0.007), f + d * (t + 0.007), r * 1.45, ton.lightened(0.1), 10)
+	for j in 6:
+		var o := f + (quer * cos(TAU * j / 6.0) + Vector3.UP * sin(TAU * j / 6.0)) * r * 1.27
+		k.rohr(o - d * 0.036, o + d * 0.036, 0.008, STAHL, 5)
+	for t: float in [-1.0, 1.0]:
+		var o := p + quer * t * r * 1.45
+		k.kasten(o, Vector3(0.05, 0.02, 0.05), STAHL.darkened(0.3))
+		k.rohr(o, Vector3(o.x, decke, o.z), 0.005, STAHL.darkened(0.2), 4)
+
+
+## Offene Kiste mit Klebebandrollen und Werkzeug, ort ist die linke hintere Ecke
+static func _werkzeug(k: Kulisse, ort: Vector3, b: float) -> void:
+	var m := ort + Vector3(b / 2.0, 0, 0.17)
+	var rot := Color("#a83a30")
+	for s: float in [-1.0, 1.0]:
+		k.kasten(m + Vector3(0, 0.05, s * 0.13), Vector3(b - 0.06, 0.1, 0.012), rot)
+		k.kasten(m + Vector3(s * (b / 2.0 - 0.036), 0.05, 0), Vector3(0.012, 0.1, 0.26), rot)
+		k.rohr(m + Vector3(s * (b / 2.0 - 0.05), 0.15, 0), m + Vector3(s * (b / 2.0 - 0.04), 0.08, 0), 0.008, STAHL, 5)
+	k.kasten(m + Vector3(0, 0.02, 0), Vector3(b - 0.07, 0.01, 0.25), rot.darkened(0.5))
+	k.rohr(m + Vector3(-b / 2.0 + 0.05, 0.15, 0), m + Vector3(b / 2.0 - 0.05, 0.15, 0), 0.01, STAHL, 6)
+	for i in 5:
+		var o := m + Vector3(k.zufall.randf_range(-0.36, 0.36) * b, 0.06 + i * 0.01, k.zufall.randf_range(-0.08, 0.08))
+		var d := Vector3.BACK.rotated(Vector3.UP, k.zufall.randf() * TAU) * 0.08
+		k.rohr(o - d, o, 0.012, [GELB, rot, Color("#2f5a8a")][i % 3], 6)
+		k.rohr(o, o + d, 0.006, STAHL, 5)
+	for i in 2:
+		_ring(k, ort + Vector3(0.07 + i * 0.05, 0.13, 0.25), 0.032, 0.012, [DUNKEL, Color("#b8b4a8")][i], Vector3.RIGHT, Vector3.UP, 10)
+
+
+## Plakat, das schon länger hängt: Falze, Klebestreifen, ein Riss, eine Ecke steht ab
+static func _plakat(k: Kulisse, ort: Vector2, g: Vector2, grund: Color, bild: Color, motiv := 0, dreh := 0.0) -> void:
+	k.plakat(ort, g, grund, bild, motiv, dreh)
+	var war := k.lage
+	k.lage = war * Transform3D(Basis(Vector3.BACK, deg_to_rad(dreh)), Vector3(ort.x, ort.y, 0.03))
+	var h := g / 2.0
+	for y: float in [-0.25, 0.0, 0.25]:
+		k.feld(Vector2(0, y * g.y), Vector2(g.x * 0.98, 0.005), 0.0004, grund.darkened(0.2))
+		k.feld(Vector2(0, y * g.y - 0.005), Vector2(g.x * 0.98, 0.005), 0.0003, grund.lightened(0.2))
+	k.feld(Vector2.ZERO, Vector2(0.005, g.y * 0.98), 0.0004, grund.darkened(0.2))
+	for e: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(-1, -1)]:
+		k.feld(e * (h - Vector2.ONE * 0.02), Vector2(0.11, 0.035), 0.001, k.schwanke(Color("#cfc8a8"), 0.1), e.x * e.y * -45.0)
+	var c := Vector2(h.x, -h.y)
+	k.vieleck(PackedVector2Array([c + Vector2(0, 0.1), c, c + Vector2(-0.1, 0)]), 0.0006, Color("#26232c"))
+	Feinbau.blatt(k, Vector3(c.x - 0.1, c.y, 0.001), Vector3(c.x, c.y + 0.1, 0.001), Vector3(c.x - 0.075, c.y + 0.075, 0.04), Vector3.BACK, grund.lightened(0.15), true)
+	Feinbau.riss(k, Vector2(-h.x * 0.2, h.y), -PI / 2.0 + k.zufall.randf_range(-0.4, 0.4), g.y * 0.22, 0.006, 0.0008, Color("#26232c"), 0)
+	k.lage = war
+
+
+## Dielen mit Fase, Maserung, Nägeln, Ästen und abgesplitterten Kanten
+static func _dielen(k: Kulisse, f: Rect2, y: float, ton: Color, breite := 0.28, lang := 2.6) -> void:
+	k.belag = Kulisse.HOLZ
+	k.matte(Vector3(f.get_center().x, y - 0.012, f.get_center().y), f.size, ton.darkened(0.65))
+	var z := f.position.y
+	var reihe := 0
+	while z < f.end.y - 0.02:
+		var b := minf(breite, f.end.y - z)
+		var x := f.position.x - (0.0 if reihe % 2 == 0 else lang * 0.5) - k.zufall.randf() * 0.3
+		while x < f.end.x:
+			var e := x + lang * k.zufall.randf_range(0.8, 1.15)
+			var a := maxf(x, f.position.x) + 0.008
+			var c := minf(e, f.end.x) - 0.008
+			x = e
+			if c - a > 0.3:
+				_diele(k, a, c, y + k.zufall.randf_range(-0.002, 0.003), z + b / 2.0, b, k.schwanke(ton, 0.15))
+		z += breite
+		reihe += 1
+	k.belag = -1
+
+
+static func _diele(k: Kulisse, a: float, c: float, y: float, z: float, b: float, t: Color) -> void:
+	var q := b / 2.0 - 0.008
+	k.matte(Vector3((a + c) / 2.0, y, z), Vector2(c - a, (q - 0.007) * 2.0), t)
+	for s: float in [-1.0, 1.0]:
+		var i := z + s * (q - 0.007)
+		var u := z + s * q
+		Feinbau.blatt(k, Vector3(a, y, i), Vector3(c, y, i), Vector3(c, y - 0.01, u), Vector3(0, 1, s), t.darkened(0.2) if s > 0 else t.lightened(0.16))
+		Feinbau.blatt(k, Vector3(a, y, i), Vector3(c, y - 0.01, u), Vector3(a, y - 0.01, u), Vector3(0, 1, s), t.darkened(0.2) if s > 0 else t.lightened(0.16))
+		for w: float in [a + 0.05, c - 0.05]:
+			k.matte(Vector3(w, y + 0.0012, z + s * b * 0.27), Vector2(0.014, 0.014), Color("#2a221e"), 45)
+	for i in 4:
+		var l := (c - a) * k.zufall.randf_range(0.12, 0.5)
+		k.matte(Vector3(k.zufall.randf_range(a + l / 2.0, c - l / 2.0), y + 0.0008, z + k.zufall.randf_range(-0.36, 0.36) * b), Vector2(l, 0.005), t.darkened(k.zufall.randf_range(0.18, 0.36)), k.zufall.randf_range(-0.6, 0.6))
+	var p := Vector3(k.zufall.randf_range(a + 0.05, c - 0.22), y + 0.0014, z)
+	var los := k.zufall.randf()
+	if los < 0.35:
+		p.z += k.zufall.randf_range(-0.2, 0.2) * b
+		fleck(k, p - Vector3.UP * 0.0004, 0.034, t.darkened(0.28), 8)
+		fleck(k, p, 0.022, t.darkened(0.5), 7)
+	elif los < 0.5:
+		p.z += q
+		Feinbau.blatt(k, p, p + Vector3(0.2, 0, 0), p + Vector3(0.07, 0, -0.045), Vector3.UP, t.darkened(0.6))
+
+
+## Wandkacheln mit Fase, Sprüngen, Abplatzern und dunklen Fugen
+static func _kacheln(k: Kulisse, a: Vector2, e: Vector2, ton: Color, mass := 0.2, fehlt := 0.02) -> void:
+	k.feld((a + e) / 2.0, e - a, 0.004, ton.darkened(0.5))
+	for i in ceili((e.x - a.x) / mass - 0.05):
+		for j in ceili((e.y - a.y) / mass - 0.05):
+			var p := a + Vector2(i, j) * mass + Vector2.ONE * 0.005
+			var q := (a + Vector2(i + 1, j + 1) * mass).min(e) - Vector2.ONE * 0.005
+			if k.zufall.randf() < fehlt:
+				for r in 3:
+					k.feld(Vector2((p.x + q.x) / 2.0, p.y + (r + 0.6) * mass * 0.28), Vector2((q.x - p.x) * 0.8, 0.02), 0.006, ton.darkened(0.35), k.zufall.randf_range(-3, 3))
+			else:
+				_kachel(k, p, q, 0.016, k.schwanke(ton, 0.07))
+
+
+static func _kachel(k: Kulisse, p: Vector2, q: Vector2, d: float, t: Color) -> void:
+	var i := p + Vector2.ONE * 0.008
+	var o := q - Vector2.ONE * 0.008
+	if o.x <= i.x or o.y <= i.y:
+		return
+	k.feld((i + o) / 2.0, o - i, d, t)
+	var u := [Vector3(p.x, p.y, 0.005), Vector3(p.x, q.y, 0.005), Vector3(q.x, q.y, 0.005), Vector3(q.x, p.y, 0.005)]
+	var v := [Vector3(i.x, i.y, d), Vector3(i.x, o.y, d), Vector3(o.x, o.y, d), Vector3(o.x, i.y, d)]
+	for n in 4:
+		k.viereck(u[n], u[(n + 1) % 4], v[(n + 1) % 4], v[n], [t.darkened(0.1), t.lightened(0.25), t.darkened(0.12), t.darkened(0.3)][n])
+	var los := k.zufall.randf()
+	if los < 0.07:
+		Feinbau.riss(k, Vector2(i.x, k.zufall.randf_range(i.y, o.y)), k.zufall.randf_range(-0.5, 0.5), (o.x - i.x) * 0.7, 0.0022, d + 0.0008, t.darkened(0.6), 0)
+	elif los < 0.13:
+		k.vieleck(PackedVector2Array([Vector2(o.x, i.y + 0.035), Vector2(o.x, i.y), Vector2(o.x - 0.04, i.y)]), d + 0.0008, Color("#9a8a78"))
+	elif los < 0.16:
+		k.schliere(Vector2(k.zufall.randf_range(i.x, o.x), o.y), 0.02, (o.y - i.y) * 0.7, d + 0.0008, Color("#8a7a50"))
+
+
+## Dieselben Kacheln auf dem Boden. Auf der Zeichenfläche zeigt y nach hinten, also gegen z.
+static func _bodenkacheln(k: Kulisse, f: Rect2, y: float, ton: Color, mass: float, zweit: Color, fehlt := 0.02) -> void:
+	k.lage = Feinbau.liegend(Vector3(0, y - 0.016, 0))
+	k.feld(Vector2(f.get_center().x, -f.get_center().y), f.size, 0.003, Color("#2e2a28"))
+	for i in ceili(f.size.x / mass):
+		for j in ceili(f.size.y / mass):
+			var a := f.position + Vector2(i, j) * mass
+			var e := (a + Vector2.ONE * mass).min(f.end)
+			if k.zufall.randf() >= fehlt:
+				_kachel(k, Vector2(a.x, -e.y) + Vector2.ONE * 0.006, Vector2(e.x, -a.y) - Vector2.ONE * 0.006, 0.016, k.schwanke(zweit if (i + j) % 2 else ton, 0.08))
+	k.stelle(Vector3.ZERO)
+
+
+## Täfelung mit Rahmen, Füllung, Sockel und Abschluss
+static func _taefelung(k: Kulisse, a: float, e: float, hoch: float, ton: Color) -> void:
+	k.belag = Kulisse.HOLZ
+	var n := maxi(1, roundi((e - a) / 0.62))
+	var b := (e - a) / n
+	var m := (a + e) / 2.0
+	k.quader(Vector3(m, 0, 0.012), Vector3(e - a, hoch, 0.024), ton.darkened(0.12))
+	for i in n:
+		var x := a + b * (i + 0.5)
+		var t := k.schwanke(ton, 0.1)
+		k.quader(Vector3(x - b / 2.0 + 0.045, 0.14, 0.03), Vector3(0.09, hoch - 0.14, 0.02), t, 0.004)
+		if b > 0.3:
+			k.quader(Vector3(x + 0.045, 0.2, 0.026), Vector3(b - 0.13, hoch - 0.3, 0.012), t.darkened(0.22))
+			k.quader(Vector3(x + 0.045, 0.245, 0.034), Vector3(b - 0.21, hoch - 0.39, 0.016), t.lightened(0.07), 0.01)
+			for j in 4:
+				k.feld(Vector2(x + 0.045 + k.zufall.randf_range(-0.4, 0.4) * (b - 0.24), hoch * 0.52), Vector2(0.005, (hoch - 0.42) * k.zufall.randf_range(0.3, 0.9)), 0.0426, t.darkened(0.25), k.zufall.randf_range(-1, 1))
+		for y: float in [0.19, hoch - 0.09]:
+			Feinbau.schraube(k, Vector2(x - b / 2.0 + 0.045, y), 0.04, 0.007, GOLD.darkened(0.2))
+	k.quader(Vector3(m, 0.0, 0.03), Vector3(e - a, 0.15, 0.05), ton.darkened(0.3), 0.012)
+	k.quader(Vector3(m, 0.15, 0.028), Vector3(e - a, 0.02, 0.036), ton.lightened(0.05), 0.006)
+	k.quader(Vector3(m, hoch - 0.02, 0.035), Vector3(e - a, 0.05, 0.07), ton.lightened(0.1), 0.014)
+	k.quader(Vector3(m, hoch - 0.06, 0.028), Vector3(e - a, 0.04, 0.04), ton.darkened(0.1), 0.01)
+	k.belag = -1

@@ -71,6 +71,31 @@ func test_seil() -> void:
 
 # --- Schmieren ------------------------------------------------------------
 
+## Der Körper gleitet: Er folgt der Hand ohne Ruck und ohne zu rasen
+func test_schmieren_ruhig() -> void:
+	var a := Auflegen.new()
+	var z := Node3D.new()
+	lauf.root.add_child(z)
+	a._schrift = Auflegen._neue_schrift(z, -20.0)
+	a._plane()
+	var je := int(1.0 / 60.0 / Auflegen.TAKT)
+	var tempi: Array[float] = []
+	var ruck := 0.0
+	for i in range(2 * je, a._steht.size(), je):
+		var v := (a._steht[i] - a._steht[i - je]) * 60.0
+		var davor := (a._steht[i - je] - a._steht[i - 2 * je]) * 60.0
+		tempi.append(v.length())
+		ruck = maxf(ruck, (v - davor).length() * 60.0)
+	var schnell := tempi.find(tempi.max()) / 60.0
+	tempi.sort()
+	var meist := tempi[int(tempi.size() * 0.9)]
+	print("Schmieren: Bahn %.1f m, Körper meist unter %.1f m/s, höchstens %.1f bei %.1f s, %.0f m/s²" % [a._schrift.laenge(), meist, tempi[-1], schnell, ruck])
+	lauf.pruefe(meist < 5.0 and tempi[-1] < 9.0, "Körper meist unter %.1f, höchstens %.1f m/s" % [meist, tempi[-1]])
+	lauf.pruefe(a._fertig[-1] <= Auflegen.STOLZ and a._fertig[-1] > 7.0, "Fertig nach %.1f s" % a._fertig[-1])
+	z.free()
+	a.free()
+
+
 func test_schrift_waechst() -> void:
 	var s := Schmierschrift.neu("Fistus  fest", 1.35)
 	lauf.root.add_child(s)
@@ -104,20 +129,40 @@ func test_auflegen() -> void:
 	var nah := 0
 	var geprueft := 0
 	var orte := {}
+	var weit := 0.0
+	var ruck := 0.0
+	var zuletzt := -1.0
+	var tempo := 0.0
 	while is_instance_valid(a) and not a.beendet and a.zeit < ganz + 1.0:
 		await lauf.process_frame
 		if not is_instance_valid(a) or a.beendet:
 			break
 		var t := a.zeit - schild
-		if t > Auflegen.NAH_HAND + 0.4 and t < Auflegen.STOLZ - 0.1:
-			var spitze := a._schrift.stift(Auflegen.geschrieben(t))
+		if t > 0.1 and t < Auflegen.STOLZ - 0.02:
+			# Das Tempo wechselt nie sprunghaft
+			var schnell := a.meter(t) - a.meter(t - 1.0 / 60.0)
+			if zuletzt >= 0.0:
+				ruck = maxf(ruck, absf(schnell - zuletzt))
+			zuletzt = schnell
+			tempo = maxf(tempo, schnell)
+		if t > Auflegen.TEMPO[0][0] + 0.05 and t < Auflegen.STOLZ - 0.05:
+			var spitze: Vector3 = a._schrift.bei(a.meter(t)).ort
+			var flasche: Node3D = a._flaschen[a._seite]
 			geprueft += 1
-			if a._arm.hand.get("Right", Vector3.INF).distance_to(spitze) < 0.5:
+			# Wo die Tülle in der wirklichen Hand läge
+			var tuelle: Vector3 = flasche.global_position + flasche.global_basis.y.normalized() * Auflegen.FLASCHE + a._arm.hand[a._seite] - a._arm.ziele[a._seite]
+			weit = maxf(weit, tuelle.distance_to(spitze))
+			if tuelle.distance_to(spitze) < 0.04:
 				nah += 1
 			orte[roundi(a._figur.position.x)] = true
-	lauf.pruefe(geprueft > 100 and nah > geprueft * 0.9, "Seine Hand ist immer an der Schrift: %d von %d" % [nah, geprueft])
+	lauf.pruefe(geprueft > 300 and nah == geprueft, "Hand, Flasche und Strich passen in jedem Bild zusammen: %d von %d, höchstens %.3f m" % [nah, geprueft, weit])
+	lauf.pruefe(ruck < tempo * 0.08, "Das Tempo springt nie: höchstens %.4f m je Bild bei %.3f m" % [ruck, tempo])
 	lauf.pruefe(orte.size() >= 5, "Er kommt an der ganzen Wand vorbei: %s" % [orte.keys()])
-	lauf.pruefe(z.party != null and z.raum.ingo_schild.global_position.y < 2.0, "Danach läuft die Party")
+	lauf.pruefe(Spiel.szene is Pultsprung and z.raum.ingo_schild.global_position.y < 2.0, "Danach kommt der Sprung vom Pult")
+	if Spiel.szene:
+		Spiel.szene.ende()
+	await Arena.warte(lauf, 0.3)
+	lauf.pruefe(z.party != null, "Danach läuft die Party")
 	# Mit der Kippe zündet er etwas an und bleibt darin stehen
 	var brand := Brennbar.am_ort("test_holz", Spiel.fistus.global_position, Vector3.ONE)
 	z.add_child(brand)
@@ -252,6 +297,7 @@ func test_endabrechnung() -> void:
 	var z := await Zonenlauf.neu(lauf, 4)
 	Spiel.stand.punkte = 61240
 	Spiel.stand.statistik = {"liter": 7.92, "ko": 58.0, "braende": 3.0}
+	Spiel.stand.merker["ruf"] = {"1": {"dixi": Ruf.schwelle("dixi")}}
 	var bild := Image.create(96, 72, false, Image.FORMAT_RGB8)
 	var e := Endabrechnung.new()
 	e.starte(z)
@@ -276,6 +322,7 @@ func test_endabrechnung() -> void:
 				await _bis(func() -> bool: return e.zeit - e._ab > 5.0, 6.0)
 				lauf.pruefe(e._zahlen[0].text.ends_with("61240") and e._zahlen[1].text == "7,9" and e._zahlen[5].text == "58" and e._zahlen[10].text == "3", "Die Zahlen stimmen: %s" % [e._zahlen.map(func(l: Label) -> String: return l.text)])
 				lauf.pruefe(e._zahlen.size() == Endabrechnung.ZEILEN.size() + 1, "Alle Werte stehen da")
+				lauf.pruefe(e._bon.get_children().any(func(l: Node) -> bool: return l is Label and l.text == Texte.text("ruf.bon") % [1, Ruf.TATEN.size()]), "Ganz unten die Gerüchte")
 		await lauf.process_frame
 	lauf.pruefe(str(folge) == "[0, 1, 2, 3]", "Fotos, Titel, Statistik, Abspann: %s" % [folge])
 	await Zonenlauf.weg(z, lauf)
@@ -329,6 +376,8 @@ func test_party_ueberspringen() -> void:
 	var z := await Zonenlauf.neu(lauf, 4)
 	z.springe_zu("party")
 	await Arena.warte(lauf, 0.4)
+	Spiel.szene.ende()
+	await Arena.warte(lauf, 0.4)
 	var da := func() -> bool:
 		var p := Pausenmenue.new()
 		Spiel.pause = p
@@ -338,7 +387,8 @@ func test_party_ueberspringen() -> void:
 		await lauf.process_frame
 		return gibt
 	lauf.pruefe(await da.call(), "Während der Party lässt sie sich überspringen")
-	z.party.rest = 0.0
+	z.party.ueberspringe()
+	await Arena.warte(lauf, 0.2)
 	lauf.pruefe(not await da.call(), "Danach nicht mehr")
 	await Zonenlauf.weg(z, lauf)
 

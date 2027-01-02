@@ -1,5 +1,6 @@
 extends Zone
 ## Die Bühne: Ingo in drei Phasen, Pult, Lautsprechertürme, danach Schild, Lied und Schlussparty.
+## Ab der Schlussparty ist sie der ganze Club samt Bühne (ClubFrei), durch den es im freien Spiel ohne Ende weitergeht.
 
 const BODEN := 1.0
 const KANTE := -12.75
@@ -21,6 +22,12 @@ var trip: Trip
 var party: Party
 ## Wer neben der Tanzfläche feiert
 var fest: ClubFest
+## Der übrige Club und seine Gäste, ab der Schlussparty
+var frei: ClubFrei
+var aerger := Aerger.new()
+var wachen: Array[Security] = []
+## Fistus gegen einen der Vier, die eigentlich nur feiern wollen
+var match_: Bossmatch
 
 var _zeit := 0.0
 var _gewartet := 0.0
@@ -45,14 +52,14 @@ func _baue() -> void:
 	raum.baue(false)
 	raum.moebel()
 	_sperre = bau.sperre(Vector3(0, BODEN, -11.9), Vector3(16, 7.0, 0.25))
-	bau.netz("djpult", PULT, 0, 1.3)
+	bau.netz("djpult", PULT, 0, 1.3).add_child(ClubFein.dazu("pult", 26.0))
 	bau.sperre(PULT, Vector3(4.4, 1.6, 1.0))
 	raum.ingo_schild = Neonschild.neu(Texte.alle("schild.buehne")[0])
 	raum.ingo_schild.position = Vector3(0, 5.6, -31.3)
 	add_child(raum.ingo_schild)
 	# Wie im Club, nur tiefer: Hier hängen die Boxen davor
 	for x: float in [-1, 1]:
-		bau.schild(Texte.alle("schild.buehne")[1 if x < 0 else 2], Vector3(x * 6.7, 2.5, -11.6), 0, 0.22, Color("#ffe08a"), true)
+		ClubFein.standschild(bau, Texte.alle("schild.buehne")[1 if x < 0 else 2], Vector3(x * 6.7, 2.3, -11.62), 0.2, Color("#ffe08a"), Color("#3a1030"), 0.01)
 	bau.strahler(Vector3(0, 7.6, -13.9), Vector3(0, 1, -19.4), Color("#ffc67a"), 15.0, 30.0, 16.0, true).add_to_group("hauptlicht")
 	_baue_vorhang()
 	pult = Pult.neu(PULT + Vector3.UP * 1.285 * 1.3)
@@ -63,7 +70,8 @@ func _baue() -> void:
 		t.gefallen.connect(_turm_gefallen)
 		add_child(t)
 		tuerme.append(t)
-		bau.schild(Texte.alle("schild.zone4")[3 if x < 0.0 else 4], Vector3(x, BODEN + 2.4, -14.3), 0, 0.12, Color("#ffe08a"))
+		# Vor der Membran und fest am Turm, damit es mit ihm kippt
+		t.nimm_mit.call_deferred(bau.tafel(Texte.alle("schild.zone4")[3 if x < 0.0 else 4], Vector3(x, BODEN + 2.0, -14.262), 0, 0.1, Color("#ffe08a"), Color("#3a1030")))
 	_schlagzeug()
 	nebel = Nebelmaschine.neu_maschine(umwelt)
 	nebel.position = NEBEL
@@ -78,8 +86,10 @@ func _baue() -> void:
 			s[1].nimm_mit.call_deferred(bau.tafel(Texte.alle("schild.zone4")[s[0]], s[2] + Vector3(0, 0, 0.015 if dreh == 0.0 else -0.015), dreh, 0.05, Color("#2a1a24"), Color("#f0e2b8"), "pappe", 0.5))
 	_unten = BuehnenKulisse.stelle_auf(self)
 	BuehnenFunde.stelle_auf(self)
-	bau.schild(Texte.alle("schild.zone4")[0], PULT + Vector3(0, 0.9, 0.75), 0, 0.07)
+	bau.schild(Texte.alle("schild.zone4")[0], PULT + Vector3(0, 0.9, 0.635), 0, 0.07)
 	Spielfeld.stelle_auf(self)
+	if not Spiel.stand.merker.fest.is_empty():
+		_mach_alles_auf()
 	_aufsteller = bau.ding("ingo_aufsteller", Vector3(5.2, BODEN, -30.8), Vector3(0.6, 1.8, 0.2), 1, "pappe")
 	_aufsteller.mit(Einrichtung.aufsteller())
 	var ort := Vector3(7.35, BODEN, -17.3)
@@ -91,10 +101,23 @@ func _baue() -> void:
 	Ton.schleife("umgebung_club", self)
 
 
+## Der ganze Club: nichts hält ihn mehr von der Bühne oder aus einem Raum fern
+func _mach_alles_auf() -> void:
+	if is_instance_valid(_sperre):
+		_sperre.free()
+	if frei == null:
+		frei = ClubFrei.neu(self, raum)
+		frei.baue()
+		add_child(frei)
+		aerger.zone = self
+		eingang_klang = "streifenvorhang"
+
+
 ## Schlagzeug mit Trommler, den nichts aus der Ruhe bringt
 func _schlagzeug() -> void:
 	bau.sperre(TROMMELN, Vector3(1.8, 1.4, 1.4))
 	var trommeln := Einrichtung.schlagzeug()
+	trommeln.add_child(RaumFein.dazu("schlagzeug", 22.0))
 	trommeln.position = TROMMELN
 	add_child(trommeln)
 	var f := Figur.spielfigur("roadie_2")
@@ -149,10 +172,65 @@ func _bevoelkere() -> void:
 		t.ingo = ingo
 	Ton.blechern(false)
 	Ton.musikfilter(0.0)
+	if not Spiel.stand.merker.fest.is_empty():
+		_geht_weiter()
+		return
 	Ton.musik("ingo")
 
 
+## Geladen mitten im Ende: gleich in die Party, in den Abspann oder ins freie Spiel
+func _geht_weiter() -> void:
+	_leg_udo_weg()
+	Auflegen.endbild(self, raum.ingo_schild)
+	match Spiel.stand.merker.fest:
+		"party", "abspann":
+			var dann := beginne_party if Spiel.stand.merker.fest == "party" else Ende.abrechnung.bind(self)
+			if Spiel.laedt:
+				Spiel.zone_fertig.connect(dann.unbind(1), CONNECT_ONE_SHOT)
+			else:
+				dann.call_deferred()
+		_:
+			_mach_platz_fuer_gaeste()
+			frei.besiedle()
+			add_child(aerger)
+			Ton.musik("techno")
+			if Spiel.stand.merker.tuer == "aufwachen" and not Spiel.stand.merker.frei.has("ort"):
+				if Spiel.laedt:
+					Spiel.zone_fertig.connect(Ende.wache_auf.bind(self).unbind(1), CONNECT_ONE_SHOT)
+				else:
+					Ende.wache_auf.call_deferred(self)
+
+
+## Udo vom Pult liegt nicht mehr herum. Türme, Kanone und Nebel fragen ihn weiter, deshalb bleibt er unsichtbar da.
+func _leg_udo_weg() -> void:
+	ingo.liegt = true
+	ingo.durchsucht = true
+	ingo.ausgezogen = true
+	ingo.visible = false
+	ingo.collision_layer = 0
+	ingo.collision_mask = 0
+	ingo.remove_from_group("figuren")
+	ingo.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## Vor den Stufen zur Bühne und auf dem Weg zum Backstage steht keiner aus der dichten Menge
+func _mach_platz_fuer_gaeste() -> void:
+	menge.weiche([Rect2(-6.2, -10.2, 12.4, 11.2)], 0.0)
+
+
+## Der Gang hinter der Bühne, im freien Spiel dazu der ganze Club
+func ruf_stellen() -> Array[Dictionary]:
+	var stellen: Array[Dictionary] = [{"ort": Vector3(12.83, 2.65, -19.0), "dreh": -90.0, "wo": "buehne"}]
+	return ClubRaum.RUF_STELLEN + stellen if freies_spiel else stellen
+
+
+func raecher_passt() -> bool:
+	return freies_spiel != null and not (match_ and match_.laeuft()) and Spiel.fistus.global_position.z > -11.0
+
+
 func gegner_name() -> String:
+	if match_ and match_.laeuft():
+		return match_.wer
 	return "ingo" if ingo.kampf_laeuft else ""
 
 
@@ -198,7 +276,7 @@ func _ablauf(delta: float) -> void:
 	raum.schritt(delta)
 	_unten.visible = f.global_position.y < BODEN - 0.3 or absf(f.global_position.x) > BuehnenPlan.HAUPT.end.x and f.global_position.z < BuehnenPlan.HAUPT.end.y
 	_trommler.laufe(0.0)
-	if party:
+	if party or frei or ingo.process_mode == Node.PROCESS_MODE_DISABLED:
 		return
 	# Erst wenn er auf die Hauptbühne tritt, geht es los. Wer an der Seite trödelt, wird irgendwann trotzdem angesagt.
 	_gewartet += delta
@@ -207,10 +285,14 @@ func _ablauf(delta: float) -> void:
 	_zeit += delta
 	var beginn := Werte.zahl("zonen", "zone4.beginn")
 	if _zeit >= 0.4 and _zeit - delta < 0.4:
-		ingo.sagt(Texte.text("ingo.ansage"))
+		if Tarnung.gilt():
+			tarnung.sprich(ingo, Texte.text("double.treffen_udo"))
+		else:
+			ingo.sagt(Texte.text("ingo.ansage"))
+			ruf.ergaenze_ansage(ingo)
 		Ton.spiele("megafon_pfeifen", ingo.global_position)
 	if _zeit >= 2.0 and _zeit - delta < 2.0:
-		Ton.spiele("menge_buhen", null, "stimmen", "Stimmen")
+		_erinnert_sich()
 	if _zeit >= beginn and not ingo.kampf_laeuft and not ingo.liegt:
 		ingo.beginne_kampf()
 		if Spiel.stand.dauerhaft.niederlagen.is_empty():
@@ -222,6 +304,13 @@ func _ablauf(delta: float) -> void:
 			krawatte.hinweis("pult")
 		if fistus_nah(tuerme[0].global_position, 3.0) or fistus_nah(tuerme[1].global_position, 3.0):
 			krawatte.hinweis("turm")
+
+
+## Wer am Wandmikrofon versprochen hat, wovon der Saal noch redet, bekommt einmal etwas anderes als Buhrufe zu hören
+func _erinnert_sich() -> void:
+	var nr: int = Spiel.stand.merker.get("durchsage", 0)
+	Spiel.stand.merker.erase("durchsage")
+	Ton.spiele("menge_buhen" if nr == 0 else Tarnung.CLUB[nr - 1], null, "stimmen", "Stimmen")
 
 
 func _bemerkt_feuer() -> void:
@@ -338,48 +427,134 @@ func _lege_auf() -> void:
 func springe_zu(szene: String) -> void:
 	set_physics_process(false)
 	ingo.liegt = true
+	if not szene in ["schnitt", "auflegen", "match"]:
+		Auflegen.endbild(self, raum.ingo_schild)
 	match szene:
 		"schnitt": _ende()
 		"auflegen": _lege_auf()
-		"party":
-			Auflegen.endbild(self, raum.ingo_schild)
-			beginne_party()
-		"schlussgag": _schlussgag()
-		"abrechnung": _abrechnung()
+		"party": beginne_party()
+		"aufwachen": Ende.springe_ins_aufwachen(self)
+		"match":
+			springe_zu("danach")
+			frei.fertig_machen()
+			match_.fordere(frei.feiernde[Aufruf.wert("gegen") if Aufruf.wert("gegen") in Feiernder.BOSSE else "broesel"])
+		"schlussgag": Ende.mach_weiter(self)
+		"abrechnung": Ende.abrechnung(self)
+		"frei", "danach":
+			Spiel.stand.merker.fest = szene
+			_mach_alles_auf()
+			_mach_platz_fuer_gaeste()
+			_leg_udo_weg()
+			frei.besiedle()
+			add_child(aerger)
+			beginne_frei()
+			Ton.musik("techno")
 	set_physics_process(true)
 
 
 ## Fistus auf die Tanzfläche, die Menge macht in der Mitte Platz
 func beginne_party() -> void:
-	_sperre.queue_free()
+	Spiel.stand.merker.fest = "party"
+	Spiel.stand.merker.speicher = ""
+	Spiel.speichere()
+	_mach_alles_auf()
+	_leg_udo_weg()
+	netz.bake_navigation_mesh.call_deferred(true)
 	var f := Spiel.fistus
 	f.global_position = Vector3(0, 0.02, -3)
 	f.rotation = Vector3.ZERO
-	# In der Mitte bleibt Platz für ihn und die Polonaise
-	menge.weiche([Rect2(-7, -10, 14, 3.6), Rect2(-7, 0.7, 14, 1.9), Rect2(-7, -6.4, 3.6, 7.1), Rect2(3.4, -6.4, 3.6, 7.1)], 1.0)
-	# Udo liegt nicht mehr herum, er läuft mit
-	ingo.visible = false
-	ingo.collision_layer = 0
 	fest = ClubFest.neu(self, raum)
 	add_child(fest)
+	menge.umgeraeumt()
+	# In der Mitte bleibt Platz für ihn und die Polonaise
+	menge.weiche([Rect2(-7, -10, 14, 3.6), Rect2(-7, 0.7, 14, 1.9), Rect2(-7, -6.4, 3.6, 7.1), Rect2(3.4, -6.4, 3.6, 7.1)], 1.0)
+	await Pultsprung.new().starte(self)
+	if not is_inside_tree() or is_queued_for_deletion() or Spiel.laedt:
+		return
 	party = Party.new()
-	party.vorbei.connect(_schlussgag)
+	party.vorbei.connect(_ab_hier_frei)
 	add_child(party)
 
 
-func _schlussgag() -> void:
-	await Schlussgag.new().starte(self)
-	if is_queued_for_deletion() or not is_inside_tree() or not Spiel.laeuft():
-		return
-	_abrechnung()
+## Die Kamera sitzt wieder in seinem Kopf. Aus der Kulisse werden echte Gäste, und alles steht offen.
+func _ab_hier_frei() -> void:
+	party.queue_free()
+	party = null
+	Spiel.stand.merker.fest = "frei"
+	Spiel.stand.merker.tuer = "party"
+	frei.uebernimm(fest)
+	fest = null
+	menge.weiche([Rect2(-6.2, -10.2, 12.4, 11.2)], 3.0)
+	add_child(aerger)
+	Ton.musik("techno")
+	beginne_frei()
+	Spiel.merke_frei()
+	Spiel.speichere()
 
 
-func _abrechnung() -> void:
-	await Endabrechnung.new().starte(self)
-	if is_queued_for_deletion() or not is_inside_tree():
-		return
-	Spiel.loesche_stand()
-	Spiel.ins_menue()
+# --- Freies Spiel -----------------------------------------------------------
+
+## Wer schon einmal am Boden lag, ist im freien Spiel trotzdem da
+func _wenn_da(p: Dictionary, g: Gast) -> Gast:
+	stelle_gast(p, g)
+	if war_schon_dran(g.kennung):
+		Aussehen.haenge_an_kopf(g.figur, "verband")
+	return g
+
+
+func neue_wache(p: Dictionary, ort: Vector3) -> Security:
+	var s := Security.neu(false)
+	s.posten = p
+	s.position = ort
+	s.geschlagen.connect(func() -> void: aerger.mindestens(Werte.zahl("figuren", "aerger.schlag")))
+	add_child(s)
+	wachen.append(s)
+	return s
+
+
+func klo_ziel() -> Vector3:
+	return Vector3(5.2, 0, 18.3)
+
+
+func tat_gesehen(art: String, _opfer: Node) -> void:
+	if freies_spiel:
+		aerger.tat(art)
+
+
+func toetung_gesehen() -> void:
+	if freies_spiel:
+		aerger.mindestens(Werte.zahl("figuren", "aerger.hoechstens"))
+
+
+func gepetzt(_wer: Gast, _bei: Kaempfer) -> void:
+	if freies_spiel:
+		aerger.erhoehe(Werte.zahl("figuren", "aerger.petzen"))
+
+
+func petzziel(ort: Vector3) -> Kaempfer:
+	var bester: Security = null
+	for s: Variant in wachen:
+		if is_instance_valid(s) and not s.liegt and (bester == null or s.global_position.distance_to(ort) < bester.global_position.distance_to(ort)):
+			bester = s
+	return bester
+
+
+## Ist am Lichtpult alles aus, sieht ihn nur, wer direkt daneben steht.
+func zeuge() -> Kaempfer:
+	var z := super()
+	return null if z and frei and frei.funde and frei.funde.dunkel > 0.0 and z.abstand(Spiel.fistus) > 2.5 else z
+
+
+## Das Glas auf seinem Hocker gibt es im freien Spiel nicht
+func shake_getrunken() -> void:
+	pass
+
+
+func nach_niederlage() -> void:
+	aerger.stand = 0.0
+	aerger.loese_auf()
+	if match_:
+		match_.brich_ab()
 
 
 func starte_boss(_name: String, phase: int) -> void:
@@ -393,6 +568,8 @@ func starte_boss(_name: String, phase: int) -> void:
 # --- Testspieler ----------------------------------------------------------
 
 func naechstes_ziel() -> Dictionary:
+	if freies_spiel:
+		return freies_spiel.testziel()
 	if party:
 		return {"name": "Schlussparty %d" % int(party.rest / 10.0), "tat": "halten", "taste": "ausweichen", "eilig": true}
 	if ingo.liegt:

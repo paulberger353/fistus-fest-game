@@ -9,7 +9,7 @@ var fundstueck := ""
 var _kamera: Camera3D
 var _von := Transform3D.IDENTITY
 var _tafel: Control
-var _taste: Label
+var _taste: Tastentext
 var _teil := 0
 var _befreit := -1.0
 
@@ -40,6 +40,10 @@ func _spiele() -> void:
 ## Zufällig eines, das er gerade nicht trägt
 static func waehle_fundstueck() -> String:
 	var frei := Aussehen.FUNDSTUECKE.filter(func(n: String) -> bool: return not n in Spiel.stand.kleidung)
+	if Tarnung.traegt_alles():
+		# Ein ganzer Udo behält Perücke und Brille, wenn es noch etwas für Hals oder Arme gibt
+		var daneben := frei.filter(func(n: String) -> bool: return not Aussehen.stelle(n) in ["kopf", "augen"])
+		frei = daneben if not daneben.is_empty() else frei
 	return frei[Spiel.zufall.randi() % frei.size()]
 
 
@@ -109,6 +113,7 @@ func _wache_auf() -> void:
 func _schaue_selbst() -> void:
 	platz.zeige_von_innen(_kamera)
 	_taste = Flaechen.text(Texte.text("filmriss.aufstehen"), 40, "blase", Flaechen.GELB)
+	_taste.pocht = true
 	Flaechen.setze(_taste, Flaechen.Anker.UNTEN_MITTE, 660, 800, 600, 70)
 	flaeche.add_child(_taste)
 

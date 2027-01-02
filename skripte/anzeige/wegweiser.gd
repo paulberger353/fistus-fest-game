@@ -37,7 +37,7 @@ func _suche(f: Fistus) -> Array[Dictionary]:
 	var liste: Array[Dictionary] = []
 	var zone := Spiel.zone
 	var ich := f.global_position
-	var ziel: Vector3 = zone.wegziel() if zone else Vector3.INF
+	var ziel: Vector3 = zone.marke() if zone else Vector3.INF
 	if ziel.is_finite() and Vector2(ziel.x - ich.x, ziel.z - ich.z).length() > 2.2:
 		liste.append({"art": "aufgabe", "ort": ziel})
 	for k: Kaempfer in get_tree().get_nodes_in_group("figuren"):

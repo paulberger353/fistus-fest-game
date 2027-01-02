@@ -20,6 +20,10 @@ var blut := 0
 var ort := ""
 ## Fistus liegt danach am Boden
 var wirft_um := false
+## Wuchtschlag nach einem Konter, siehe Konter.wuchte
+var wucht := false
+## So viele Zähne fliegen, 0 heißt wie üblich
+var zaehne := 0
 
 
 static func neu(taeter_: Node3D, angriff_: String, schaden_: float) -> Treffer:

@@ -26,6 +26,11 @@ static func neu(lauf: SceneTree, nummer: int, vorher := Callable()) -> Zone:
 static func weg(z: Zone, lauf: SceneTree) -> void:
 	for aktion: String in Belegung.STANDARD:
 		Input.action_release(aktion)
+	# Eine Klammer im Bild heißt: Hier steht ein Text, der keine Kappe zeichnen kann
+	for n in lauf.root.find_children("*", "", true, false):
+		if (n is Label or n is Label3D or n is RichTextLabel) and "{taste:" in n.text and "fehler" in lauf:
+			lauf.fehler += 1
+			printerr("  Klammer statt Kappe an %s: %s" % [n.get_path(), n.text])
 	# Erst abmelden: Sonst folgt auf die beendete Szene gleich die nächste
 	z.queue_free()
 	if Spiel.szene:
@@ -55,3 +60,15 @@ static func szene_vorbei(lauf: SceneTree) -> void:
 	while Spiel.szene and n < 3000:
 		await lauf.process_frame
 		n += 1
+
+
+## Schlussparty ohne den Sprung vom Pult davor
+static func party(z: Zone, lauf: SceneTree) -> void:
+	z.springe_zu("party")
+	for i in 30:
+		if Spiel.szene:
+			break
+		await lauf.process_frame
+	if Spiel.szene:
+		Spiel.szene.ende()
+	await lauf.process_frame

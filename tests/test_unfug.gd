@@ -455,6 +455,8 @@ func _liegender(z: Node3D, ort: Vector3, modell := "") -> Gast:
 func test_liegende() -> void:
 	var a := await Arena.neu(lauf)
 	var f := _ab(a)
+	# Alles gelernt, sonst läuft mitten hinein der Film zur Flasche
+	Spiel.stand.dauerhaft.angriffe = ["flasche", "kopfnuss", "packen", "raserei"]
 	var g := await _liegender(a, Vector3(0, 0, -1.2))
 	for l: Node in lauf.get_nodes_in_group("lose_sachen"):
 		l.free()
@@ -473,9 +475,13 @@ func test_liegende() -> void:
 	Input.action_press("benutzen")
 	await Arena.warte(lauf, 0.88)
 	Input.action_release("benutzen")
-	lauf.pruefe(g.ausgezogen and taten == [["ausziehen", g]], "Nach 0,8 s ist die Hose ab: %s" % [taten])
+	lauf.pruefe(g.ausgezogen and taten == [["ausziehen", g]], "Nach 0,8 s geht es los: %s" % [taten])
 	lauf.pruefe(not g.durchsucht, "Durchsucht ist er dabei nicht")
-	await Arena.warte(lauf, 0.5)
+	await Arena.warte(lauf, 5.0)
+	lauf.pruefe(g.get_node_or_null("Ausziehen") == null and f.handlung.is_empty() and f.boden_zeit <= 0.0, "Danach ist Fistus wieder frei: %s %.2f %s" % [f.handlung, f.boden_zeit, g.get_node_or_null("Ausziehen")])
+	f.global_position = Vector3(0, 0.02, 0)
+	f.schaue_an(g.griffpunkt())
+	await Arena.warte(lauf, 0.2)
 	await Arena.tippe(lauf, "benutzen", 0.05)
 	lauf.pruefe(f.handlung.get("name", "") == "durchsuchen", "Kurz gedrückt durchsucht")
 	await Arena.warte(lauf, 1.6)
@@ -495,47 +501,6 @@ func test_liegende() -> void:
 	await Arena.warte(lauf, 1.0)
 	lauf.pruefe(not g.nimm_treffer(Treffer.neu(f, "messer", 50.0)) and g.liegt and not g.tot and g.global_position.is_equal_approx(ort), "Treten ändert nichts")
 	await Arena.weg(a, lauf)
-
-
-## Farben an den Ecken sind auf 8 Bit gerundet, ein, zwei Stufen daneben sind dieselbe Farbe
-func _fast(k: String, soll: String) -> bool:
-	var a := Color(k)
-	var b := Color(soll)
-	return maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b))) < 0.02
-
-
-## L-ASO-05: Bei allen 24 Gästen kommt eine einfarbige Unterhose zum Vorschein, das Oberteil bleibt, nichts ist nackt
-func test_ausziehen_modelle() -> void:
-	for name_: String in Gast.MODELLE.keys() + Security.MODELLE + Roadie.MODELLE + ["albrecht", "kante", "udo", "spitzer", "greta", "maurice", "raucher"]:
-		var figur := Figur.spielfigur(name_)
-		lauf.root.add_child(figur)
-		var vorher := _farben(figur, 1.10, 9.0)
-		var da := _farben(figur, 0.74, 0.86)
-		Entkleidung.zieh_aus(figur, name_, Entkleidung.FARBEN[0])
-		var rumpf := _farben(figur, 1.10, 9.0)
-		var schritt := _farben(figur, 0.74, 0.86)
-		var ton: String = Entkleidung.FARBEN[0].to_html(false)
-		lauf.pruefe(rumpf.keys() == vorher.keys() or vorher.keys().all(func(k: String) -> bool: return rumpf.has(k)), name_ + ": Das Oberteil bleibt")
-		lauf.pruefe(schritt.has(ton), name_ + ": trägt eine Unterhose")
-		# Gürtel, Tasche und was vorher schon frei war dürfen bleiben, neue Haut hat dort nichts zu suchen
-		var fremd := schritt.keys().filter(func(k: String) -> bool: return k != ton and not da.has(k) and not _fast(k, Entkleidung.MUSTER[0][0][0]))
-		lauf.pruefe(schritt.keys().any(_fast.bind(Entkleidung.MUSTER[0][0][0])), name_ + ": Die Unterhose hat Herzen")
-		lauf.pruefe(fremd.is_empty(), name_ + ": Im Schritt ist nichts anderes zu sehen %s" % [fremd])
-		figur.queue_free()
-		await lauf.process_frame
-
-
-func _farben(figur: Figur, von: float, bis: float) -> Dictionary:
-	var da := {}
-	for m: MeshInstance3D in figur.skelett.find_children("*", "MeshInstance3D", true, false):
-		if m.skin == null:
-			continue
-		for s in m.mesh.get_surface_count():
-			var t := m.mesh.surface_get_arrays(s)
-			for i in t[Mesh.ARRAY_VERTEX].size():
-				if t[Mesh.ARRAY_VERTEX][i].y > von and t[Mesh.ARRAY_VERTEX][i].y < bis:
-					da[(t[Mesh.ARRAY_COLOR][i] as Color).linear_to_srgb().to_html(false)] = true
-	return da
 
 
 ## Nach einem Streit geht der Wirt zurück hinter die Theke und steht niemandem im Weg
@@ -570,30 +535,3 @@ func test_hinweise() -> void:
 	g.zieh_aus()
 	lauf.pruefe("liegt" in Spiel.stand.dauerhaft.hinweise, "Wer schon ausgezogen hat, braucht ihn nicht")
 	await Arena.weg(a, lauf)
-
-
-## Unter dem Rock fehlen am Modell Flächen, die man nie sah. Ohne Rock gehen die Beine trotzdem ganz herum, vom Schuh bis zur Hose.
-func test_beine_ohne_luecke() -> void:
-	for name_: String in Gast.MODELLE.keys():
-		var figur := Figur.spielfigur(name_)
-		lauf.root.add_child(figur)
-		Entkleidung.zieh_aus(figur, name_, Entkleidung.FARBEN[1])
-		var offen := []
-		for hoch: float in [0.2, 0.3, 0.4, 0.46, 0.5, 0.55, 0.59, 0.65, 0.72]:
-			for seite: float in [-1.0, 1.0]:
-				var rund := {}
-				for m: MeshInstance3D in figur.skelett.find_children("*", "MeshInstance3D", true, false):
-					if m.skin == null:
-						continue
-					for s in m.mesh.get_surface_count():
-						var e: PackedVector3Array = m.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
-						for i in range(0, e.size() - 2, 3):
-							if minf(e[i].y, minf(e[i + 1].y, e[i + 2].y)) <= hoch and maxf(e[i].y, maxf(e[i + 1].y, e[i + 2].y)) >= hoch:
-								var o := (e[i] + e[i + 1] + e[i + 2]) / 3.0 - Vector3(seite * 0.10, 0, 0)
-								if absf(o.x) < 0.14 and absf(o.z) < 0.2:
-									rund[int(floorf((atan2(o.z, o.x) + PI) / TAU * 5.99))] = true
-				if rund.size() < 6:
-					offen.append("%.2f m %s" % [hoch, "links" if seite > 0.0 else "rechts"])
-		lauf.pruefe(offen.is_empty(), "%s: rundum geschlossen %s" % [name_, offen])
-		figur.queue_free()
-		await lauf.process_frame

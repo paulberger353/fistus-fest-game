@@ -30,11 +30,58 @@ jobs:
           echo "nummer=$V" >> "$GITHUB_OUTPUT"
           if gh release view "v$V" >/dev/null 2>&1; then echo "neu=nein" >> "$GITHUB_OUTPUT"; else echo "neu=ja" >> "$GITHUB_OUTPUT"; fi
 
-  windows:
+  # Die Tests laufen in vier Teilen nebeneinander, am Stück dauern sie über eine Stunde
+  tests:
     needs: version
     if: needs.version.outputs.neu == 'ja'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        teil: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Zwischenspeicher
+        id: speicher
+        uses: actions/cache@v6
+        with:
+          path: ~/werkzeug
+          key: godot-${{ env.GODOT }}
+
+      - name: Godot laden
+        if: steps.speicher.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/werkzeug && cd ~/werkzeug
+          G="https://github.com/godotengine/godot-builds/releases/download/$GODOT-stable"
+          curl -sSfLO "$G/Godot_v$GODOT-stable_linux.x86_64.zip" -LO "$G/Godot_v$GODOT-stable_export_templates.tpz" -LO "$G/SHA512-SUMS.txt"
+          sha512sum --ignore-missing -c SHA512-SUMS.txt
+          unzip -oq Godot_*.zip
+          unzip -ojq Godot_*.tpz templates/version.txt 'templates/windows_*_x86_64.exe' -d vorlagen
+          rm Godot_*.zip Godot_*.tpz
+
+      - name: Werkzeuge einrichten
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -yqq --no-install-recommends mesa-vulkan-drivers libvulkan1 xvfb xauth zip
+          mkdir -p ~/.local/share/godot/export_templates
+          ln -s ~/werkzeug/vorlagen ~/.local/share/godot/export_templates/$GODOT.stable
+          sudo ln -s ~/werkzeug/Godot_v$GODOT-stable_linux.x86_64 /usr/local/bin/godot
+
+      - name: Import
+        run: godot --headless --path . --import
+
+      - name: Tests
+        run: |
+          DATEIEN="$(ls tests/test_*.gd | awk -v t=${{ matrix.teil }} 'NR % 4 == t' | xargs -n1 basename -s .gd)"
+          echo "$DATEIEN"
+          godot --headless --fixed-fps 60 --path . -s tests/start.gd -- $DATEIEN
+
+  windows:
+    needs: [version, tests]
+    if: needs.version.outputs.neu == 'ja'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     env:
       V: ${{ needs.version.outputs.nummer }}
     steps:
@@ -71,10 +118,8 @@ jobs:
           ln -s ~/werkzeug/vorlagen ~/.local/share/godot/export_templates/$GODOT.stable
           sudo ln -s ~/werkzeug/Godot_v$GODOT-stable_linux.x86_64 /usr/local/bin/godot
 
-      - name: Import und Tests
-        run: |
-          godot --headless --path . --import
-          godot --headless --fixed-fps 60 --path . -s tests/start.gd
+      - name: Import
+        run: godot --headless --path . --import
 
       - name: Windows-Version bauen
         run: |

@@ -12,15 +12,16 @@ var trip := 0.0
 var _oben: Control
 var _punkte: Label
 var _taten: Array[Dictionary] = []
-var _taten_text: Label
+var _taten_text: Tastentext
 var _boss: Kaempfer
 var _boss_feld: Control
 var _boss_name: Label
+var _boss_grund: Panel
 var _boss_leiste: Kerbenleiste
 var _mitte: Control
-var _mitte_oben: Label
-var _mitte_gross: Label
-var _mitte_unten: Label
+var _mitte_oben: Tastentext
+var _mitte_gross: Tastentext
+var _mitte_unten: Tastentext
 var _titel: TextureRect
 var _mitte_liste: Array[Dictionary] = []
 var _mitte_rest := 0.0
@@ -76,6 +77,7 @@ func _ready() -> void:
 	grund.position = Vector2(-18, -10)
 	grund.size = Vector2(736, 86)
 	_boss_feld.add_child(grund)
+	_boss_grund = grund
 	_boss_name = Flaechen.text("", 28, "titel")
 	_boss_name.size = Vector2(700, 36)
 	_boss_feld.add_child(_boss_name)
@@ -109,14 +111,14 @@ func _ready() -> void:
 			zeige_zonentitel(nummer))
 	Ereignisse.tafel.connect(func(t: String) -> void:
 		_tafel.visible = not t.is_empty()
-		_tafel.get_child(0).text = t)
+		_tafel.get_child(0).schreibe(t))
 	Ereignisse.einblendung.connect(func(t: String) -> void: _taten.append({"text": t, "rest": 2.5}))
 	Ereignisse.treffer.connect(func(t: Treffer, z: Node) -> void:
 		if z is Fistus and t.taeter:
 			_bogen.zeige(t.taeter.global_position))
 
 
-func _setze_text(inhalt: String, gross: int, art: String, anker: Flaechen.Anker, x: float, y: float, b: float, h: float, seite: HorizontalAlignment) -> Label:
+func _setze_text(inhalt: String, gross: int, art: String, anker: Flaechen.Anker, x: float, y: float, b: float, h: float, seite: HorizontalAlignment) -> Tastentext:
 	var l := Flaechen.text(inhalt, gross, art)
 	l.horizontal_alignment = seite
 	Flaechen.setze(l, anker, x, y, b, h)
@@ -137,6 +139,7 @@ func _baue_mitte() -> void:
 		p[0].position = Vector2(0, y)
 		p[0].size = Vector2(1100, p[1])
 		y += p[1]
+		p[0].pocht = true
 		_mitte.add_child(p[0])
 	# Der Zonentitel braucht oben etwas mehr Platz als die Schrift
 	_titel = TextureRect.new()
@@ -192,6 +195,14 @@ func _bei_boss(b: Kaempfer) -> void:
 	_boss = b
 	_boss_name.text = b.name_text
 	_boss_leiste.kerben = []
+	# Ein Gast im Weg ist kein Boss, sein Balken ist kleiner
+	var breit := 460.0 if b is Zwischengegner else 700.0
+	Flaechen.setze(_boss_feld, Flaechen.Anker.OBEN_MITTE, 960.0 - breit / 2.0, 24, breit, 64 if breit > 500.0 else 50)
+	_boss_grund.size = Vector2(breit + 36.0, _boss_feld.size.y + 22.0)
+	_boss_name.size = Vector2(breit, 36)
+	_boss_name.add_theme_font_size_override("font_size", 28 if breit > 500.0 else 22)
+	_boss_leiste.position = Vector2(0, 38 if breit > 500.0 else 32)
+	_boss_leiste.size = Vector2(breit, 26 if breit > 500.0 else 18)
 	if b is Boss:
 		for k: float in b.kerben:
 			_boss_leiste.kerben.append(k / b.leben_max)
@@ -210,6 +221,18 @@ func feiere() -> void:
 			k.visible = false
 
 
+## Nach der Party ist alles wieder da
+func feiere_nicht_mehr() -> void:
+	hilfen.feiert_nicht_mehr()
+	_punkte.visible = true
+	_taten_text.visible = true
+	_bogen.visible = true
+	(get_child(0) as CanvasLayer).visible = true
+	for k: Node in _oben.get_children():
+		if k is Kombianzeige:
+			k.visible = true
+
+
 func _process(delta: float) -> void:
 	_uhr += delta
 	var k := Spiel.koerper
@@ -224,12 +247,12 @@ func _process(delta: float) -> void:
 	for t in _taten:
 		t.rest -= delta
 	_taten = _taten.filter(func(t: Dictionary) -> bool: return t.rest > 0.0)
-	_taten_text.text = "\n".join(_taten.map(func(t: Dictionary) -> String: return t.text))
+	_taten_text.schreibe("\n".join(_taten.map(func(t: Dictionary) -> String: return t.text)))
 	_boss_feld.visible = is_instance_valid(_boss) and _boss != null
 	if _boss_feld.visible:
 		_boss_leiste.zeige(_boss.anteil() if _boss is Boss else _boss.leben / _boss.leben_max)
 	_zeige_mitte(delta)
-	hilfen.zeige(f)
+	hilfen.zeige(f, not (_boss_feld.visible or _tafel.visible))
 	_halte_frei()
 	if _fehler.text and _uhr > 10.0:
 		_fehler.text = ""
@@ -259,9 +282,9 @@ func _zeige_mitte(delta: float) -> void:
 	_mitte.visible = not _mitte_liste.is_empty()
 	if _mitte.visible:
 		var m: Dictionary = _mitte_liste.pop_front()
-		_mitte_oben.text = m.oben
-		_mitte_gross.text = m.gross
-		_mitte_unten.text = m.unten
+		_mitte_oben.schreibe(m.oben)
+		_mitte_gross.schreibe(m.gross)
+		_mitte_unten.schreibe(m.unten)
 		_mitte_rest = m.dauer
 		_titel.texture = load("res://bilder/titel_%s.png" % m.bild) if m.has("bild") else null
 		if _titel.texture:

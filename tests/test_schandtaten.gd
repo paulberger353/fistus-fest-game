@@ -4,6 +4,9 @@ extends RefCounted
 var lauf: SceneTree
 
 const A16 := {
+	"konter": ["Terminabsage", 75],
+	"abgang": ["Fachgerechte Unterbringung", 200],
+	"abgang_neu": ["Neu: Fachgerechte Unterbringung", 350],
 	"klauen": ["Eigentumsumverteilung", 50],
 	"klauen_heimlich": ["Diskrete Eigentumsumverteilung", 100],
 	"reissen": ["Fahrlässige Getränkeübernahme", 100],
@@ -51,6 +54,8 @@ const A16 := {
 	"windmaschine": ["Sturmwarnung ignoriert", 100],
 	"schaumkanone": ["Schaumparty ohne Antrag", 100],
 	"kater": ["Kater gestreichelt", 50],
+	"hochstapelei": ["Führen einer fremden Frisur", 200],
+	"durchsage": ["Amtsanmaßung am Mikrofon", 150],
 }
 
 

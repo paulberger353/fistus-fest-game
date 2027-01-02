@@ -101,7 +101,7 @@ func _regt_sich(delta: float) -> void:
 	if regungen % 2:
 		_fistus.spiele("sofa_ruelpser", 0.6)
 		_fistus.mimik.zeige("fassungslos", 0.45)
-		Ton.spiele("fistus_ruelpsen", null, "stimme", "Geraeusche")
+		Ton.spiele("fistus_ruelpsen", null, "stimmen", "Stimmen")
 	else:
 		_fistus.mimik.zeige("zuckt", 0.16)
 		get_tree().create_timer(0.34).timeout.connect(func() -> void: _fistus.mimik.zeige("zuckt", 0.12))

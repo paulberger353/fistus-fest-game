@@ -55,6 +55,7 @@ func beginne(name_: String, clip := "") -> void:
 	_versucht = false
 	if _halb():
 		ansage_rest = Werte.zahl(DATEI, "kante_schwinger.ansage_spaet")
+		ansage_ganz = ansage_rest
 		figur.hole_aus(_clip, ansage_rest)
 	if Spiel.zufall.randf() < 0.4:
 		sagt(Texte.zufall("tuersteher.kante"))
@@ -64,6 +65,34 @@ func beginne(name_: String, clip := "") -> void:
 ## In diesem Fenster reißt Fistus sich los.
 func im_fenster() -> bool:
 	return not angriff.is_empty() and ansage_rest <= Werte.zahl(DATEI, "tuersteher.fenster")
+
+
+## Seine Faust leuchtet schon, und das Fenster ist dasselbe wie beim Ausweichen
+func konter_grundfenster() -> float:
+	return Werte.zahl(DATEI, "tuersteher.fenster")
+
+
+func zeigt_stern() -> bool:
+	return false
+
+
+## Der Schwinger reißt ihn einmal um sich selbst. Hing Kai am Bein, purzelt der weg.
+func _bei_konter(_name: String) -> void:
+	figur.spiele("haken", 0.7, "", 0.5)
+	figur.rotation.y = 0.0
+	create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_property(figur, "rotation:y", TAU, 0.7).finished.connect(func() -> void: figur.rotation.y = 0.0)
+	sagt(Texte.text("boss.konter_jannik"))
+
+
+func werde_gekontert() -> void:
+	var kai := partner as Strich
+	var hing := kai.klammert
+	super()
+	if hing and not kai.liegt:
+		var weg := (kai.global_position - global_position).slide(Vector3.UP).normalized()
+		kai.taumle(1.0)
+		kai._schub = weg * 1.5 * 5.0
+		kai.figur.spiele("rueckstoss", 1.0)
 
 
 func _bei_ausweichen() -> void:

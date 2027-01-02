@@ -4,15 +4,20 @@ extends Node
 
 signal zugeschlagen(angriff: String)
 
-const CLIPS := {"leicht": "schlag_rechts", "schwer": "haken", "kopfnuss": "kopfnuss", "tritt": "tritt", "flasche": "hieb_links",
-	"splitter": "hieb_links", "dose": "hieb_links", "becher": "hieb_links", "messer": "stich", "schwingen": "schwinger", "gepackten_werfen": "schwinger"}
+const CLIPS := {"leicht": "schlag_rechts", "schwer": "haken", "kopfnuss": "kopfnuss_satz", "tritt": "tritt", "flasche": "hieb_links",
+	"splitter": "stich_links", "dose": "hieb_links", "becher": "hieb_links", "messer": "stich", "schwingen": "schwinger", "gepackten_werfen": "schwinger"}
 
 var fistus: Fistus
+var konter: Konter
 var gepackter: Kaempfer
 ## Sekunden, die die Schlagtaste schon gehalten wird, unter 0 heißt nicht
 var gehalten := -1.0
 var schwuenge := 0
 var messer_zeit := 0.0
+## Sekunden, bis die nächste Kopfnuss geht
+var kopf_pause := 0.0
+## So lange kann er die Kopfnuss schon, ohne sie einmal benutzt zu haben
+var _kopf_ungenutzt := 0.0
 
 var _links := false
 var _packzeit := 0.0
@@ -27,16 +32,20 @@ func _physics_process(delta: float) -> void:
 		messer_zeit -= delta
 		if messer_zeit <= 0.0:
 			fistus.figur.in_hand(null, "Right")
+	kopf_pause = maxf(kopf_pause - delta, 0.0)
+	_erinnere_an_kopfnuss(delta)
 	_halte_gepackten(delta)
 	if Spiel.szene != null or not fistus.kann_steuern():
 		gehalten = -1.0
 		_holt_aus = false
 		return
 	_schlagtaste(delta)
-	if not fistus.ist_frei():
+	if konter.uebernommen or not fistus.ist_frei():
 		return
 	if Input.is_action_just_pressed("treten"):
 		schlage("tritt")
+	elif Input.is_action_just_pressed("kopfnuss"):
+		kopfnuss()
 	elif Input.is_action_just_pressed("zustechen") and Spiel.stand.dauerhaft.messer:
 		schlage("messer")
 	elif Input.is_action_just_pressed("packen") and Spiel.kann("packen") and not fistus.in_pruefung:
@@ -130,9 +139,37 @@ static func clip_zu(angriff: String) -> String:
 ## Schwerer Angriff und sein Schadensfaktor
 func _schwerer() -> Array:
 	var a := leichter()
-	if a != "leicht":
-		return [a, Werte.zahl("kampf", "allgemein.schwer_faktor")]
-	return ["kopfnuss" if Spiel.hand == null and Spiel.kann("kopfnuss") else "schwer", 1.0]
+	return ["schwer", 1.0] if a == "leicht" else [a, Werte.zahl("kampf", "allgemein.schwer_faktor")]
+
+
+## Eigene Taste, eigene Pause: ein Satz nach vorn, Stirn voran. Was in den Händen steckt, stört dabei nicht.
+func kopfnuss() -> void:
+	if not Spiel.kann("kopfnuss") or gepackter:
+		return
+	if kopf_pause > 0.0:
+		Ton.spiele("wischen", fistus.global_position, "koerper")
+		return
+	kopf_pause = Werte.zahl("kampf", "kopfnuss.pause")
+	Spiel.stand.merke(Spiel.stand.dauerhaft.hinweise, "kopfnuss")
+	schlage("kopfnuss")
+	if not fistus.in_pruefung:
+		fistus.stosse(fistus.vorn() * Werte.zahl("kampf", "kopfnuss.satz") * 5.0)
+
+
+## Wie voll die Kappe unten in der Zeile ist, 1 heißt: geht
+func kopfnuss_bereit() -> float:
+	return 1.0 - clampf(kopf_pause / Werte.zahl("kampf", "kopfnuss.pause"), 0.0, 1.0)
+
+
+## Wer sie nie benutzt, bekommt nach einer Minute einmal gesagt, dass es sie gibt.
+func _erinnere_an_kopfnuss(delta: float) -> void:
+	if _kopf_ungenutzt < 0.0 or Spiel.szene != null or not Spiel.kann("kopfnuss"):
+		return
+	_kopf_ungenutzt += delta
+	if _kopf_ungenutzt >= Werte.zahl("kampf", "kopfnuss.erinnern"):
+		_kopf_ungenutzt = -1.0
+		if Spiel.zone and Spiel.zone.krawatte:
+			Spiel.zone.krawatte.hinweis("kopfnuss")
 
 
 func schlage(angriff: String, faktor := 1.0) -> void:
@@ -146,10 +183,12 @@ func schlage(angriff: String, faktor := 1.0) -> void:
 			Ton.spiele("messer_ziehen", fistus.global_position)
 		messer_zeit = Werte.zahl("kampf", "messer.weg_nach")
 	var dauer := Werte.zahl("kampf", angriff + ".dauer") / Spiel.koerper.tempo()
-	_hilf(Werte.zahl("kampf", angriff + ".reichweite"))
+	_hilf(Werte.zahl("kampf", angriff + ".reichweite") + (Werte.zahl("kampf", "kopfnuss.satz") if angriff == "kopfnuss" else 0.0))
 	fistus.figur.spiele(clip, dauer, "" if angriff == "tritt" else "oben")
 	fistus.beginne(angriff, dauer, Figur.treffermoment(clip), _triff.bind(angriff, faktor), 0.6)
 	fistus.handlung.links = clip == "schlag_links"
+	if angriff == "splitter" and not fistus.in_pruefung:
+		fistus.stosse(fistus.vorn() * Werte.zahl("kampf", "splitter.satz") * 5.0)
 	Ton.spiele("wischen", fistus.global_position)
 	Ton.stimme(fistus, "schlag")
 	zugeschlagen.emit(angriff)
@@ -185,9 +224,9 @@ func baue_treffer(angriff: String, faktor := 1.0) -> Treffer:
 	t.toetet = angriff in ["messer", "splitter"]
 	match angriff:
 		"leicht": t.ort = "links" if not _links else "rechts"
-		"schwer", "flasche", "splitter", "dose": t.ort = "links"
-		"kopfnuss": t.ort = "kopf"
-		"tritt", "messer": t.ort = "bauch"
+		"schwer", "dose": t.ort = "links"
+		"kopfnuss", "flasche": t.ort = "kopf"
+		"tritt", "messer", "splitter": t.ort = "bauch"
 		"schwingen": t.ort = "brust"
 		"huetchen", "zwerg", "loescher", "fisch", "pfanne": t.ort = "kopf"
 	fistus.rausch.verstaerke(t)
@@ -238,6 +277,8 @@ func _triff(angriff: String, faktor: float) -> void:
 func treffe(z: Node3D, angriff: String, faktor := 1.0) -> bool:
 	var t := baue_treffer(angriff, faktor).ziele(z)
 	if z is Kaempfer:
+		if z.gekontert_zeit > 0.0:
+			Konter.wuchte(t)
 		var getroffen := treffe_mit(z, t)
 		if getroffen and angriff == "becher" and Spiel.hand and Spiel.hand.voll():
 			z.blind_zeit = Werte.zahl("kampf", "becher.blind")
@@ -245,6 +286,11 @@ func treffe(z: Node3D, angriff: String, faktor := 1.0) -> bool:
 			Waffen.wirke(angriff, z, t)
 		return getroffen
 	return z.nimm_treffer(t)
+
+
+## Der erste Treffer mit etwas Neuem zählt doppelt, für Würfe, die erst später landen
+func erster_faktor(gruppe: String) -> float:
+	return Werte.zahl("kampf", "allgemein.erster_faktor") if Spiel.frisch.erase(gruppe) else 1.0
 
 
 ## Fertigen Treffer bei einer Figur landen, auch aus der Ferne
@@ -282,6 +328,9 @@ func _wucht(t: Treffer, z: Kaempfer) -> void:
 		"splitter", "messer": klang = "stich"
 	if Waffen.ist(t.angriff):
 		klang = Waffen.ARTEN[t.angriff].klang
+	if t.wucht:
+		Ton.spiele("schlag_schwer", z.global_position)
+		Ton.spiele("zahn_faellt", z.global_position)
 	Ton.spiele(klang, z.global_position)
 
 
@@ -317,7 +366,7 @@ func suche(weite: float, winkel := 0.0) -> Array:
 			z = z.get_parent()
 		if z == null or z in gefunden or z == fistus or z == gepackter or (z is Kaempfer and z.liegt):
 			continue
-		if winkel > 0.0:
+		if winkel > 0.0 and winkel < 360.0:
 			var weg: Vector3 = z.global_position - fistus.global_position
 			if rad_to_deg(fistus.vorn().angle_to(Vector3(weg.x, 0, weg.z))) > winkel / 2.0:
 				continue
@@ -346,12 +395,6 @@ func _verdeckt(raum: PhysicsDirectSpaceState3D, z: Node3D) -> bool:
 	return not raum.intersect_ray(PhysicsRayQueryParameters3D.create(fistus.mitte(), z.mitte(), Kaempfer.EBENE_WELT)).is_empty()
 
 
-## Schläge in der Raserei, ringsum
-func wirble() -> void:
-	for z: Node3D in suche(Werte.zahl("kampf", "raserei.reichweite"), 360.0):
-		treffe(z, "raserei")
-
-
 # --- Packen ---------------------------------------------------------------
 
 func packe() -> void:
@@ -365,8 +408,12 @@ func packe() -> void:
 			continue
 		if bester == null or weg.length() < bester.global_position.distance_to(fistus.global_position):
 			bester = k
-	if bester == null:
-		return
+	if bester:
+		greife(bester)
+
+
+## Hebt genau diesen hoch
+func greife(bester: Kaempfer) -> void:
 	fistus.haende.lege_ab()
 	gepackter = bester
 	schwuenge = 0
@@ -392,6 +439,13 @@ func _halte_gepackten(delta: float) -> void:
 		lass_los()
 
 
+## Gibt ihn aus der Hand, ohne ihn abzustellen
+func gib_ab() -> Kaempfer:
+	var k := gepackter
+	gepackter = null
+	return k
+
+
 func lass_los() -> void:
 	if gepackter and is_instance_valid(gepackter):
 		var ort := fistus.global_position + fistus.vorn() * 0.9
@@ -411,7 +465,5 @@ func _wirf_gepackten() -> void:
 		lass_los()
 		var t := baue_treffer("gepackten_werfen")
 		t.richtung = fistus.vorn()
-		if Spiel.frisch.has("packen"):
-			t.schaden *= Werte.zahl("kampf", "allgemein.erster_faktor")
-			Spiel.frisch.erase("packen")
+		t.schaden *= erster_faktor("packen")
 		k.werde_geworfen(t, Werte.zahl("kampf", "gepackten_werfen.reichweite")), 0.6)

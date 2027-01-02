@@ -106,58 +106,12 @@ NASEN = {
 
 def gastnase(b, haut, form='gerade', gross=1.0, farbe_=None, knick=0.0):
     """Nase mit Rücken, Flanken, Flügeln und Löchern, je Form ein eigenes Profil."""
-    g = 'Head'
-    f = farbe_ or mischen(haut, '#c8604a', .16)
-    N = NASEN[form]
-    q = []
-    for i, (z, br, y) in enumerate(N):
-        br *= gross
-        y = -.108 - (y - .108) * gross
-        kx = knick * (0, .7, 1.0, .5, .1, 0)[i]
-        ry = y + .012
-        q.append([b._punkt(p, g) for p in ((br * 1.65 + kx * .4, -.094, z), (br * 1.05 + kx, max(ry, y * .86) if i < 5 else -.106, z), (br * .62 + kx, y + .003, z), (br * .20 + kx, y, z),
-                                          (-br * .20 + kx, y, z), (-br * .62 + kx, y + .003, z), (-br * 1.05 + kx, max(ry, y * .86) if i < 5 else -.106, z), (-br * 1.65 + kx * .4, -.094, z))])
-    for a in range(5):
-        for j in range(7):
-            b.t = (.74, .90, 1.06, 1.16, 1.02, .90, .74)[j] * (.62 if a == 4 else 1.05 if a == 3 else 1)
-            b._flaeche([q[a][j], q[a][j + 1], q[a + 1][j + 1], q[a + 1][j]], haut if a < 2 else mischen(haut, f, .55) if a == 2 else f, 'Farbe')
-    b.t = .55
-    b._flaeche(list(reversed(q[-1])), f, 'Farbe')
-    b.t = 1.0
-    z, br, y = N[4]
-    br *= gross
-    for v in (1, -1):
-        b.loft([((v * br * .92, -.106, z + .015), br * .34, .009, g, .3), ((v * br * 1.02, -.110, z + .003), br * .50, .014, g, .3), ((v * br * .92, -.108, z - .009), br * .42, .011, g, .3)], f)
-        b.plaettchen([(v * (br * .62 + dx * gross), -.1275 + abs(dx) * .5, z - .0135 + dz) for dx, dz in ((-.006, -.002), (.006, -.003), (.005, .003), (-.004, .003))], (0, -1, -.4), '#3a1a18', g)
+    nasenkoerper(b, haut, NASEN[form], gross, farbe_, knick)
 
 
 def gastohr(b, v, m, h, haut, ab=.30, laeppchen=1.0):
-    """Ohr mit Rand, innerer Leiste, Knorpel vor dem Gang und Läppchen."""
-    g = 'Head'
-    m = Vector(m)
-    um = ((-.08, -.50 - .06 * laeppchen), (.10, -.50 - .05 * laeppchen), (.24, -.34), (.40, -.10), (.47, .14), (.42, .36), (.26, .50), (.04, .54), (-.16, .42), (-.24, .16), (-.22, -.18))
-    def p(x, z, d):
-        return m + Vector((v * d, 0, 0)) + Vector((v * (.30 + ab) * max(0, x + .24) * h * .78, (x + .24) * h * .80, z * h))
-    a = [b._punkt(p(x, z, .006), g) for x, z in um]
-    i_ = [b._punkt(p(x * .66 + .01, z * .70 + .02, .008), g) for x, z in um]
-    t_ = [b._punkt(p(x * .52, z * .54 + .03, -.001), g) for x, z in um]
-    h_ = [b._punkt(p(x * .82 - .08, z * .84, -.016), g) for x, z in um]
-    n = len(um)
-    rot_ = mischen(haut, '#c0503e', .22)
-    for i in range(n):
-        k = (i + 1) % n
-        for x, y, col, t in ((a, i_, rot_, 1.08), (i_, t_, haut, .70)):
-            b.t = t
-            b._flaeche([x[i], x[k], y[k], y[i]], col, 'Farbe')
-        b.t = .84
-        b._flaeche([a[k], a[i], h_[i], h_[k]], haut, 'Farbe')
-    b.t = .42
-    b._flaeche(list(t_), rot_, 'Farbe')
-    b.t = 1.0
-    b._flaeche(list(h_), haut, 'Farbe')
-    # Leiste in der Muschel und der kleine Knorpel davor
-    strich(b, [p(.22, -.16, .009), p(.26, .10, .010), p(.10, .30, .009)], h * .10, (v, -.3, 0), haut, g, 1.05)
-    b.kasten(p(-.17, -.08, .006), (.010, .012, .016), haut, g, spitz=(.6, .7))
+    """Ohr mit eingerolltem Rand, Innenleiste, Knorpel vor dem Gang und Läppchen."""
+    ohrmuschel(b, v, m, h, haut, 'Head', ab, laeppchen)
 
 
 def roete(b, ab, m, r, col, haut):
@@ -171,15 +125,14 @@ def roete(b, ab, m, r, col, haut):
 
 def falten(b, h, haut, c):
     """Falten, Tränensäcke, Lidfalten, Sommersprossen, Narben und Röte liegen als flache Züge auf der Haut."""
+    if b.menge:
+        return
     d = mischen(haut, '#5a2a24', .34)
     r = c.get('augenmass', .0255)
     for v in (1, -1):
-        # Lidfalte über dem Auge, Mulde am inneren Augenwinkel
-        h.zug([(v * (.049 + x), 1.752 + r * 1.10 - abs(x) * .28) for x in (-.022, -.008, .008, .022)], .0045, d, .92)
         saecke = c.get('saecke', .35)
-        if saecke:
-            for i in range(2 if saecke > .7 else 1):
-                h.zug([(v * (.047 + x), 1.752 - r * (1.22 + .24 * i) - .007 * (1 - (x / .024) ** 2)) for x in (-.022, -.009, .009, .023)], .0050 + .002 * saecke, mischen(haut, '#6a3a5a', .22 + .25 * saecke), .92)
+        for i in range(2 if saecke > .7 else 1 if saecke > .3 else 0):
+            h.zug([(v * (.050 + x + .004 * i), 1.752 - r * (1.62 + .26 * i) - .006 * (1 - (x / .024) ** 2)) for x in (-.020, -.007, .007, .019)], .0034 + .0012 * saecke, mischen(haut, '#6a3a5a', .16 + .16 * saecke), .92)
         if c.get('lidschatten'):
             h.zug([(v * (.049 + x), 1.752 + r * 1.02 - abs(x) * .20) for x in (-.020, -.006, .010, .027)], .013, c['lidschatten'], 1.0, ab=.0010)
         kraehe = c.get('kraehe', 0)
@@ -190,8 +143,6 @@ def falten(b, h, haut, c):
             h.zug([(v * .048, 1.626), (v * .053, 1.612), (v * .050, 1.596)], .0052 * c['mundfalte'], d, .95)
         if c.get('wangenrot'):
             roete(b, h.ab, Vector((v * .070, -.095, 1.688)), .030, mischen(haut, '#d0483e', .17 * c['wangenrot']), haut)
-        if c.get('nasenfalte', .6):
-            h.zug([(v * .031, 1.688), (v * .042, 1.670), (v * .052, 1.648)], .0050, d, .96)
     for i in range(int(c.get('stirnfalten', 0))):
         z = 1.812 + i * .0135
         s = .006 * (-1) ** i
@@ -200,8 +151,6 @@ def falten(b, h, haut, c):
         h.zug([(v * .008, 1.768), (v * .010, 1.784), (v * .006, 1.800)], .0050 * c['zornfalte'], d, .92)
     if c.get('gruebchen'):
         h.zug([(0, 1.592), (.0005, 1.582), (0, 1.572)], .0055, d, .9)
-    h.zug([(0, 1.664), (.0004, 1.657), (0, 1.650)], .0066, d, 1.02)  # Rinne unter der Nase
-    h.zug([(-.018, 1.6115), (0, 1.6090), (.018, 1.6115)], .0060, d, .95)  # Schatten unter der Unterlippe
     zufall = random.Random(b.p['nr'] * 7)
     for i in range(int(c.get('sommersprossen', 0))):
         x = zufall.uniform(.016, .080) * (1 if i % 2 else -1)
@@ -264,7 +213,7 @@ def straehnen(b, haar_ab, c, art, saat, faktor=1.0):
     ende, ab_v = len(b.f), len(b.v)
     gesetzt, versuche = 0, 0
     orte = []
-    while gesetzt < zahl * faktor and versuche < zahl * 14:
+    while gesetzt < zahl * (.30 if b.menge else .50 if b.knapp else 1.25) * faktor and versuche < zahl * 26:
         versuche += 1
         w, h = zufall.uniform(-math.pi, math.pi), math.asin(zufall.uniform(-.45, 1.0))
         d = Vector((math.sin(w) * math.cos(h), math.cos(w) * math.cos(h), math.sin(h)))
@@ -278,28 +227,28 @@ def straehnen(b, haar_ab, c, art, saat, faktor=1.0):
         r = r + Vector((zufall.uniform(-.16, .16), zufall.uniform(-.16, .16), zufall.uniform(-.16, .16))) * r.length
         L = lang * zufall.uniform(.65, 1.2)
         punkte = [(p, n)]
-        for _ in range(2):
+        for _ in range(3):
             q, m = punkte[-1]
             s = r - m * r.dot(m)
             if s.length < 1e-4:
                 break
-            q = q + s.normalized() * L / 2
+            q = q + s.normalized() * L / 3
             t = haar.treffer(q + m * .05, q - m * .05)
             if t is None or (t[0] - q).length > .035:
                 break
             punkte.append((t[0], t[1]))
             if wohin:
                 r = wohin(t[0])
-        if len(punkte) < 3:
+        if len(punkte) < 4:
             continue
         orte.append(p)
         col, hebt = zufall.choice(toene), breit * zufall.uniform(.28, .50)
         reihen = []
         for i, (q, m) in enumerate(punkte):
-            a = punkte[min(i + 1, 2)][0] - punkte[max(i - 1, 0)][0]
-            s = a.cross(m).normalized() * breit * (.42, .60, .10)[i]
-            reihen.append([b._punkt(q + s - m * .002, 'Head'), b._punkt(q + m * hebt * (.45, 1.0, .75)[i], 'Head'), b._punkt(q - s - m * .002, 'Head')])
-        for i in range(2):
+            a = punkte[min(i + 1, 3)][0] - punkte[max(i - 1, 0)][0]
+            s = a.cross(m).normalized() * breit * (.30, .56, .46, .06)[i]
+            reihen.append([b._punkt(q + s - m * .002, 'Head'), b._punkt(q + m * hebt * (.35, 1.0, .95, .55)[i], 'Head'), b._punkt(q - s - m * .002, 'Head')])
+        for i in range(3):
             for j in range(2):
                 b.t = (1.10, .82)[j]
                 f = [reihen[i][j], reihen[i][j + 1], reihen[i + 1][j + 1], reihen[i + 1][j]]
@@ -529,7 +478,7 @@ def rumpfgewicht_(z):
 
 
 def naehte(b):
-    """Nähte, Säume und Taschen an Oberteil und Hose."""
+    """Zugfalten am Oberteil, Säume und Taschen sitzen schon in figuren.py."""
     from figuren import H
     p = b.p
     F = (lambda f: ton(p['fest'], f)) if 'fest' in p else H
@@ -539,20 +488,13 @@ def naehte(b):
     if art not in ('weste', 'bomber', 'offen'):
         ab = zu + (.016 if art in ('weit', 'pulli', 'pulli_ohne', 'bluse_weit') else .020 if p.get('locker') else .013 if zu == 0 else 0) 
         for v in (1, -1):
-            b.linie(saum + .030, v * 12, v * 168, .0045, F(.55), ab, 6)
             # Falten ziehen von der Achsel schräg zum Bund
             for w0, z0, w1, z1 in ((74, 1.32, 40, 1.17), (62, 1.24, 30, 1.09), (112, 1.30, 146, 1.12)):
                 m = b.lage((z0 + z1) / 2, v * (w0 + w1) / 2) @ Z
-                strich(b, [b.auf(z0 + (z1 - z0) * t, v * (w0 + (w1 - w0) * t), ab - .001 + .003 * math.sin(t * math.pi)) for t in (0, .5, 1)], .012, m, F(.62), rumpfgewicht_((z0 + z1) / 2))
-    if p.get('unterteil', 'lang') in ('lang', 'hochwasser', 'kurz'):
-        hose = p['hose']
-        faden = mischen(hose, '#d8a860', .45)
-        for v in (1, -1):
-            # Taschenbogen vorn, Naht an der Seite, Tasche hinten mit Absteppung
-            strich(b, [b.auf(z, v * w, .006) for z, w in ((.915, 26), (.888, 36), (.868, 52), (.862, 66))], .0040, b.lage(.88, v * 44) @ Z, faden, 'Hips', 1.0, False)
-            m = b.lage(.87, v * 145) @ Z
-            strich(b, [b.auf(z, v * w, .0105) for z, w in ((.898, 125), (.835, 128), (.822, 145), (.835, 162), (.898, 165))], .0040, m, faden, 'Hips', 1.0, False)
-            strich(b, [b.auf(z, v * w, .0110) for z, w in ((.866, 130), (.856, 145), (.866, 160))], .0036, m, faden, 'Hips', 1.0, False)
+                weg = [(z0 + (z1 - z0) * t, w0 + (w1 - w0) * t, .003 * math.sin(t * math.pi)) for t in (0, .5, 1)]
+                # so weit wie der Stoff an dieser Höhe absteht, siehe gast_oberteil
+                steht = lambda z: zu + .020 * min(1, max(0, (1.35 - z) / .30)) if p.get('locker') else zu + .034 * min(1, max(0, (1.45 - z) / .25)) if art == 'weit' else ab
+                strich(b, [b.auf(z, v * w, steht(z) - .001 + d) for z, w, d in weg], .012, m, F(.62), rumpfgewicht_((z0 + z1) / 2))
 
 
 # ---------- Wer ist wer ----------
@@ -584,6 +526,12 @@ CHARAKTER = {
     22: dict(nase='knolle', kinn_vor=-.007, kinn_breit=-.14, wange=.005, lippen=1.2, pickel=((.056, 1.660), (-.066, 1.676), (-.020, 1.592), (.030, 1.820)), saecke=.6, stirnfalten=1, kram=(('karte', '#2f6fb0', '#d0402e'), ('uhr', -1, '#26262e', '#6ab0a0'), ('handy', 145))),
     23: dict(nase='haken', kinn_vor=-.006, kinn_lang=.010, kinn_breit=-.26, wange=-.011, joch=.005, schlaefe=.006, lippen=.7, stirnfalten=4, mundfalte=1.0, saecke=.8, male=((-.058, 1.640),), kram=(('uhr', 1, '#4a2f22', '#ece6da'), ('bändchen', -1, ('#e0b030',)), ('stift', 36, ('#2f6fb0',)))),
     24: dict(nase='knolle', wulst=.004, wange=.010, lippen=1.3, stirnfalten=2, kraehe=2, wangenrot=1.6, saecke=.9, stoppeln=60, kopf=(('schweiss', (.070, 1.812), (-.080, 1.79)),), kram=(('schluessel', -66), ('uhr', 1, '#26262e', '#d8d0b8'), ('bändchen', -1, ('#e07a2a', '#2f6fb0')))),
+    'winge': dict(nase='knolle', wulst=.004, wange=.011, kinn_breit=.06, lippen=1.1, stirnfalten=2, kraehe=2, mundfalte=1.2, zornfalte=1.0, wangenrot=2.6, saecke=1.0, stoppeln=60, kopf=(('schweiss', (-.074, 1.80), (.082, 1.786)),)),
+    'holger': dict(nase='lang', kinn_breit=-.16, kinn_lang=.006, joch=.005, wange=-.007, lippen=.9, stirnfalten=3, zornfalte=1.1, kraehe=1, saecke=1.1, stoppeln=54, haar=1.1),
+    'spitzer': dict(nase='haken', kinn_vor=-.004, kinn_breit=-.08, wange=-.005, joch=.006, lippen=.7, stirnfalten=4, kraehe=3, mundfalte=1.7, zornfalte=1.0, saecke=1.2, wangenrot=.8, male=((-.058, 1.690), (.070, 1.660)), haar=.8),
+    'greta': dict(nase='stups', kinn_breit=-.16, wange=.006, joch=.003, lippen=1.2, sommersprossen=26, wangenrot=1.2, saecke=.2, haar=1.2),
+    'maurice': dict(nase='gerade', kinn_vor=-.003, kinn_breit=-.12, wange=.002, lippen=1.1, stirnfalten=1, zornfalte=.7, saecke=.7, stoppeln=46, pickel=((.052, 1.606),), kopf=(('stecker', 1, 1, '#d8d4c8'),), kram=(('bändchen', 1, ('#d0402e', '#e0b030', '#2f6fb0')), ('uhr', -1, '#26262e', '#6ab0a0'))),
+    'raucher': dict(nase='lang', kinn_breit=-.22, joch=.008, wulst=.005, lippen=.8, stirnfalten=4, kraehe=3, mundfalte=1.8, saecke=1.4, narben=(((.060, 1.80), (.066, 1.818), (.062, 1.836)),), haar=.7),
     'malte': dict(nase='haken', kinn_vor=.002, wange=-.006, joch=.006, lippen=.9, saecke=.5, stirnfalten=2, wangenrot=1.0, sommersprossen=8, haar=.5, kram=(('bändchen', 1, ('#3f9a5a', '#e0b030')),)),
     'banane': dict(nase='knolle', wulst=.003, wange=.005, lippen=1.2, saecke=1.4, wangenrot=1.6, stoppeln=18, haar=0),
     'kai': dict(nase='schmal', kinn_vor=.007, kinn_breit=-.26, kinn_lang=.008, wange=-.012, joch=.009, schlaefe=.006, lippen=1.0, saecke=1.0, pickel=((.052, 1.600), (-.066, 1.660)), stoppeln=22, haar=1.5, kopf=(('braue', -1, '#d8d4c8'), ('stecker', 1, 3, '#d0a648')), kram=(('kette', '#d0a648', 'muenze', .070),)),

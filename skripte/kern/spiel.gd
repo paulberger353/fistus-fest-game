@@ -27,6 +27,8 @@ var schreibt := true
 var ordner := "user://"
 var laedt := false
 var pause: Pausenmenue
+## Eine Wahl auf dem Schirm hat einen eigenen Mauszeiger (Match-Banner). Der des Systems ist dann unsichtbar, aber nicht gefangen.
+var eigener_zeiger := false
 ## Auch in Tests anhalten, wenn das Fenster den Fokus verliert
 var pausiert_im_test := false
 
@@ -45,9 +47,16 @@ var _maus_pruefen := 0.0
 ## So oft stand sie hintereinander weit weg von der Bildmitte
 var _maus_fern := 0
 var _prueft_angriffe := false
+## So lange ist es schon ruhig genug für einen neuen Angriff
+var _ruhig_seit := 0.0
+## So lange ist der letzte neue Angriff her
+var _seit_gelernt := 999.0
 var _sieg_bild := -1
 var _stopp := 0.0
 var _zeitlupe := 0.0
+var _zeitlupe_tempo := 1.0
+## Echte Sekunden des letzten Bildes, ohne Zeitlupe und Bildstopp
+var echt := 0.0
 ## Tempo der Zeit, solange nichts anderes sie anhält
 var zeitlauf := 1.0
 ## Minuten, die noch keiner Zone zugeschrieben sind
@@ -80,6 +89,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	Bewegungen.leeren()
 	Sache.leeren()
+	Handsachen.leeren()
 	Aussehen.leeren()
 	Materialien.leeren()
 	Blut.leeren()
@@ -90,6 +100,7 @@ func _exit_tree() -> void:
 	Kulisse.leeren()
 	Konsum.Ballen.leeren()
 	Kloschuessel.leeren()
+	Ramponiert.leeren()
 	Vorbau.leeren()
 
 
@@ -97,7 +108,10 @@ func _verbinde_koerper() -> void:
 	koerper.stufe_steigt.connect(func(s: int) -> void:
 		Ereignisse.stufe_erreicht.emit(s)
 		_prueft_angriffe = true)
-	koerper.leben_leer.connect(func() -> void: Ereignisse.fistus_verliert.emit())
+	koerper.leben_leer.connect(func() -> void:
+		# In einem Zwischenkampf geht es ohne Neustart weiter
+		if not (laeuft() and zone.zwischen and zone.zwischen.faengt_ab()):
+			Ereignisse.fistus_verliert.emit())
 
 
 func _setze_stand(neuer: Spielstand) -> void:
@@ -134,6 +148,8 @@ func setze_uebungsstand(nummer: int) -> void:
 		koerper.pegel = 40.0
 		for i in mini(nummer - 1, 3):
 			stand.dauerhaft.angriffe.append(["flasche", "kopfnuss", "packen"][i])
+		if nummer >= 4:
+			stand.dauerhaft.angriffe.append("raserei")
 
 
 ## Aus der Zonenauswahl: mit allem, was Fistus bis dahin gelernt haben kann, und passend irre
@@ -145,7 +161,7 @@ func starte_zone(nummer: int) -> void:
 func bereite_zone(nummer: int) -> void:
 	setze_uebungsstand(nummer)
 	kampf = Kampfleitung.new()
-	stand.dauerhaft.angriffe = ["flasche", "kopfnuss", "packen"]
+	stand.dauerhaft.angriffe = ["flasche", "kopfnuss", "packen"] + (["raserei"] if nummer >= 4 else [])
 	# Das Messer kommt in der Prügelei im Club zu ihm
 	stand.dauerhaft.messer = nummer > 2
 	if nummer > 1:
@@ -155,6 +171,70 @@ func bereite_zone(nummer: int) -> void:
 ## Wer die Endabrechnung einmal bis zum Schluss gesehen hat, darf jede Zone einzeln spielen
 func durchgespielt() -> bool:
 	return gesehen("abrechnung")
+
+
+# --- Freies Spiel -----------------------------------------------------------
+
+## Nach der Schlussparty: alle Türen offen, keine Aufgaben, kein Ende
+func ist_frei() -> bool:
+	return stand.merker.fest in ["frei", "danach"]
+
+
+## Durch eine Tür in eine andere Zone, ohne Ladebildschirm. Körper, Hand und Kleidung bleiben.
+func wechsle(nummer: int, tuer: String, blende := "tuer") -> void:
+	if laedt or not laeuft():
+		return
+	merke_frei()
+	stand.merker.frei.erase("ort")
+	stand.merker.tuer = tuer
+	stand.zone = nummer
+	koerper.zone = nummer
+	speichere()
+	lade_szene("zone%d" % nummer, blende)
+
+
+## Aus der Zonenauswahl nach dem Ende: gleicher Stand, anderer Ort. Der Club liegt in Zone 4.
+func springe_frei(nummer: int) -> bool:
+	if not lies_stand():
+		return false
+	var m: Dictionary = _gespeichert.merker
+	m.frei = m.get("frei", {})
+	m.frei.erase("ort")
+	m.tuer = {1: "strasse", 2: "vorplatz", 3: "club", 4: "buehne"}[nummer]
+	_gespeichert.zone = 4 if nummer == 2 else nummer
+	return lade_stand()
+
+
+## Liegt im Menü ein Stand aus dem freien Spiel?
+func stand_ist_frei() -> bool:
+	return str(_gespeichert.get("merker", {}).get("fest", "")) in ["frei", "danach"]
+
+
+## Ort, Körper und Hand, damit „Weiterfeiern" genau hier weitergeht
+func merke_frei() -> void:
+	if not ist_frei() or not laeuft() or fistus == null:
+		return
+	var f: Dictionary = stand.merker.frei
+	if zone.freies_spiel:
+		zone.freies_spiel.merke(f)
+	f.pegel = koerper.pegel
+	f.leben = maxf(koerper.leben, 1.0)
+	f.drang = koerper.drang
+	f.hand = {"art": hand.art, "portionen": hand.portionen, "schlaege": hand.schlaege} if hand else {}
+	f.mund = mund
+
+
+func _stelle_frei_her() -> void:
+	var f: Dictionary = stand.merker.frei
+	koerper.pegel = float(f.get("pegel", koerper.pegel))
+	koerper.leben = clampf(float(f.get("leben", koerper.leben)), 1.0, 100.0)
+	koerper.drang = float(f.get("drang", 0.0))
+	mund = str(f.get("mund", ""))
+	var h: Dictionary = f.get("hand", {})
+	if Sache.ARTEN.has(h.get("art", "")):
+		hand = Sache.neu(h.art)
+		hand.portionen = int(h.get("portionen", hand.portionen))
+		hand.schlaege = int(h.get("schlaege", hand.schlaege))
 
 
 ## Zone zum ersten Mal betreten: speichern, dann laden. Körperwerte und Hand bleiben.
@@ -179,8 +259,14 @@ func lade_stand() -> bool:
 	var neuer := Spielstand.aus_daten(daten)
 	if neuer == null:
 		return false
+	# Mitten im Spiel bleibt der Pegel, aus dem Menü beginnt er mit dem Mindestwert
+	var bisher := koerper.pegel if stand and laeuft() else 0.0
 	_setze_stand(neuer)
-	koerper.neustart()
+	koerper.neustart(bisher)
+	# Der Stand merkt sich nicht, wann er den letzten Angriff gelernt hat. Der Amoklauf hält seinen Abstand trotzdem ein.
+	_seit_gelernt = 0.0 if Freischaltung.naechster(stand, stand.zone, koerper.stufe()) == "raserei" else 999.0
+	if ist_frei():
+		_stelle_frei_her()
 	_lade_zone(stand.zone)
 	return true
 
@@ -193,14 +279,14 @@ func _lade_zone(nummer: int) -> void:
 	lade_szene("zone%d" % nummer)
 
 
-## Wechselt die Szene hinter dem Ladebildschirm.
-func lade_szene(name_: String) -> void:
+## Wechselt die Szene hinter dem Ladebildschirm. blende: stattdessen hinter einer Tür oder einem Vorhang, siehe Tuerblende
+func lade_szene(name_: String, blende := "") -> void:
 	if laedt:
 		return
 	laedt = true
 	kampf = Kampfleitung.new()
 	get_tree().paused = true
-	var schirm := Ladebildschirm.new()
+	var schirm := Ladebildschirm.new() if blende.is_empty() else Tuerblende.neu(blende)
 	schirm.zone = name_.trim_prefix("zone").to_int() if name_ in SZENEN else 0
 	get_tree().root.add_child.call_deferred(schirm)
 	await schirm.lade("res://szenen/%s.tscn" % SZENEN.get(name_, name_))
@@ -221,6 +307,7 @@ func vergiss_zone() -> void:
 	fistus = null
 	zone = null
 	szene = null
+	eigener_zeiger = false
 	zeitlauf = 1.0
 	Engine.time_scale = 1.0
 	_stopp = 0.0
@@ -241,6 +328,8 @@ func fange_maus(neu := false) -> void:
 ## Liegt ein anderes Fenster vorn, gehört die Maus dem System, auch auf dem Ladebildschirm.
 ## Nur das Pausenmenü und die Menüs ohne Zone zeigen den Mauszeiger, sonst kann Fistus sich immer umsehen. Filme zeigen ihn nie.
 func maus_soll() -> Input.MouseMode:
+	if eigener_zeiger and not ist_pause() and not _fokus_weg:
+		return Input.MOUSE_MODE_CONFINED_HIDDEN
 	return Input.MOUSE_MODE_CAPTURED if (laeuft() or szene != null) and not ist_pause() and not _fokus_weg else Input.MOUSE_MODE_VISIBLE
 
 
@@ -294,7 +383,7 @@ func _heile(echt: float) -> void:
 			_verliere_fokus()
 	# Gefangen kann sie das Fenster nicht verlassen. Ist sie draußen, hat Windows sie heimlich freigegeben.
 	_maus_pruefen -= echt
-	if _maus_pruefen <= 0.0 and da and not _fokus_weg and laeuft() and not laedt and not ist_pause():
+	if _maus_pruefen <= 0.0 and da and not _fokus_weg and laeuft() and not laedt and not ist_pause() and not eigener_zeiger:
 		_maus_pruefen = 0.5
 		var fenster := Rect2i(DisplayServer.window_get_position(), DisplayServer.window_get_size())
 		var maus := DisplayServer.mouse_get_position()
@@ -368,6 +457,10 @@ func _verliere() -> void:
 	if _sieg_bild == Engine.get_physics_frames():
 		koerper.leben = 1.0
 		return
+	# Im freien Spiel gibt es kein Verlieren: kurz liegen, aufstehen, weiterfeiern
+	if ist_frei() and zone.freies_spiel:
+		zone.freies_spiel.liegt_kurz()
+		return
 	var gegen := zone.gegner_name()
 	if not gegen.is_empty():
 		stand.dauerhaft.niederlagen[gegen] = int(stand.dauerhaft.niederlagen.get(gegen, 0)) + 1
@@ -394,7 +487,10 @@ func speichere() -> void:
 
 ## Was dauerhaft gilt, geht auch beim Aufgeben und Beenden nicht verloren.
 func _sichere_dauerhaft() -> void:
-	if laeuft() and not _gespeichert.is_empty():
+	if ist_frei() and laeuft():
+		merke_frei()
+		speichere()
+	elif laeuft() and not _gespeichert.is_empty():
 		# Ein Kater zählt erst zusammen mit seinen Punkten, also beim nächsten Speicherpunkt
 		var kater: Array = _gespeichert.dauerhaft.get("kater", []).duplicate()
 		_gespeichert.dauerhaft = stand.dauerhaft.duplicate(true)
@@ -450,6 +546,8 @@ func merke_gesehen(name_: String) -> void:
 
 func szene_beginnt(s: Zwischenszene) -> void:
 	szene = s
+	if laeuft() and zone.ruf:
+		zone.ruf.weiche()
 	Engine.time_scale = 1.0
 	_stopp = 0.0
 	_zeitlupe = 0.0
@@ -496,16 +594,41 @@ func _bei_liegt(wer: Kaempfer, tot: bool, durch_fistus: bool) -> void:
 		Ereignisse.schandtat.emit(art, wer.global_position, wer)
 
 
-## Lernt fällige Angriffe, nie in einer Szene.
-func _lerne() -> void:
+## Neue Angriffe warten auf die nächste ruhige Sekunde und kommen nie dicht hintereinander.
+func _pruefe_angriffe(delta: float) -> void:
+	_seit_gelernt += delta
+	_ruhig_seit = _ruhig_seit + delta if _ist_ruhig() else 0.0
+	if not _prueft_angriffe or _ruhig_seit < Werte.zahl("kampf", "freischalten.ruhe"):
+		return
 	var name_ := Freischaltung.naechster(stand, stand.zone, koerper.stufe())
 	if name_.is_empty():
 		_prueft_angriffe = false
-		return
+	elif _seit_gelernt >= Werte.zahl("kampf", "freischalten.abstand"):
+		_lerne(name_)
+
+
+## Kein Kampf, keine Szene, kein Rausch, der gerade die Hand am Steuer hat
+func _ist_ruhig() -> bool:
+	return szene == null and not kampf.laeuft() and not (laeuft() and zone.zwischen and zone.zwischen.kaempft()) and fistus != null and fistus.ist_frei() and zone.darf_lernen() \
+		and not (_prueft_angriffe and get_tree().get_nodes_in_group("figuren").any(func(k: Node) -> bool: return k is Boss and k.kampf_laeuft))
+
+
+## Ohne Warten, für den Übergang in den Trip: Fehlt der Angriff dort, ginge es nicht weiter.
+func lerne_sofort(name_: String) -> void:
+	if not kann(name_) and szene == null:
+		_lerne(name_)
+
+
+## Lernt einen Angriff. Er gilt sofort, der Film zeigt ihn nur.
+func _lerne(name_: String) -> void:
+	_seit_gelernt = 0.0
+	_ruhig_seit = 0.0
 	stand.dauerhaft.angriffe.append(name_)
 	frisch[name_] = true
 	Ereignisse.angriff_gelernt.emit(name_)
 	await Idee.neu(name_).starte(zone)
+	if fistus:
+		fistus.schutz_zeit = maxf(fistus.schutz_zeit, Werte.zahl("kampf", "freischalten.schutz"))
 
 
 func kann(angriff: String) -> bool:
@@ -516,11 +639,17 @@ func kann(angriff: String) -> bool:
 func _bei_wucht(bildstopp: float, _wackeln: float) -> void:
 	_stopp = maxf(_stopp, bildstopp)
 	if bildstopp >= Werte.zahl("kampf", "wucht.stopp_ko"):
-		_zeitlupe = Werte.zahl("kampf", "wucht.zeitlupe_dauer")
+		verlangsame(Werte.zahl("kampf", "wucht.zeitlupe_dauer"), Werte.zahl("kampf", "wucht.zeitlupe"))
+
+
+## Zeitlupe für so viele echte Sekunden. 0 hebt sie auf.
+func verlangsame(dauer: float, tempo: float) -> void:
+	_zeitlupe = dauer
+	_zeitlupe_tempo = tempo
 
 
 func _process(delta: float) -> void:
-	var echt := delta / maxf(Engine.time_scale, 0.001)
+	echt = delta / maxf(Engine.time_scale, 0.001)
 	_seit_schreiben += echt
 	_heile(echt)
 	# Egal, was sie freigegeben hat: Ohne gefangene Maus könnte er sich nicht mehr umsehen
@@ -545,8 +674,7 @@ func _process(delta: float) -> void:
 		Engine.time_scale = 0.05
 	elif _zeitlupe > 0.0:
 		_zeitlupe -= echt
-		Engine.time_scale = Werte.zahl("kampf", "wucht.zeitlupe")
+		Engine.time_scale = _zeitlupe_tempo
 	elif Engine.time_scale != zeitlauf:
 		Engine.time_scale = zeitlauf
-	if _prueft_angriffe and szene == null and zone.darf_lernen():
-		_lerne()
+	_pruefe_angriffe(delta)

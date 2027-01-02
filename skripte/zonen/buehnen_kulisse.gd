@@ -27,6 +27,7 @@ static func _knoten(z: Zone, name_: String, macht: Callable, schatten: bool) -> 
 	n.name = "Buehne_" + name_
 	z.add_child(n)
 	BackstageRaum.baue(n, "buehne_" + name_, hash(name_) % 997, macht, schatten)
+	RaumFein.haenge(n, name_)
 	return n
 
 

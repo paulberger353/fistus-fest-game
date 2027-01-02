@@ -278,6 +278,16 @@ func zielt_auf() -> Vector3:
 	return f
 
 
+## Der Ständer federt zurück und trifft ihn am Hut
+func _bei_konter(_name: String) -> void:
+	figur.spiele("staender", 0.35, "oben", 0.5)
+	create_tween().tween_callback(func() -> void:
+		if gekontert_zeit > 0.0:
+			figur.zucke(-global_basis.z, "kopf", 0.8, true)
+			Ton.spiele("klatschen_klaps", kopf())).set_delay(0.25)
+	sagt(Texte.text("boss.konter_udo"))
+
+
 func _daneben(schlag: int) -> bool:
 	return wirkung == "schnaps" and schlag % 3 == 0 or wirkung == "pilze" and schlag % 2 == 0
 

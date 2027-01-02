@@ -179,6 +179,9 @@ func test_niederlage() -> void:
 		await Zonenlauf.szene_vorbei(lauf)
 		Spiel.fistus.schutz_zeit = 0.0
 		Spiel.fistus.global_position += Vector3(0.5, 0, 0)
+		# Der Pegel überlebt die Niederlage, mindestens 25, höchstens 99 (L-ZONE-06)
+		Spiel.koerper.pegel = [10.0, 62.0, 25.0, 108.0][nummer - 1]
+		var pegel := clampf(Spiel.koerper.pegel, 25.0, 99.0)
 		Spiel.koerper.nimm_schaden(99999.0)
 		lauf.pruefe(await _bis(func() -> bool: return Spiel.szene is Niederlage, 2.0), "Zone %d: Niederlage läuft" % nummer)
 		await _bis(func() -> bool: return Spiel.laedt, 12.0)
@@ -188,7 +191,7 @@ func test_niederlage() -> void:
 			lauf.pruefe(Spiel.zone.nummer == 2 and Spiel.fistus.global_position.distance_to(Spiel.zone.broesel.global_position) < 8.0, "Zone 2: am Zwischenspeicher vor Albrecht")
 		else:
 			lauf.pruefe(Spiel.zone.nummer == nummer and Spiel.fistus.global_position.distance_to(start) < 0.7, "Zone %d: am Anfang der Zone" % nummer)
-		lauf.pruefe(k.leben == 100.0 and absf(k.pegel - 25.0) < 1.0, "Leben %.0f, Pegel %.1f" % [k.leben, k.pegel])
+		lauf.pruefe(k.leben == 100.0 and absf(k.pegel - pegel) < 1.0, "Leben %.0f, Pegel %.1f statt %.0f" % [k.leben, k.pegel, pegel])
 		lauf.pruefe(Spiel.stand.punkte == (900 if nummer == 2 else 500), "Punkte wie gespeichert: %d" % Spiel.stand.punkte)
 		if nummer == 1:
 			# L-START-03: keine Tafeln, kein Bier, kein „Hallo“ der Krawatte ein zweites Mal

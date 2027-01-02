@@ -65,7 +65,7 @@ func test_tafeln_und_tor() -> void:
 	lauf.pruefe(tafeln.size() == 9 and tafeln[8] == "", "Acht Tafeln, dann ist Ruhe: %d" % tafeln.size())
 	for i in 8:
 		lauf.pruefe(tafeln[i] == Texte.text("tafel.%d" % (i + 1)), "Tafel %d in der Reihe" % (i + 1))
-	lauf.pruefe(Einstellungen.taste_text("treten") in tafeln[4], "Tafel 5 nennt die eingestellte Taste")
+	lauf.pruefe("{taste:treten}" in tafeln[4] and Einstellungen.taste_text("treten") in Texte.mit_tasten(tafeln[4]), "Tafel 5 nennt die eingestellte Taste")
 	lauf.pruefe(absf(Spiel.koerper.pegel - 40.0) < 1.5, "Danach steht der Pegel bei 40: %.1f" % Spiel.koerper.pegel)
 	lauf.pruefe(not saetze.is_empty(), "Die Krawatte spricht")
 	for i in 3:

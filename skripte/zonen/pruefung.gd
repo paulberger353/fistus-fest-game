@@ -24,7 +24,7 @@ var _nachspiel := 0.0
 var _bestanden := false
 var _feld: Control
 var _frage: Label
-var _antworten: Array[Label] = []
+var _antworten: Array[Tastentext] = []
 var _uhr: ColorRect
 var _blase: ColorRect
 var _hilfe: Waagenhilfe
@@ -153,14 +153,14 @@ func _stelle(nummer: int) -> void:
 		reihe[j] = k
 	richtig = reihe.find(0)
 	for i in 3:
-		_antworten[i].text = "%s  %s" % [Texte.tastenname_fuer(ANTWORTEN[i]), Lallen.antwort(texte[reihe[i]], Spiel.koerper.pegel)]
+		_antworten[i].schreibe("{taste:%s}  %s" % [ANTWORTEN[i], Lallen.antwort(texte[reihe[i]], Spiel.koerper.pegel)])
 		_antworten[i].set_meta("satz", texte[reihe[i]])
 
 
 func _leere() -> void:
 	_frage.visible = false
 	for l in _antworten:
-		l.text = ""
+		l.schreibe("")
 
 
 func antworte(i: int) -> void:

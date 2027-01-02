@@ -42,6 +42,13 @@ var _dran := 0.0
 ## Je Buchstabe der Weg der Flasche: Stellen und wann sie dort ist
 var _wege: Array[Dictionary] = []
 var _weg_jetzt := {}
+## Die ganze Bahn der Flasche in einem Zug: Stelle, zurückgelegter Weg, Buchstabe und wie weit der ist.
+## Zwischen zwei Buchstaben setzt er nicht ab, dort tropft nur ein dünner Faden.
+var _bahn := PackedVector3Array()
+var _bahn_weg := PackedFloat32Array()
+var _bahn_wer := PackedInt32Array()
+var _bahn_wann := PackedFloat32Array()
+var _faeden: Array[MeshInstance3D] = []
 ## Drehung des Buchstabens, damit die Nasen trotzdem senkrecht laufen
 var _dreh := 0.0
 
@@ -62,22 +69,111 @@ static func neu(text: String, hoehe: float) -> Schmierschrift:
 	for n: Node3D in s.get_children():
 		n.position.x -= x / 2.0
 	s.scale = Vector3(hoehe, hoehe, 1.0)
+	s._verbinde()
 	s.zeige(0)
 	return s
 
 
 func buchstaben() -> int:
-	return get_child_count()
+	return _wege.size()
+
+
+## Alle Buchstaben und die Fäden dazwischen als eine Bahn, in den Maßen der Schrift
+func _verbinde() -> void:
+	var weg := 0.0
+	for i in _wege.size():
+		var n: Node3D = get_child(i)
+		var orte: PackedVector2Array = _wege[i].orte
+		var lage := Transform3D(Basis.from_scale(scale), Vector3.ZERO) * n.transform
+		if i > 0:
+			var von := _bahn[-1]
+			var nach := lage * Vector3(orte[0].x, orte[0].y, 0)
+			var teile := clampi(int(von.distance_to(nach) / 0.05), 4, 40)
+			var ab := weg
+			for k in range(1, teile + 1):
+				var s := k / float(teile)
+				# Der Arm sackt unterwegs etwas durch
+				var p := von.lerp(nach, s) - Vector3(0, sin(s * PI) * 0.12 * minf(von.distance_to(nach), 1.0), 0)
+				weg += p.distance_to(_bahn[-1])
+				_merke(p, weg, i - 1, 1.0 + s)
+			_faden(ab, _faeden.size() % 5 == 3)
+		for k in orte.size():
+			var p := lage * Vector3(orte[k].x, orte[k].y, 0)
+			if k > 0 or i == 0:
+				weg += p.distance_to(_bahn[-1]) if not _bahn.is_empty() else 0.0
+				_merke(p, weg, i, _wege[i].wann[k])
+
+
+func _merke(ort: Vector3, weg: float, wer: int, wann: float) -> void:
+	_bahn.append(ort)
+	_bahn_weg.append(weg)
+	_bahn_wer.append(wer)
+	_bahn_wann.append(wann)
+
+
+## Dünner Tropffaden entlang der letzten Verbindung, mal Strich, mal nur Tropfen
+func _faden(ab: float, senf: bool) -> void:
+	_leere()
+	var k := _bahn.size() - 1
+	while k > 0 and _bahn_weg[k - 1] >= ab:
+		var a := Vector2(_bahn[k - 1].x, _bahn[k - 1].y)
+		var b := Vector2(_bahn[k].x, _bahn[k].y)
+		_dran = _bahn_wann[k]
+		if _zufall.randf() < 0.55:
+			var quer := (b - a).orthogonal().normalized() * _zufall.randf_range(0.004, 0.009)
+			_viereck(a + quer, a - quer, b - quer, b + quer)
+		if _zufall.randf() < 0.4:
+			_klecks(a + Vector2(0, _zufall.randf_range(-0.03, 0.0)), _zufall.randf_range(0.008, 0.02))
+		k -= 1
+	if _punkte.is_empty():
+		_klecks(Vector2(_bahn[-1].x, _bahn[-1].y), 0.012)
+	var m := _netz(SENF if senf else KETCHUP)
+	m.name = "Faden%d" % _faeden.size()
+	m.position.z = _bahn[-1].z
+	m.scale = Vector3(1.0 / scale.x, 1.0 / scale.y, 1.0)
+	_faeden.append(m)
+	add_child(m)
+
+
+## Länge der ganzen Bahn in Metern
+func laenge() -> float:
+	return _bahn_weg[-1]
+
+
+## Wo die Flasche nach so vielen Metern ist: Ort in der Welt, Buchstabe und Anteil daran (über 1: unterwegs zum nächsten)
+func bei(meter: float) -> Dictionary:
+	var k := clampi(_bahn_weg.bsearch(meter), 1, _bahn.size() - 1)
+	var s := clampf(inverse_lerp(_bahn_weg[k - 1], _bahn_weg[k], meter), 0.0, 1.0) if _bahn_weg[k] > _bahn_weg[k - 1] else 1.0
+	var wer := _bahn_wer[k]
+	var wann := lerpf(_bahn_wann[k - 1] if _bahn_wer[k - 1] == wer else 0.0, _bahn_wann[k], s)
+	return {"ort": global_transform.origin + global_basis.orthonormalized() * _bahn[k - 1].lerp(_bahn[k], s), "wer": wer, "wann": wann}
+
+
+## Bis hierher ist geschrieben. nass: je Buchstabe, wie weit die Nasen schon gelaufen sind, 0 bis 1
+func schreibe(meter: float, nass: PackedFloat32Array) -> void:
+	var jetzt := bei(meter)
+	for i in _wege.size():
+		var fertig := 1.0 if i < jetzt.wer else minf(jetzt.wann, 1.0) if i == jetzt.wer and meter > 0.0 else 0.0
+		_setze(i, fertig + (nass[i] if fertig >= 1.0 else 0.0))
+	for i in _faeden.size():
+		_zeige_faden(i, 2.0 if i < jetzt.wer else jetzt.wann if i == jetzt.wer else 0.0)
+
+
+func _zeige_faden(i: int, bis: float) -> void:
+	_faeden[i].visible = bis > 1.0
+	(_faeden[i].material_override as ShaderMaterial).set_shader_parameter("fertig", bis)
 
 
 func zeige(wie_viele: int) -> void:
-	for i in get_child_count():
+	for i in _wege.size():
 		_setze(i, 2.0 if i < wie_viele else 0.0)
+	for i in _faeden.size():
+		_zeige_faden(i, 2.0 if i + 1 < wie_viele else 0.0)
 
 
 ## So viele Buchstaben sind geschrieben, der letzte vielleicht erst halb. Die Nasen laufen hinterher.
 func stelle(geschrieben: float) -> void:
-	for i in get_child_count():
+	for i in _wege.size():
 		var weit := geschrieben - i
 		_setze(i, clampf(weit, 0.0, 1.0) + clampf((weit - 1.0) * 0.45, 0.0, 1.0))
 
@@ -93,7 +189,7 @@ func _setze(i: int, fertig: float) -> void:
 
 ## Ort der Flaschenspitze in der Welt, wenn so viel geschrieben ist
 func stift(geschrieben: float) -> Vector3:
-	var i := clampi(int(geschrieben), 0, get_child_count() - 1)
+	var i := clampi(int(geschrieben), 0, _wege.size() - 1)
 	var w: Dictionary = _wege[i]
 	var zeit := clampf(geschrieben - i, 0.0, 1.0)
 	var orte: PackedVector2Array = w.orte
@@ -110,10 +206,17 @@ func _buchstabe(zeichen: String, x: float, senf: bool) -> void:
 	_dreh = _zufall.randf_range(-0.2, 0.2)
 	_weg_jetzt = {"orte": PackedVector2Array(), "wann": PackedFloat32Array()}
 	for zug: Array in ZEICHEN[zeichen][1]:
+		var ab := _dran + (0.08 if not _weg_jetzt.orte.is_empty() else 0.0)
 		_strich(zug)
-		# Nicht getroffen, noch mal drüber
+		# Die Tülle spritzt manchmal doppelt: Der zweite Strahl wächst neben dem ersten mit
 		if _zufall.randf() < 0.45:
+			var bis := _dran
+			var weg := _weg_jetzt
+			_weg_jetzt = {}
+			_dran = ab
 			_strich(zug.map(func(p: Vector2) -> Vector2: return p + Vector2(_zufall.randf_range(-0.07, 0.07), _zufall.randf_range(-0.07, 0.07))))
+			_weg_jetzt = weg
+			_dran = bis
 	# Bis hier gezählt wurden Meter, daraus wird der Anteil am Buchstaben
 	var ganz := maxf(_dran, 0.01)
 	for i in _wann.size():

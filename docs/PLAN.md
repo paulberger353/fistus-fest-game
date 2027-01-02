@@ -11,10 +11,10 @@
 | 6 | Zone 1 fertig, Gästebaukasten | DRAUSSEN 1–5, 7–18 · GAST 2 · ASO 6, 11, 12 · BLACK 1 · HUMOR 1 · DARST 7 | gebaut |
 | 7 | Zone 2: Räume, Figuren, Eröffnung | STORY 1 · START 1 · CLUB 1, 3–5, 7, 8, 10, 11, 13, 15 · GAST 3, 4, 9 · BLACK 2 · PUNKT 1 · GRAFIK 4–7 | gebaut |
 | 8 | Zone 2: große Prügelei, Messer-Szene, Albrecht | DRAUSSEN 6 · CLUB 6, 12, 14 · BOSS 2–4, 10 · MESSER 1–8 | gebaut |
-| 9 | Zone 3 fertig | BACK 1, 2 · GAST 5, 6 · GEGN 2, 3 · BLACK 3 | gebaut |
-| 10 | Zone 4 fertig: Udo und der Trip | ZONE 7, 14 · CLUB 2 · BUEHNE 1–4 · BOSS 1, 5–9 · MESSER 9 · BLACK 4 · MENU 6 · GRAFIK 10 · HUMOR 7 | gebaut |
-| 11 | Schlussparty, Schlussgag, Endabrechnung | STORY 3 · ZONE 12 · ENDE 1–5 · PUNKT 2, 4 · DARST 6 · MUSIK 3 | gebaut |
-| 12 | Menüs, Anzeigen, Logo, Stufe Niedrig | ZONE 13, 15 · KAMPF 15 · DARST 1, 5 · MENU 1–4, 8, 9 · GRAFIK 8 · TECH 4 | gebaut. Ohne Grafikkarte gerechnet bringt Niedrig 41 bis 43 % mehr Bilder als Mittel, auf einer echten ist es noch zu messen |
+| 9 | Zone 3 fertig | BACK 1–3 · GAST 5, 6 · GEGN 2, 3 · BLACK 3 | gebaut |
+| 10 | Zone 4 fertig: Udo und der Trip | ZONE 7, 14 · CLUB 2 · BUEHNE 1–4 · BOSS 1, 5–9 · MESSER 9 · BLACK 4 · MENU 6 · GRAFIK 10 · HUMOR 7, 8 | gebaut |
+| 11 | Schlussparty, Schlussgag, Endabrechnung | STORY 3 · ZONE 12 · ENDE 1–8 · PUNKT 2, 4 · DARST 6 · MUSIK 3 | gebaut |
+| 12 | Menüs, Anzeigen, Logo, Stufe Niedrig | ZONE 13, 15, 16 · KAMPF 15–17 · DARST 1, 5 · MENU 1–4, 8, 9 · GRAFIK 8 · TECH 4 | gebaut. Ohne Grafikkarte gerechnet bringt Niedrig 41 bis 43 % mehr Bilder als Mittel, auf einer echten ist es noch zu messen |
 | 13 | Feinschliff: Werte, Leistung, Fehler | ALLG 2, 3, 5 · GRAFIK 9 · TECH 1, 3, 5 · HUMOR 3, 4 | gebaut. Bildrate auf echter Grafikkarte und Dauer eines ganzen Durchgangs zeigt das Testspiel |
 | 14 | Titelszene nach Bild 1, Steam-Fassung | GRAFIK 2 · TECH 2, 7 | offen |
 
@@ -42,6 +42,7 @@ Reihe der Versionen, jede ein Commit und ein Release. Die Nummern dürfen tausch
 | 0.2.8 | Bühne, Udo und der Trip, Meilenstein 10 | veröffentlicht 26.12.2026 |
 | 0.2.9 | Rückmeldungen zu 0.2.8: Fenster, Mauszeiger, Hänger, Essen, Bühne als Spielfeld, Udopia leichter, Gäste leben überall | veröffentlicht 28.12.2026 |
 | 0.2.10 | Rückmeldungen zu 0.2.9: Ende von Udopia, Schild und Schrift als Film, freie Schlussparty, Schlussgag, neue Stimmen, alle lassen sich schlagen, Dinge reagieren, Hänger und Mauszeiger, Schlagwaffen, Zonenauswahl, Großgeräte und Tiere, Meilensteine 11 bis 13 | veröffentlicht 29.12.2026 |
+| 0.3.0 | Rund viermal so viel Detail, echte Geräusche, Tastenkappen überall, neue Angriffe mit Kurzfilm, Zwischenkämpfe, Konter, Orte als Waffe, Ruf, Udo-Double, neues Ende und freies Spiel | veröffentlicht 02.01.2027 |
 
 Version 0.2.3 im Einzelnen:
 
@@ -127,6 +128,51 @@ Version 0.2.10 im Einzelnen, aus dem Testspiel mit 0.2.9. Hinter jedem Punkt ste
 - [x] N. Gleich viel Tiefe in allen Zonen: je ein Großgerät, Kleinvieh, ein Kater im Karton (L-ZONE-15, `test_revier.gd`). Udo macht 10 % weniger Schaden, draußen sind die Gegner 10 % stärker
 - [x] O. Meilenstein 13: Texte durchgesehen (Alter, Gruppen, Ton), Obergrenzen an 120 Stellen in alle Richtungen nachgemessen (Kapitel 3), Rechenzeit gemessen, ein Zufallsspieler (`tests/zufallsspieler.gd`) hat jede Zone, die Bosskämpfe, den Trip und die Party mehrfach je 6 bis 10 Minuten bespielt. Seine Funde sind behoben: zwei fehlende Geräusche, Waffen im Entzug, Handlungen an Verschwundenem
 
+Version 0.3.0 im Einzelnen, aus dem Testspiel mit 0.2.10. Hinter jedem Punkt steht, woran er gemessen wird:
+
+- [x] A1. Ein Look für alle Filme: feine, facettierte Filmfassung von Fistus aus derselben Quelle wie die Spielfigur (Test: kein Verweis auf den glatten Look, Bilder neben einem Spielbild)
+- [x] A2. Rund viermal so viel sichtbares Detail an Figuren und Umgebung (Tabelle in Kapitel 3 und 21, Schnitt mindestens 3,5-fach, Obergrenzen an 30 Stellen je Zone, sechs Bildpaare je Zone)
+- [x] A3. Echte Geräusche statt errechneter, mindestens fünf Fassungen der häufigen Laute, Kotzen in drei Teilen (Test: kein errechneter Laut mehr, Länge, Lautheit und Spitze im Rahmen)
+- [x] A4. Jede Taste als gezeichnete Kappe, Maustasten als Maus, Umbelegen wirkt sofort (`test_tasten.gd`, Prüfbogen `tasten`)
+- [x] B1. Becken und Beinansatz als durchgehende Form (Bilder in sieben Haltungen, vier Stufen)
+- [x] B2. Nahaufnahme in der Eröffnung mit der neuen Filmfassung (Bilder)
+- [x] B3. Kein Schild schwebt (`test_schilder.gd`: Rückseite höchstens 3 cm vor dem nächsten sichtbaren Netz)
+- [x] B4. Der Pegel bleibt nach Rauswurf und verlorener Prügelei, mindestens 25, höchstens 99 % (`test_rauswurf.gd`: 0, 50, 90, 110 %), dazu kurzes Aufwachen im Müll und ein neues Ziel
+- [x] B5. Neue Angriffe mit Kurzfilm und Standbild „SKILL FREIGESCHALTET" (acht Einzelbilder je Film, jede Freischaltung genau einmal)
+- [x] B6. Kopfnuss mit eigener Taste, macht 2 s verwundbar, 4 s Abklingzeit (Tests)
+- [x] B7. Drei Zwischenkämpfe mit zufälligen Gästen (je 100 Zufallsstarts, drei Selbstläufe)
+- [x] B8. Amoklauf ab Zone 3, voll steuerbar mit vier Aktionen (Tests, Zone 4 mit altem Spielstand)
+- [x] B9. Ausziehen bis auf komische Unterwäsche, mindestens acht Arten (Test in jeder Haltung, Bilder)
+- [x] B10. Messer-Szene neu im Look des Spiels, Ablauf und Takt bleiben (Bilder, Takt-Test)
+- [x] B11. Niemand steht in einem Möbel (`test_gedraenge.gd`: alle Zonen und Zustände, je 20 Zufallsstarts)
+- [x] B12. Klotaufe mit größerer Schüssel (Test: kein Kopfnetz außerhalb der Schüssel)
+- [x] B13. Vorhang zur Bühne mit begehbarem Platz und echtem Durchblick (Test, Bilder)
+- [x] B14. Eingang zum VIP-Raum mit ganz lesbarer Schrift (Bilder aus 1, 3 und 6 m)
+- [x] B15. Schmieren am Pult als durchgehende Bewegung (Test: Hand und Strichende unter 4 cm, kein Sprung im Tempo)
+- [x] B16. Neues Ende: Pult, Sprung, 30 s Tanz, freies Feiern, Schlussgag, Abspann, Aufwachen (Selbstlauf `--bis=frei`)
+- [x] B17. Freies Spiel ohne Ende durch alle Zonen, Bosse feiern mit, Match-Banner (Türentest, Zufallsspieler, Speichern)
+- [x] B18. 20 % mehr Schaden an Fistus (`fistus.cfg`)
+- [x] B19. Keine Warnung mehr beim Start
+- [x] C. Vier zusätzliche Ideen aus zwei Probespielen
+  - [x] Konter: Tritt im letzten Moment des Ausholens, danach ein Wuchtschlag. Stern als Zeichen, eigene Reaktion je Boss (L-KAMPF-16, `test_konter.gd`)
+  - [x] Orte als Waffe: Gepackte und benommene Gegner landen in Klo, Theke, Box, Dixi und zehn weiteren Arten von Orten, mit Spuren und Punkten (L-KAMPF-17, `test_abgang.gd`)
+  - [x] Udo-Double: Perücke Nr. 7, UDO-Shirt und Sonnenbrille machen Fistus im Backstage zum DJ. Roadies gehorchen, Holger flieht, das Wandmikrofon ruft in den Club (L-BACK-03, `test_double.gd`)
+  - [x] Ruf: Neun Taten sprechen sich bis in die nächste Zone herum, mit Plakat, Sätzen und einer kleinen Folge (L-HUMOR-08, `test_ruf.gd`)
+- [x] D. Eigene Zugaben, je mit einem Satz:
+  - Im Hinterhof steht eine ausrangierte Waschmaschine, aus der offenen Tür hängt eine vergessene Ringelsocke.
+  - Über dem Müllcontainer kreisen Fliegen.
+  - Nach einem Rauswurf stehen neben dem Container zwei vergessene Bierflaschen, damit das neue Ziel sofort geht.
+  - Steht Fistus ein friedlicher Gast im engen Gang im Weg, schiebt er ihn nach einem Moment beiseite.
+  - Im Abspann und in den Lizenzen stehen jetzt auch die 285 Aufnahmen von freesound.org.
+  - Das Zeichen auf dem Superhelden-Einteiler liegt sauber auf dem Stoff, auch wenn die Figur sich tief bückt.
+  - Im freien Spiel finden die Gäste im Club jetzt auch den Weg zu den Klos und in die Spielecke, vorher galten die Türen für sie als zu.
+  - Kein Schild hängt mehr hinter einem Klimagerät, in Rohren oder in einer Box, und `test_schilder.gd` prüft das mit.
+  - Kippt ein Boxenturm auf Udo, fällt sein Schild mit um, statt in der Luft stehen zu bleiben.
+  - Gäste und Gegner bleiben im Club nicht mehr an Bierkästen hängen und stehen nicht mehr in Zierrat.
+  - Haut Fistus beim Sticheln nach einem verlorenen Zwischenkampf etwas um, steht er wieder auf, statt neu zu starten.
+  - Hinter dem Vorhang scratcht Udo bis zum Auftritt sichtbar an seiner Platte.
+  - Im freien Spiel tragen die Türen Schilder, und auf der Bühne bleibt Fistus' Schmierschrift stehen.
+
 ## Offene Punkte
 
 Rückmeldungen aus dem Testspiel vom 25.12.2026, Version 0.2.2. Gefallen haben Spielgefühl, Grundstil, Pausenmenü und die Anzeige von Leben und Bier:
@@ -141,7 +187,7 @@ Rückmeldungen aus dem Testspiel vom 25.12.2026, Version 0.2.2. Gefallen haben S
 
 Aus der Grafikrunde vom 24.12.2026, Version 0.2.0:
 
-- [ ] Bildrate auf dem Testrechner neu messen, die Grafik ist deutlich dichter. Ohne Grafikkarte gezählt sind es im Spiel höchstens 630.000 Primitive und 770 Zeichenaufrufe (0.2.10)
+- [ ] Bildrate auf dem Testrechner neu messen, die Grafik ist deutlich dichter. Ohne Grafikkarte gezählt sind es im Spiel höchstens 1.600.000 Primitive und 870 Zeichenaufrufe (0.3.0)
 - [x] Gäste, Kai und Udo sind sichtbar feiner (0.2.3)
 
 Rückmeldungen aus dem Testspiel vom 23.12.2026, Version 0.1.0:

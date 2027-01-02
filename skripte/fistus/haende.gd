@@ -32,6 +32,8 @@ func _physics_process(delta: float) -> void:
 		_suche_ziel()
 	if Spiel.szene != null or not fistus.kann_steuern() or fistus.in_pruefung:
 		return
+	if Input.is_action_just_pressed("benutzen") and fistus.abgang.versuche():
+		return
 	if Input.is_action_just_pressed("benutzen") and is_instance_valid(ziel) and not fistus.ausweicht():
 		# Fangen geht auch mitten in einer Handlung
 		if not wort_halten.is_empty() and fistus.handlung.is_empty():
@@ -330,8 +332,11 @@ func hat_getroffen(angriff: String) -> void:
 		"flasche", "splitter":
 			s.schlaege += 1
 			s.portionen = 0
-			if s.schlaege >= 3:
+			# Der erste Schlag bricht sie am Schädel, danach reicht sie für drei Stiche
+			if s.schlaege > int(Werte.zahl("kampf", "splitter.stiche")):
 				Spiel.hand = null
+				Ton.spiele("glas_splittert", fistus.global_position)
+				Teilchen.wirf("scherbe", fistus.figur.handort("Left"), fistus.vorn() * 1.5 + Vector3.UP * 2.0)
 		"dose":
 			Spiel.hand = null
 			Ton.spiele("dose_zerknuellt", fistus.global_position)

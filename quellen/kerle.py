@@ -11,7 +11,7 @@ class Kerl(Gastbau):
         self.sx = p['sx']
         self.profil = p['profil']
         self.relief = p.get('relief')
-        self.boss = p['name'] in ('albrecht', 'albrecht_riss', 'kante')   # Bosse dürfen 5.000 Dreiecke haben, die übrigen 3.500
+        self.boss = p['name'] in ('albrecht', 'albrecht_riss', 'kante', 'till')   # feinere Ärmel und Hose
 
     def mass(self, z):
         return weich(z, self.profil)
@@ -133,38 +133,44 @@ def stoffarm(b, s, v, r, col, ende, haut=None, weit=1.0, buendchen=None, naht=No
             strich(b, [Vector((v * (sx + d), math.sin(a) * r * 1.21 * (1.28 - d * .8), 1.45 + math.cos(a) * r * 1.17 * (1.28 - d * .8))) for d, a in zug], .006, (0, -.6, 1), mischen(haut, '#7a5a78', .3), u, 1.05)
 
 
+def kerlhose(b, col, m=1.0, weit=1.0, unten=.115):
+    """Hose aus einem Stück wie bei den Gästen, dazu Hosenstall und Tascheneingriffe. Erst bund() aufrufen, der legt die Höhe fest."""
+    alt, b.knapp = b.knapp, not b.boss
+    becken, bein = hose(b, col, b.bundhoehe, m * 1.08, {1: unten, -1: unten}, weit, .098, .007)
+    b.knapp = alt
+    def zug(stellen, breit, t):
+        q = [becken(z, w)[0] for z, w in stellen]
+        strich(b, [x + Vector((x.x, x.y, 0)).normalized() * .0018 for x in q], breit, Vector((q[1].x, q[1].y, 0)), col, lambda x: beingewicht(x.z, x.x), t, False)
+    zug(((.928, 4), (.900, 4), (.872, 3)), .006, .55)
+    for v in (1, -1):
+        zug(((.932, v * 36), (.905, v * 46), (.880, v * 58)), .008, .50)
+    return becken, bein
+
+
 def beine(b, col, m=1.0, weit=1.0, stiefel='#3a332e', sohle='#1c1a1c', art='stiefel', akzent=None, taschen=False, knie=None, gr=1.12, senkel='#8a8070'):
+    unten = .115 if art == 'stiefel' else .055
+    _, bein = kerlhose(b, col, m, weit, unten)
     for s, v in (('Left', 1), ('Right', -1)):
         o, u = s + 'UpperLeg', s + 'LowerLeg'
         def x(z, y=0.0):
             t = (.93 - z) / .84
             return (v * (.098 + .016 * t), y, z)
-        ab = len(b.v)
-        w = weit
-        unten = .115 if art == 'stiefel' else .055
-        ringe = [(x(unten, .012), .066 * m * w, .074 * m * w, u, .7), (x(unten + .022, .012), .069 * m * w, .078 * m * w, u, 1.05), (x(unten + .060, .012), .061 * m * w, .069 * m * w, u, .84), (x(.215, .013), .067 * m, .077 * m, u, 1.03), (x(.320, .014), .072 * m, .084 * m, u), (x(.410, .008), .067 * m, .076 * m, {o: .1, u: .9}, .84),
-                 (x(.455, .002), .074 * m, .084 * m, {o: .25, u: .75}, 1.05), (x(.505), .070 * m, .080 * m, {o: .5, u: .5}, .86), (x(.560), .080 * m, .090 * m, {o: .8, u: .2}, 1.05), (x(.680), .092 * m, .102 * m, o), (x(.790), .098 * m, .112 * m, {o: .85, 'Hips': .15}, 1.02), (x(.870), .094 * m, .112 * m, {o: .6, 'Hips': .4}, .92), (x(.915), .084 * m, .104 * m, {o: .4, 'Hips': .6})]
-        rohr(b, ringe if b.boss else [q for i, q in enumerate(ringe) if i not in (3, 9, 10)], col, X, Y, 8 if b.boss else 7, (1.05, .98, .94, .91, .95, 1.06, 1.09, .98), False)
-        knittern(b, ab, .0070, 22, lambda p: Vector((x(p.z)[0], 0, p.z)))
-        for z, d in ((.535, .02), (.478, -.02)):
-            strich(b, [Vector((x(z)[0] - .05 * m, .070 * m, z)), Vector((x(z)[0], .090 * m, z - .010)), Vector((x(z)[0] + .05 * m, .070 * m, z + d))], .012, (0, 1, 0), col, {o: .5, u: .5}, .6)
-        for a, c in (((.850, .070), (.780, .020)), ((.815, .074), (.730, .030))):
-            strich(b, [Vector((x(a[0])[0] - v * .060 * m, -.100 * m, a[0])), Vector((x(c[0])[0] + v * c[1], -.116 * m, c[0]))], .013, (0, -1, 0), col, o, .62)
         if knie:
             b.kasten((x(.470)[0], -.082 * m, .470), (.090 * m, .016, .110), knie, {o: .35, u: .65}, spitz=(.85, .85))
             strich(b, [(x(.47)[0] - .036, -.093 * m, .470), (x(.47)[0] + .036, -.093 * m, .470)], .012, (0, -1, 0), knie, {o: .35, u: .65}, .6, False)
         if taschen:
-            b.kasten((v * (.098 + .012 + .090 * m), .004, .600), (.024, .110, .130), col, o, spitz=(1, .92))
-            strich(b, [(v * (.098 + .025 + .090 * m), -.050, .640), (v * (.098 + .025 + .090 * m), .058, .640)], .010, (v, 0, 0), col, o, .5, False)
+            q = bein(.600, 90, v)[0].x + v * .006
+            b.kasten((q, .004, .600), (.024, .110, .130), col, o, spitz=(1, .92))
+            strich(b, [(q + v * .013, -.050, .640), (q + v * .013, .058, .640)], .010, (v, 0, 0), col, o, .5, False)
         schuh(b, v, s + 'Foot', stiefel, sohle, art, gr, 1.05, akzent, senkel, .118)
         if art != 'stiefel':
             rohr(b, [(x(.030, .012), .044, .050, s + 'Foot'), (x(.120, .012), .046, .052, u)], '#8f8a80', X, Y, 8, None, False)
 
 
 def bund(b, hose, guertel, schnalle='#c9a13b', z0=.945, ab=.004, breit=.044, n=18, gross=1.0):
-    """Hüfte der Hose, Gürtel mit Schnalle, Schlaufen, Taschen, Hosenstall."""
+    """Gürtel mit Schnalle, Schlaufen und Gesäßtaschen. Die Hose selbst baut kerlhose()."""
     n = n if b.boss else 12
-    b.tuch((.825, .86, .895, .93, z0 + .008) if b.boss else (.825, .87, z0 + .008), lambda z, w: farbe(hose), lambda z, w: ab + (-.030 if z < .83 else 0) + (.005 if round(w / 10) % 2 else 0), n, lambda z, w: 1.06 if round(w / 20) % 2 else .90, teilen=False)
+    b.bundhoehe = z0 + .008
     wi = [(i + .5) * 360 / n - 180 for i in range(n)]
     g = [[b._punkt(b.auf(z0, w, a) + Z * dz, 'Hips') for w in wi] for dz, a in ((-.004, ab + .010), (.001, ab + .017), (breit - .003, ab + .017), (breit, ab + .010))]
     for i in range(3):
@@ -178,11 +184,9 @@ def bund(b, hose, guertel, schnalle='#c9a13b', z0=.945, ab=.004, breit=.044, n=1
         b.kasten(m + Vector((dx * k, 0, dz * k)), (bx * k, .012, bz * k), schnalle, 'Hips')
     for w in (-48, 48, 180):
         b.kasten(b.auf(z0, w, ab + .020) + Z * breit / 2, (.016, breit * 1.3, .008), hose, 'Hips', rot=b.lage(z0, w))
-    strich(b, [b.auf(.930, 3, ab + .007), b.auf(.880, 3, ab + .008), b.auf(.835, 0, ab + .007)], .008, (0, -1, 0), hose, 'Hips', .5)
     for v in (1, -1):
-        strich(b, [b.auf(.932, v * 36, ab + .008), b.auf(.892, v * 50, ab + .010), b.auf(.862, v * 64, ab + .010)], .011, (v * .6, -1, 0), hose, 'Hips', .42)
         b.t = .80
-        b.platte(.866, v * 148, (.095, .080, .008), farbe(hose), 0, ab + .008)
+        b.platte(.872, v * 148, (.090, .066, .006), farbe(hose), 0, ab + .012)
         b.t = 1.0
 
 
@@ -503,4 +507,3 @@ def baue(namen=None):
         if namen and p['name'] not in namen:
             continue
         figur(p['name'], p, ('drohen',) if p['name'] == 'albrecht' else (), p['bauen'], klasse=Kerl, fein_=dict(weite=.12, kraft=.62, streuung=.045, putzen=True, frei=lambda m, c: .80 < m.z < .935 and abs(m.x) < .17))
-        verdichte(os.path.join(ZIEL, p['name'] + '.glb')) if p['name'] != 'albrecht' else None

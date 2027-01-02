@@ -21,6 +21,11 @@ const GESICHTER := {
 ## Weiter weg sieht man kein Gesicht mehr
 const SICHTWEITE := 16.0
 const UMSCHAUEN := 6.0
+## Wie weit der Mund zu einem Laut aufgeht
+const LAUT_MUND := {"ruelpsen": 1.0, "ruelpsbombe": 1.0, "kotzen": 1.0, "wuergen": 0.7, "schrei": 1.0, "bruellen": 1.0, "lachen": 0.8, "kichern": 0.5,
+	"husten": 0.8, "schmerz": 0.7, "schlag": 0.5, "ausholen": 0.5, "hicksen": 0.45, "luftholen": 0.6, "seufzen": 0.4, "schnarchen": 0.35}
+## So stark zucken Bauch und Brust zu einem Laut, in Grad, und wie oft
+const LAUT_ZUCKT := {"ruelpsen": [7.0, 1], "ruelpsbombe": [10.0, 1], "hicksen": [6.0, 1], "husten": [8.0, 3], "lachen": [4.0, 5], "kichern": [3.0, 6], "wuergen": [9.0, 2], "kotzen": [12.0, 2]}
 ## So weit dreht sich der Kopf höchstens zur Seite und nach oben oder unten, in Grad
 const DREHT := 62.0
 const NICKT := 24.0
@@ -29,6 +34,8 @@ const NICKT := 24.0
 var ruhe := "neutral"
 var ausdruck := "neutral"
 var redet := false
+## Laut aus Ton.laut, leer ohne Laut
+var laut: Array = []
 ## Er starrt mit offenen Augen vor sich hin
 var starrt := false
 ## Wohin er schaut, unendlich heißt geradeaus
@@ -83,6 +90,7 @@ func schritt(delta: float) -> void:
 	_befehl_rest -= delta
 	ausdruck = _befehl if _befehl_rest > 0.0 else _nach_lage(k)
 	redet = k != null and (Ton.spricht(k) or k is Gast and (k as Gast).plaudert)
+	laut = Ton.laut(k) if k else []
 	if not _netze.is_empty():
 		_bewege(delta, ausdruck)
 	_schaue(delta, k)
@@ -134,11 +142,15 @@ func _bewege(delta: float, name_: String) -> void:
 			hin = 26.0
 		elif f == "mund_laecheln" and redet:
 			w += 0.25 * sin(_silbe * 9.0)
+		if f == "mund_auf" and not laut.is_empty() and LAUT_MUND.has(laut[0]):
+			w = LAUT_MUND[laut[0]] * sin(PI * minf(laut[1] * 1.2 + 0.1, 1.0))
+			hin = 26.0
 		var alt: float = werte.get(f, 0.0)
 		# Schmerz und Schreck kommen sofort, der Rest gleitet
 		werte[f] = lerpf(alt, w, 1.0 - exp(-delta * (22.0 if name_ == "schmerz" else hin)))
 	for m in _netze:
-		if not is_instance_valid(m):
+		# Nach einem Netztausch, etwa in der Ferne, kann das Gesicht gerade fehlen
+		if not is_instance_valid(m) or m.get_blend_shape_count() == 0:
 			continue
 		for f in FORMEN:
 			var w: float = werte[f]
@@ -174,9 +186,11 @@ func _blickziel(k: Kaempfer) -> Vector3:
 
 ## Nach dem Rechnen der Bewegung aufrufen: dreht Kopf und Hals zusätzlich zum Clip
 func nach_skelett() -> void:
+	var s := _figur.skelett
+	if not laut.is_empty() and LAUT_ZUCKT.has(laut[0]):
+		_zucke(s, LAUT_ZUCKT[laut[0]][0] * sin(PI * laut[1]) * absf(sin(PI * laut[1] * LAUT_ZUCKT[laut[0]][1])))
 	if _dreh.length() < 0.5 or _kopf < 0:
 		return
-	var s := _figur.skelett
 	for teil: Array in [[_hals, 0.4], [_kopf, 0.6]]:
 		if teil[0] < 0:
 			continue
@@ -186,3 +200,11 @@ func nach_skelett() -> void:
 		var eltern := s.get_bone_parent(teil[0])
 		var oben := s.get_bone_global_pose(eltern).basis.orthonormalized() if eltern >= 0 else Basis.IDENTITY
 		s.set_bone_pose_rotation(teil[0], (oben.inverse() * d * p.basis.orthonormalized()).get_rotation_quaternion())
+
+
+## Bauch zieht sich ein, Brust und Kopf gehen mit
+func _zucke(s: Skeleton3D, grad: float) -> void:
+	for teil: Array in [["Spine", 0.6], ["Chest", 0.4], ["Head", -0.5]]:
+		var i := s.find_bone(teil[0])
+		if i >= 0:
+			s.set_bone_pose_rotation(i, s.get_bone_pose_rotation(i) * Quaternion(Vector3.RIGHT, deg_to_rad(grad * teil[1])))

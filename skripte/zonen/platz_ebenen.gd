@@ -122,7 +122,7 @@ func _treppe() -> void:
 	gelaender(Vector2(-12.9, -2.4), Vector2(-18.2, -2.4), 0.18, DACH)
 	gelaender(Vector2(-18.2, -2.4), Vector2(-19.85, -2.4), DACH)
 	bau.licht(Vector3(-18.9, 4.9, -3.4), Color("#ff4030"), 1.6, 5.0)
-	bau.tafel(Texte.alle("schild.aussentreppe")[0], Vector3(-13.6, 2.3, -3.7), 0, 0.12, Color("#f3efe9"), Color("#2c7a4a"), "blech", 1.6)
+	bau.tafel(Texte.alle("schild.aussentreppe")[0], Vector3(-13.6, 2.3, -3.775), 0, 0.12, Color("#f3efe9"), Color("#2c7a4a"), "blech", 1.6)
 
 
 func _dach() -> void:
@@ -137,7 +137,7 @@ func _dach() -> void:
 	bau.sperre(Vector3(-25.4, DACH, 1.4), Vector3(0.5, 1.0, 0.5))
 	bau.licht(Vector3(-23.4, DACH + 1.9, 0.2), Color("#ffc070"), 1.8, 5.0)
 	bau.tafel(Texte.alle("schild.penthouse")[0], Vector3(-21.3, DACH + 1.12, -1.96), 180, 0.1, Color("#3a2a1c"), Color("#d8b24a"), "blech", 0.9)
-	bau.tafel(Texte.alle("schild.pfandgarage")[0], Vector3(-23, 3.02, 2.2), 0, 0.2, Color("#f3efe9"), Color("#7a2a26"), "blech", 2.6)
+	bau.tafel(Texte.alle("schild.pfandgarage")[0], Vector3(-23, 3.02, 2.16), 0, 0.2, Color("#f3efe9"), Color("#7a2a26"), "blech", 2.6)
 
 
 func _laderampe() -> void:
@@ -154,7 +154,7 @@ func _laderampe() -> void:
 			bau.sperre(Vector3(-29.6 + i * 0.8, RAMPE, -3.2), Vector3(0.8, hoch, 1.3))
 	gelaender(Vector2(-29.7, -2.52), Vector2(-26.0, -2.52), RAMPE + 0.17, DACH)
 	bau.licht(Vector3(-31.6, 4.4, -2.6), Color("#cfe4ff"), 3.0, 8.0)
-	bau.tafel(Texte.alle("schild.laderampe")[0], Vector3(-30.6, 2.7, -3.78), 0, 0.12, Color("#2a211c"), Color("#d8b24a"), "blech", 1.4)
+	bau.tafel(Texte.alle("schild.laderampe")[0], Vector3(-30.6, 2.7, -3.70), 0, 0.12, Color("#2a211c"), Color("#d8b24a"), "blech", 1.4)
 
 
 func _pavillon() -> void:

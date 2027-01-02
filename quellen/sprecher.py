@@ -3,7 +3,7 @@ Jeder Satz wird mit der Stimme einer Vorlage nachgesprochen.
 Aufruf: python3 quellen/sprecher.py MODELLORDNER VORLAGEN SAETZE.json ton/sprache [Stimme ...]
 VORLAGEN enthält je Stimme <Stimme>.ogg und <Stimme>.txt, SAETZE.json schreibt quellen/saetze.gd.
 Schon vorhandene Dateien bleiben. Alle Vorlagen sind frei erfundene Stimmen, keine gehört einer echten Person."""
-import json, os, re, subprocess, sys, time, zlib
+import importlib, json, os, re, subprocess, sys, time, zlib
 import numpy as np
 
 # Was die Aussprache sonst verdirbt
@@ -122,11 +122,12 @@ if __name__ == '__main__':
     # Ein Kern je Arbeiter: Das Modell rechnet in vielen kleinen Schritten, mehr Kerne helfen einem allein nicht
     os.environ['OMP_NUM_THREADS'] = os.environ['MKL_NUM_THREADS'] = '1'
     import soundfile as sf, torch
-    from qwen_tts import Qwen3TTSModel
+    # Programm und Klasse stehen in docs/ASSETS.md
+    klasse = getattr(importlib.import_module(os.environ['SPRACHPROGRAMM']), os.environ['SPRACHKLASSE'])
     torch.set_num_threads(1)
     start = time.time()
     modell, vorlagen, liste, ziel = sys.argv[1:5]
-    m = Qwen3TTSModel.from_pretrained(modell, device_map='cpu', dtype=torch.float32)
+    m = klasse.from_pretrained(modell, device_map='cpu', dtype=torch.float32)
     # Nur der kleine Teil, der je Schritt 15-mal läuft, bekommt Gewichte mit 8 Bit: doppelt so schnell.
     # Im großen Teil verstümmelt das die Sätze.
     torch.backends.quantized.engine = 'x86'
@@ -134,7 +135,7 @@ if __name__ == '__main__':
     saetze, stapel, stimmen = json.load(open(liste)), [], {}
     groesse = int(os.environ.get('STAPEL', 10))
     for wer in sys.argv[5:] or saetze:
-        da = [(f'{ziel}/{d}', t) for d, t in saetze[wer] if not os.path.exists(f'{ziel}/{d}') and sprechtext(t) != '.']
+        da = [(f'{ziel}/{d}', t) for d, t in saetze[wer] if not os.path.exists(f'{ziel}/{d}') and sprechtext(t) not in ('', '.')]
         if da and os.path.exists(f'{vorlagen}/{wer}.ogg'):
             os.makedirs(f'{ziel}/{wer}', exist_ok=True)
             stimmen[wer] = m.create_voice_clone_prompt(ref_audio=f'{vorlagen}/{wer}.ogg', ref_text=open(f'{vorlagen}/{wer}.txt').read())

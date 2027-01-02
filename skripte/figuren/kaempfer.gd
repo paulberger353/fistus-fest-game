@@ -6,6 +6,9 @@ extends CharacterBody3D
 signal umgefallen(tot_: bool)
 
 ## So viele stöhnen höchstens zugleich
+## Sekunden: so lange starrt er an sich herunter, und so lange rennt, wer nicht ganz verschwindet
+const SCHRECK := 1.1
+const RENNT := 5.0
 const STOEHNEN := 3
 const EBENE_WELT := 1
 const EBENE_FISTUS := 2
@@ -49,6 +52,10 @@ var durchsucht := false
 ## Auffällige Teile aus Aussehen.STELLEN, die ihm Fistus abnehmen kann
 var kleider: Array[String] = []
 var gepackt := false
+## Er fliegt gerade in einen Abgangsort, Abgang bewegt ihn
+var geht_ab := false
+## Darin steckt er fest, bis seine Liegezeit um ist
+var steckt_in: Abgangsort
 ## In der Luft nach einem K. o. oder Wurf
 var fliegt := false
 var taumel_zeit := 0.0
@@ -56,6 +63,12 @@ var betaeubt_zeit := 0.0
 var offen_zeit := 0.0
 var offen_faktor := 0.0
 var blind_zeit := 0.0
+## Nach einer Kopfnuss: So lange trifft der nächste Schlag doppelt
+var wund_zeit := 0.0
+## So lange steht er nach einem Konter offen da, der nächste Nahkampftreffer verbraucht es
+var gekontert_zeit := 0.0
+## Haltung dabei
+var konter_haltung := "torkeln"
 var tempo := 1.4
 var liege_zeit := 0.0
 var _stoehnt_in := -2.0
@@ -71,8 +84,12 @@ var sache_seite := "Right"
 var abgelenkt := 0.0
 var abgelenkt_ort := Vector3.ZERO
 var ausgezogen := false
+## Aufgewacht ohne Kleidung: so lange hält er sich schon die Arme vor und rennt, 0 heißt gar nicht
+var schaemt_sich := 0.0
+var _gangart_vorher := ""
 
 var _taumelschutz := 0.0
+var _nussschutz := 0.0
 var _betaeubungsschutz := 0.0
 var _flug := Vector3.ZERO
 ## Geschwindigkeit ohne Wegsuche für Sturmläufe, gilt nur für diesen Schritt
@@ -112,6 +129,8 @@ func _ready() -> void:
 	agent = NavigationAgent3D.new()
 	agent.path_desired_distance = 0.4
 	agent.target_desired_distance = 0.3
+	# Das Netz liegt 0,2 m über dem Boden, an Kanten mehr: Sonst gälte ein Punkt dort nie als erreicht und er träte auf der Stelle
+	agent.path_height_offset = 0.2
 	add_child(agent)
 
 
@@ -137,7 +156,12 @@ func ist_offen() -> bool:
 
 
 func kann_handeln() -> bool:
-	return not (liegt or fliegt or gepackt or steht_auf) and taumel_zeit <= 0.0 and betaeubt_zeit <= 0.0
+	return not (liegt or fliegt or gepackt or steht_auf) and taumel_zeit <= 0.0 and betaeubt_zeit <= 0.0 and gekontert_zeit <= 0.0
+
+
+## Steht wehrlos da: nach einem Konter, mit blutiger Nase oder betäubt
+func benommen() -> bool:
+	return not liegt and (gekontert_zeit > 0.0 or wund_zeit > 0.0 or betaeubt_zeit > 0.0)
 
 
 func oeffne(dauer: float, faktor := 0.0) -> void:
@@ -151,6 +175,9 @@ func nimm_treffer(t: Treffer) -> bool:
 		return false
 	var schaden := t.schaden * _schadensfaktor(t)
 	leben = maxf(leben - schaden, 0.0)
+	wund_zeit = 0.0
+	if t.wucht:
+		gekontert_zeit = 0.0
 	letzter_angriff = t.angriff
 	Ereignisse.treffer.emit(t, self)
 	_bei_treffer(t)
@@ -159,14 +186,26 @@ func nimm_treffer(t: Treffer) -> bool:
 	if leben <= 0.0 and _darf_fallen(t):
 		falle(t)
 		return true
+	if t.angriff == "kopfnuss":
+		mach_wund(t)
 	_taumle(t)
 	return true
+
+
+## Stirn auf Nase: Er taumelt, blutet und steckt den nächsten Treffer doppelt ein.
+func mach_wund(_t: Treffer) -> void:
+	wund_zeit = Werte.zahl("kampf", "kopfnuss.taumeln")
+	Blut.nase(self)
 
 
 func _schadensfaktor(t: Treffer) -> float:
 	var f := 1.0
 	if ist_offen():
 		f = offen_faktor if offen_faktor > 0.0 and offen_zeit > 0.0 else Werte.zahl("kampf", "gegner.offen_faktor")
+	if wund_zeit > 0.0:
+		f = maxf(f, Werte.zahl("kampf", "kopfnuss.wund_faktor"))
+	if t.wucht:
+		f = maxf(f, Werte.zahl("kampf", "konter.faktor"))
 	if t.taeter is Kaempfer:
 		f *= Werte.zahl("kampf", "gegner.untereinander")
 	return f
@@ -176,11 +215,18 @@ func _taumle(t: Treffer) -> void:
 	if t.rueckstoss > 0.0:
 		_schub = t.richtung * t.rueckstoss * 5.0
 	# Im Schutz nach dem letzten Taumeln macht ein Treffer nur Schaden
-	if _taumelschutz <= 0.0 and (t.taumeln > 0.0 or t.betaeubt > 0.0):
+	# Eine einzelne Kopfnuss kommt immer durch, erst die nächste kurz danach prallt ab
+	var nuss := t.angriff == "kopfnuss" and _nussschutz <= 0.0
+	if nuss:
+		_nussschutz = Werte.zahl("kampf", "kopfnuss.pause") - 0.5
+	if (_taumelschutz <= 0.0 or nuss) and (t.taumeln > 0.0 or t.betaeubt > 0.0):
 		if t.betaeubt > 0.0:
 			betaeube(t.betaeubt)
 		taumel_zeit = maxf(taumel_zeit, t.taumeln)
 		_taumelschutz = maxf(t.taumeln, t.betaeubt) + Werte.zahl("kampf", "gegner.taumelschutz")
+		if nuss:
+			# Bis zur nächsten Kopfnuss hält er den Rest aus, sonst käme er nie zum Schlagen
+			_taumelschutz = maxf(_taumelschutz, Werte.zahl("kampf", "kopfnuss.pause"))
 		_abbrechen()
 	if figur:
 		var wo := t.ort if not t.ort.is_empty() else ["brust", "kopf", "links", "rechts"][randi() % 4] as String
@@ -198,16 +244,17 @@ func falle(t: Treffer) -> void:
 	liegt = true
 	tot = t.toetet and not nur_ko and not ist_boss
 	leben = 0.0
+	gekontert_zeit = 0.0
 	_abbrechen()
 	stehe()
 	collision_layer = 0
-	fliegt = true
+	fliegt = not geht_ab
 	var weite := maxf(t.rueckstoss, Spiel.zufall.randf_range(1.0, 3.0))
 	# Wurfbahn: Die Weite ergibt sich aus waagerechtem Tempo mal Flugzeit
 	var hoch := clampf(1.2 + weite * 0.45, 1.5, 5.0)
 	_flug = t.richtung * weite / (2.0 * hoch / SCHWERKRAFT) * Spiel.flugschwere() + Vector3.UP * hoch
 	liege_zeit = Werte.spanne("kampf", "ko.liegezeit")
-	if figur:
+	if figur and not geht_ab:
 		figur.falle(weite, (global_basis.inverse() * t.richtung).z < -0.4)
 	var durch_fistus := t.taeter == Spiel.fistus and t.taeter != null
 	if not kennung.is_empty():
@@ -271,6 +318,7 @@ func sagt(text: String, dauer := 0.0) -> void:
 
 func _physics_process(delta: float) -> void:
 	_taumelschutz -= delta
+	_nussschutz -= delta
 	_betaeubungsschutz -= delta
 	abgelenkt = maxf(abgelenkt - delta, 0.0)
 	if fliegt:
@@ -283,12 +331,19 @@ func _physics_process(delta: float) -> void:
 		return
 	offen_zeit = maxf(offen_zeit - delta, 0.0)
 	blind_zeit = maxf(blind_zeit - delta, 0.0)
+	wund_zeit = maxf(wund_zeit - delta, 0.0)
 	var war_benommen := betaeubt_zeit > 0.0
 	betaeubt_zeit = maxf(betaeubt_zeit - delta, 0.0)
 	taumel_zeit = maxf(taumel_zeit - delta, 0.0)
+	if gekontert_zeit > 0.0:
+		gekontert_zeit = maxf(gekontert_zeit - delta, 0.0)
+		if figur:
+			figur.halte(konter_haltung)
 	_lauftempo = 0.0
 	direkt = Vector3.ZERO
-	if kann_handeln():
+	if schaemt_sich > 0.0 and kann_handeln():
+		_renne_bedeckt(delta)
+	elif kann_handeln():
 		_verhalten(delta)
 	elif war_benommen and figur and taumel_zeit <= 0.0:
 		figur.halte("benommen")
@@ -323,7 +378,8 @@ func _bewege(delta: float) -> void:
 		_stand_bei = global_position
 	else:
 		velocity = Vector3.ZERO
-	if figur and kann_handeln():
+	# Wer nach einem Konter offen dasteht, handelt nicht, braucht aber seine Haltung
+	if figur and (kann_handeln() or gekontert_zeit > 0.0):
 		figur.laufe(Vector2(v.x, v.z).length())
 
 
@@ -451,6 +507,7 @@ func _gelandet() -> void:
 
 ## Fistus hat ihn gepackt: kein eigenes Handeln, keine Kollision
 func werde_gepackt() -> void:
+	gekontert_zeit = 0.0
 	gepackt = true
 	collision_layer = 0
 	_abbrechen()
@@ -597,6 +654,11 @@ func hoert_ruelpser(_ort: Vector3) -> void:
 func _liege(delta: float) -> void:
 	if not tot:
 		_stoehne(delta)
+	if steckt_in:
+		liege_zeit -= delta
+		if liege_zeit <= 0.0:
+			steckt_in.gib_frei()
+		return
 	if tot or bleibt_liegen:
 		return
 	liege_zeit -= delta
@@ -608,6 +670,8 @@ func _liege(delta: float) -> void:
 		liegt = false
 		steht_auf = false
 		_aufgestanden()
+		if ausgezogen and figur and Entkleidung.geht(figur):
+			_schaeme_dich()
 
 
 ## Alle paar Sekunden ein Laut vom Boden, höchstens drei Figuren zugleich. Zufall nur fürs Ohr.
@@ -666,7 +730,7 @@ func angepinkelt() -> void:
 
 ## Benutzen mit E, siehe Benutzbar. Leer heißt: gerade nicht benutzbar. Jeder Liegende lässt sich einmal durchsuchen.
 func hinweis(_fistus: Node3D) -> String:
-	return Texte.text("wort.durchsuchen") if liegt and not (durchsucht or fliegt or steht_auf) else ""
+	return Texte.text("wort.durchsuchen") if liegt and not (durchsucht or fliegt or steht_auf or geht_ab or steckt_in or has_node("Ausziehen")) else ""
 
 
 func benutze(f: Node3D) -> void:
@@ -674,18 +738,16 @@ func benutze(f: Node3D) -> void:
 		f.haende.wuehle(Werte.zahl("welt", "klauen.durchsuchen"), _durchsuche.bind(f), "aufheben_boden", 0.0)
 
 
-## Hose oder Rock sitzt noch: Halten zieht sie aus. Leer heißt, es gibt nichts auszuziehen.
+## Angezogen und bewusstlos: Halten zieht ihn aus. Leer heißt, es gibt nichts auszuziehen. Bosse und Entkleidung.NIE behalten alles an.
 func hinweis_halten() -> String:
-	return Texte.text("wort.ausziehen") if liegt and figur and not (ausgezogen or fliegt or steht_auf) else ""
+	return Texte.text("wort.ausziehen") if liegt and Entkleidung.geht(figur) and not (ist_boss or ausgezogen or fliegt or steht_auf or geht_ab or steckt_in) else ""
 
 
-## Die Hose fliegt weg und zählt nur, das Oberteil bleibt an.
+## Fistus zerrt ihm alles bis auf die Unterwäsche vom Leib, der Ablauf steht in ausziehen.gd.
 func zieh_aus() -> void:
-	if ausgezogen or not liegt:
+	if ausgezogen or not liegt or ist_boss or not Entkleidung.geht(figur):
 		return
 	ausgezogen = true
-	var unterhose: Color = Entkleidung.FARBEN[randi() % Entkleidung.FARBEN.size()]
-	var farbe: Color = Entkleidung.zieh_aus(figur, get("modell") if get("modell") else "", unterhose)
 	Ton.spiele("ausziehen", global_position, "koerper")
 	Ereignisse.schandtat.emit("ausziehen", global_position, self)
 	_gib_kleidung_her()
@@ -693,7 +755,41 @@ func zieh_aus() -> void:
 		Spiel.zone.krawatte.erledigt("liegt")
 	if Spiel.fistus:
 		Spiel.fistus.sagt(Texte.zufall("fistus.ausziehen"))
-		Spiel.zone.add_child(Hosenflug.neu(global_position, Spiel.fistus, farbe))
+	add_child(Ausziehen.neu(self, Spiel.fistus))
+
+
+## Er steht auf, sieht an sich herunter und hält sich die Arme vor.
+func _schaeme_dich() -> void:
+	schaemt_sich = 0.001
+	_gangart_vorher = figur.gangart
+	figur.gangart = ""
+	stehe()
+	sagt(Texte.zufall("ausgezogen.wach"))
+
+
+## Erst der Schreck, dann nichts wie weg. Wer ohnehin heimgeht, rennt bis zum Ausgang, die anderen aus Fistus' Blick.
+func _renne_bedeckt(delta: float) -> void:
+	schaemt_sich += delta
+	figur.halte_oben("frieren", "arme")
+	if schaemt_sich < SCHRECK:
+		stehe()
+		if Spiel.fistus:
+			schaue_zu(Spiel.fistus.global_position, delta)
+		return
+	var tempo_ := Werte.zahl("figuren", "tempo.fliehen")
+	if self is Gast and (self as Gast).tut == Gast.Tut.GEHT:
+		if laufe_zu(Spiel.zone.ausgang, tempo_) or weit(global_position, Spiel.zone.ausgang) < 0.9:
+			(self as Gast)._verschwinde()
+		return
+	if schaemt_sich < SCHRECK + RENNT and Spiel.fistus:
+		var fort := global_position - Spiel.fistus.global_position
+		fort.y = 0.0
+		laufe_zu(global_position + (fort.normalized() if fort.length() > 0.1 else Vector3.BACK) * 5.0, tempo_)
+		return
+	schaemt_sich = 0.0
+	stehe()
+	figur.halte_oben("")
+	figur.gangart = _gangart_vorher
 
 
 ## Hängt ihm an, was er trägt

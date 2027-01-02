@@ -15,7 +15,7 @@ const STAHL := Color("#b4bac4")
 static func stelle_auf(bau: Bau) -> void:
 	var bulle := bau.ding("bulle", BULLE, Vector3(0.7, 1.35, 1.7), 3, "tisch_kippt")
 	bulle.mit(Einrichtung.hole("bulle", 11, _bulle))
-	bau.tafel(Texte.text("schild.bulle"), Vector3(14.76, 3.35, 3.2), -90, 0.17, Color("#ffe0a0"), Color("#5a2430"))
+	bau.tafel(Texte.text("schild.bulle"), Vector3(14.66, 3.35, 3.2), -90, 0.17, Color("#ffe0a0"), Color("#5a2430"))
 	bau.licht(Vector3(11.0, 3.0, 2.2), Color("#ffc890"), 2.4, 5.0)
 	var wagen := bau.ding("putzwagen", PUTZWAGEN, Vector3(0.6, 0.95, 1.0), 2, "metall_kippt")
 	wagen.mit(Einrichtung.hole("putzwagen", 12, _putzwagen))

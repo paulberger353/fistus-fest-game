@@ -62,7 +62,8 @@ func platze() -> void:
 	if zerplatzt:
 		return
 	zerplatzt = true
-	Konfetti.platze(mitte(), FARBEN)
+	if is_inside_tree():
+		Konfetti.platze(mitte(), FARBEN)
 	collision_layer = 0
 	queue_free()
 

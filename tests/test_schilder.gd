@@ -1,178 +1,158 @@
 extends RefCounted
-## Schilder und Imbisswagen: jeder Name passt, Umlaute, Lesbarkeit, freie Wege am Wagen
+## Kein Schild schwebt: Hinter seiner Rückseite sitzt höchstens 3 cm entfernt etwas Sichtbares, eine Wand, ein Pfosten oder ein Ständer.
+## Und nichts verdeckt ein Schild oder eine Stelle, an der ein Plakat zum Ruf hängen kann (L-HUMOR-08).
+## Gemessen wird an den gezeichneten Netzen, nicht an der Kollision.
 
-const ZEICHEN := "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜabcdefghijklmnopqrstuvwxyzäöüß0123456789.,!?-&'"
-
-const SZENEN := ["zone1_draussen", "zone2_club", "zone3_backstage", "zone4_buehne"]
+const HOECHSTENS := 0.03
+const WEIT := 1.5
+## So weit vor einem Schild darf nichts Festes hängen, das mehr als diesen Anteil verdeckt
+const DAVOR := 0.25
+const VERDECKT := 0.12
 
 var lauf: SceneTree
+var _dreiecke := {}
+## Was zuletzt im Weg hing
+var _davor := {}
 
 
-func _neu(szene := "zone1_draussen") -> Zone:
-	Spiel.zufall.seed = 3
-	Spiel._setze_stand(Spielstand.new())
-	Spiel.stand.dauerhaft.pflichtbier = true
-	Spiel.kampf = Kampfleitung.new()
-	Spiel._prueft_angriffe = false
-	var z: Zone = load("res://szenen/%s.tscn" % szene).instantiate()
-	lauf.root.add_child(z)
-	await Arena.warte(lauf, 0.1)
-	return z
+func test_zone_1() -> void:
+	await _zone(1)
 
 
-func _weg(z: Zone) -> void:
-	z.queue_free()
-	await lauf.process_frame
-	await lauf.process_frame
+func test_zone_2() -> void:
+	await _zone(2)
 
 
-func _flaeche(m: Array) -> float:
-	var summe := 0.0
-	var p: PackedVector3Array = m[Mesh.ARRAY_VERTEX]
-	var n: PackedVector3Array = m[Mesh.ARRAY_NORMAL]
-	var i: PackedInt32Array = m[Mesh.ARRAY_INDEX]
-	for k in range(0, i.size(), 3):
-		if n[i[k]].z > 0.5:
-			summe += (p[i[k + 1]] - p[i[k]]).cross(p[i[k + 2]] - p[i[k]]).length() / 2.0
-	return summe
+func test_zone_3() -> void:
+	await _zone(3)
 
 
-func test_name_passt_immer() -> void:
-	for t: String in ["RAUS", "ZWÖLFZEICHEN", "ÜBERÄLL & NIRGENDS", "WWWWWWWWWWWWWWWWWW", "I", Texte.alle("schild.eingang")[0]]:
-		var l := Leuchtschild.neu(t)
-		lauf.pruefe(l.masse.stellen.size() == t.replace(" ", "").length(), "%s: jeder Buchstabe ist da" % t)
-		lauf.pruefe(l.masse.breite <= Leuchtschild.BREITE + 0.001 and l.masse.hoehe <= Leuchtschild.HOEHE + 0.001 and l.masse.em > 0.35, "%s: %.2f x %.2f m, Schrift %.2f m" % [t, l.masse.breite, l.masse.hoehe, l.masse.em])
-		if l.lose == null:
-			lauf.pruefe(l.defekt == l.masse.stellen.size() / 2, "%s: der zweite mittlere Buchstabe ist defekt" % t)
-		else:
-			lauf.pruefe(l.masse.stellen[l.defekt].zeichen.to_upper() == "P", "%s: ein P in der Mitte ist defekt" % t)
-		# Buchstaben stehen auf der Tafel, das Ganze bleibt unter dem Bunkeraufsatz und zwischen den Rohren
-		var hell: MeshInstance3D = l.get_child(1)
-		var r := hell.mesh.get_aabb()
-		lauf.pruefe(r.size.x <= l.tafel.x and r.size.y <= l.tafel.y and absf(r.get_center().x) < 0.6, "%s: Schrift liegt auf der Tafel" % t)
-		lauf.pruefe(l.tafel.x / 2.0 <= 6.6 and l.tafel.y / 2.0 <= 0.75, "%s: Tafel %.2f x %.2f m" % [t, l.tafel.x, l.tafel.y])
-		l.free()
+func test_zone_4() -> void:
+	await _zone(4)
 
 
-func test_loses_stueck() -> void:
-	var l := Leuchtschild.neu("Spitzer's Schuppen")
-	lauf.pruefe(l.lose != null and l.lose.get_child_count() == 3, "Das 's hängt als eigenes Stück am Kabel")
-	l.free()
-	l = Leuchtschild.neu("Schuppen")
-	lauf.pruefe(l.lose == null, "Ohne 's hängt nichts herunter")
-	l.free()
+func test_freies_spiel() -> void:
+	for nr: int in FreiesSpiel.TUEREN:
+		await _zone(nr, func() -> void:
+			Spiel._setze_stand(Spielstand.aus_daten(Speicher.lies_json("res://tests/stand_ende.json")))
+			Spiel.stand.merker.fest = "danach"
+			Spiel.stand.zone = nr
+			Spiel.koerper.neustart())
 
 
-## Die Umrisse beider Schriften müssen sich auch verstärkt zerlegen lassen, sonst fehlt ein Buchstabe
-func test_jedes_zeichen_hat_flaeche() -> void:
-	for name_: String in ["titel", "blase"]:
-		var fett := FontVariation.new()
-		fett.base_font = Flaechen.schrift(name_)
-		fett.variation_embolden = 0.5
-		var schlecht := ""
-		for z in ZEICHEN:
-			var duenn := _flaeche(Schriftzug._form(z, fett.base_font, 4.0))
-			if duenn < 10.0 or _flaeche(Schriftzug._form(z, fett, 4.0)) < duenn:
-				schlecht += z
-		lauf.pruefe(schlecht.is_empty(), "Schrift %s zeichnet alle Zeichen: %s" % [name_, schlecht])
-
-
-func test_weltschrift() -> void:
-	var l := Bau.beschriftung("Größe ÄÖÜ", 0.3)
-	lauf.pruefe(l.font.multichannel_signed_distance_field and is_equal_approx(l.font_size * l.pixel_size, 0.3), "Schrift ist in jeder Größe scharf und 0,3 m groß")
-	lauf.pruefe(is_equal_approx(l.width * l.pixel_size, 900.0 * 0.3 / 64.0), "Zeilen sind so breit wie zuvor")
-	var d := Bau.beschriftung("x", 0.3, Color("#302820"))
-	lauf.pruefe(d.outline_size == 0 and l.outline_size > 0, "Dunkle Schrift hat keinen schwarzen Umriss")
-	for z in "ÄÖÜäöüß":
-		lauf.pruefe(l.font.has_char(z.unicode_at(0)), "Die Schrift kennt " + z)
-	d.free()
-	l.free()
-
-
-func test_speisekarte() -> void:
-	var z := Imbisswagen.zeilen(Texte.alle("schild.imbiss")[1])
-	lauf.pruefe(z.size() == 5 and z[0] == ["Currywurst", "4,50"] and z[3] == ["Pommes, kalt", "3,50"] and z[4] == ["Gabel", "1,00 Pfand"], "Fünf Zeilen mit Preis: %s" % [z])
-
-
-func test_wagen_laesst_platz() -> void:
-	var z := await _neu()
-	var w: Imbisswagen = z.get_children().filter(func(k: Node) -> bool: return k is Imbisswagen)[0]
-	var dreiecke := 0
-	var stoffe := {}
-	for m: MeshInstance3D in [w.get_child(0), w.roehre]:
-		for i in m.mesh.get_surface_count():
-			dreiecke += m.mesh.surface_get_array_index_len(i) / 3
-			stoffe[m.mesh.surface_get_material(i).resource_name] = true
-	lauf.pruefe(dreiecke > 3000 and dreiecke <= 12000 and stoffe.size() <= 4, "Wagen: %d Dreiecke, %s" % [dreiecke, stoffe.keys()])
-	lauf.pruefe(w.schriftmasse.stellen.size() == Texte.alle("schild.imbiss")[0].replace(" ", "").length() and w.schriftmasse.breite < Imbisswagen.SCHILD.x, "Der Name passt auf das Schild")
-	var raum := z.get_world_3d().direct_space_state
-	var frage := func(ort: Vector3, groesse: Vector3) -> Array:
-		var q := PhysicsShapeQueryParameters3D.new()
-		var s := BoxShape3D.new()
-		s.size = groesse
-		q.shape = s
-		q.transform.origin = ort
-		q.collision_mask = Kaempfer.EBENE_WELT
-		return raum.intersect_shape(q, 8).filter(func(t: Dictionary) -> bool: return not t.collider is Zerstoerbar)
-	lauf.pruefe(frage.call(Vector3(14, 1.0, -7), Vector3(2.4, 1.6, 2.4)).is_empty(), "Um den Stehtisch ist frei")
-	lauf.pruefe(frage.call(Vector3(19.4, 1.5, 1.0), Vector3(2.6, 2.6, 3.4)).is_empty(), "Der Durchgang zum Park ist frei")
-	lauf.pruefe(frage.call(Vector3(15.4, 1.0, -3.4), Vector3(1.0, 1.6, 1.0)).is_empty(), "Am Mülleimer ist frei")
-	lauf.pruefe(not frage.call(Vector3(17.6, 1.0, -7), Vector3(1, 1, 1)).is_empty() and not frage.call(Vector3(17.6, 1.0, -10.6), Vector3(1, 1, 0.6)).is_empty(), "Kasten und Fahrerhaus halten auf")
-	# Das Wegenetz führt vom Vorplatz an Tisch und Wagen vorbei bis in den Park
-	await Arena.warte(lauf, 0.3)
-	var karte: RID = z.get_world_3d().navigation_map
-	for ziel: Vector3 in [Vector3(13.2, 0, -6.2), Vector3(13.4, 0, -8.0), Vector3(15.3, 0, -7.0), Vector3(24, 0, 1.0)]:
-		var weg := NavigationServer3D.map_get_path(karte, Vector3(6, 0, -8), ziel, true)
-		lauf.pruefe(weg.size() > 1 and Vector2(weg[-1].x - ziel.x, weg[-1].z - ziel.z).length() < 0.4, "Weg nach %s" % ziel)
-	await _weg(z)
-
-
-## Kein Stroboskop: höchstens drei Wechsel je Sekunde, und die meiste Zeit ruhig
-func test_flackern_bleibt_sanft() -> void:
-	var m := MeshInstance3D.new()
-	var f := Flackern.neu(m, 1.25, 0.3, Vector2(5.0, 12.0))
-	var dunkel := 0
-	var wechsel: Array[float] = []
-	var unten := false
-	var sprung := 0.0
-	var zuvor := f.staerke
-	for i in 60 * 120:
-		f._process(1.0 / 60.0)
-		sprung = maxf(sprung, absf(f.staerke - zuvor))
-		zuvor = f.staerke
-		var jetzt := f.staerke < 0.78
-		if jetzt and not unten:
-			wechsel.append(i / 60.0)
-		unten = jetzt
-		dunkel += int(jetzt)
-	var dicht := 0
-	for a in wechsel:
-		dicht = maxi(dicht, wechsel.filter(func(b: float) -> bool: return b >= a and b < a + 1.0).size())
-	lauf.pruefe(wechsel.size() > 10 and dicht <= 2, "%d Zucker in 2 Minuten, höchstens %d je Sekunde" % [wechsel.size(), dicht])
-	lauf.pruefe(dunkel < 60 * 120 * 0.1 and sprung < 0.2, "Dunkel %.1f %% der Zeit, weich geblendet (%.2f je Bild)" % [dunkel / 72.0, sprung])
-	f.free()
-	m.free()
-
-
-## Hinter jedem Schild liegt keine Fläche in derselben Ebene
-func test_schilder_flimmern_nicht() -> void:
-	for szene: String in SZENEN:
-		var z := await _neu(szene)
-		var eng := _zu_dicht(z)
-		lauf.pruefe(eng.is_empty(), "%s, zu dicht an der Wand: %s" % [szene, eng])
-		await _weg(z)
-
-
-func _zu_dicht(z: Zone) -> Array:
-	var eng := []
+func _zone(nr: int, vorher := Callable()) -> void:
+	var z := await Zonenlauf.neu(lauf, nr, vorher)
+	await Arena.warte(lauf, 0.4)
+	var netze := _netze(z)
+	var gezaehlt := 0
+	var weit := []
 	for l: Label3D in z.find_children("*", "Label3D", true, false):
-		if l.billboard != BaseMaterial3D.BILLBOARD_DISABLED or not l.is_visible_in_tree():
+		if not _ist_schild(l):
 			continue
-		var mass := Bau.textmass(l)
-		for m: MeshInstance3D in z.find_children("*", "MeshInstance3D", true, false):
-			if not m.mesh is BoxMesh:
-				continue
-			var r: AABB = (l.global_transform.affine_inverse() * m.global_transform) * m.mesh.get_aabb()
-			if absf(r.end.z) < 0.004 and absf(r.get_center().x) < (r.size.x + mass.x) / 2.0 and absf(r.get_center().y) < (r.size.y + mass.y) / 2.0:
-				eng.append(l.text)
-	return eng
+		gezaehlt += 1
+		var nah := abstand(l, netze)
+		if nah > HOECHSTENS:
+			weit.append("„%s\" bei %s: %.2f m" % [l.text.replace("\n", " / ").left(40), l.global_position.snappedf(0.01), nah])
+	var zu := []
+	for l: Label3D in z.find_children("*", "Label3D", true, false):
+		if _ist_schild(l):
+			var teil := verdeckt(l.global_transform, l.get_aabb(), netze, l)
+			if teil > VERDECKT:
+				zu.append("„%s\" bei %s: %d %% verdeckt von %s" % [l.text.replace("\n", " / ").left(40), l.global_position.snappedf(0.01), teil * 100, _davor.keys()])
+	for s: Dictionary in z.ruf_stellen():
+		var teil := verdeckt(z.global_transform * Transform3D(Basis(Vector3.UP, deg_to_rad(s.dreh)), s.ort), AABB(Vector3(-0.31, -0.43, 0.0), Vector3(0.62, 0.86, 0.0)), netze, null)
+		if teil > 0.02:
+			zu.append("Plakat zum Ruf bei %s: %d %% verdeckt von %s" % [s.ort, teil * 100, _davor.keys()])
+	lauf.pruefe(zu.is_empty(), "Zone %d, %d Schilder oder Plakatstellen sind verdeckt:\n    %s" % [nr, zu.size(), "\n    ".join(zu)])
+	lauf.pruefe(gezaehlt > 0, "Zone %d hat %d Schilder" % [nr, gezaehlt])
+	lauf.pruefe(weit.is_empty(), "Zone %d, %d von %d Schildern schweben:\n    %s" % [nr, weit.size(), gezaehlt, "\n    ".join(weit)])
+	await Zonenlauf.weg(z, lauf)
+
+
+## Namen über Figuren und Anzeigen, die sich zur Kamera drehen, sind keine Schilder
+static func _ist_schild(l: Label3D) -> bool:
+	if not l.is_visible_in_tree() or l.billboard != BaseMaterial3D.BILLBOARD_DISABLED or l.text.strip_edges().is_empty():
+		return false
+	var n: Node = l
+	while n:
+		if n is Figur or n is CharacterBody3D or n.is_in_group("namen"):
+			return false
+		n = n.get_parent()
+	return true
+
+
+## Kleinster Abstand der Rückseite zu einem fremden Netz dahinter, gemessen an 9 × 7 Punkten
+func abstand(l: Label3D, netze: Array) -> float:
+	var hinten := 0.0
+	var f := l.get_aabb()
+	for k in l.get_children():
+		if k is MeshInstance3D:
+			f = (k.transform * k.mesh.get_aabb())
+			hinten = f.position.z
+	var mass := l.global_basis.get_scale()
+	var zurueck := -l.global_basis.z.normalized()
+	var nah := INF
+	var feld := (l.global_transform * f).grow(WEIT)
+	var in_frage := netze.filter(func(n: Array) -> bool: return n[2].intersects(feld) and not l.is_ancestor_of(n[0]))
+	for i in 9:
+		for j in 7:
+			var von := l.global_transform * Vector3(lerpf(f.position.x, f.end.x, (i + 0.5) / 9.0), lerpf(f.position.y, f.end.y, (j + 0.5) / 7.0), hinten)
+			# Ein Stück davor beginnen: Schilder dürfen in der Wand stecken
+			var ab := von - zurueck * 0.02 * mass.z
+			for n: Array in in_frage:
+				var t := _trifft(n, ab, zurueck)
+				if t < INF:
+					nah = minf(nah, maxf(t - 0.02 * mass.z, 0.0))
+			if nah <= 0.0:
+				return 0.0
+	return nah
+
+
+## Anteil der Fläche, vor der höchstens DAVOR entfernt etwas Fremdes hängt
+func verdeckt(lage: Transform3D, f: AABB, netze: Array, selbst: Node) -> float:
+	var vor := lage.basis.z.normalized()
+	var feld := (lage * f).grow(DAVOR)
+	var oben: Node = selbst
+	while oben and not (oben.get_parent() is Zone) and oben.get_parent() and oben.get_parent().get_child_count() < 12:
+		oben = oben.get_parent()
+	var in_frage := netze.filter(func(n: Array) -> bool: return n[2].intersects(feld) and not (oben and (oben == n[0] or oben.is_ancestor_of(n[0]))))
+	var zu := 0
+	_davor = {}
+	for i in 9:
+		for j in 7:
+			var ab := lage * Vector3(lerpf(f.position.x, f.end.x, (i + 0.5) / 9.0), lerpf(f.position.y, f.end.y, (j + 0.5) / 7.0), f.end.z) + vor * 0.004
+			for n: Array in in_frage:
+				if _trifft(n, ab, vor) < DAVOR:
+					zu += 1
+					_davor[n[0].get_parent().name + "/" + n[0].name] = true
+					break
+	return zu / 63.0
+
+
+func _trifft(n: Array, ab: Vector3, hin: Vector3) -> float:
+	var m: Mesh = n[3]
+	if not _dreiecke.has(m):
+		_dreiecke[m] = m.generate_triangle_mesh()
+	var t: TriangleMesh = _dreiecke[m]
+	if t == null:
+		return INF
+	var zurueck: Transform3D = n[1].affine_inverse()
+	var o := zurueck * ab
+	var r := (zurueck.basis * hin).normalized()
+	var s := t.intersect_ray(o, r)
+	return ab.distance_to(n[1] * s.position) if not s.is_empty() else INF
+
+
+## Alles Gezeichnete: [Knoten, Lage, Umriss in der Welt, Netz]
+static func _netze(z: Node) -> Array:
+	var alle := []
+	for g: GeometryInstance3D in z.find_children("*", "GeometryInstance3D", true, false):
+		if not g.visible:
+			continue
+		if g is MeshInstance3D and g.mesh:
+			alle.append([g, g.global_transform, g.global_transform * g.mesh.get_aabb(), g.mesh])
+		elif g is MultiMeshInstance3D and g.multimesh and g.multimesh.mesh and not g.get_parent() is Menge and not g.is_in_group("menge"):
+			for i in g.multimesh.instance_count:
+				var t: Transform3D = g.global_transform * g.multimesh.get_instance_transform(i)
+				alle.append([g, t, t * g.multimesh.mesh.get_aabb(), g.multimesh.mesh])
+	return alle

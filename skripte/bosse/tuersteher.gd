@@ -29,6 +29,9 @@ func nimm_treffer(t: Treffer) -> bool:
 		if t.taeter != Spiel.fistus or not t.angriff in ["leicht", "schwer", "kopfnuss", "tritt", "messer", "flasche", "splitter", "dose", "becher", "wurf"] and not Waffen.ist(t.angriff):
 			return false
 		Spiel.zone.beginne_kampf()
+		# Erst der Gast, der sich gerade in den Weg stellt
+		if not kampf_laeuft:
+			return false
 	leben = partner.leben
 	var zaehlt := super(t)
 	partner.leben = leben

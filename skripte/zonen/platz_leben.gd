@@ -89,6 +89,9 @@ func _teilnetz(teil: String) -> Node3D:
 
 
 func _haltestelle() -> void:
+	# Im freien Spiel ist der Bananenmann wach und sitzt drinnen bei Harry
+	if Spiel.ist_frei():
+		return
 	var s := Schlaefer.im_schlaf("banane", Vector3(-3.7, 0.47, 13.9), 90.0, Sache.neu("flasche_braun"))
 	s.saetze = "banane.schlaeft"
 	s.name_text = "Schläfer"
@@ -378,7 +381,7 @@ static func _feld(k: Kulisse, ecken: Array, ton: Color) -> void:
 
 ## Kleine Schilder mit Geschichte
 func _zettel() -> void:
-	for z: Array in [["container", Vector3(-17, 1.05, -9.92), 0.0, 0.075, "papier", 1.2], ["denkmal", Vector3(30.6, 0.62, 3.62), 0.0, 0.07, "blech", 0.9]]:
+	for z: Array in [["container", Vector3(-17, 1.05, -10.62), 0.0, 0.075, "papier", 1.2], ["denkmal", Vector3(30.6, 0.62, 3.62), 0.0, 0.07, "blech", 0.9]]:
 		bau.tafel(Texte.alle("schild." + z[0])[0], z[1], z[2], z[3], Color("#2a211c"), Color("#d8ccb0"), z[4], z[5])
 
 

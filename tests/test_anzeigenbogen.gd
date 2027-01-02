@@ -7,7 +7,7 @@ var lauf: SceneTree
 
 
 func test_zustaende() -> void:
-	lauf.pruefe(Anzeigenbogen.ZUSTAENDE.size() == 15, "Fünfzehn Zustände")
+	lauf.pruefe(Anzeigenbogen.ZUSTAENDE.size() == 16, "Sechzehn Zustände")
 	var vorher := lauf.root.size
 	for name_: String in Anzeigenbogen.ZUSTAENDE:
 		var z := await Anzeigenbogen.stelle(name_)

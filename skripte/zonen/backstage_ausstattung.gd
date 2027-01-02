@@ -15,12 +15,31 @@ static func stelle_auf(z: Zone, tueren: Dictionary) -> void:
 		["portraet", BackstageRaum.portraet], ["sofa", BackstageRaum.sofa],
 	]:
 		BackstageRaum.baue(sicht.halter(z, r[0]), "backstage_" + r[0], hash(r[0]) % 997, r[1], r[0] in ["kreuzung", "sofa", "laufsteg"])
+	for r: Array in BackstageFein.raeume():
+		BackstageRaum.baue(sicht.halter(z, r[0]), "backstage_fein_" + r[0], hash(r[0]) % 991, r[1], false)
+	BackstageMehr.stelle_auf(z, sicht)
+	_schilder(sicht, z)
 	for n: String in tueren:
 		_tuerblatt(n, tueren[n])
 	_verdecke(z)
 	_licht(z)
 	sicht.merke_lichter(z)
 	z.add_child(sicht)
+
+
+## Schilder über den Türen und die Lastentafel, jedes liegt auf seinem Blech oder auf der Wand
+static func _schilder(sicht: BackstageSicht, z: Zone) -> void:
+	var k := Kulisse.new(1)
+	var kreuzung := Texte.alle("wand.kreuzung")
+	for s: Array in [
+		["kreuzung", "s", Vector3(-16.0, 2.59, 0.06), kreuzung[3], 0.15, BackstageFlure.ROSA], ["kreuzung", "w", Vector3(-3.2, 2.59, 0.06), kreuzung[4], 0.15, BackstageRaum.GELB],
+		["kreuzung", "n", Vector3(13.5, 2.59, 0.06), kreuzung[5], 0.15, BackstageRaum.PAPIER], ["kreuzung", "n", Vector3(18.5, 2.59, 0.06), kreuzung[6], 0.14, BackstageRaum.PAPIER],
+		["lager", "o", Vector3(-2.7, 3.5, 0.015), Texte.alle("wand.lager")[1], 0.17, BackstageRaum.GELB]]:
+		BackstageRaum.seite(k, s[0], s[1])
+		var l := Bau.beschriftung(s[3], s[4], s[5], false, "titel", 0.0)
+		l.width = 3.0 / l.pixel_size
+		l.transform = k.lage.translated_local(s[2])
+		sicht.halter(z, s[0]).add_child(l)
 
 
 static func netz(z: Node, name_: String, ort: Vector3, macht: Callable, dreh := 0.0, schatten := false) -> Node3D:
@@ -96,7 +115,9 @@ static func _licht(z: Zone) -> void:
 	bau.licht(Vector3(3.6, 2.7, -7.6), Color("#ff4fae"), 1.5, 4.4)
 	bau.licht(Vector3(9.6, 2.3, -8.4), Color("#b060ff"), 1.4, 4.2)
 	bau.licht(Vector3(3.0, 2.2, -4.6), Color("#ffb060"), 0.9, 3.2)
-	bau.licht(Vector3(6.5, 2.1, -2.2), Color("#ff70b0"), 0.8, 2.2)
+	# Eingang: warm unter dem Vordach, rosa im Windfang
+	bau.licht(Vector3(6.5, 2.2, -0.95), Color("#ffd49a"), 1.1, 2.4)
+	bau.licht(Vector3(6.5, 2.15, -2.2), Color("#ff9ac0"), 1.2, 2.2)
 	# Küche: warmes Gelb über der Insel, rote Lampen am Buffet
 	bau.strahler(Vector3(5.7, 3.0, 4.9), Vector3(5.7, 0, 4.9), Color("#ffd890"), 5.0, 62.0, 6.0, true)
 	bau.licht(Vector3(5.7, 1.9, 5.8), Color("#ffd890"), 1.1, 5.2)
@@ -128,6 +149,6 @@ static func _licht(z: Zone) -> void:
 	bau.licht(Vector3(32.2, 3.9, 5.4), Color("#ffe8b0"), 1.5, 5.6)
 	bau.licht(Vector3(38.2, 3.9, 5.4), Color("#ffe8b0"), 1.5, 5.6)
 	bau.licht(Vector3(35.0, 3.9, -5.4), Color("#ffe2a0"), 1.2, 5.6)
-	bau.licht(Vector3(40.4, 2.4, 2.5), Color("#c870ff"), 2.4, 5.4)
+	bau.licht(Vector3(39.6, 2.6, 2.5), Color("#c890e0"), 1.0, 5.0)
 	bau.licht(Vector3(31.0, 2.0, 0.4), Color("#ff9a60"), 0.7, 3.4)
 	bau.licht(Vector3(38, 2.6, -9.2), Color("#ff9a50"), 1.2, 3.4)

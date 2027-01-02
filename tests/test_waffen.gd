@@ -164,7 +164,11 @@ func test_plaetze() -> void:
 			await lauf.physics_frame
 		for v: Vorrat in plaetze:
 			lauf.pruefe(v.stuecke().size() == 1, "Zone %d: Bei %s liegt etwas" % [nummer, v.global_position])
-			var weg := NavigationServer3D.map_get_path(karte, z.start, v.global_position, true)
+			# Auf einem Möbel liegt kein Weg, gefragt ist der Boden davor
+			var davor := v.global_position
+			while davor.y > 0.1 and NavigationServer3D.map_get_closest_point(karte, davor).y > v.global_position.y:
+				davor.y -= 0.2
+			var weg := NavigationServer3D.map_get_path(karte, z.start, davor, true)
 			var rest := Vector2(weg[-1].x - v.global_position.x, weg[-1].z - v.global_position.z).length() if weg else 99.0
 			lauf.pruefe(rest < 1.5 and absf(weg[-1].y - v.global_position.y) < 1.6, "Zone %d: Der Weg vom Start endet %.1f m vor %s" % [nummer, rest, v.global_position])
 			# Von irgendwo ringsum kommt Fistus mit freiem Blick heran

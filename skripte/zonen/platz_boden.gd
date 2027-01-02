@@ -56,15 +56,7 @@ static func _reifen(k: Kulisse, punkte: Array, y: float, grund: Color, spur := 1
 
 
 static func _bordstein(k: Kulisse, a: Vector2, b: Vector2, hoch := 0.05) -> void:
-	var n := roundi(a.distance_to(b) / 0.8)
-	var dreh := rad_to_deg(-atan2(b.y - a.y, b.x - a.x))
-	for i in n:
-		var m := a.lerp(b, (i + 0.5) / n)
-		# Hier und da ist einer abgesackt oder fehlt
-		var z := k.zufall.randf()
-		if z < 0.05:
-			continue
-		k.quader(Vector3(m.x, 0, m.y), Vector3(0.77, hoch * (0.45 if z < 0.15 else 1.0), 0.17), k.schwanke(STEIN, 0.16), 0.012, dreh + (k.zufall.randf_range(-5.0, 5.0) if z < 0.3 else 0.0))
+	Feinbau.bordstein(k, Vector3(a.x, 0, a.y), Vector3(b.x, 0, b.y), hoch, 0.17, STEIN, 0.8)
 
 
 ## Linie aus Kreide oder alter Farbe, stellenweise abgetreten
@@ -113,7 +105,7 @@ static func _mitte(k: Kulisse) -> void:
 				continue
 			k.quader(Vector3(x + 0.125 * (s % 2), 0, z - 0.2 + s * 0.2), Vector3(0.23, 0.012 if s == 1 else 0.018, 0.18), k.schwanke(STEIN.darkened(0.25 if s == 1 else 0.12), 0.2))
 	# Gehwegplatten an der Haltestelle, mit Bordstein davor
-	k.fliesen(Rect2(-8.6, 12.8, 7.9, 3.1), 0.016, Color("#625f68"), 0.62, Color(0, 0, 0, 0), 0.05)
+	Feinbau.pflaster(k, Rect2(-8.6, 12.8, 7.9, 3.1), 0.01, Color("#6a6670"), Vector2(0.3, 0.2), 0.012, [], 0.01)
 	_bordstein(k, Vector2(-0.6, 12.7), Vector2(-0.6, 15.8))
 	_bordstein(k, Vector2(-8.7, 12.7), Vector2(-8.7, 15.8))
 	# Rund um die Müllinsel

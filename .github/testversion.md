@@ -4,9 +4,24 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Starten:** `FistusFest.zip` herunterladen, entpacken, `FistusFest.exe` starten. Die Datei ist nicht signiert, deshalb warnt Windows beim ersten Start: „Weitere Informationen" → „Trotzdem ausführen".
 
-**Voraussetzung:** Windows 10 oder 11 mit Grafikkarte, Richtwert GTX 1050 oder RX 460.
+**Voraussetzung:** Windows 10 oder 11 mit Grafikkarte, Richtwert GTX 1050 oder RX 460 auf Stufe Niedrig. Für 60 Bilder in 1080p auf Mittel geschätzt eine Karte zwischen GTX 1060 und RTX 2060, gemessen ist das noch nicht.
 
 **Bei Fehlern** hilft das Protokoll: `%APPDATA%\Godot\app_userdata\Fistus Fest\logs\godot.log`
+
+**Neu in 0.3.0:** Das größte Update bisher:
+
+- **Im Schnitt 3,6-mal so viel Detail:** Alle Figuren, alle Zonen, Hände, Waffen, Flaschen und Essen sind neu ausgearbeitet, im selben Stil.
+- **Echte Geräusche:** Rülpsen, Kotzen, Schläge, Scherben und Schreie sind jetzt Aufnahmen, kein einziger Laut ist mehr errechnet.
+- **Neuer Kampf:** Kopfnuss auf eigener Taste, Konter mit Treten im letzten Moment, ein Amoklauf, den du ab dem Backstage selbst steuerst. Jeder neue Angriff stellt sich mit einem kurzen Film vor. Gegner hauen 20 % fester zu.
+- **Drei Zwischenkämpfe** mit zufälligen Gästen, jeder kämpft anders.
+- **Ab ins Klo:** Wer benommen ist, fliegt in Theke, Klo, Fritteuse oder Box. Jeder Ort macht etwas Eigenes.
+- **Dein Ruf eilt voraus:** Was du anstellst, hängt in der nächsten Zone schon als Plakat. Die Leute reagieren darauf.
+- **Werde Udo:** Mit Perücke, Shirt und Sonnenbrille hält dich das Backstage für den DJ.
+- **Ausziehen bis auf die Unterwäsche,** von Feinripp bis Superheld.
+- **Der Pegel bleibt:** Nach Rauswurf oder verlorener Prügelei wachst du im Müll auf, aber nicht nüchtern.
+- **Neues Ende:** Du legst selbst auf, springst in die Menge, tanzt und feierst. Danach geht es ohne Ende weiter, durch alle Zonen, und die Bosse feiern mit.
+- **Tasten als Bild:** Jeder Hinweis zeigt die Taste, die wirklich belegt ist.
+- **Aufgeräumt:** Kein Schild schwebt mehr, niemand steht im Tisch, die Bühne sieht man schon durch den Vorhang.
 
 **Neu in 0.2.10:** Das Spiel hat jetzt ein richtiges Ende:
 
@@ -107,13 +122,15 @@ Das ist eine Testversion. Inhalte fehlen noch, Fehler und Abstürze sind möglic
 
 **Bitte testen:**
 
-1. Ende von Udopia: Einmal V drücken, einmal nur warten. Kommt noch ein Udo nach, löst es von selbst aus?
-2. Schild und Schmieren: Sieht man, dass Seile und Kabel reißen? Wirkt Fistus an der Wand?
-3. Schlussparty: Schlagen, trinken, essen, pinkeln, beleidigen, tanzen (Leertaste halten). Geht alles, bleibt jeder gut gelaunt, ist eine Minute lang genug?
-4. Schlussgag, Fotos, Urkunde, Statistik, Abspann: Sitzt der Witz? Passen die Kommentare zu den Bildern?
-5. Jede Schlagwaffe einmal, dazu Hydrant, Popcornmaschine, Windmaschine und Schaumkanone. Verdeckt etwas zu viel vom Bild, fühlt sich der Schwung richtig an?
-6. Nach dem Ende im Hauptmenü eine Zone aussuchen, auch mit vorhandenem Spielstand.
-7. Hau jeden, der dir begegnet, und ein paar Sachen dazu. Reagiert irgendwo jemand gar nicht?
-8. Stimmen: Passt jede zur Figur, klingt eine falsch oder künstlich? Zwei Sätze könnten undeutlich sein: Vivis „Boah, nimm und geh weg." und Udos „Da ist der mit dem Lied. BUHT, LEUTE!"
-9. Hänger und Maus: Mit F3 die Bildrate einblenden, wo ruckelt es? Bringt die Stufe Niedrig ein Drittel mehr als Mittel? Mit Alt+Tab heraus und zurück, auch in Filmszenen.
-10. Einmal ganz durchspielen bis ins Hauptmenü und auf die Uhr schauen. Ist Udo jetzt fairer, draußen schwerer?
+1. Jede neue Fähigkeit: Versteht man nach dem Kurzfilm, welche Taste was macht? Nervt ein Film beim Kämpfen?
+2. Konter: F im letzten Moment vor einem Schlag. Klappt das, fühlt es sich fair an?
+3. Die drei Zwischenkämpfe auf dem Vorplatz und im Club: zu leicht, zu schwer, hängt einer irgendwo fest?
+4. Gegner benommen schlagen und wegschleudern: in Theke, Klo, Fritteuse, Box. Kommt jeder Ort an?
+5. Amoklauf im Backstage (V, wenn die Wut voll ist): steuert er sich gut, endet er rechtzeitig?
+6. Geräusche: Welches klingt falsch, zu laut, zu oft oder zu leise? Am besten mit Kopfhörern.
+7. Dein Ruf: Erkennst du auf den Plakaten wieder, was du vorher angestellt hast?
+8. Als Udo verkleidet durch den Backstage: Wie lange fällt keinem etwas auf?
+9. Das Ende am Stück: Schild, Schmieren, Auflegen, Sprung, Party, Abrechnung, Aufwachen. Ist etwas zu lang?
+10. Danach frei weiterspielen, durch alle Türen, und die Bosse herausfordern.
+11. Hänger und Bildrate: Mit F3 einblenden. Wo ruckelt es auf Mittel, wie viel bringt Niedrig?
+12. Einmal ganz durchspielen und auf die Uhr schauen. Welcher Kampf war der unfairste?

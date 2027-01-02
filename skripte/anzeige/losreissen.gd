@@ -4,7 +4,7 @@ extends Control
 
 const BALKEN := Rect2(0, 50, 360, 28)
 
-var _text: Label
+var _text: Tastentext
 var _wert := 0.0
 
 
@@ -13,15 +13,22 @@ func _ready() -> void:
 	Flaechen.setze(self, Flaechen.Anker.UNTEN_MITTE, 780, 640, 360, 78)
 	_text = Flaechen.text("", 28)
 	_text.size = Vector2(360, 44)
+	_text.pocht = true
 	add_child(_text)
 	visible = false
 
 
 func _process(_delta: float) -> void:
 	var r: Rauswurf = Spiel.zone.rauswurf if Spiel.zone else null
-	visible = r != null and r._im_klo < 0.0
-	if visible:
-		_text.text = "%s  %s" % [Texte.tastenname_fuer("ausweichen"), Texte.text("wort.losreissen")]
+	var g: Zwischengegner = Spiel.zone.zwischen.gegner if Spiel.zone and Spiel.zone.zwischen and Spiel.szene == null else null
+	var klammert := is_instance_valid(g) and g.haelt_fest()
+	visible = r != null and r._im_klo < 0.0 or klammert
+	if klammert:
+		_text.schreibe("{taste:ausweichen:schnell}  " + Texte.text("wort.losreissen"))
+		_wert = clampf(g.anteil_gerissen(), 0.0, 1.0)
+		queue_redraw()
+	elif visible:
+		_text.schreibe("{taste:ausweichen:schnell}  " + Texte.text("wort.losreissen"))
 		_wert = clampf(r.balken / 100.0, 0.0, 1.0)
 		queue_redraw()
 

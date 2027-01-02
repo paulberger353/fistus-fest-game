@@ -150,15 +150,15 @@ func test_tasten_einmal() -> void:
 	h.zeige(f)
 	var traegt := _tasten(h)
 	for a: String in ["pinkeln", "benutzen", "konsumieren"]:
-		lauf.pruefe(not Hilfen._taste(a) in traegt, "Beim Tragen steht %s nicht da" % a)
+		lauf.pruefe(not a in traegt, "Beim Tragen steht %s nicht da" % a)
 	for a: String in ["schlagen", "werfen", "packen"]:
-		lauf.pruefe(traegt.count(Hilfen._taste(a)) == 1, "Beim Tragen steht %s einmal da" % a)
+		lauf.pruefe(traegt.count(a) == 1, "Beim Tragen steht %s einmal da" % a)
 	var worte := h._hand._zeilen.map(func(e: Array) -> String: return e[1])
 	lauf.pruefe(Texte.text("steuerung.schwingen") in worte and Texte.text("steuerung.loslassen") in worte, "Schwingen und Loslassen: %s" % [worte])
 	f.angriffe.gepackter = null
 	f.gehalten = true
 	h.zeige(f)
-	lauf.pruefe(_tasten(h) == [Texte.text("steuerung.maus"), "F1"], "In den Händen der Security nur Umsehen: %s" % [_tasten(h)])
+	lauf.pruefe(_tasten(h) == ["umsehen", "=F1"], "In den Händen der Security nur Umsehen: %s" % [_tasten(h)])
 	f.gehalten = false
 	await Zonenlauf.weg(z, lauf)
 

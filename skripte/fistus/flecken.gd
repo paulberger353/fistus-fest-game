@@ -43,11 +43,22 @@ static func bereite(figur: Figur, nur_koerper := false) -> void:
 		var hand := m.skin == null
 		if hand and nur_koerper:
 			continue
+		# Körper, Krawatte und Hände sind schon im Modell vorbereitet. Köpfe behalten ihre Mimik
+		if ist_fertig(m.mesh):
+			Materialien.anwenden(m)
+			continue
+		if m.mesh is ArrayMesh and (m.mesh as ArrayMesh).get_blend_shape_count() > 0:
+			continue
 		if not hand and not m.has_meta("roh"):
 			m.set_meta("roh", m.mesh)
 		baue(m.mesh, m.skin)
 		m.mesh = _netze[m.mesh]
 		Materialien.anwenden(m)
+
+
+static func ist_fertig(netz: Mesh) -> bool:
+	var stoff := netz.surface_get_material(0) if netz != null and netz.get_surface_count() > 0 else null
+	return stoff != null and stoff.resource_name == "Flecken"
 
 
 ## Wahr, wenn es noch nicht da war

@@ -5,6 +5,9 @@ extends Kaempfer
 
 signal aufgegeben
 
+## Länger friert der Kontertritt niemanden ein
+const EINGEFROREN := 0.6
+
 var wuetend := false
 var gibt_auf := true
 var heimat := Vector3.ZERO
@@ -12,6 +15,12 @@ var heimat := Vector3.ZERO
 var angriff := ""
 var angriff_datei := "figuren"
 var ansage_rest := 0.0
+## So lang war die Ansage am Anfang
+var ansage_ganz := 0.0
+## Fistus tritt ihm gerade in den Schwung: So lange läuft die Ansage nicht weiter
+var eingefroren := 0.0
+## So oft wurde er schon gekontert
+var konter_zahl := 0
 var pause := 0.0
 var angriffe: Array[String] = []
 ## Abschnitt der Texte für den Ruf bei einem Angriff von hinten
@@ -20,6 +29,8 @@ var ruf := "gast.schlaeger"
 var _clip := ""
 var _weit_weg := 0.0
 var _kreis := 0.0
+var _konter_geht := false
+var _zeichen: Konterzeichen
 
 
 func _ready() -> void:
@@ -117,12 +128,20 @@ func waehle_angriff(_weit: float) -> String:
 func beginne(name_: String, clip := "") -> void:
 	angriff = name_
 	ansage_rest = Werte.zahl(angriff_datei, name_ + ".ansage")
+	ansage_ganz = ansage_rest
+	eingefroren = 0.0
+	_konter_geht = darf_gekontert_werden(name_)
 	stehe()
 	if not ist_boss:
 		_leitung().ansage_beginnt(self)
 	_clip = clip if not clip.is_empty() else clip_fuer(name_)
 	if figur and not _clip.is_empty():
 		figur.hole_aus(_clip, ansage_rest)
+	if _konter_geht:
+		if _zeichen == null:
+			_zeichen = Konterzeichen.neu(self)
+			add_child(_zeichen)
+		_zeichen.beginne(_clip)
 	if Spiel.fistus and not Spiel.fistus.sieht(self):
 		sagt(Texte.zufall(ruf))
 	Ton.stimme(self, "ausholen")
@@ -135,9 +154,14 @@ func clip_fuer(_name: String) -> String:
 func _fuehre_aus(delta: float) -> void:
 	if Spiel.fistus and ansage_rest > 0.12:
 		schaue_zu(zielt_auf(), delta * 0.5)
+	if eingefroren > 0.0:
+		eingefroren -= delta
+		return
 	ansage_rest -= delta
 	if ansage_rest > 0.0:
 		return
+	if _zeichen and _zeichen.visible and _konter_geht:
+		Spiel.fistus.angriffe.konter.verpasse()
 	var name_ := angriff
 	angriff = ""
 	if not ist_boss:
@@ -180,6 +204,62 @@ func bei_erfolg(_name: String) -> void:
 	pass
 
 
+# --- Konter ----------------------------------------------------------------
+
+## Steht konter=ja in den Werten dieses Angriffs? Gilt für das ganze Ausholen, das Zeichen erscheint nie mittendrin.
+func darf_gekontert_werden(name_: String) -> bool:
+	return Werte.gibt_es(angriff_datei, name_ + ".konter") and Werte.ja(angriff_datei, name_ + ".konter")
+
+
+func konterbar() -> bool:
+	return _konter_geht and not angriff.is_empty() and kann_handeln()
+
+
+## Länge des Fensters vor dem Treffer. Im Rausch länger, bei schnellem Spiel so gestreckt, dass es in echter Zeit gleich bleibt.
+func konterfenster() -> float:
+	var lang := konter_grundfenster() * (1.0 + Konter.wert("rausch") * Spiel.koerper.pegel / 100.0)
+	return minf(minf(lang, Konter.wert("fenster_max")) * maxf(Spiel.zeitlauf, 1.0), ansage_ganz * Konter.wert("anteil_max"))
+
+
+func konter_grundfenster() -> float:
+	return Konter.wert("fenster")
+
+
+func im_konterfenster() -> bool:
+	return konterbar() and ansage_rest <= konterfenster()
+
+
+## 0 am Anfang des Ausholens, 1 beim Beginn des Fensters
+func konter_anteil() -> float:
+	var bis := konterfenster()
+	return clampf((ansage_ganz - ansage_rest) / maxf(ansage_ganz - bis, 0.01), 0.0, 1.0)
+
+
+## Wer ein eigenes Zeichen hat, braucht keinen zweiten Stern
+func zeigt_stern() -> bool:
+	return true
+
+
+## Der Kontertritt sitzt: Schluss mit dem Angriff, er steht offen da
+func werde_gekontert() -> void:
+	var name_ := angriff
+	_abbrechen()
+	stehe()
+	if figur:
+		figur.loese()
+	konter_zahl += 1
+	gekontert_zeit = konter_offen()
+	_bei_konter(name_)
+
+
+func konter_offen() -> float:
+	return Konter.wert("offen")
+
+
+func _bei_konter(_name: String) -> void:
+	pass
+
+
 ## Für den Testspieler: Jetzt wäre Ausweichen richtig
 func soll_ausweichen() -> bool:
 	return not angriff.is_empty() and ansage_rest < 0.16
@@ -200,11 +280,18 @@ func nutze_filmriss(anteil: float, bis: float, wartet: float) -> void:
 	pause = maxf(pause, wartet)
 
 
+## Die Nase blutet, aber die Wut bleibt: Danach wartet er nicht noch lange.
+func mach_wund(t: Treffer) -> void:
+	super(t)
+	pause = minf(pause, 0.6)
+
+
 func _abbrechen() -> void:
 	if angriff.is_empty():
 		return
 	angriff = ""
 	ansage_rest = 0.0
+	eingefroren = 0.0
 	if not ist_boss:
 		_leitung().ansage_endet(self)
 	pause = maxf(pause, 0.6)

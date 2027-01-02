@@ -11,8 +11,8 @@ const RAND: Array[Rect2] = [Rect2(-8.4, -8.6, 1.3, 5.4), Rect2(1.4, 6.0, 5.4, 2.
 const RANDLEUTE := 30
 ## Sie klebt noch immer. Ort, Blick und wo die linke Hand festsitzt, wie in Zone 2
 const GRETA := [Vector3(-10.16, 0, 1.4), Vector3(-4, 0, 2.6), Vector3(-10.6, 1.13, 1.12)]
-## Der Bärtige und der Bananenmann haben vom Ende nichts mitbekommen
-const SCHLAEFER := {"baertiger": Vector3(13.55, 0, 8.85), "banane": Vector3(13.55, 0, 8.0)}
+## Der Bärtige hat vom Ende nichts mitbekommen
+const SCHLAEFER := {"baertiger": Vector3(13.55, 0, 8.85)}
 ## So nah an Fistus weicht die Menge aus, in Metern
 const PLATZ := 0.85
 ## Weiter weg bewegt sich niemand, das sieht keiner
@@ -175,7 +175,7 @@ func _process(delta: float) -> void:
 		if f.global_position.distance_to(auge) < SICHT and not _huellen[f].beschaeftigt():
 			f.laufe(0.0)
 	for f: Figur in schlaefer + ([greta] as Array[Figur]):
-		if f.global_position.distance_to(auge) < SICHT:
+		if is_instance_valid(f) and f.global_position.distance_to(auge) < SICHT:
 			f.laufe(0.0)
 	if Spiel.fistus:
 		for m: Menge in [zone.menge, rand]:
@@ -184,6 +184,39 @@ func _process(delta: float) -> void:
 	if _bis <= 0.0:
 		_bis = _z.randf_range(0.4, 1.0)
 		_unternimm_etwas(auge)
+
+
+## Ein echter Gast steht jetzt hier, dafür geht die nächste Kulissenfigur
+func nimm_weg(ort: Vector3, weite := 2.6) -> void:
+	var bester: Figur
+	for f in _alle:
+		if f.global_position.distance_to(ort) < weite and (bester == null or f.global_position.distance_to(ort) < bester.global_position.distance_to(ort)):
+			bester = f
+	if bester:
+		_entferne(bester)
+
+
+func _entferne(f: Figur) -> void:
+	var e: Einstecker = _huellen[f]
+	_huellen.erase(f)
+	_alle.erase(f)
+	_in_hand.erase(f)
+	if is_instance_valid(e) and is_instance_valid(e.fest):
+		e.fest.queue_free()
+	f.queue_free()
+
+
+## Die Getränke bleiben stehen, alles andere geht: Aus der Kulisse ist ein echter Club geworden
+func raeume_ab() -> void:
+	for f: Figur in _alle.duplicate():
+		_entferne(f)
+	for f: Figur in schlaefer + ([greta] as Array[Figur]):
+		f.queue_free()
+	schlaefer.clear()
+	for k in get_children():
+		if k is Vorrat:
+			k.reparent(zone)
+	queue_free()
 
 
 func _unternimm_etwas(auge: Vector3) -> void:

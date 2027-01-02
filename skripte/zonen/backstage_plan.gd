@@ -63,6 +63,9 @@ const FENSTER := [
 	{"a": "kueche", "b": "garderobe", "ort": Vector2(11, 7.5), "breite": 1.4, "ab": 1.05, "hoehe": 1.95, "laengs": false},
 	{"a": "instrumente", "b": "gang_nord", "ort": Vector2(18.5, -10), "breite": 1.4, "ab": 1.3, "hoehe": 2.0, "laengs": true},
 ]
+## Öffnung zum Bühneneingang in der Ostwand des Lagers. Dahinter liegt ein kleiner Platz, der noch zum Lager gehört.
+const BUEHNE := {"raum": "lager", "ort": Vector2(42, 2.5), "breite": 3.0, "hoehe": 3.55, "laengs": false}
+const ANBAU := Rect2(41.8, 1.0, 2.0, 3.0)
 const BLATT := {"blech": Color("#4a5a50"), "holz": Color("#54453e"), "polster": Color("#6a2040"), "vorhang": Color("#7a2444"), "schwing": Color("#8a8f98"), "schrank": Color("#7a5a38")}
 
 
@@ -184,6 +187,8 @@ static func waende() -> Array[Dictionary]:
 			var m: float = t.ort.x if t.laengs else t.ort.y
 			if t.laengs == w.laengs and (t.ort.y if t.laengs else t.ort.x) == w.linie and m > w.a and m < w.e:
 				unten.append([m, t.breite, t.hoehe])
+		if not w.laengs and w.linie == BUEHNE.ort.x and BUEHNE.ort.y > w.a and BUEHNE.ort.y < w.e:
+			unten.append([BUEHNE.ort.y, BUEHNE.breite, BUEHNE.hoehe])
 		# In den Ecken stoßen die Wände aneinander, sonst fehlt dort ein Würfel
 		if not alle.any(func(v: Dictionary) -> bool: return v.laengs == w.laengs and v.linie == w.linie and v.e == w.a):
 			w.a -= DICK / 2.0 - 0.01
@@ -209,4 +214,6 @@ static func raum_bei(ort: Vector3) -> String:
 		var r: Dictionary = RAEUME[name_]
 		if r.flaeche.has_point(Vector2(ort.x, ort.z)) and ort.y > boden(name_) - 0.9 and ort.y < boden(name_) + r.decke:
 			return name_
+	if ANBAU.has_point(Vector2(ort.x, ort.z)) and ort.y > -0.9 and ort.y < BUEHNE.hoehe:
+		return BUEHNE.raum
 	return ""

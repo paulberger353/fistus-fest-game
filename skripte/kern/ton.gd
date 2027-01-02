@@ -24,6 +24,10 @@ var _stumm := false
 ## Wer gerade spricht: Knoten -> rest, spieler, letzte, laenge, hoehe, db
 var _reden := {}
 var _wand: AudioStreamPlayer
+## Zuletzt gespielte Fassung je Name
+var _zuletzt := {}
+## Wer gerade einen Laut macht: Figur -> [Laut, Beginn in s, Länge in s]
+var _laute := {}
 
 
 func _enter_tree() -> void:
@@ -169,7 +173,7 @@ func strom(name_: String) -> AudioStream:
 
 
 func gibt_es(name_: String) -> bool:
-	return _fassungen.has(name_)
+	return _fassungen.has(name_) or _dateien.has(name_)
 
 
 func setze_regler(musik_: float, geraeusche: float) -> void:
@@ -207,11 +211,33 @@ func spiele(name_: String, ort: Variant = null, gruppe := "kampf", bus := "Gerae
 	var s := _spieler_fuer(name_, ort, weite)
 	if s == null:
 		return
-	s.stream = strom(liste[randi() % liste.size()])
+	s.stream = strom(waehle_fassung(name_))
 	s.bus = bus
 	s.volume_db = db
 	s.pitch_scale = 1.0 + randf_range(-abweichung, abweichung)
 	s.play()
+
+
+## Eine Fassung zu einem Namen, nie dieselbe zweimal direkt hintereinander
+func waehle_fassung(name_: String) -> String:
+	var liste: Array = _fassungen.get(name_, [name_])
+	var i := randi() % liste.size()
+	if liste.size() > 1 and liste[i] == _zuletzt.get(name_, ""):
+		i = (i + 1 + randi() % (liste.size() - 1)) % liste.size()
+	_zuletzt[name_] = liste[i]
+	return liste[i]
+
+
+## Laut, den die Figur gerade macht: [was, Anteil von 0 bis 1], leer ohne Laut
+func laut(wer: Node) -> Array:
+	var l: Array = _laute.get(wer, [])
+	if l.is_empty():
+		return []
+	var anteil: float = (Time.get_ticks_msec() * 0.001 - l[1]) / maxf(l[2], 0.1)
+	if anteil >= 1.0:
+		_laute.erase(wer)
+		return []
+	return [l[0], anteil]
 
 
 ## Neuer Spieler am Ort oder überall. Räumlich gibt es nur eine begrenzte Zahl, null heißt: kein Platz.
@@ -252,6 +278,8 @@ func stimme(wer: Node, was: String) -> void:
 	if _reden.has(wer):
 		_schweige(wer)
 	spiele(name_, _mund(wer), "stimmen", bus_fuer(wer))
+	var fassung: String = _zuletzt.get(name_, _fassungen[name_][0])
+	_laute[wer] = [was, Time.get_ticks_msec() * 0.001, strom(fassung).get_length()]
 
 
 func stimme_von(wer: Node) -> String:
@@ -262,6 +290,9 @@ func stimme_von(wer: Node) -> String:
 func bus_fuer(wer: Node) -> String:
 	if stimme_von(wer) == "riesenkopf":
 		return "Hall"
+	# Am Wandmikrofon im Backstage und aus dessen Lautsprecher
+	if wer and wer.has_meta("mikrofon"):
+		return "Mikrofon"
 	if wer is Kaempfer and not wer.liegt:
 		match wer.stimme:
 			"ingo": return "Mikrofon"
@@ -383,6 +414,8 @@ func _rede_weiter(delta: float) -> void:
 			_reden.erase(wer)
 			continue
 		if _stumm:
+			if r.rest <= 0.0:
+				_reden.erase(wer)
 			continue
 		var name_ := waehle_rede(stimme_von(wer), minf(r.noetig, maxf(r.rest, 0.6)), r.letzte)
 		var s := _spieler_fuer(name_, _mund(wer))
@@ -418,6 +451,21 @@ func _schweige(wer: Variant) -> void:
 
 
 ## Umgebungsgeräusch als Schleife, hängt an einem Knoten und endet mit ihm
+## Ein Dauerton, dessen Lautstärke und Höhe der Aufrufer selbst führt. Er endet mit seinem Knoten.
+func dauerton(name_: String, an: Node3D, bus := "Geraeusche") -> AudioStreamPlayer3D:
+	if _stumm or not _fassungen.has(name_):
+		return null
+	var s := AudioStreamPlayer3D.new()
+	s.stream = strom(_fassungen[name_][0]).duplicate()
+	_mache_schleife(s.stream)
+	s.bus = bus
+	s.volume_db = -60.0
+	s.process_mode = Node.PROCESS_MODE_ALWAYS
+	an.add_child(s)
+	s.play()
+	return s
+
+
 func schleife(name_: String, an: Node, bus := "Umgebung", weite := 0.0, db := 0.0) -> void:
 	if _stumm or not _fassungen.has(name_):
 		return

@@ -23,7 +23,7 @@ var _taste_frei := false
 var _gehalten := 0.0
 var _schwarz: ColorRect
 var _kulisse: Filmbild
-var _hinweis: Label
+var _hinweis: Tastentext
 
 
 func _init() -> void:

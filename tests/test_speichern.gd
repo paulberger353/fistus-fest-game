@@ -94,13 +94,22 @@ func test_risiken() -> void:
 	lauf.pruefe(Einstellungen.tasten == Belegung.STANDARD, "Standardbelegung lässt sich wiederherstellen")
 	lauf.pruefe(Belegung.STANDARD.lied == KEY_Y, "Gespeichert wird die Lage: das deutsche Z")
 	Einstellungen.setze_taste("treten", KEY_J)
-	lauf.pruefe("J" in Texte.text("tafel.5"), "Tafeln lesen die aktuelle Belegung")
+	lauf.pruefe("J" in Texte.mit_tasten(Texte.text("tafel.5")), "Tafeln lesen die aktuelle Belegung")
 	Einstellungen.standard_tasten()
 	var alt := Belegung.STANDARD.duplicate()
 	alt.erase("hals")
 	alt.treten = KEY_K
 	var neu := Belegung.repariere(alt)
-	lauf.pruefe(neu.hals == KEY_B and neu.treten == KEY_K, "Neue Aktion bekommt die erste freie Taste")
+	lauf.pruefe(neu.hals == KEY_N and neu.treten == KEY_K, "Neue Aktion bekommt die erste freie Taste")
+	# Belegungen von früher kennen die Kopfnuss nicht: Sie bekommt B, und wer B schon vergeben hat, behält es
+	alt = Belegung.STANDARD.duplicate()
+	alt.erase("kopfnuss")
+	lauf.pruefe(Belegung.repariere(alt) == Belegung.STANDARD, "Alte Belegung bekommt die Kopfnuss auf B dazu")
+	alt.treten = KEY_B
+	neu = Belegung.repariere(alt)
+	lauf.pruefe(neu.treten == KEY_B and neu.kopfnuss == KEY_N, "Wer B schon benutzt, behält es: Kopfnuss auf %s" % OS.get_keycode_string(neu.kopfnuss))
+	b = Belegung.STANDARD.duplicate()
+	lauf.pruefe(Belegung.setze(b, "treten", KEY_B) == "kopfnuss" and b.kopfnuss == KEY_F, "B tauscht mit der Kopfnuss")
 	var doppelt := Belegung.STANDARD.duplicate()
 	doppelt.treten = KEY_E
 	neu = Belegung.repariere(doppelt)

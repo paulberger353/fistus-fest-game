@@ -17,7 +17,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## tasten: Beschriftungen der Kappen. punkt: wohin der Zipfel zeigt, in Bildkoordinaten
+## tasten: Aktionen, deren Kappen davor stehen. punkt: wohin der Zipfel zeigt, in Bildkoordinaten
 func zeige(tasten: Array, wort: String, name_: String, halten: String, auge: bool, punkt: Vector2, bild: Vector2, aufgabe := Rect2()) -> void:
 	visible = not (wort.is_empty() and halten.is_empty())
 	if not visible:
@@ -52,7 +52,7 @@ func zeige(tasten: Array, wort: String, name_: String, halten: String, auge: boo
 
 
 func _kappe(t: String) -> float:
-	return maxf(Flaechen.schrift("blase").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x + 22.0, 52.0)
+	return Kappe.breite(t, 34)
 
 
 func _draw() -> void:
@@ -64,11 +64,8 @@ func _draw() -> void:
 	draw_style_box(Flaechen.kasten(grund, Color(Flaechen.GELB, 0.9), 14, 3), Rect2(Vector2.ZERO, size))
 	var x := 12.0
 	for t: String in _tasten:
-		var w := _kappe(t)
-		draw_style_box(Flaechen.kasten(Color("#7a4a10"), Color(0, 0, 0, 0), 10, 0), Rect2(x, 15, w, 49))
-		draw_style_box(Flaechen.kasten(Flaechen.GELB, Color("#ffdf94"), 10, 3), Rect2(x, 10, w, 47))
-		draw_string(s, Vector2(x, 46), t, HORIZONTAL_ALIGNMENT_CENTER, w, 34, Flaechen.DUNKEL)
-		x += w + 8.0
+		Kappe.zeichne(self, Vector2(x, 13), t, 34, Flaechen.GELB)
+		x += _kappe(t) + 8.0
 	x += 4.0
 	var mitte := _name.is_empty()
 	draw_string(s, Vector2(x, 46.0 if mitte else 35.0), _wort, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Flaechen.HELL)

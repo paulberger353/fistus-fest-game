@@ -4,7 +4,7 @@ extends Node3D
 ## Schimmern, Qualm, Krümel, Blut und Strahl. Die Grafikkarte baut ihre Programme dann hier und nicht mitten im ersten Schluck.
 
 ## Alle Shader aus dem Spiel. Sie bleiben geladen, sonst baut die Grafikkarte sie bei jedem Schluck neu.
-const SHADER: Array[String] = ["bild", "entzug", "farbe", "flecken", "gebissen", "gebraucht", "handyfoto", "hervorheben", "leuchten", "lichtkegel", "menge", "pfuetze",
+const SHADER: Array[String] = ["aushangfoto", "bild", "druckwelle", "entzug", "farbe", "flecken", "gebissen", "gebraucht", "handyfoto", "hervorheben", "klingenbild", "leuchten", "lichtkegel", "menge", "pfuetze",
 	"portraet", "qualm", "schaufluessig", "schauglas", "schimmer", "schwaden", "spiegel", "trip_himmel", "trip_kopf", "trip_riese", "umriss", "wabern"]
 ## So viele Bilder lang hängt alles da
 const BILDER := 6
@@ -35,7 +35,8 @@ static func zeige() -> void:
 	if not Spiel.laeuft() or Spiel.fistus == null:
 		return
 	await Aussehen.baue_vor(Spiel.fistus.figur)
-	if DisplayServer.get_name() == "headless":
+	# Ein einzelnes Bild braucht keinen Vorlauf, ohne Grafikkarte kostet er Minuten
+	if DisplayServer.get_name() == "headless" or Aufruf.nimmt_auf() and not Aufruf.film():
 		return
 	var v := Vorbau.new()
 	v.process_mode = Node.PROCESS_MODE_ALWAYS

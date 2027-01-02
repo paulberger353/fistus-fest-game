@@ -157,7 +157,7 @@ func _zeichne() -> void:
 	_bild.ich = fistus.global_position
 	_bild.blick = fistus.vorn()
 	# Die Marke schwebt über dem Ziel, die Karte braucht seinen Boden
-	_bild.ziel = z.wegziel() - Vector3.UP * 1.5
+	_bild.ziel = z.marke() - Vector3.UP * 1.5
 	_bild.queue_redraw()
 	_flaeche.render_target_update_mode = SubViewport.UPDATE_ONCE
 

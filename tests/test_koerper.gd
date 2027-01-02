@@ -193,7 +193,7 @@ func test_wirkungen() -> void:
 	_laufe(k, 30.0)
 	lauf.pruefe(k.wirkungen.is_empty() or not k.hat("absturz"), "Alles vergeht")
 	k = _neu(50.0)
-	lauf.pruefe(is_equal_approx(k.nimm_schaden(10.0), 5.0), "Figuren treffen halb so stark")
+	lauf.pruefe(is_equal_approx(k.nimm_schaden(10.0), 6.0), "Figuren treffen mit 60 %")
 
 
 ## L-KAMPF-13: Wut erst mit gelernter Raserei
@@ -229,7 +229,7 @@ func test_freischaltungen() -> void:
 					soll.append("kopfnuss")
 				if zone >= 3 and stufe >= 3:
 					soll.append("packen")
-				if zone >= 4 and stufe >= 4:
+				if zone >= 3 and stufe >= 3:
 					soll.append("raserei")
 				if gelernt != soll:
 					lauf.pruefe(false, "Zone %d, Stufe %d, %d Arten: %s statt %s" % [zone, stufe, arten, gelernt, soll])

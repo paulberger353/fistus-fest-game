@@ -15,6 +15,9 @@ var _uhr := 0.0
 var _von := Vector3.ZERO
 var _nach := Vector3.ZERO
 var _ziel := Vector3.ZERO
+## Weitere Einstellungen: [ab wann, von, nach, Ziel, Sichtfeld], und seit wann die jetzige läuft
+var _schnitte := []
+var _seit := 0.0
 
 
 static func neu(art_: String) -> Filmbild:
@@ -62,9 +65,13 @@ func _bewege(delta: float) -> void:
 	if not _kamera:
 		return
 	_uhr += delta
+	if not _schnitte.is_empty() and _uhr >= _schnitte[0][0]:
+		var s: Array = _schnitte.pop_front()
+		_seit = _uhr
+		_blick(s[1], s[2], s[3], s[4])
 	for f in _figuren:
 		f.laufe(0.0)
-	var t := 1.0 - exp(-_uhr * 0.35)
+	var t := 1.0 - exp(-(_uhr - _seit) * 0.35)
 	var wackel := Vector3(sin(_uhr * 1.3), sin(_uhr * 1.7), 0) * 0.012
 	_kamera.look_at_from_position(_von.lerp(_nach, t) + wackel, _ziel)
 	if _deckel:
@@ -222,10 +229,15 @@ func _saal() -> void:
 			k.flasche(Vector3(f[0] * 2.2, 0, 0.55), f[1], 0.042, Color("#3a6a34"), Color("#e0d4b0"), 8)))
 	for x: float in [-5.2, 5.2]:
 		_teil(Einrichtung.boxenturm(), Vector3(x, 0, -1.2))
+		_teil(RaumFein.dazu("boxenturm"), Vector3(x, 0, -1.2))
 	for x: float in [-2.6, 2.6]:
 		_teil(Einrichtung.monitorbox(), Vector3(x, 0, 0.5), 180)
 	_teil(Einrichtung.schlagzeug(), Vector3(-3.6, 0, -2.6))
+	_teil(RaumFein.dazu("schlagzeug"), Vector3(-3.6, 0, -2.6))
 	_netz("djpult", Vector3(0, 0, -1.8), 0, 1.3)
+	var pult := ClubFein.dazu("pult")
+	pult.scale = Vector3.ONE * 1.3
+	_teil(pult, Vector3(0, 0, -1.8))
 	var menge := Menge.neu(60, [Rect2(-6.5, 1.8, 13, 7)], Vector3(0, 0, -2))
 	menge.position.y = -1.0
 	_welt.add_child(menge)
@@ -294,12 +306,7 @@ func _klo() -> void:
 		for x: float in [-1.15, 1.15]:
 			k.quader(Vector3(x, 0.15, -0.6), Vector3(0.05, 2.1, 1.8), Color("#3f6f78"), 0.01)
 			k.quader(Vector3(x, 0, 0.28), Vector3(0.09, 2.3, 0.09), Color("#2f545c"))
-		# Schüssel mit Spülkasten und Brille
-		var weiss := Color("#e4e4dc")
-		k.drehteil(Vector3(0, 0, -0.75), [[0.0, 0.18], [0.12, 0.15], [0.22, 0.21], [0.4, 0.31], [0.42, 0.31], [0.42, 0.25], [0.25, 0.17], [0.22, 0.05]], weiss, 12)
-		k.quader(Vector3(0, 0.42, -1.3), Vector3(0.5, 0.42, 0.2), weiss, 0.03)
-		k.quader(Vector3(0, 0.84, -1.3), Vector3(0.54, 0.05, 0.24), weiss.lightened(0.1), 0.015)
-		k.rohr(Vector3(0, 0.8, -1.42), Vector3(0, 2.4, -1.42), 0.025, Color("#a8803a"), 6)
+		Klotaufe.baue_schuessel(k)
 		k.lache(Vector3(0.35, 0.012, -0.1), 0.6, Color("#5f94a0"), 11)
 		k.lache(Vector3(-0.6, 0.014, 0.5), 0.35, Color("#c8a83a"), 9)
 		k.drehteil(Vector3(0.75, 0, -1.1), [[0.0, 0.06], [0.11, 0.06], [0.11, 0.02], [0.0, 0.02]], Color("#f0ece0"), 9)
@@ -316,6 +323,8 @@ func _klo() -> void:
 	_lampe(Vector3(-1.8, 1.8, 1.6), Color("#ffb060"), 1.6, 4.0)
 	_lampe(Vector3(1.9, 1.4, 0.6), Color("#ff4fb4"), 1.6, 3.5)
 	_blick(Vector3(0.75, 1.75, 2.75), Vector3(0.4, 1.5, 2.3), Vector3(0, 0.98, -0.6), 56.0)
+	# Beim Spülen steil von oben in die Schüssel, danach zurück zu den Beinen
+	_schnitte = [[Klotaufe.SPUELT - 0.05, Vector3(0.12, 2.15, 0.5), Vector3(0.06, 1.95, 0.32), Vector3(0.0, 0.74, -0.62), 42.0], [Klotaufe.LOS + 0.1, Vector3(-0.7, 1.35, 2.5), Vector3(-0.5, 1.3, 2.3), Vector3(0, 1.05, -0.6), 54.0]]
 
 
 ## Der Hinterausgang des Clubs: Hände bis zur Tür, dahinter nur noch Boden

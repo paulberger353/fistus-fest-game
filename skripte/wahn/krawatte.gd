@@ -2,8 +2,8 @@ class_name Krawatte
 extends Node
 ## Was die Krawatte wann sagt: Hinweise je einmal im Spiel, Lob, Hetze und Eifersucht.
 
-## Kommt auch nach Niederlagen nicht wieder: der erste Stich und die Taste, die sich verhakt
-const NUR_EINMAL := ["stich", "einrastfunktion"]
+## Kommt auch nach Niederlagen nicht wieder: der erste Stich, die Taste, die sich verhakt, und die Kopfnuss
+const NUR_EINMAL := ["stich", "einrastfunktion", "kopfnuss", "konter", "konter_nochmal", "abgang"]
 
 ## Er hat gerade verloren, nach dem Neuladen sagt sie dazu etwas
 static var _verloren := false
@@ -152,9 +152,10 @@ func _process(delta: float) -> void:
 func _sprich(w: Dictionary) -> void:
 	if not w.name.is_empty():
 		Spiel.stand.merke(Spiel.stand.dauerhaft.hinweise, w.name)
-	_redet = 2.0 + 0.05 * w.text.length()
+	var lesbar := Texte.mit_tasten(w.text)
+	_redet = 2.0 + 0.05 * lesbar.length()
 	Ereignisse.krawatte.emit(w.text, _redet)
-	Ton.spiele("krawatte_fauchen" if w.text == w.text.to_upper() else "krawatte_zischeln", null, "stimmen", "Stimmen")
+	Ton.spiele("krawatte_fauchen" if lesbar == lesbar.to_upper() else "krawatte_zischeln", null, "stimmen", "Stimmen")
 
 
 ## Allgemeine Anlässe. Was zu einem Ort gehört, meldet die Zone.

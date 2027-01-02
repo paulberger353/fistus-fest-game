@@ -34,9 +34,8 @@ static func setze(c: Control, anker: Anker, x: float, y: float, b: float, h: flo
 	c.offset_bottom = c.offset_top + h
 
 
-static func text(inhalt: String, gross: int, art := "blase", farbe := HELL) -> Label:
-	var l := Label.new()
-	l.text = inhalt
+static func text(inhalt: String, gross: int, art := "blase", farbe := HELL) -> Tastentext:
+	var l := Tastentext.new()
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_override("font", schrift(art))
 	l.add_theme_font_size_override("font_size", gross)
@@ -46,6 +45,7 @@ static func text(inhalt: String, gross: int, art := "blase", farbe := HELL) -> L
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.schreibe(inhalt)
 	return l
 
 
@@ -105,8 +105,9 @@ static func blase(gross: int, farbe: Color, schriftfarbe: Color) -> PanelContain
 
 ## Setzt den Text einer Blase und begrenzt ihre Breite
 static func fuelle(p: PanelContainer, inhalt: String, breite: float) -> Vector2:
-	var l: Label = p.get_child(0)
-	l.text = inhalt
+	var l: Tastentext = p.get_child(0)
+	l.schreibe(inhalt)
+	inhalt = l.text
 	var f := l.get_theme_font("font")
 	var g := l.get_theme_font_size("font_size")
 	var eine := f.get_string_size(inhalt, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 4.0

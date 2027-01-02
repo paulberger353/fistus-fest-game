@@ -253,7 +253,7 @@ func test_aufgabe() -> void:
 	# Höchstens zwei kurze Zeilen unter der Überschrift, mit jedem Vorschlag
 	for v: Dictionary in ideen:
 		var zeilen := (Texte.text("aufgabe.krawall") % [2, 5, 50] + "\n" + Texte.text("aufgabe.krawall_idee") % Texte.text("aufgabe.tat_" + v.art)).get_slice("! ", 1).split("\n")
-		lauf.pruefe(zeilen.size() == 2 and Array(zeilen).all(func(s: String) -> bool: return s.length() <= 40), "Kurz genug: %s" % [zeilen])
+		lauf.pruefe(zeilen.size() == 2 and Array(zeilen).all(func(s: String) -> bool: return Texte.mit_tasten(s).length() <= 40), "Kurz genug: %s" % [zeilen])
 	d.club_arten = ["klauen", "ko", ideen[0].art, ideen[1].art]
 	lauf.pruefe(not Texte.text("aufgabe.tat_" + ideen[0].art) in z.aufgabe() and not Texte.text("aufgabe.tat_" + ideen[1].art) in z.aufgabe(), "Erledigtes verschwindet: " + z.aufgabe())
 	d.club_arten = ["klauen", "ko", "reissen", "pinkeln", "beleidigen"]

@@ -75,6 +75,7 @@ func _ready() -> void:
 	for wer in aufstellung(Spiel.stand):
 		var f := Figur.spielfigur(wer.modell)
 		f.scale = Vector3.ONE * float(wer.gross)
+		f.set_meta("modell", wer.modell)
 		f.grundhaltung = "geschunkelt" if wer.tot else "polonaise"
 		add_child(f)
 		if wer.tot:

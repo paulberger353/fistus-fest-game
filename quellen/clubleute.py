@@ -60,11 +60,18 @@ def leopold_extra(b):
 def leopold_kopf(b, vorn, ar):
     """Sonnenbrille in den gegelten Haaren, Grübchen im Kinn."""
     g, c = 'Head', '#17171d'
+    R = rot('x', 38)
+    m = Vector((0, -.088, 1.908))
     for v in (1, -1):
-        b.kasten((v * .046, -.086, 1.905), (.070, .014, .040), c, g, rot=rot('x', 38, 'z', v * 12), spitz=(.86, .9))
-        b.kasten((v * .046, -.093, 1.908), (.052, .006, .022), '#5a3a6a', g, rot=rot('x', 38, 'z', v * 12), spitz=(.86, .9))
-        b.kasten((v * .112, -.018, 1.880), (.008, .130, .010), '#c9a45a', g, rot=rot('x', -18, 'z', -v * 7))
-    b.kasten((0, -.096, 1.908), (.026, .010, .008), '#c9a45a', g)
+        # Gläser mit Rahmen, oben auf den Haaren
+        um = [m + R @ Vector((v * x, .012 * abs(x / .08) ** 2, z)) for x, z in ((.012, .012), (.030, .021), (.060, .021), (.080, .014), (.084, -.002), (.076, -.018), (.056, -.026), (.034, -.024), (.017, -.010))]
+        glieder(b, um + um[:2], [.0042] * 11, R @ Y, c, g, 5, kappen=(False, False))
+        b.klasse = fein.GLAS
+        b.plaettchen(um, R @ -Y, '#3a2848', g)
+        b.klasse = None
+        strich(b, [m + R @ Vector((v * .040 + x, -.0015, z)) for x, z in ((-.010, -.014), (.008, .013))], .006, R @ -Y, '#8a6a9a', g, spitz=False)
+        glieder(b, [um[3], (v * .108, -.050, 1.892), (v * .121, .030, 1.858), (v * .118, .062, 1.836)], [.0038] * 4, Z, '#c9a45a', g, 5)
+    glieder(b, [m + R @ Vector((x, -.002, z)) for x, z in ((-.013, .010), (0, .014), (.013, .010))], [.0036] * 3, R @ Y, '#c9a45a', g, 5)
     b.kasten((0, vorn + .006, 1.592), (.006, .008, .016), ton(b.p['haut'], .74), g)
 
 
@@ -114,7 +121,7 @@ def baertiger_extra(b):
     """Grobstrickpulli mit Brandlöchern und Krümeln, eine Kippe hinter keinem Ohr mehr."""
     wolle = b.p['fest']
     for v in (1, -1):
-        b.zopf([b.auf(1.40 - i * .055, v * 22, .006) for i in range(8)], farbe(wolle), ton(wolle, 1.45), wolle, .9, .028)
+        b.zopf([b.auf(1.40 - i * .055, v * 22, .018) for i in range(8)], farbe(wolle), ton(wolle, 1.45), wolle, .9, .028)
     b.loft([((0, .006, 1.482), .088, .082, 'UpperChest'), ((0, .010, 1.530), .080, .076, 'UpperChest')], ton(wolle, .70))
     random.seed(5)
     for i in range(7):

@@ -55,7 +55,24 @@ const BAHNEN := {
 	},
 	"kopfnuss": {
 		"hand": [[0.0], [0.28, Vector3(0.17, -0.20, -0.50), Vector3(8, -12, -88)], [0.4, Vector3(0.18, -0.25, -0.22), Vector3(20, -10, -88), 2.0], [0.55, Vector3(0.18, -0.26, -0.24), Vector3(20, -10, -88)], [1.0]],
-		"kamera": [[0.0], [0.28, Vector3(11, 0, 0), Vector3(0, 0.02, 0.09)], [0.4, Vector3(-17, 0, 0), Vector3(0, -0.07, -0.28), 2.4], [0.52, Vector3(-13, 0, 2), Vector3(0, -0.06, -0.22)], [1.0]],
+		"kamera": [[0.0], [0.28, Vector3(15, 0, 0), Vector3(0, 0.03, 0.11)], [0.4, Vector3(-21, 0, 0), Vector3(0, -0.08, -0.30), 2.6], [0.5, Vector3(-9, 0, 4), Vector3(0, -0.04, -0.12)], [0.62, Vector3(-12, 0, -2), Vector3(0, -0.05, -0.16)], [1.0]],
+	},
+	# Amoklauf: Beide Fäuste gehören dazu, jede Bahn füllt das Bild
+	"schleudern": {
+		"hand": [[0.0], [0.22, Vector3(0.16, -0.12, -0.52), Vector3(0, -8, -88), 1.6], [0.32, Vector3(0.24, 0.04, -0.30), Vector3(40, -8, -88)], [0.4, Vector3(0.10, 0.02, -0.56), Vector3(-10, 6, -70), 2.4], [0.56, Vector3(-0.02, -0.20, -0.50), Vector3(-45, 12, -30)], [1.0]],
+		"kamera": [[0.0], [0.22, Vector3(-5, 0, 0), Vector3(0, -0.04, -0.06)], [0.32, Vector3(10, 0, 3), Vector3(0, 0.05, 0.10)], [0.4, Vector3(-9, 0, -4), Vector3(0, -0.03, -0.14), 2.4], [1.0]],
+	},
+	"stampfen": {
+		"hand": [[0.0], [0.3, Vector3(0.24, 0.10, -0.34), Vector3(76, 12, -40)], [0.7, Vector3(0.26, 0.12, -0.34), Vector3(80, 12, -40)], [1.0, Vector3(0.22, -0.34, -0.40), Vector3(-30, 10, -60), 2.6]],
+		"kamera": [[0.0], [0.3, Vector3(6, 0, 0), Vector3(0, 0.05, 0.03)], [0.7, Vector3(-12, 0, 0), Vector3(0, 0.02, 0)], [1.0, Vector3(-16, 0, 0), Vector3(0, -0.12, -0.04), 2.0]],
+	},
+	"bruellen": {
+		"hand": [[0.0], [0.24, Vector3(0.12, -0.24, -0.30), Vector3(30, 30, -60)], [0.4, Vector3(0.44, -0.08, -0.40), Vector3(58, -24, -40), 2.2], [0.8, Vector3(0.46, -0.05, -0.40), Vector3(64, -26, -40)], [1.0]],
+		"kamera": [[0.0], [0.24, Vector3(-9, 0, 0), Vector3(0, -0.05, 0.05)], [0.4, Vector3(7, 0, 0), Vector3(0, 0.02, -0.12), 2.4], [0.8, Vector3(5, 0, 0), Vector3(0, 0.02, -0.10)], [1.0]],
+	},
+	"schnaufen": {
+		"hand": [[0.0], [0.2, Vector3(0.20, -0.50, -0.24), Vector3(-60, 10, -20)], [0.85, Vector3(0.20, -0.50, -0.24), Vector3(-60, 10, -20)], [1.0]],
+		"kamera": [[0.0], [0.15, Vector3(-20, 0, 0), Vector3(0, -0.20, -0.06)], [0.35, Vector3(-13, 0, 1), Vector3(0, -0.14, -0.04)], [0.55, Vector3(-19, 0, -1), Vector3(0, -0.20, -0.06)], [0.75, Vector3(-12, 0, 1), Vector3(0, -0.12, -0.04)], [1.0]],
 	},
 	"tritt": {
 		"hand": [[0.0], [0.4, Vector3(0.44, -0.18, -0.28), Vector3(20, -15, -70)], [0.6, Vector3(0.42, -0.2, -0.28), Vector3(20, -15, -70)], [1.0]],
@@ -78,6 +95,7 @@ const BAHNEN := {
 ## Angriff -> Bahn. Fehlt einer, bleibt es bei der Haltung.
 const BAHN_ZU := {"leicht": "schlag", "schwer": "haken", "flasche": "hieb", "dose": "hieb", "becher": "hieb", "splitter": "stich", "messer": "stich",
 	"wurf": "wurf", "kopfnuss": "kopfnuss", "tritt": "tritt", "schnippen": "schnippen",
+	"amok_schlag": "haken", "amok_schleudern": "schleudern", "amok_stampfen": "stampfen", "amok_bruellen": "bruellen", "schnaufen": "schnaufen",
 	"huetchen": "hieb", "zwerg": "hieb", "loescher": "hieb", "fisch": "hieb", "pfanne": "hieb", "klappstuhl": "schwung", "barhocker": "schwung", "mopp": "schwung", "staender": "schwung", "gitarre": "schwung"}
 
 var fistus: Fistus
@@ -162,7 +180,7 @@ func _ruhe(s: String) -> Array:
 	var a: Array = haelt_so if haelt else LOCKER
 	var form := haltform if haelt else "locker"
 	var folgt := 0.35 if haelt else 0.1
-	if fistus.angriffe.gepackter:
+	if fistus.angriffe.gepackter or fistus.abgang.haelt():
 		a = PACKT
 		form = "griff"
 		folgt = 0.5
@@ -175,10 +193,11 @@ func _ruhe(s: String) -> Array:
 		form = "faust"
 		folgt = 0.8
 	elif fistus.raserei_zeit > 0.0:
-		var w := _uhr * 17.0 + (0.0 if s == "Right" else PI)
-		a = [Vector3(0.14 + cos(w) * 0.12, -0.14 + sin(w * 0.5) * 0.06, -0.38 - sin(w) * 0.17), Vector3(20 + sin(w) * 20.0, 15, -45)]
+		# Die Fäuste stehen hoch und beben
+		var w := _uhr * 23.0 + (0.0 if s == "Right" else PI)
+		a = [Vector3(0.20 + sin(w * 1.7) * 0.007, -0.17 + sin(w) * 0.010, -0.38), Vector3(38 + sin(w) * 3.0, 18, -52)]
 		form = "faust"
-		folgt = 0.9
+		folgt = 0.8
 	elif Spiel.koerper.drang >= 100.0 and s == "Right":
 		# Er kneift, die Hand presst gegen die Hose
 		a = [Vector3(0.09, -0.72 + sin(_uhr * 15.0) * 0.012, 0.0), Vector3(-50, 40, -40)]
@@ -258,7 +277,7 @@ func _soll(s: String, name_: String, zeit: float, schlagseite: String) -> Array:
 		schlagseite = _schlagseite(angriff, {})
 		if not bahn.is_empty():
 			spur = BAHNEN[bahn].hand if s == schlagseite else BAHNEN[bahn].get("andere", BAHNEN[bahn].hand)
-			zeit = minf(fistus.angriffe.gehalten, 0.35) / 0.35 * 0.28 if s == schlagseite or bahn == "kopfnuss" else 0.1
+			zeit = minf(fistus.angriffe.gehalten, 0.35) / 0.35 * 0.28 if s == schlagseite else 0.1
 			bahn += "_ausholen"
 	if spur.is_empty():
 		return [_gespiegelt(ruhe[0], s, ruhe[3]), _drehung(ruhe[1], s, ruhe[3]), ruhe[2], ruhe[2] + str(ruhe[3])]
@@ -271,9 +290,13 @@ func _soll(s: String, name_: String, zeit: float, schlagseite: String) -> Array:
 func _form(bahn: String, s: String, zeit: float, sonst: String) -> String:
 	if bahn == "beleidigen" and zeit > 0.1 and zeit < 0.92:
 		return "mittelfinger"
-	if bahn in ["schnorren", "lied"]:
+	if bahn in ["schnorren", "lied"] or bahn == "bruellen" and zeit > 0.3:
 		return "offen"
-	if bahn == "kopfnuss":
+	if bahn == "schleudern":
+		return "griff" if zeit < TREFFER else "offen"
+	if bahn == "schnaufen":
+		return "locker"
+	if bahn == "kopfnuss" and fistus.figur.sache_in_hand(s) == null:
 		return "offen" if zeit < 0.2 else ("griff" if zeit < 0.6 else "faust")
 	if bahn == "wurf" and s == "Left":
 		return "griff" if zeit < TREFFER else "offen"

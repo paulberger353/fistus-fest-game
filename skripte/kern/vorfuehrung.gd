@@ -5,7 +5,7 @@ extends Node
 const HAND := {"flasche": "flasche_gruen", "dose": "dose", "becher": "becher", "wurf": "flasche_gruen"}
 ## Handlungen ohne Gegner: So sieht Fistus sich selbst dabei
 const HANDLUNG := {"pinkeln": "pinkeln", "trinken": "konsumieren", "greifen": "benutzen", "beleidigen": "beleidigen", "ausweichen": "ausweichen", "laufen": "vor", "schnippen": "schnippen", "lied": "lied"}
-const ANGRIFF := {"kopfnuss": "kopfnuss", "flasche": "flasche", "dose": "flasche", "becher": "flasche", "schwingen": "packen", "gepackten_werfen": "packen", "raserei": "raserei"}
+const ANGRIFF := {"kopfnuss": "kopfnuss", "flasche": "flasche", "dose": "flasche", "becher": "flasche", "schwingen": "packen", "gepackten_werfen": "packen", "raserei": "raserei", "amok_schlag": "raserei", "amok_schleudern": "raserei", "amok_stampfen": "raserei", "amok_bruellen": "raserei"}
 
 var ort := {}
 ## Weitere Standpunkte derselben Zone: --ort=a,b,c mit --foto=ORDNER/ macht ein Bild je Standpunkt
@@ -28,10 +28,10 @@ func _ready() -> void:
 	var moment := Aufruf.wert("moment")
 	if not ort.is_empty():
 		_stelle_kamera(zone)
-	var dauer := float(Aufruf.wert("zeit")) if not Aufruf.wert("zeit").is_empty() else 0.0
+	var dauer := float(Aufruf.wert("zeit").get_slice(",", 0)) if not Aufruf.wert("zeit").is_empty() else 0.0
 	if Aufruf.nimmt_auf() and not Aufruf.film():
 		# Beim Vorspulen wird nichts gezeichnet, das spart ohne Grafikkarte Minuten
-		RenderingServer.render_loop_enabled = false
+		Aufruf.male(false)
 	if not Aufruf.wert("substanz").is_empty():
 		Ausloeser.gib(Aufruf.wert("substanz"))
 	if not Aufruf.wert("ausloesen").is_empty():
@@ -61,17 +61,44 @@ func _ready() -> void:
 		await _warte(dauer)
 	else:
 		await _warte(maxf(dauer, 0.6))
-	RenderingServer.render_loop_enabled = true
+	_sieh_gegner_an(zone)
+	Aufruf.male(true)
 	if not Aufruf.wert("neigung").is_empty() and is_instance_valid(Spiel.fistus):
 		Spiel.fistus.neigung = deg_to_rad(float(Aufruf.wert("neigung")))
 		await _warte(0.05)
 	if not Aufruf.wert("foto").is_empty():
 		get_tree().paused = true
-		if not weitere.is_empty() or Aufruf.wert("foto").ends_with("/"):
+		if "," in Aufruf.wert("zeit"):
+			await _reihe(zone)
+		elif not weitere.is_empty() or Aufruf.wert("foto").ends_with("/"):
 			await _serie(zone)
 		else:
 			Aufruf.fotografieren(zone)
 	queue_free()
+
+
+## Mehrere Zeitpunkte in einem Lauf: --zeit=1,2.5,4 mit --foto=ORDNER/ macht ein Bild je Zeitpunkt
+func _reihe(zone: Zone) -> void:
+	var gut := true
+	var zeiten := Aufruf.wert("zeit").split(",", false)
+	for i in zeiten.size():
+		if i > 0:
+			get_tree().paused = false
+			Aufruf.male(false)
+			await _warte(float(zeiten[i]) - float(zeiten[i - 1]))
+			_sieh_gegner_an(zone)
+			Aufruf.male(true)
+			get_tree().paused = true
+		gut = await Aufruf.knipse(zone, Aufruf.wert("foto").path_join("%05.2f.png" % float(zeiten[i])), "%s %s" % [szene, zeiten[i]]) and gut
+	get_tree().quit(0 if gut else 1)
+
+
+## Mit --zwischen= dreht sich Fistus für das Bild zu dem, der ihm gerade in den Weg tritt
+func _sieh_gegner_an(zone: Zone) -> void:
+	if zone == null or zone.zwischen == null or not is_instance_valid(zone.zwischen.gegner) or Aufruf.wert("zwischen").is_empty():
+		return
+	var weg: Vector3 = zone.zwischen.gegner.global_position - Spiel.fistus.global_position
+	Spiel.fistus.rotation.y = atan2(-weg.x, -weg.z)
 
 
 func _serie(zone: Zone) -> void:
@@ -81,10 +108,10 @@ func _serie(zone: Zone) -> void:
 		ort = weitere[i]
 		if i > 0:
 			get_tree().paused = false
-			RenderingServer.render_loop_enabled = false
+			Aufruf.male(false)
 			_stelle_kamera(zone)
 			await _warte(0.6)
-			RenderingServer.render_loop_enabled = true
+			Aufruf.male(true)
 			get_tree().paused = true
 		gut = await Aufruf.knipse(zone, Aufruf.wert("foto").path_join(ort.name + ".png"), ort.name) and gut
 	get_tree().quit(0 if gut else 1)
@@ -172,6 +199,21 @@ func _greife_an(moment: String) -> void:
 		"raserei":
 			Spiel.koerper.wut = 100.0
 			f.beginne_raserei()
+		"amok_schlag", "amok_schleudern", "amok_stampfen", "amok_bruellen":
+			Spiel.koerper.wut = 100.0
+			f.beginne_raserei()
+			for w: float in [-0.6, 0.6, 1.1]:
+				var h := Gast.neu()
+				h.gesteuert = true
+				h.kaempft = false
+				h.position = f.global_position + f.vorn().rotated(Vector3.UP, w) * 2.0
+				h.rotation.y = f.rotation.y + PI + w
+				zone.add_child(h)
+			await _warte(0.4)
+			f.amoklauf.tue(moment.trim_prefix("amok_"))
+			if moment == "amok_schleudern":
+				await _warte(0.3)
+				sitzt[0] = true
 		"schwingen", "gepackten_werfen":
 			f.angriffe.packe()
 			await _warte(0.8)

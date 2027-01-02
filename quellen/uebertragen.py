@@ -102,3 +102,4 @@ for o in list(bpy.data.objects):
     if o is not tgt:
         bpy.data.objects.remove(o)
 bpy.ops.export_scene.gltf(filepath=ziel, export_format='GLB', export_animation_mode='ACTIONS')
+schrumpfen.schrumpfe(ziel)

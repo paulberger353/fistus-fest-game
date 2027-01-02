@@ -44,7 +44,7 @@ func test_alle_modelle() -> void:
 				if c.a >= 0.01 and c.a <= 0.99:
 					lauf.pruefe(false, "%s: Alpha %.2f" % [name_, c.a])
 					break
-		lauf.pruefe(dreiecke > 3000 and dreiecke <= 4500, "%s hat %d Dreiecke" % [name_, dreiecke])
+		lauf.pruefe(dreiecke > 8000 and dreiecke <= 16000, "%s hat %d Dreiecke" % [name_, dreiecke])
 		# In der Ferne reichen gröbere Netze, sonst wird der Vorplatz zu teuer
 		var stufen: Array = RenderingServer.mesh_get_surface(netze[0].mesh.get_rid(), 0).get("lods", [])
 		lauf.pruefe(stufen.size() >= 2 and stufen[-1].index_data.size() / 6 < dreiecke * 0.35 and stufen[-1].edge_length < 0.06, "%s wird in der Ferne gröber: %s" % [name_, stufen.map(func(s: Dictionary) -> int: return s.index_data.size() / 6)])

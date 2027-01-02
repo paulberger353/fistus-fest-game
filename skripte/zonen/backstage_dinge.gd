@@ -88,6 +88,8 @@ static func _kueche(z: Zone) -> void:
 	_block(z, Rect2(10.15, 8.15, 0.7, 1.0), 2.0)
 	_block(z, Rect2(1.15, 3.0, 0.65, 4.6), 0.92)
 	_block(z, Rect2(5.4, 1.65, 4.4, 0.75), 0.92)
+	# Müllsäcke in der Ecke neben der Zeile
+	_block(z, Rect2(8.0, 8.6, 1.7, 0.75), 0.7)
 	var v := Vorrat.neu("kueche", Vector3(6.6, 0.925, 5.2))
 	for i in 3:
 		v.platz(["flasche_gruen"], Vector3(-0.3 + i * 0.3, 0, 0))
@@ -133,6 +135,8 @@ static func _lager(z: Zone) -> void:
 	_block(z, Rect2(31.9, 7.4, 1.1, 0.45), 2.5)
 	_block(z, Rect2(36.8, 7.4, 2.4, 0.45), 2.5)
 	_block(z, Rect2(33.2, 6.38, 3.4, 1.45), 1.6)
+	# Leere Paletten neben der Tür
+	_block(z, Rect2(29.15, 3.15, 0.95, 1.2), 0.75)
 	kasten(z, Vector3(30.0, 0, 2.0), "lager", 3)
 	kasten(z, Vector3(41.4, 0, -1.0), "lager", 3)
 	z.add_child(Vorrat.neu("lagerboden", Vector3(35.6, 0.02, 4.0), false).platz(["pizza"], Vector3.ZERO))

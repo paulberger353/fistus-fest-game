@@ -58,7 +58,11 @@ func moeglich(stufe: int) -> Array:
 
 func _physics_process(delta: float) -> void:
 	_pause -= delta
-	for e in aktive.duplicate():
+	for e: Variant in aktive.duplicate():
+		# Räumt die Zone eine Erscheinung mit ab, ist sie hier schon weg
+		if not is_instance_valid(e):
+			aktive.erase(e)
+			continue
 		e.zeit += delta
 		if e.zeit >= e.dauer:
 			e.vorbei = true

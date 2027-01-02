@@ -27,6 +27,10 @@ var ausgang := Vector3.ZERO
 var plaetze: Array[Dictionary] = []
 ## So viele Gäste ohne Namen sollen da sein, 0 heißt kein Nachschub
 var sollzahl := 0
+## Gäste, die sich Fistus in den Weg stellen, nur vor und im Club
+var zwischen: Zwischenkampf
+## Was sich aus früheren Zonen herumgesprochen hat
+var ruf: Ruf
 var menge: Menge
 var bau: Bau
 var umwelt: Environment
@@ -42,6 +46,10 @@ var zeugen := Zeugen.new()
 var gesellschaft: Gesellschaft
 ## Die Security trägt Fistus gerade hinaus
 var rauswurf: Rauswurf
+## Nach der Schlussparty: Türen, Vorschläge und alles andere, was ohne Aufgabe weitergeht. Sonst null
+var freies_spiel: FreiesSpiel
+## Hält man Fistus gerade für Udo?
+var tarnung := Tarnung.new()
 var _nachschub := 5.0
 
 
@@ -78,17 +86,42 @@ func _ready() -> void:
 	bau = Bau.new(self, netz)
 	_baue()
 	_backe()
+	if Spiel.ist_frei():
+		FreiesSpiel.setze_start(self)
 	_stelle_fistus_auf()
 	_bevoelkere()
 	var ab: String = Spiel.stand.merker.speicher
 	if not ab.is_empty():
 		_ab_zwischenspeicher(ab)
+	if Spiel.ist_frei():
+		beginne_frei()
 	add_child(Unruhe.neu(self))
+	if nummer <= 2:
+		zwischen = Zwischenkampf.neu(self)
+		add_child(zwischen)
 	add_child(Fotograf.new())
+	ruf = Ruf.neu(self)
+	add_child(ruf)
 	if umwelt:
 		wende_grafik_an()
 		Einstellungen.geaendert.connect(wende_grafik_an)
 	fertig_gebaut.emit()
+
+
+## Ab hier gibt es nichts mehr zu erledigen, nur noch zu feiern
+func beginne_frei() -> void:
+	freies_spiel = FreiesSpiel.neu(self)
+	add_child(freies_spiel)
+
+
+## Steht auf dem Aufgabenzettel. Im freien Spiel sind es nur noch Vorschläge
+func zettel() -> String:
+	return freies_spiel.vorschlag() if freies_spiel else aufgabe()
+
+
+## Wohin die goldene Marke gerade zeigt. Im freien Spiel nirgendwohin
+func marke() -> Vector3:
+	return Vector3.INF if freies_spiel else wegziel()
 
 
 func wende_grafik_an() -> void:
@@ -98,6 +131,11 @@ func wende_grafik_an() -> void:
 	Grafikstufe.anwenden(stufe, self, umwelt)
 	if not Aufruf.nimmt_auf():
 		get_viewport().scaling_3d_scale *= Einstellungen.bildfaktor()
+
+
+## Welcher Zwischenkampf jetzt beginnen soll, leer heißt keiner. gefordert: Fistus stößt sich schon daran.
+func zwischenkampf_faellig(_gefordert: bool) -> String:
+	return ""
 
 
 func _physics_process(delta: float) -> void:
@@ -208,6 +246,7 @@ func _stelle_fistus_auf() -> void:
 	Spiel.fistus = f
 	add_child(f)
 	add_child(zeugen)
+	add_child(tarnung)
 
 
 ## Wohin die goldene Marke zeigt, INF ohne Marke. Vorgabe ist das, was auch der Testspieler als Nächstes tut.
@@ -299,9 +338,11 @@ func _backe() -> void:
 	n.geometry_collision_mask = Kaempfer.EBENE_WELT
 	n.agent_radius = 0.4
 	n.agent_height = 1.8
-	n.agent_max_climb = 0.3
+	# Figuren steigen auf nichts hinauf, schon ein Bierkasten (0,3 m) hält sie auf: Der Weg muss darum herum führen
+	n.agent_max_climb = 0.2
 	n.cell_size = 0.1
 	n.cell_height = 0.1
+	Umwege.trage_ein(self)
 	netz.navigation_mesh = n
 	netz.bake_navigation_mesh(false)
 
@@ -331,9 +372,19 @@ func gegner_name() -> String:
 	return ""
 
 
+## Wandstellen für Plakate über seine Taten: {ort, dreh, wo}. Die erste sieht er zuerst.
+func ruf_stellen() -> Array[Dictionary]:
+	return []
+
+
+## Hätte gerade jemand Zeit, mit ihm eine alte Rechnung zu begleichen?
+func raecher_passt() -> bool:
+	return freies_spiel != null
+
+
 ## Neue Angriffe warten, solange etwas Wichtiges läuft
 func darf_lernen() -> bool:
-	return not Spiel.fistus.in_pruefung
+	return not Spiel.fistus.in_pruefung and not (zwischen and zwischen.kaempft()) and not (ruf and is_instance_valid(ruf.raecher) and ruf.raecher.stoert())
 
 
 ## Zu wem ein Ängstlicher rennt, um zu petzen. null heißt: Da ist keiner.

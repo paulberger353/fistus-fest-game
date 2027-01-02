@@ -63,7 +63,7 @@ func _zeige_zone(grund: Control, bild: Texture2D, spruch: Label) -> void:
 	Flaechen.setze(name_, Flaechen.Anker.UNTEN_LINKS, 380, 712, 1300, 100)
 	spruch.add_theme_font_size_override("font_size", 32)
 	Flaechen.setze(spruch, Flaechen.Anker.UNTEN_LINKS, 380, 812, 1400, 60)
-	var tipp := Flaechen.text("%s  %s" % [Texte.text("laden.tipp"), Texte.mit_tasten(Texte.zufall("tipp.zone%d" % zone))], 30, "blase", Color("#ffdf94"))
+	var tipp := Flaechen.text("%s  %s" % [Texte.text("laden.tipp"), Texte.zufall("tipp.zone%d" % zone)], 30, "blase", Color("#ffdf94"))
 	Flaechen.setze(tipp, Flaechen.Anker.UNTEN_LINKS, 380, 890, 1400, 110)
 	for l: Label in [name_, spruch, tipp]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -77,7 +77,7 @@ func lade(pfad: String) -> void:
 	ResourceLoader.load_threaded_request(pfad)
 	var stand := []
 	var zeit := 0.0
-	var mindestens := 0.0 if Aufruf.hat("selbstlauf") or Aufruf.testlauf() or Aufruf.nimmt_auf() else Werte.zahl("szenen", "dauer.laden")
+	var mindestens := 0.0 if Aufruf.hat("selbstlauf") or Aufruf.testlauf() or Aufruf.nimmt_auf() else _mindestzeit()
 	while true:
 		await baum.process_frame
 		zeit += baum.root.get_process_delta_time()
@@ -96,6 +96,16 @@ func lade(pfad: String) -> void:
 		await baum.scene_changed
 		await baum.process_frame
 		await Vorbau.zeige()
+	_fertig()
+
+
+## So lange steht er mindestens da, damit man den Tipp lesen kann
+func _mindestzeit() -> float:
+	return Werte.zahl("szenen", "dauer.laden")
+
+
+## Der neue Raum steht. Die Tür im freien Spiel geht hier erst auf.
+func _fertig() -> void:
 	queue_free()
 
 

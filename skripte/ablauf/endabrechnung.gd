@@ -1,14 +1,15 @@
 class_name Endabrechnung
 extends Zwischenszene
 ## Nach dem Schlussgag (L-ENDE-03): Partyfotos mit Kommentaren, Urkunde mit Rang, Statistik als Kassenbon, Abspann.
-## Jede Taste springt zum nächsten Teil. Von selbst geht es auch weiter.
+## Jede Taste springt zum nächsten Teil, die Leertaste halten überspringt alles. Von selbst geht es auch weiter, nach rund 60 s.
+## Gezeigt wird der Stand beim „Weitermachen". Was er danach noch anstellt, ändert nichts mehr daran.
 
 enum Teil { FOTOS, URKUNDE, BON, ABSPANN }
 
 const ZEILEN := ["liter", "schnaps", "drogen", "bepinkelt", "ko", "tot", "kotzen", "filmrisse", "klamotten", "braende", "auslacher", "geraecht", "nuechtern", "spielzeit"]
 const MIT_KOMMA := ["liter", "nuechtern", "spielzeit"]
 const JE_FOTO := 3.5
-const DAUER := {Teil.URKUNDE: 6.0, Teil.BON: 20.0, Teil.ABSPANN: 20.0}
+const DAUER := {Teil.URKUNDE: 6.0, Teil.BON: 14.0, Teil.ABSPANN: 12.0}
 ## Vorher zählt ein Tastendruck nicht, sonst überspringt der letzte Schlag alles
 const FRUEHESTENS := 0.6
 ## So lange fährt der Bon herein und zählen die Zahlen hoch, in Sekunden
@@ -31,6 +32,11 @@ var _zahlen: Array[Label] = []
 var _stempel: Stempel
 var _urkunde: Urkunde
 var _rolle: Control
+## Punkte, Zahlen und Schwerpunkte beim Weitermachen
+var _punkte := 0
+var _zahlenwerk := {}
+var _schwerpunkte := {}
+var _party_in := 1.5
 
 
 func _init() -> void:
@@ -40,10 +46,14 @@ func _init() -> void:
 
 
 func _spiele() -> void:
+	var a: Dictionary = Spiel.stand.merker.abschluss
+	_punkte = int(a.get("punkte", Spiel.stand.punkte))
+	_zahlenwerk = a.get("statistik", Spiel.stand.statistik)
+	_schwerpunkte = a.get("schwerpunkte", Spiel.stand.schwerpunkte)
 	schwarz(1.0)
 	zeige_bild("abrechnung")
 	Ton.musik("cancan_schleife")
-	Ton.musik_naeher(Werte.zahl("szenen", "abspann.musik"))
+	Ton.musik_naeher(Werte.zahl("szenen", "abspann.musik_db"))
 	var fotos := Fotograf.waehle(Spiel.stand.fotos)
 	var saetze := kommentare(fotos.map(func(f: Dictionary) -> String: return f.art))
 	for i in fotos.size():
@@ -167,9 +177,9 @@ func _neuer_stempel() -> Stempel:
 	s.size = Vector2(800, 250)
 	s.pivot_offset = s.size / 2.0
 	s.rotation = -0.09
-	var rang := Flaechen.text(Texte.text("rang.%d" % Wertung.rang(Spiel.stand.punkte)), 46, "titel", Flaechen.ROT)
+	var rang := Flaechen.text(Texte.text("rang.%d" % Wertung.rang(_punkte)), 46, "titel", Flaechen.ROT)
 	Flaechen.setze(rang, Flaechen.Anker.OBEN_LINKS, 30, 24, 740, 130)
-	var schwer := Flaechen.text("%s %s" % [Texte.text("rang.schwerpunkt"), Texte.text("schwerpunkt." + Wertung.schwerpunkt(Spiel.stand.schwerpunkte))], 34, "maschine", Flaechen.ROT)
+	var schwer := Flaechen.text("%s %s" % [Texte.text("rang.schwerpunkt"), Texte.text("schwerpunkt." + Wertung.schwerpunkt(_schwerpunkte))], 34, "maschine", Flaechen.ROT)
 	Flaechen.setze(schwer, Flaechen.Anker.OBEN_LINKS, 30, 158, 740, 60)
 	for l: Label in [rang, schwer]:
 		l.add_theme_constant_override("outline_size", 0)
@@ -183,7 +193,7 @@ func _baue_urkunde() -> void:
 	_urkunde.pivot_offset = _urkunde.size / 2.0
 	flaeche.add_child(_urkunde)
 	for z: Array in [["urkunde.titel", 92, "titel", 74, 110], ["urkunde.text", 36, "maschine", 214, 110], ["", 58, "maschine", 700, 80]]:
-		var l := Flaechen.text(Texte.text(z[0]) if not z[0].is_empty() else "%s: %d" % [Texte.text("statistik.punkte"), Spiel.stand.punkte], z[1], z[2], TINTE)
+		var l := Flaechen.text(Texte.text(z[0]) if not z[0].is_empty() else "%s: %d" % [Texte.text("statistik.punkte"), _punkte], z[1], z[2], TINTE)
 		l.add_theme_constant_override("outline_size", 0)
 		Flaechen.setze(l, Flaechen.Anker.OBEN_LINKS, 90, z[3], 1000, z[4])
 		_urkunde.add_child(l)
@@ -223,9 +233,10 @@ func _baue_bon() -> void:
 		_zahlen.append(_zeile("", 27, "maschine", y, 36, HORIZONTAL_ALIGNMENT_RIGHT))
 	# Auch die Zeit je Zone samt Fehlversuchen, bis die Länge des Spiels feststeht
 	for n in range(1, 5):
-		var y := 722.0 + (n - 1) * 29.0
-		_zeile(Texte.text("zone.%d" % n), 22, "maschine", y, 29, HORIZONTAL_ALIGNMENT_LEFT)
-		_zeile(_mit_komma(float(Spiel.stand.dauerhaft.zeiten.get(str(n), 0.0))), 22, "maschine", y, 29, HORIZONTAL_ALIGNMENT_RIGHT)
+		var y := 718.0 + (n - 1) * 26.0
+		_zeile(Texte.text("zone.%d" % n), 22, "maschine", y, 26, HORIZONTAL_ALIGNMENT_LEFT)
+		_zeile(_mit_komma(float(Spiel.stand.dauerhaft.zeiten.get(str(n), 0.0))), 22, "maschine", y, 26, HORIZONTAL_ALIGNMENT_RIGHT)
+	_zeile(Texte.text("ruf.bon") % [Ruf.erreicht(Spiel.stand).size(), Ruf.TATEN.size()], 22, "maschine", 822, 26)
 	_stempel = _neuer_stempel()
 	_stempel.position = Vector2(960, 50)
 	flaeche.add_child(_stempel)
@@ -238,10 +249,10 @@ static func _mit_komma(w: float) -> String:
 
 ## Die Zahlen laufen von oben nach unten hoch, jede etwas später
 func _zaehle(anteil: float) -> void:
-	_zahlen[0].text = "%s: %d" % [Texte.text("statistik.punkte"), roundi(Spiel.stand.punkte * (1.0 - pow(1.0 - anteil, 3.0)))]
+	_zahlen[0].text = "%s: %d" % [Texte.text("statistik.punkte"), roundi(_punkte * (1.0 - pow(1.0 - anteil, 3.0)))]
 	for i in ZEILEN.size():
 		var s := clampf(anteil * 2.0 - float(i) / ZEILEN.size(), 0.0, 1.0)
-		var w := float(Spiel.stand.statistik.get(ZEILEN[i], 0.0)) * s
+		var w := float(_zahlenwerk.get(ZEILEN[i], 0.0)) * s
 		_zahlen[i + 1].text = _mit_komma(w) if ZEILEN[i] in MIT_KOMMA else "%d" % roundi(w)
 
 
@@ -263,19 +274,20 @@ func _zeige_bon(t: float) -> void:
 
 # --- Abspann --------------------------------------------------------------
 
+## Alles auf einer Tafel, klein, aber lesbar. Die Lizenzen stehen hier nur zusammengefasst, ganz im Menü und in der Datei.
 func _baue_abspann() -> void:
 	var dunkel := ColorRect.new()
-	dunkel.color = Color(0.05, 0.02, 0.08, 0.72)
+	dunkel.color = Color(0.05, 0.02, 0.08, 0.78)
 	dunkel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	flaeche.add_child(dunkel)
 	_rolle = Control.new()
 	flaeche.add_child(_rolle)
 	var y := 0.0
-	var zeilen := [[ProjectSettings.get_setting("application/config/name"), 110, "titel", 190.0], [Texte.text("abspann.von"), 64, "titel", 210.0], [Texte.text("abspann.lied"), 40, "blase", 210.0]]
-	for z in FileAccess.get_file_as_string("res://texte/lizenzen.txt").split("\n", false):
-		zeilen.append([z, 32, "maschine", 58.0])
-	zeilen.append(["", 32, "maschine", 60.0])
-	zeilen.append([Texte.text("abspann.lizenz"), 36, "blase", 120.0])
+	var zeilen := [[ProjectSettings.get_setting("application/config/name"), 110, "titel", 150.0], [Texte.text("abspann.von"), 56, "titel", 100.0], [Texte.text("abspann.lied"), 34, "blase", 90.0]]
+	for z in Texte.alle("abspann.dank"):
+		zeilen.append([z, 28, "maschine", 46.0])
+	zeilen.append(["", 28, "maschine", 20.0])
+	zeilen.append([Texte.text("abspann.lizenz"), 30, "blase", 50.0])
 	for z: Array in zeilen:
 		var l := Flaechen.text(z[0], z[1], z[2])
 		Flaechen.setze(l, Flaechen.Anker.OBEN_LINKS, 60, y, 1800, z[3])
@@ -284,11 +296,11 @@ func _baue_abspann() -> void:
 	_rolle.size = Vector2(1920, y)
 
 
-## Erst steht der Name da, dann rollt alles nach oben weg, bis der letzte Satz in der Mitte steht
+## Steht still und wandert nur ein kleines Stück, damit man in Ruhe lesen kann
 func _zeige_abspann(t: float) -> void:
-	var s := smoothstep(0.0, 1.0, clampf((t - 3.0) / (DAUER[Teil.ABSPANN] - 6.0), 0.0, 1.0))
-	_rolle.position.y = lerpf(300.0, 600.0 - _rolle.size.y, s)
-	_rolle.modulate.a = clampf(t / 0.6, 0.0, 1.0) * clampf((DAUER[Teil.ABSPANN] - t) / 0.8, 0.0, 1.0)
+	var ganz: float = DAUER[Teil.ABSPANN]
+	_rolle.position.y = (1080.0 - _rolle.size.y) / 2.0 + lerpf(16.0, -16.0, t / ganz)
+	_rolle.modulate.a = clampf(t / 0.6, 0.0, 1.0) * clampf((ganz - t) / 0.8, 0.0, 1.0)
 
 
 # --- Ablauf ---------------------------------------------------------------
@@ -297,7 +309,23 @@ func dauer_teil() -> float:
 	return JE_FOTO * bilder.size() if teil == Teil.FOTOS else float(DAUER.get(teil, 0.0))
 
 
-func _schritt(_delta: float) -> void:
+func darf_ueberspringen() -> bool:
+	return true
+
+
+## Nebenan feiern sie ohne ihn weiter: gedämpft und von weit her
+func _party_nebenan(delta: float) -> void:
+	_party_in -= delta
+	if _party_in > 0.0:
+		return
+	_party_in = randf_range(4.0, 7.0)
+	var k := get_viewport().get_camera_3d()
+	if k:
+		Ton.spiele(["menge_groelen", "menge_jubel", "menge_lachen"].pick_random(), k.global_position + Vector3(14, 0, 9), "stimmen", "Stimmen")
+
+
+func _schritt(delta: float) -> void:
+	_party_nebenan(delta)
 	var t := zeit - _ab
 	if t >= dauer_teil():
 		_naechster_teil()
